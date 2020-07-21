@@ -8,20 +8,20 @@ import org.bukkit.inventory.ItemStack;
 public class PlayerArmor {
     public static ItemStack[] createArmor(TeamColor color) {
         return new ItemStack[]{
-                new ItemBuilder(Material.LEATHER_HELMET)
-                        .setName("Helmet")
-                        .setLeatherColour(color.getArmorColor())
-                        .build(),
-                new ItemBuilder(Material.LEATHER_CHESTPLATE)
-                        .setName("Chestplate")
+                new ItemBuilder(Material.LEATHER_BOOTS)
+                        .setName("Boots")
                         .setLeatherColour(color.getArmorColor())
                         .build(),
                 new ItemBuilder(Material.LEATHER_LEGGINGS)
                         .setName("Leggings")
                         .setLeatherColour(color.getArmorColor())
                         .build(),
-                new ItemBuilder(Material.LEATHER_BOOTS)
-                        .setName("Boots")
+                new ItemBuilder(Material.LEATHER_CHESTPLATE)
+                        .setName("Chestplate")
+                        .setLeatherColour(color.getArmorColor())
+                        .build(),
+                new ItemBuilder(Material.LEATHER_HELMET)
+                        .setName("Helmet")
                         .setLeatherColour(color.getArmorColor())
                         .build()
         };
