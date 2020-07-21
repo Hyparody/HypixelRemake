@@ -3,7 +3,6 @@ package net.hypixel.bedwars.commands;
 import com.connorlinfoot.titleapi.TitleAPI;
 import net.hypixel.bedwars.Bedwars;
 import org.bukkit.Bukkit;
-import org.bukkit.block.Bed;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
@@ -13,13 +12,15 @@ import java.util.Random;
 
 public class OverrideInstallGameCommand implements CommandExecutor {
     Bedwars plugin;
-    public OverrideInstallGameCommand(Bedwars instance){
+
+    public OverrideInstallGameCommand(Bedwars instance) {
         this.plugin = instance;
     }
+
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if(sender.hasPermission("hypixel.admin")){
-            if(Bedwars.GameState.equalsIgnoreCase("queue")) {
+        if (sender.hasPermission("hypixel.admin")) {
+            if (Bedwars.GameState.equalsIgnoreCase("queue")) {
                 if (Bukkit.getServer().getOnlinePlayers().size() > 1) {
                     Random random = new Random();
                     for (Player player : Bukkit.getServer().getOnlinePlayers()) {
@@ -43,10 +44,10 @@ public class OverrideInstallGameCommand implements CommandExecutor {
                 } else {
                     sender.sendMessage("§cYou need at least 2 players to start a game!");
                 }
-            }else{
+            } else {
                 sender.sendMessage("§cThe game has already started!");
             }
-        }else{
+        } else {
             sender.sendMessage("§cYou must be at least admin rank to execute that command!");
         }
         return true;

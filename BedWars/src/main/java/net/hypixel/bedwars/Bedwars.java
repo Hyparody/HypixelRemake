@@ -2,11 +2,10 @@ package net.hypixel.bedwars;
 
 import net.hypixel.bedwars.commands.GetAllGroupArraysCommand;
 import net.hypixel.bedwars.commands.OverrideInstallGameCommand;
+import net.hypixel.bedwars.items.LeaveLobbyItem;
 import org.bukkit.Bukkit;
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.ArrayList;
@@ -37,6 +36,7 @@ public final class Bedwars extends JavaPlugin {
     }
 
     private void installLobby(){
+        ItemStack item = LeaveLobbyItem.create();
         for (Player player : Bukkit.getServer().getOnlinePlayers()) {
             player.getInventory().clear();
             player.getInventory().setItem(8, item);
