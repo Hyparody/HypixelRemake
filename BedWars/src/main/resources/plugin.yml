@@ -4,7 +4,7 @@ main: net.hypixel.bedwars.Bedwars
 #depend: [GameManager]
 authors: [JAYJAYTEE, UltraDev]
 commands:
-  getgrouparrays:
-    description: Get all group arrays.
+  listteams:
+    description: Get all teams
   forcestart:
     description: Starts the game.

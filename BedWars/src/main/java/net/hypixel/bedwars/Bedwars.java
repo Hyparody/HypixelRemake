@@ -3,7 +3,7 @@ package net.hypixel.bedwars;
 import com.connorlinfoot.titleapi.TitleAPI;
 import lombok.Getter;
 import lombok.Setter;
-import net.hypixel.bedwars.commands.GetAllGroupArraysCommand;
+import net.hypixel.bedwars.commands.ListTeamsCommand;
 import net.hypixel.bedwars.commands.ForceStartCommand;
 import net.hypixel.bedwars.items.LeaveLobbyItem;
 import net.hypixel.gamemanager.teams.TeamManager;
@@ -26,11 +26,11 @@ public final class Bedwars extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        // Plugin shutdown logic
+
     }
 
     private void registerCommands(){
-        getCommand("getgrouparrays").setExecutor(new GetAllGroupArraysCommand());
+        getCommand("listteams").setExecutor(new ListTeamsCommand(this));
         getCommand("forcestart").setExecutor(new ForceStartCommand(this));
     }
 
