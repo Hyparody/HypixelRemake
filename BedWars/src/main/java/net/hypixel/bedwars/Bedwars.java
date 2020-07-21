@@ -28,6 +28,7 @@ public final class Bedwars extends JavaPlugin {
         players = new ArrayList<>();
         installLobby();
         registerCommands();
+        registerEvents();
     }
 
     @Override

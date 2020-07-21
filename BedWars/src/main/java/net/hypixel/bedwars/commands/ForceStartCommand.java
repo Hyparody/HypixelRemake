@@ -34,6 +34,7 @@ public class ForceStartCommand implements CommandExecutor {
             sender.sendMessage("§cYou need at least 2 players to start a game!");
             return true;
         }
+
         List<BedwarsPlayer> toDistribute = new ArrayList<>(parent.getPlayers());
         while (!toDistribute.isEmpty()) {
             for (Team team : parent.getTeamManager().getTeams()) {
