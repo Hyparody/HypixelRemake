@@ -6,5 +6,5 @@ authors: [JAYJAYTEE, UltraDev]
 commands:
   getgrouparrays:
     description: Get all group arrays.
-  installgame:
+  forcestart:
     description: Starts the game.

@@ -1,7 +1,10 @@
 package net.hypixel.bedwars;
 
+import com.connorlinfoot.titleapi.TitleAPI;
+import lombok.Getter;
+import lombok.Setter;
 import net.hypixel.bedwars.commands.GetAllGroupArraysCommand;
-import net.hypixel.bedwars.commands.OverrideInstallGameCommand;
+import net.hypixel.bedwars.commands.ForceStartCommand;
 import net.hypixel.bedwars.items.LeaveLobbyItem;
 import net.hypixel.gamemanager.teams.TeamManager;
 import org.bukkit.Bukkit;
@@ -9,13 +12,11 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.util.ArrayList;
-
+@Getter
 public final class Bedwars extends JavaPlugin {
-
-    // I will create getters later
     private TeamManager teamManager;
-    public static String GameState = "queue";
+    @Setter
+    private GameState state = GameState.QUEUE;
 
     @Override
     public void onEnable() {
@@ -30,10 +31,11 @@ public final class Bedwars extends JavaPlugin {
 
     private void registerCommands(){
         getCommand("getgrouparrays").setExecutor(new GetAllGroupArraysCommand());
-        getCommand("installgame").setExecutor(new OverrideInstallGameCommand(this));
+        getCommand("forcestart").setExecutor(new ForceStartCommand(this));
     }
 
     private void installLobby(){
+        this.teamManager = new TeamManager(4);
         ItemStack item = LeaveLobbyItem.create();
         for (Player player : Bukkit.getServer().getOnlinePlayers()) {
             player.getInventory().clear();
@@ -41,4 +43,10 @@ public final class Bedwars extends JavaPlugin {
         }
     }
 
+    public void startGame() {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            TitleAPI.sendTitle(player, 0, 20 * 3, 0, "§aThe game has started!", "");
+        }
+        setState(GameState.GAME);
+    }
 }
