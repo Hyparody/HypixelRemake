@@ -15,13 +15,12 @@ public class ListTeamsCommand implements CommandExecutor {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if (sender.hasPermission("hypixel.admin")) {
-            for (Team team : parent.getTeamManager().getTeams()) {
-                sender.sendMessage("§a" + team.toString());
-            }
-            return true;
-        } else {
+        if (!sender.hasPermission("hypixel.admin")) {
             sender.sendMessage("§cYou must be at least admin rank to execute that command!");
+            return true;
+        }
+        for (Team team : parent.getTeamManager().getTeams()) {
+            sender.sendMessage("§a" + team.toString());
         }
         return true;
     }

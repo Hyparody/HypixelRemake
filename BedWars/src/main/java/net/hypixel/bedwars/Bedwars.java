@@ -19,7 +19,6 @@ import java.util.List;
 @Getter
 public final class Bedwars extends JavaPlugin {
     private PlayerManager<BedwarsPlayer> playerManager;
-
     private TeamManager teamManager;
     @Setter
     private GameState state = GameState.QUEUE;

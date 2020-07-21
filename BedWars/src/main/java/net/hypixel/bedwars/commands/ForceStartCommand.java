@@ -35,7 +35,7 @@ public class ForceStartCommand implements CommandExecutor {
             return true;
         }
 
-        List<BedwarsPlayer> toDistribute = new ArrayList<>(parent.getPlayers());
+        List<BedwarsPlayer> toDistribute = new ArrayList<>(parent.getPlayerManager().getPlayers());
         while (!toDistribute.isEmpty()) {
             for (Team team : parent.getTeamManager().getTeams()) {
                 if (toDistribute.size() == 0) {
