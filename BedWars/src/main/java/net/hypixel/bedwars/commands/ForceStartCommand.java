@@ -36,10 +36,10 @@ public class ForceStartCommand implements CommandExecutor {
         List<Player> toDistribute = new ArrayList<>(Bukkit.getServer().getOnlinePlayers());
         while (!toDistribute.isEmpty()) {
             for (Team team : parent.getTeamManager().getTeams()) {
-                Player player = toDistribute.remove(0);
-                if (player == null) {
+                if (toDistribute.size() == 0) {
                     break;
                 }
+                Player player = toDistribute.remove(0);
                 team.getPlayers().add(player);
             }
         }
