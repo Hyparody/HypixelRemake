@@ -1,6 +1,7 @@
 package net.hypixel.bedwars.commands;
 
 import net.hypixel.bedwars.Bedwars;
+import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.bedwars.GameState;
 import net.hypixel.gamemanager.teams.Team;
 import org.bukkit.Bukkit;
@@ -33,14 +34,14 @@ public class ForceStartCommand implements CommandExecutor {
             sender.sendMessage("§cYou need at least 2 players to start a game!");
             return true;
         }
-        List<Player> toDistribute = new ArrayList<>(Bukkit.getServer().getOnlinePlayers());
+        List<BedwarsPlayer> toDistribute = new ArrayList<>(parent.getPlayers());
         while (!toDistribute.isEmpty()) {
             for (Team team : parent.getTeamManager().getTeams()) {
                 if (toDistribute.size() == 0) {
                     break;
                 }
-                Player player = toDistribute.remove(0);
-                team.getPlayers().add(player);
+                BedwarsPlayer player = toDistribute.remove(0);
+                team.addPlayer(player);
             }
         }
         sender.sendMessage("§aThe game has started!");

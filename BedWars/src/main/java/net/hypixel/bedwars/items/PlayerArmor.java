@@ -1,27 +1,28 @@
 package net.hypixel.bedwars.items;
 
+import net.hypixel.gamemanager.teams.TeamColor;
 import net.hypixel.util.items.ItemBuilder;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
 public class PlayerArmor {
-    public static ItemStack[] createArmor(int color) {
+    public static ItemStack[] createArmor(TeamColor color) {
         return new ItemStack[]{
                 new ItemBuilder(Material.LEATHER_HELMET)
                         .setName("Helmet")
-                        .setLeatherColour(color)
+                        .setLeatherColour(color.getArmorColor())
                         .build(),
                 new ItemBuilder(Material.LEATHER_CHESTPLATE)
                         .setName("Chestplate")
-                        .setLeatherColour(color)
+                        .setLeatherColour(color.getArmorColor())
                         .build(),
                 new ItemBuilder(Material.LEATHER_LEGGINGS)
                         .setName("Leggings")
-                        .setLeatherColour(color)
+                        .setLeatherColour(color.getArmorColor())
                         .build(),
                 new ItemBuilder(Material.LEATHER_BOOTS)
                         .setName("Boots")
-                        .setLeatherColour(color)
+                        .setLeatherColour(color.getArmorColor())
                         .build()
         };
     }
