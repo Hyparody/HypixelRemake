@@ -1,7 +1,7 @@
 name: Bedwars
 version: ${project.version}
 main: net.hypixel.bedwars.Bedwars
-#depend: [GameManager]
+depend: [GameManager]
 authors: [JAYJAYTEE, UltraDev]
 commands:
   listteams:
