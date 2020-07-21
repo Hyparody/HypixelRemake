@@ -11,7 +11,12 @@ import java.util.List;
 @RequiredArgsConstructor
 public class Team {
     private final TeamColor teamColor;
-    private List<Player> players = new ArrayList<>();
+    private final List<TeamPlayer> players = new ArrayList<>();
+
+    public void addPlayer(TeamPlayer player) {
+        players.add(player);
+        player.setTeam(this);
+    }
 
     @Override
     public String toString() {
