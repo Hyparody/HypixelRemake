@@ -16,6 +16,6 @@ public class JoinEvents implements Listener {
 
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
-
+        parent.joinPlayer(event.getPlayer());
     }
 }
