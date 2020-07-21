@@ -3,6 +3,7 @@ package net.hypixel.bedwars;
 import net.hypixel.bedwars.commands.GetAllGroupArraysCommand;
 import net.hypixel.bedwars.commands.OverrideInstallGameCommand;
 import net.hypixel.bedwars.items.LeaveLobbyItem;
+import net.hypixel.gamemanager.teams.TeamManager;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -13,10 +14,7 @@ import java.util.ArrayList;
 public final class Bedwars extends JavaPlugin {
 
     // I will create getters later
-    public static ArrayList<Player> group1 = new ArrayList<Player>();
-    public static ArrayList<Player> group2 = new ArrayList<Player>();
-    public static ArrayList<Player> group3 = new ArrayList<Player>();
-    public static ArrayList<Player> group4 = new ArrayList<Player>();
+    private TeamManager teamManager;
     public static String GameState = "queue";
 
     @Override
