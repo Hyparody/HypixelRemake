@@ -12,4 +12,12 @@ import java.util.List;
 public class Team {
     private final TeamColor teamColor;
     private List<Player> players = new ArrayList<>();
+
+    @Override
+    public String toString() {
+        return "Team{" +
+                "teamColor=" + teamColor +
+                ", players=" + players +
+                '}';
+    }
 }
