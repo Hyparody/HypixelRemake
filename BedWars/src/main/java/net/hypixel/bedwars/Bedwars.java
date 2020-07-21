@@ -45,7 +45,7 @@ public final class Bedwars extends JavaPlugin {
 
     public void startGame() {
         for (Player player : Bukkit.getOnlinePlayers()) {
-            TitleAPI.sendTitle(player, 0, 20 * 3, 0, "§aThe game has started!", "");
+            player.sendTitle("§aThe game has started!", "", 0, 20 * 3, 0);
         }
         setState(GameState.GAME);
     }

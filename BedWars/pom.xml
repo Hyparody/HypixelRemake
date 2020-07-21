@@ -70,17 +70,6 @@
 
     <dependencies>
         <dependency>
-            <groupId>com.github.ConnorLinfoot</groupId>
-            <artifactId>TitleAPI</artifactId>
-            <version>1.7.6</version>
-            <exclusions>
-                <exclusion>
-                    <groupId>org.bukkit</groupId>
-                    <artifactId>bukkit</artifactId>
-                </exclusion>
-            </exclusions>
-        </dependency>
-        <dependency>
             <groupId>net.hypixel</groupId>
             <artifactId>GameManager</artifactId>
             <version>1.0-SNAPSHOT</version>
