@@ -3,7 +3,6 @@ package net.hypixel.bedwars.commands;
 import net.hypixel.bedwars.Bedwars;
 import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.bedwars.GameState;
-import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -27,12 +26,12 @@ public class EditCommand implements CommandExecutor {
             sender.sendMessage("§cThe game has already started!");
             return true;
         }
-        if(!(sender instanceof Player)){
+        if (!(sender instanceof Player)) {
             sender.sendMessage("§cYou must be a player to execute that command!");
             return true;
         }
-        for(BedwarsPlayer player : parent.getPlayers()){
-            if(!player.getPlayer().hasPermission("hypixel.admin")) {
+        for (BedwarsPlayer player : parent.getPlayerManager().getPlayers()) {
+            if (!player.getPlayer().hasPermission("hypixel.admin")) {
                 player.getPlayer().kickPlayer("§cThis server is going under maintenance! Please rejoin");
             }
         }
