@@ -1,0 +1,10 @@
+name: Bedwars
+version: ${project.version}
+main: net.hypixel.bedwars.Bedwars
+#depend: [GameManager]
+authors: [JAYJAYTEE, UltraDev]
+commands:
+  getgrouparrays:
+    description: Get all group arrays.
+  installgame:
+    description: Starts the game.
