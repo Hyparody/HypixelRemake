@@ -9,7 +9,7 @@ import java.util.ArrayList;
 
 public class LeaveLobbyItem {
     public static ItemStack create() {
-        return new ItemBuilder(Material.RED_BED)
+        return new ItemBuilder(Material.BED)
                 .setName("§c§lReturn to Lobby §7(Right Click)")
                 .addLore(
                         "§7Right-click to leave to the lobby!"

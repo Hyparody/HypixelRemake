@@ -2,7 +2,6 @@ package net.hypixel.bedwars.commands;
 
 import net.hypixel.bedwars.Bedwars;
 import net.hypixel.gamemanager.teams.Team;
-import org.bukkit.ChatColor;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
