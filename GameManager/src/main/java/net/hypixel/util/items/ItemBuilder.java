@@ -4,6 +4,7 @@ import com.google.common.collect.Lists;
 import org.bukkit.ChatColor;
 import org.bukkit.Color;
 import org.bukkit.Material;
+import org.bukkit.OfflinePlayer;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
@@ -65,7 +66,7 @@ public class ItemBuilder {
         return name;
     }
 
-    public ItemBuilder setupAsSkull(String owner) {
+    public ItemBuilder setupAsSkull(OfflinePlayer owner) {
        	this.setType(Material.SKULL_ITEM);
        	this.setDurability((short) 3);
        	this.setSkullOwner(owner);
@@ -107,10 +108,10 @@ public class ItemBuilder {
         return this;
     }
 
-    public ItemBuilder setSkullOwner(String owner) {
+    public ItemBuilder setSkullOwner(OfflinePlayer owner) {
         ItemMeta meta = this.item.getItemMeta();
         if (meta instanceof SkullMeta) {
-            ((SkullMeta) meta).setOwner(owner);
+            ((SkullMeta) meta).setOwningPlayer(owner);
             this.item.setItemMeta(meta);
         }
         return this;
