@@ -6,6 +6,7 @@ import net.hypixel.bedwars.commands.ForceStartCommand;
 import net.hypixel.bedwars.commands.ListTeamsCommand;
 import net.hypixel.bedwars.events.JoinEvents;
 import net.hypixel.bedwars.items.LeaveLobbyItem;
+import net.hypixel.gamemanager.PlayerManager;
 import net.hypixel.gamemanager.teams.TeamManager;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -17,7 +18,7 @@ import java.util.List;
 
 @Getter
 public final class Bedwars extends JavaPlugin {
-    private List<BedwarsPlayer> players;
+    private PlayerManager<BedwarsPlayer> playerManager;
 
     private TeamManager teamManager;
     @Setter
@@ -25,7 +26,7 @@ public final class Bedwars extends JavaPlugin {
 
     @Override
     public void onEnable() {
-        players = new ArrayList<>();
+        playerManager = new PlayerManager<>();
         installLobby();
         registerCommands();
         registerEvents();
@@ -55,7 +56,7 @@ public final class Bedwars extends JavaPlugin {
     }
 
     public void startGame() {
-        for (BedwarsPlayer player : players) {
+        for (BedwarsPlayer player : playerManager.getPlayers()) {
             player.getPlayer().sendTitle("§aThe game has started!", "", 0, 20 * 3, 0);
             player.respawn();
         }
@@ -63,6 +64,6 @@ public final class Bedwars extends JavaPlugin {
     }
 
     public void joinPlayer(Player player) {
-        this.players.add(new BedwarsPlayer(player));
+        playerManager.addPlayer(new BedwarsPlayer(player));
     }
 }
