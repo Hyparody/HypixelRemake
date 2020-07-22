@@ -14,4 +14,5 @@ public abstract class HypixelPlayer {
         this.id = player.getUniqueId();
         this.player = player;
     }
+
 }

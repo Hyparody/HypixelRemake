@@ -34,7 +34,7 @@
         </repository>
         <repository>
             <id>ultradev</id>
-            <url>https://cdn.excelsiormc.net/mvnrepo</url>
+            <url>http://cdn.excelsiormc.net/mvnrepo</url>
         </repository>
     </repositories>
 
