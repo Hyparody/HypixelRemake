@@ -32,6 +32,10 @@
             <id>jitpack.io</id>
             <url>https://jitpack.io</url>
         </repository>
+        <repository>
+            <id>ultradev</id>
+            <url>https://cdn.excelsiormc.net/mvnrepo</url>
+        </repository>
     </repositories>
 
     <dependencies>
@@ -56,6 +60,11 @@
             <groupId>org.jetbrains</groupId>
             <artifactId>annotations</artifactId>
             <version>18.0.0</version>
+        </dependency>
+        <dependency>
+            <groupId>net.ultragrav</groupId>
+            <artifactId>Serializer</artifactId>
+            <version>1.0.0</version>
         </dependency>
     </dependencies>
 </project>
