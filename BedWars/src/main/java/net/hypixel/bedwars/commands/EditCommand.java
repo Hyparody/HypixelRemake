@@ -18,16 +18,16 @@ public class EditCommand implements CommandExecutor {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
+        if (!(sender instanceof Player)) {
+            sender.sendMessage("§cYou must be a player to execute that command!");
+            return true;
+        }
         if (!sender.hasPermission("hypixel.admin")) {
             sender.sendMessage("§cYou must be at least admin rank to execute that command!");
             return true;
         }
         if (parent.getState() != GameState.QUEUE) {
             sender.sendMessage("§cThe game has already started!");
-            return true;
-        }
-        if (!(sender instanceof Player)) {
-            sender.sendMessage("§cYou must be a player to execute that command!");
             return true;
         }
         for (BedwarsPlayer player : parent.getPlayerManager().getPlayers()) {

@@ -16,4 +16,9 @@ public class BedwarsPlayer extends TeamPlayer {
         getPlayer().getInventory().setItem(0, new ItemStack(Material.WOOD_SWORD));
         getPlayer().getInventory().setArmorContents(PlayerArmor.createArmor(getTeam().getTeamColor()));
     }
+
+    public void enableEditMode() {
+        getPlayer().getInventory().clear();
+        getPlayer().getInventory().setItem(0, null); // TODO: make edit items
+    }
 }
