@@ -6,6 +6,7 @@ import net.hypixel.bedwars.commands.EditCommand;
 import net.hypixel.bedwars.commands.ForceStartCommand;
 import net.hypixel.bedwars.commands.ListTeamsCommand;
 import net.hypixel.bedwars.commands.SendNBTCommand;
+import net.hypixel.bedwars.events.EditPlaceFeatureEvent;
 import net.hypixel.bedwars.events.TNTEvents;
 import net.hypixel.bedwars.items.LeaveLobbyItem;
 import net.hypixel.gamemanager.game.Result;
@@ -58,6 +59,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer> {
 
     private void registerEvents() {
         new TNTEvents(this);
+        new EditPlaceFeatureEvent(this);
     }
 
     private void installLobby() {
