@@ -18,6 +18,8 @@ public abstract class Game<T extends HypixelPlayer> extends JavaPlugin {
     private PlayerManager<T> playerManager;
 
     public void onEnable() {
+        System.out.println("Enabling Game Plugin");
+        playerManager = new PlayerManager<>();
         Bukkit.getPluginManager().registerEvents(new Listener() {
             @EventHandler
             public void onLogin(AsyncPlayerPreLoginEvent e) {
@@ -46,6 +48,7 @@ public abstract class Game<T extends HypixelPlayer> extends JavaPlugin {
                 player.kickPlayer(res.getMessage());
             }
         }
+        System.out.println("Calling enable");
         enable();
     }
 

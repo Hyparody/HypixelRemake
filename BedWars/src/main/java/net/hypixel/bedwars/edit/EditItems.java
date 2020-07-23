@@ -7,7 +7,7 @@ import org.bukkit.inventory.ItemStack;
 public class EditItems {
     public static ItemStack createPlaceFeatures(){
         return new ItemBuilder(Material.STONE)
-                .setName("§a§lPlace a Feature §7§o(Right Click on block)")
+                .setName("§a§lPlace a Feature §7§o(Right Click)")
                 .addNBT("editItem", "features")
                 .build();
     }

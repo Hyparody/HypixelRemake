@@ -1,6 +1,10 @@
 package net.hypixel.gamemanager;
 
 import lombok.Getter;
+import net.hypixel.gamemanager.game.Game;
+import net.hypixel.gamemanager.game.TeamGame;
+import net.hypixel.util.tasks.Scheduler;
+import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,6 +16,7 @@ public class PlayerManager<T extends HypixelPlayer> {
 
     public PlayerManager() {
         this.players = new ArrayList<>();
+        Scheduler.scheduleSyncRepeatingTaskT(() -> players.forEach(HypixelPlayer::update), 5, 5);
     }
 
     public T getPlayer(UUID id) {
@@ -21,6 +26,9 @@ public class PlayerManager<T extends HypixelPlayer> {
             }
         }
         return null;
+    }
+    public T getPlayer(Player player) {
+        return getPlayer(player.getUniqueId());
     }
 
     public void addPlayer(T player) {

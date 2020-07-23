@@ -6,6 +6,7 @@ import net.hypixel.bedwars.commands.EditCommand;
 import net.hypixel.bedwars.commands.ForceStartCommand;
 import net.hypixel.bedwars.commands.ListTeamsCommand;
 import net.hypixel.bedwars.commands.SendNBTCommand;
+import net.hypixel.bedwars.events.DeathEvents;
 import net.hypixel.bedwars.events.EditPlaceFeatureEvent;
 import net.hypixel.bedwars.events.TNTEvents;
 import net.hypixel.bedwars.items.LeaveLobbyItem;
@@ -25,6 +26,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer> {
 
     @Override
     public void enable() {
+        System.out.println("Starting up!");
         installLobby();
         registerCommands();
         registerEvents();
@@ -60,10 +62,11 @@ public final class Bedwars extends TeamGame<BedwarsPlayer> {
     private void registerEvents() {
         new TNTEvents(this);
         new EditPlaceFeatureEvent(this);
+        new DeathEvents(this);
     }
 
     private void installLobby() {
-        setTeamManager(new TeamManager(4));
+        setTeamManager(new TeamManager(4, 4));
         ItemStack item = LeaveLobbyItem.create();
         for (Player player : Bukkit.getServer().getOnlinePlayers()) {
             player.getInventory().clear();

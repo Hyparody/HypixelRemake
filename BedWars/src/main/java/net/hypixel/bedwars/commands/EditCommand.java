@@ -34,6 +34,7 @@ public class EditCommand implements CommandExecutor {
                 player.getPlayer().kickPlayer("§cThis server is going under maintenance! Please rejoin");
             }
         }
+        sender.sendMessage("§aEnabled edit mode!");
         parent.getPlayerManager().getPlayer(((Player) sender).getUniqueId()).enableEditMode();
         return true;
     }
