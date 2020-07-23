@@ -5,6 +5,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.RequiredArgsConstructor;
 import net.hypixel.gamemanager.teams.TeamColor;
+import net.hypixel.util.world.schematics.Schematic;
+import net.ultragrav.serializer.GravSerializable;
+import net.ultragrav.serializer.GravSerializer;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
@@ -14,13 +17,28 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class MapData {
+public class MapData implements GravSerializable {
+    private Schematic map;
     private Map<TeamColor, TeamMapData> teamInfos;
     private List<Generator> loadedGens;
 
     public MapData() {
+        map = null;
         teamInfos = new HashMap<>();
         loadedGens = new ArrayList<>();
+    }
+
+    public MapData(GravSerializer serializer) {
+        this.map = serializer.readObject();
+        this.teamInfos = serializer.readObject();
+        this.loadedGens = serializer.readObject();
+    }
+
+    @Override
+    public void serialize(GravSerializer serializer) {
+        serializer.writeObject(map);
+        serializer.writeObject(teamInfos);
+        serializer.writeObject(loadedGens);
     }
 
     @Getter
@@ -66,4 +84,6 @@ public class MapData {
             data.getLocation().getWorld().dropItem(data.getLocation(), new ItemStack(data.getType().getGenerate()));
         }
     }
+
+
 }
