@@ -13,8 +13,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashMap;
 
 @Getter
 public final class Bedwars extends JavaPlugin {
@@ -22,6 +21,8 @@ public final class Bedwars extends JavaPlugin {
     private TeamManager teamManager;
     @Setter
     private GameState state = GameState.QUEUE;
+
+    private HashMap<Player, String> playerState = new HashMap<Player, String>();
 
     @Override
     public void onEnable() {
