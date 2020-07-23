@@ -187,6 +187,21 @@ public class ItemBuilder {
         return this;
     }
 
+    public ItemBuilder addNBT(String key, String value) {
+        item = NBTUtils.setString(item, key, value);
+        return this;
+    }
+
+    public ItemBuilder addNBT(String key, double value) {
+        item = NBTUtils.setDouble(item, key, value);
+        return this;
+    }
+
+    public ItemBuilder addNBT(String key, int value) {
+        item = NBTUtils.setInt(item, key, value);
+        return this;
+    }
+
     public ItemBuilder addEnchantment(Enchantment enchantment, int level) {
         this.item.addUnsafeEnchantment(enchantment, level);
         return this;

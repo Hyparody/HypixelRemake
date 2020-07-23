@@ -15,7 +15,7 @@ import java.math.BigInteger;
 
 public class NBTUtils {
     @NotNull
-    public net.minecraft.server.v1_12_R1.ItemStack convertToNMS(@NotNull ItemStack item) {
+    public static net.minecraft.server.v1_12_R1.ItemStack convertToNMS(@NotNull ItemStack item) {
         net.minecraft.server.v1_12_R1.ItemStack nmsItem = CraftItemStack.asNMSCopy(item);
         if (!nmsItem.hasTag()) {
             nmsItem.setTag(new NBTTagCompound());
@@ -24,12 +24,12 @@ public class NBTUtils {
     }
 
     @NotNull
-    private ItemStack convertToBukkit(net.minecraft.server.v1_12_R1.ItemStack item) {
+    private static ItemStack convertToBukkit(net.minecraft.server.v1_12_R1.ItemStack item) {
         return CraftItemStack.asBukkitCopy(item);
     }
 
     @NotNull
-    public ItemStack setInt(ItemStack item, String key, int value) {
+    public static ItemStack setInt(ItemStack item, String key, int value) {
         net.minecraft.server.v1_12_R1.ItemStack nmsItem = convertToNMS(item);
         assert nmsItem.getTag() != null;
         nmsItem.getTag().setInt(key, value);
@@ -37,7 +37,7 @@ public class NBTUtils {
     }
 
     @NotNull
-    public ItemStack setDouble(ItemStack item, String key, double value) {
+    public static ItemStack setDouble(ItemStack item, String key, double value) {
         net.minecraft.server.v1_12_R1.ItemStack nmsItem = convertToNMS(item);
         assert nmsItem.getTag() != null;
         nmsItem.getTag().setDouble(key, value);
@@ -45,7 +45,7 @@ public class NBTUtils {
     }
 
     @NotNull
-    public ItemStack setLong(ItemStack item, String key, long value) {
+    public static ItemStack setLong(ItemStack item, String key, long value) {
         net.minecraft.server.v1_12_R1.ItemStack nmsItem = convertToNMS(item);
         assert nmsItem.getTag() != null;
         nmsItem.getTag().setLong(key, value);
@@ -53,7 +53,7 @@ public class NBTUtils {
     }
 
     @NotNull
-    public ItemStack setString(ItemStack item, String key, String value) {
+    public static ItemStack setString(ItemStack item, String key, String value) {
         net.minecraft.server.v1_12_R1.ItemStack nmsItem = convertToNMS(item);
         assert nmsItem.getTag() != null;
         nmsItem.getTag().setString(key, value);
@@ -61,7 +61,7 @@ public class NBTUtils {
     }
 
     @NotNull
-    public ItemStack setBigDecimal(ItemStack item, String key, @NotNull BigDecimal value) {
+    public static ItemStack setBigDecimal(ItemStack item, String key, @NotNull BigDecimal value) {
         net.minecraft.server.v1_12_R1.ItemStack nmsItem = convertToNMS(item);
         assert nmsItem.getTag() != null;
         nmsItem.getTag().setString(key, value.toString());
@@ -69,7 +69,7 @@ public class NBTUtils {
     }
 
     @NotNull
-    public ItemStack setBigInteger(ItemStack item, String key, @NotNull BigInteger value) {
+    public static ItemStack setBigInteger(ItemStack item, String key, @NotNull BigInteger value) {
         net.minecraft.server.v1_12_R1.ItemStack nmsItem = convertToNMS(item);
         assert nmsItem.getTag() != null;
         nmsItem.getTag().setString(key, value.toString());
@@ -77,21 +77,21 @@ public class NBTUtils {
     }
 
     @NotNull
-    public Integer getInt(ItemStack item, String key) throws IllegalArgumentException {
+    public static Integer getInt(ItemStack item, String key) throws IllegalArgumentException {
         net.minecraft.server.v1_12_R1.ItemStack nmsItem = convertToNMS(item);
         assert nmsItem.getTag() != null;
         return nmsItem.getTag().getInt(key);
     }
 
     @NotNull
-    public Double getDouble(ItemStack item, String key) {
+    public static Double getDouble(ItemStack item, String key) {
         net.minecraft.server.v1_12_R1.ItemStack nmsItem = convertToNMS(item);
         assert nmsItem.getTag() != null;
         return nmsItem.getTag().getDouble(key);
     }
 
     @NotNull
-    public ItemStack setByteArray(ItemStack item, String key, byte[] bytes) {
+    public static ItemStack setByteArray(ItemStack item, String key, byte[] bytes) {
         net.minecraft.server.v1_12_R1.ItemStack nmsItem = convertToNMS(item);
         assert nmsItem.getTag() != null;
         nmsItem.getTag().setByteArray(key, bytes);
@@ -99,20 +99,20 @@ public class NBTUtils {
     }
 
     @NotNull
-    public byte[] getByteArray(ItemStack item, String key) {
+    public static byte[] getByteArray(ItemStack item, String key) {
         net.minecraft.server.v1_12_R1.ItemStack nmsItem = convertToNMS(item);
         assert nmsItem.getTag() != null;
         return nmsItem.getTag().getByteArray(key);
     }
 
     @NotNull
-    public Long getLong(ItemStack item, String key) {
+    public static Long getLong(ItemStack item, String key) {
         net.minecraft.server.v1_12_R1.ItemStack nmsItem = convertToNMS(item);
         assert nmsItem.getTag() != null;
         return nmsItem.getTag().getLong(key);
     }
 
-    public String getString(ItemStack item, String key) {
+    public static String getString(ItemStack item, String key) {
         net.minecraft.server.v1_12_R1.ItemStack nmsItem = convertToNMS(item);
         assert nmsItem.getTag() != null;
         if (!nmsItem.getTag().hasKey(key)) {
@@ -123,7 +123,7 @@ public class NBTUtils {
 
     @Contract("_, _ -> new")
     @NotNull
-    public BigDecimal getBigDecimal(ItemStack item, String key) {
+    public static BigDecimal getBigDecimal(ItemStack item, String key) {
         net.minecraft.server.v1_12_R1.ItemStack nmsItem = convertToNMS(item);
         assert nmsItem.getTag() != null;
         return new BigDecimal(nmsItem.getTag().getString(key));
@@ -131,20 +131,20 @@ public class NBTUtils {
 
     @Contract("_, _ -> new")
     @NotNull
-    public BigInteger getBigInteger(ItemStack item, String key) {
+    public static BigInteger getBigInteger(ItemStack item, String key) {
         net.minecraft.server.v1_12_R1.ItemStack nmsItem = convertToNMS(item);
         assert nmsItem.getTag() != null;
         return new BigInteger(nmsItem.getTag().getString(key));
     }
 
-    public boolean hasTag(ItemStack item, String key) {
+    public static boolean hasTag(ItemStack item, String key) {
         net.minecraft.server.v1_12_R1.ItemStack nmsItem = convertToNMS(item);
         assert nmsItem.getTag() != null;
         return nmsItem.getTag().hasKey(key);
     }
 
     @NotNull
-    public ItemStack remove(ItemStack item, String key) {
+    public static ItemStack remove(ItemStack item, String key) {
         net.minecraft.server.v1_12_R1.ItemStack nmsItem = convertToNMS(item);
         assert nmsItem.getTag() != null;
         nmsItem.getTag().remove(key);
@@ -152,19 +152,19 @@ public class NBTUtils {
     }
 
     @NotNull
-    public ItemStack setNBT(ItemStack item, NBTTagCompound nbts) {
+    public static ItemStack setNBT(ItemStack item, NBTTagCompound nbts) {
         net.minecraft.server.v1_12_R1.ItemStack nmsItem = convertToNMS(item);
         nmsItem.setTag(nbts);
         return convertToBukkit(nmsItem);
     }
 
-    public boolean hasNBTCompound(ItemStack item) {
+    public static boolean hasNBTCompound(ItemStack item) {
         net.minecraft.server.v1_12_R1.ItemStack nmsItem = convertToNMS(item);
         return nmsItem.hasTag();
     }
 
     @NotNull
-    public NBTTagCompound getNBTCompound(ItemStack item) {
+    public static NBTTagCompound getNBTCompound(ItemStack item) {
         net.minecraft.server.v1_12_R1.ItemStack nmsItem = convertToNMS(item);
         assert nmsItem.getTag() != null;
         return nmsItem.getTag();
