@@ -3,6 +3,7 @@ package net.hypixel.bedwars.commands;
 import net.hypixel.bedwars.Bedwars;
 import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.bedwars.GameState;
+import net.hypixel.bedwars.edit.EditItems;
 import org.bukkit.GameMode;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
@@ -35,9 +36,7 @@ public class EditCommand implements CommandExecutor {
                 player.getPlayer().kickPlayer("§cThis server is going under maintenance! Please rejoin");
             }
         }
-        Player player = (Player) sender;
-        player.getInventory().clear();
-        player.setGameMode(GameMode.CREATIVE);
+        parent.getPlayerManager().getPlayer(((Player) sender).getUniqueId()).enableEditMode();
         return true;
     }
 }

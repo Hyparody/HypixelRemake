@@ -2,8 +2,10 @@ package net.hypixel.bedwars;
 
 import lombok.Getter;
 import lombok.Setter;
+import net.hypixel.bedwars.commands.EditCommand;
 import net.hypixel.bedwars.commands.ForceStartCommand;
 import net.hypixel.bedwars.commands.ListTeamsCommand;
+import net.hypixel.bedwars.commands.SendNBTCommand;
 import net.hypixel.bedwars.events.JoinEvents;
 import net.hypixel.bedwars.events.TNTEvents;
 import net.hypixel.bedwars.items.LeaveLobbyItem;
@@ -41,6 +43,8 @@ public final class Bedwars extends JavaPlugin {
     private void registerCommands() {
         getCommand("listteams").setExecutor(new ListTeamsCommand(this));
         getCommand("forcestart").setExecutor(new ForceStartCommand(this));
+        getCommand("edit").setExecutor(new EditCommand(this));
+        getCommand("geteditnbt").setExecutor(new SendNBTCommand());
     }
 
     private void registerEvents() {

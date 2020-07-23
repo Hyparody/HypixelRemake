@@ -1,7 +1,9 @@
 package net.hypixel.bedwars;
 
+import net.hypixel.bedwars.edit.EditItems;
 import net.hypixel.bedwars.items.PlayerArmor;
 import net.hypixel.gamemanager.teams.TeamPlayer;
+import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -19,6 +21,7 @@ public class BedwarsPlayer extends TeamPlayer {
 
     public void enableEditMode() {
         getPlayer().getInventory().clear();
-        getPlayer().getInventory().setItem(0, null); // TODO: make edit items
+        getPlayer().setGameMode(GameMode.CREATIVE);
+        getPlayer().getInventory().setItem(0, EditItems.createNPCPlacer());
     }
 }
