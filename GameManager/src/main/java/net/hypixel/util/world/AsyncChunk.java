@@ -12,27 +12,12 @@ import java.util.concurrent.Callable;
 import java.util.function.Supplier;
 
 public abstract class AsyncChunk implements Callable<AsyncChunk> {
-    protected static class GUChunkSection {
-        public short[] contents = new short[4096];
-    }
-
-    @Getter
-    @AllArgsConstructor
-    public static class CuboidEdit {
-        private CuboidRegion region;
-        private Supplier<Short> blockSupplier;
-    }
-
+    protected GUChunkSection[] chunkSections = new GUChunkSection[16];
+    protected List<CuboidEdit> cuboidEdits;
     @Getter
     private ChunkLocation loc;
-
-    protected GUChunkSection[] chunkSections = new GUChunkSection[16];
-
     @Getter(AccessLevel.PROTECTED)
     private int editedSections;
-
-    protected List<CuboidEdit> cuboidEdits;
-
     @Getter
     private AsyncWorld parent;
 
@@ -134,4 +119,15 @@ public abstract class AsyncChunk implements Callable<AsyncChunk> {
     protected abstract void update();
 
     protected abstract void loadFromChunk(int sectionMask);
+
+    protected static class GUChunkSection {
+        public short[] contents = new short[4096];
+    }
+
+    @Getter
+    @AllArgsConstructor
+    public static class CuboidEdit {
+        private CuboidRegion region;
+        private Supplier<Short> blockSupplier;
+    }
 }
