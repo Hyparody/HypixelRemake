@@ -5,6 +5,7 @@ import lombok.Setter;
 import net.hypixel.bedwars.commands.ForceStartCommand;
 import net.hypixel.bedwars.commands.ListTeamsCommand;
 import net.hypixel.bedwars.events.JoinEvents;
+import net.hypixel.bedwars.events.TNTEvents;
 import net.hypixel.bedwars.items.LeaveLobbyItem;
 import net.hypixel.gamemanager.PlayerManager;
 import net.hypixel.gamemanager.teams.TeamManager;
@@ -44,6 +45,7 @@ public final class Bedwars extends JavaPlugin {
 
     private void registerEvents() {
         new JoinEvents(this);
+        new TNTEvents(this);
     }
 
     private void installLobby() {
