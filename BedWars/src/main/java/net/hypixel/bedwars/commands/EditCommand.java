@@ -3,8 +3,6 @@ package net.hypixel.bedwars.commands;
 import net.hypixel.bedwars.Bedwars;
 import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.bedwars.GameState;
-import net.hypixel.bedwars.edit.EditItems;
-import org.bukkit.GameMode;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;

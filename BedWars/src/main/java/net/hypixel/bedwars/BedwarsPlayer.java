@@ -46,6 +46,6 @@ public class BedwarsPlayer extends TeamPlayer {
 
         getPlayer().getInventory().clear();
         getPlayer().setGameMode(GameMode.CREATIVE);
-        getPlayer().getInventory().setItem(0, EditItems.createNPCPlacer());
+        getPlayer().getInventory().setItem(4, EditItems.createPlaceFeatures());
     }
 }

@@ -6,23 +6,30 @@ import net.hypixel.bedwars.commands.EditCommand;
 import net.hypixel.bedwars.commands.ForceStartCommand;
 import net.hypixel.bedwars.commands.ListTeamsCommand;
 import net.hypixel.bedwars.commands.SendNBTCommand;
+import net.hypixel.bedwars.events.JoinEvents;
 import net.hypixel.bedwars.events.TNTEvents;
 import net.hypixel.bedwars.items.LeaveLobbyItem;
-import net.hypixel.gamemanager.game.TeamGame;
+import net.hypixel.gamemanager.PlayerManager;
 import net.hypixel.gamemanager.teams.TeamManager;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.java.JavaPlugin;
 
-import java.util.UUID;
+import java.util.HashMap;
 
 @Getter
-public final class Bedwars extends TeamGame<BedwarsPlayer> {
+public final class Bedwars extends JavaPlugin {
+    private PlayerManager<BedwarsPlayer> playerManager;
+    private TeamManager teamManager;
     @Setter
     private GameState state = GameState.QUEUE;
 
+    private HashMap<Player, String> playerState = new HashMap<Player, String>();
+
     @Override
-    public void enable() {
+    public void onEnable() {
+        playerManager = new PlayerManager<>();
         installLobby();
         registerCommands();
         registerEvents();
@@ -33,21 +40,6 @@ public final class Bedwars extends TeamGame<BedwarsPlayer> {
 
     }
 
-    @Override
-    public BedwarsPlayer createPlayer(Player player) {
-        return new BedwarsPlayer(player);
-    }
-
-    @Override
-    public boolean canLogin(UUID id) {
-        return true;
-    }
-
-    @Override
-    public boolean canJoin(Player player) {
-        return true;
-    }
-
     private void registerCommands() {
         getCommand("listteams").setExecutor(new ListTeamsCommand(this));
         getCommand("forcestart").setExecutor(new ForceStartCommand(this));
@@ -56,11 +48,12 @@ public final class Bedwars extends TeamGame<BedwarsPlayer> {
     }
 
     private void registerEvents() {
+        new JoinEvents(this);
         new TNTEvents(this);
     }
 
     private void installLobby() {
-        setTeamManager(new TeamManager(4));
+        this.teamManager = new TeamManager(4);
         ItemStack item = LeaveLobbyItem.create();
         for (Player player : Bukkit.getServer().getOnlinePlayers()) {
             player.getInventory().clear();
@@ -69,10 +62,14 @@ public final class Bedwars extends TeamGame<BedwarsPlayer> {
     }
 
     public void startGame() {
-        for (BedwarsPlayer player : getPlayerManager().getPlayers()) {
+        for (BedwarsPlayer player : playerManager.getPlayers()) {
             player.getPlayer().sendTitle("§aThe game has started!", "", 0, 20 * 3, 0);
             player.respawn();
         }
         setState(GameState.GAME);
+    }
+
+    public void joinPlayer(Player player) {
+        playerManager.addPlayer(new BedwarsPlayer(player));
     }
 }
