@@ -21,18 +21,31 @@ public abstract class Game<T extends HypixelPlayer> extends JavaPlugin {
         Bukkit.getPluginManager().registerEvents(new Listener() {
             @EventHandler
             public void onLogin(AsyncPlayerPreLoginEvent e) {
-                if (!canLogin(e.getUniqueId())) {
-                    e.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, "");
+                Result res = canLogin(e.getUniqueId());
+                if (!res.isAllowed()) {
+                    e.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, res.getMessage());
                 }
             }
 
             @EventHandler
             public void onJoin(PlayerJoinEvent e) {
-                if (canJoin(e.getPlayer())) {
-                    playerManager.addPlayer(createPlayer(e.getPlayer()));
+                Player player = e.getPlayer();
+                Result res = canJoin(player);
+                if (res.isAllowed()) {
+                    playerManager.addPlayer(createPlayer(player));
+                } else {
+                    player.kickPlayer(res.getMessage());
                 }
             }
         }, this);
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            Result res = canJoin(player);
+            if (res.isAllowed()) {
+                playerManager.addPlayer(createPlayer(player));
+            } else {
+                player.kickPlayer(res.getMessage());
+            }
+        }
         enable();
     }
 
@@ -42,9 +55,9 @@ public abstract class Game<T extends HypixelPlayer> extends JavaPlugin {
 
     public abstract T createPlayer(Player player);
 
-    public abstract boolean canLogin(UUID id);
+    public abstract Result canLogin(UUID id);
 
-    public abstract boolean canJoin(Player player);
+    public abstract Result canJoin(Player player);
 
     public abstract void enable();
 }
