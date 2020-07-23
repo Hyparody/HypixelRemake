@@ -7,12 +7,14 @@ import java.util.UUID;
 
 @Getter
 public abstract class HypixelPlayer {
-    private UUID id;
-    private Player player;
+    private final UUID id;
+    private final Player player;
 
     public HypixelPlayer(Player player) {
         this.id = player.getUniqueId();
         this.player = player;
     }
 
+    public void update() {
+    }
 }

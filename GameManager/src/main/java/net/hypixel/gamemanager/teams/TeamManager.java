@@ -7,7 +7,7 @@ import java.util.List;
 
 @Getter
 public class TeamManager {
-    private List<Team> teams;
+    private final List<Team> teams;
 
     public TeamManager(int teamCount) {
         teams = new ArrayList<>();

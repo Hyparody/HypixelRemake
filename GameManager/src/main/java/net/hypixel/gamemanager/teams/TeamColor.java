@@ -11,5 +11,5 @@ public enum TeamColor {
     GREEN(0x00FF00),
     YELLOW(0x000000);
 
-    private int armorColor;
+    private final int armorColor;
 }

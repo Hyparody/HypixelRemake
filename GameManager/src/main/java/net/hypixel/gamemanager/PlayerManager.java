@@ -1,7 +1,6 @@
 package net.hypixel.gamemanager;
 
 import lombok.Getter;
-import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -9,7 +8,7 @@ import java.util.UUID;
 
 @Getter
 public class PlayerManager<T extends HypixelPlayer> {
-    private List<T> players;
+    private final List<T> players;
 
     public PlayerManager() {
         this.players = new ArrayList<>();
