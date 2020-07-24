@@ -2,6 +2,8 @@ package net.hypixel.bedwars;
 
 import net.hypixel.bedwars.edit.EditItems;
 import net.hypixel.bedwars.items.PlayerArmor;
+import net.hypixel.bedwars.teams.BedwarsTeam;
+import net.hypixel.gamemanager.teams.Team;
 import net.hypixel.gamemanager.teams.TeamPlayer;
 import net.hypixel.util.items.NBTUtils;
 import net.hypixel.util.tasks.Scheduler;
@@ -90,6 +92,11 @@ public class BedwarsPlayer extends TeamPlayer {
 
     public void broadcastDeathMessage(String message) {
         Bukkit.broadcastMessage(message);
+    }
+
+    @Override
+    public BedwarsTeam getTeam() {
+        return (BedwarsTeam) super.getTeam();
     }
 
     public enum PlayerState {
