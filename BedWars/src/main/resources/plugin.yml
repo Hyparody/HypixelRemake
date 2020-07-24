@@ -2,7 +2,7 @@ name: Bedwars
 version: ${project.version}
 main: net.hypixel.bedwars.Bedwars
 depend: [GameManager]
-authors: [JAYJAYTEE, UltraDev]
+authors: [JAYJAYTEE, UltraDev, FoundYourFlow]
 commands:
   listteams:
     description: Get all teams

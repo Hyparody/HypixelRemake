@@ -1,6 +1,6 @@
 name: GameManager
 version: ${project.version}
 main: net.hypixel.gamemanager.GameManager
-authors: [JAYJAYTEE, UltraDev]
+authors: [JAYJAYTEE, UltraDev, FoundYourFlow]
 commands:
   # TODO: Make core commands (This has things like fly, gm(g/s/sp/a), etc.)
