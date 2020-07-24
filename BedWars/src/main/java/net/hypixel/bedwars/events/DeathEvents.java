@@ -53,7 +53,6 @@ public class DeathEvents implements Listener {
             event.setCancelled(true);
             BedwarsPlayer bpl = parent.getPlayerManager().getPlayer(player);
             if (bpl != null) {
-                bpl.die();
                 String message = null;
                 if (event.getCause() == EntityDamageEvent.DamageCause.ENTITY_ATTACK) {
                     EntityDamageByEntityEvent ebee = (EntityDamageByEntityEvent) event;
@@ -92,6 +91,7 @@ public class DeathEvents implements Listener {
                 if (message == null) {
                     message = bpl.getDisplayName() + "§7 died.";
                 }
+                bpl.die();
                 parent.broadcast(message);
             }
         }

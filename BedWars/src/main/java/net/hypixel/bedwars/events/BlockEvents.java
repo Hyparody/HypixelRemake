@@ -2,14 +2,19 @@ package net.hypixel.bedwars.events;
 
 import net.hypixel.bedwars.Bedwars;
 import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.EntityType;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockExplodeEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.metadata.FixedMetadataValue;
+import org.bukkit.metadata.MetadataValue;
+
+import java.util.List;
 
 
 public class BlockEvents implements Listener {
@@ -21,17 +26,28 @@ public class BlockEvents implements Listener {
     }
 
     @EventHandler
+    public void onBlockbreak(BlockBreakEvent e) {
+        if (e.getPlayer().getGameMode() != GameMode.SURVIVAL) {
+            return;
+        }
+        List<MetadataValue> meta = e.getBlock().getMetadata("breakable");
+        if (meta == null || meta.isEmpty()) {
+            e.setCancelled(true);
+        }
+    }
+
+    @EventHandler
     public void onTNT(BlockExplodeEvent e) {
         e.setCancelled(true);
     }
 
     @EventHandler
-    public void onBlockPlace(BlockPlaceEvent e){
+    public void onBlockPlace(BlockPlaceEvent e) {
         Block b = e.getBlock();
-        b.setMetadata("breakable", new FixedMetadataValue(parent, ""));
-        if(b.getType() == Material.TNT) {
+        b.setMetadata("breakable", new FixedMetadataValue(parent, true));
+        if (b.getType() == Material.TNT) {
             b.setType(Material.AIR);
-            e.getPlayer().getWorld().spawnEntity(b.getLocation(), EntityType.PRIMED_TNT);
+            e.getPlayer().getWorld().spawnEntity(b.getLocation().add(0.5, 0, 0.5), EntityType.PRIMED_TNT);
         }
     }
 }
