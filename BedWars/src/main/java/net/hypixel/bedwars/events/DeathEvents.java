@@ -29,6 +29,21 @@ public class DeathEvents implements Listener {
     }
 
     @EventHandler
+    public void onEde(EntityDamageByEntityEvent event) {
+        if (event.getEntityType() != EntityType.PLAYER) {
+            return;
+        }
+        Player player = (Player) event.getEntity();
+        BedwarsPlayer bpl = parent.getPlayerManager().getPlayer(player);
+        Entity damager = event.getDamager();
+        if (damager instanceof Player) {
+            Player killer = (Player) damager;
+            BedwarsPlayer bplk = parent.getPlayerManager().getPlayer(killer);
+            bpl.setLastDamager(bplk);
+        }
+    }
+
+    @EventHandler
     public void onDeath(EntityDamageEvent event) {
         if (event.getEntityType() != EntityType.PLAYER) {
             return;
@@ -46,7 +61,6 @@ public class DeathEvents implements Listener {
                     if (damager instanceof Player) {
                         Player killer = (Player) damager;
                         BedwarsPlayer bplk = parent.getPlayerManager().getPlayer(killer);
-                        bpl.setLastDamager(bplk);
                         message = KillMessages.defaultMessage.getMessage(
                                 KillMessages.KillMessageType.MELEE,
                                 bpl.getDisplayName(),
@@ -57,7 +71,6 @@ public class DeathEvents implements Listener {
                         String name = golem.getName();
                         Player killer = Bukkit.getPlayer(name);
                         BedwarsPlayer bplk = parent.getPlayerManager().getPlayer(killer);
-                        bpl.setLastDamager(bplk);
 
                         message = KillMessages.defaultMessage.getMessage(
                                 KillMessages.KillMessageType.GOLEM,
