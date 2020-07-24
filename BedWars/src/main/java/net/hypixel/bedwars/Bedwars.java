@@ -8,6 +8,7 @@ import net.hypixel.bedwars.commands.ListTeamsCommand;
 import net.hypixel.bedwars.commands.SendNBTCommand;
 import net.hypixel.bedwars.events.*;
 import net.hypixel.bedwars.items.LeaveLobbyItem;
+import net.hypixel.bedwars.teams.BedwarsTeam;
 import net.hypixel.gamemanager.game.Result;
 import net.hypixel.gamemanager.game.TeamGame;
 import net.hypixel.gamemanager.teams.TeamManager;
@@ -70,10 +71,11 @@ public final class Bedwars extends TeamGame<BedwarsPlayer> {
         new DeathEvents(this);
         new LeaveLobbyItemEvent(this);
         new NoHungerEvent(this);
+        new InteractEvents(this);
     }
 
     private void installLobby() {
-        setTeamManager(new TeamManager(4, 4));
+        setTeamManager(new TeamManager<>(BedwarsTeam::new, 4, 4));
         for (Player player : Bukkit.getServer().getOnlinePlayers()) {
             player.getInventory().clear();
             player.getInventory().setItem(8, LeaveLobbyItem.create());

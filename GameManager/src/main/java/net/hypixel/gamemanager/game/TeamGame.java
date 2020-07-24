@@ -8,5 +8,5 @@ import net.hypixel.gamemanager.teams.TeamPlayer;
 @Getter
 @Setter
 public abstract class TeamGame<T extends TeamPlayer> extends Game<T> {
-    private TeamManager teamManager;
+    private TeamManager<?> teamManager;
 }

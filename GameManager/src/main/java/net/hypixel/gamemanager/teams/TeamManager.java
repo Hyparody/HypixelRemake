@@ -6,20 +6,23 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Getter
-public class TeamManager {
-    private final List<Team> teams;
+public class TeamManager<T extends Team> {
+    private final TeamProvider<T> provider;
+    private final List<T> teams;
 
-    public TeamManager(int teamSize, int teamCount) {
+    public TeamManager(TeamProvider<T> provider, int teamSize, int teamCount) {
+        this.provider = provider;
         teams = new ArrayList<>();
         for (int i = 0; i < teamCount; i++) {
-            teams.add(new Team(teamSize, TeamColor.values()[i]));
+            teams.add(provider.createTeam(teamSize, TeamColor.values()[i]));
         }
     }
 
-    public TeamManager(int teamSize, TeamColor... teamColors) {
+    public TeamManager(TeamProvider<T> provider, int teamSize, TeamColor... teamColors) {
+        this.provider = provider;
         teams = new ArrayList<>();
         for (TeamColor color : teamColors) {
-            teams.add(new Team(teamSize, color));
+            teams.add(provider.createTeam(teamSize, color));
         }
     }
 
