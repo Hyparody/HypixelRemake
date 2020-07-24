@@ -3,6 +3,7 @@ package net.hypixel.bedwars.events;
 import net.hypixel.bedwars.Bedwars;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.entity.EntityType;
@@ -47,7 +48,8 @@ public class BlockEvents implements Listener {
         b.setMetadata("breakable", new FixedMetadataValue(parent, true));
         if (b.getType() == Material.TNT) {
             b.setType(Material.AIR);
-            e.getPlayer().getWorld().spawnEntity(b.getLocation().add(0.5, 0, 0.5), EntityType.PRIMED_TNT);
+            Location l = new Location(b.getLocation().getWorld(), b.getX(), b.getY(),b.getZ());
+            e.getPlayer().getWorld().spawnEntity(l, EntityType.PRIMED_TNT);
         }
     }
 }
