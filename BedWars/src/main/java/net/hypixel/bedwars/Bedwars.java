@@ -6,10 +6,7 @@ import net.hypixel.bedwars.commands.EditCommand;
 import net.hypixel.bedwars.commands.ForceStartCommand;
 import net.hypixel.bedwars.commands.ListTeamsCommand;
 import net.hypixel.bedwars.commands.SendNBTCommand;
-import net.hypixel.bedwars.events.DeathEvents;
-import net.hypixel.bedwars.events.EditPlaceFeatureEvent;
-import net.hypixel.bedwars.events.LeaveLobbyItemEvent;
-import net.hypixel.bedwars.events.BlockEvents;
+import net.hypixel.bedwars.events.*;
 import net.hypixel.bedwars.items.LeaveLobbyItem;
 import net.hypixel.gamemanager.game.Result;
 import net.hypixel.gamemanager.game.TeamGame;
@@ -49,6 +46,9 @@ public final class Bedwars extends TeamGame<BedwarsPlayer> {
 
     @Override
     public Result canLogin(UUID id) {
+        if (state != GameState.QUEUE) {
+            return new Result(false, "gameInProgress");
+        }
         return new Result(true, null);
     }
 
@@ -69,6 +69,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer> {
         new EditPlaceFeatureEvent(this);
         new DeathEvents(this);
         new LeaveLobbyItemEvent(this);
+        new NoHungerEvent(this);
     }
 
     private void installLobby() {

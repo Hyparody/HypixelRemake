@@ -28,49 +28,36 @@ public class BlockEvents implements Listener {
     }
 
     @EventHandler
-    public void onBlockbreak(BlockBreakEvent e) {
+    public void onBlockBreak(BlockBreakEvent e) {
         if (e.getPlayer().getGameMode() != GameMode.SURVIVAL) {
             return;
         }
-        List<MetadataValue> meta = e.getBlock().getMetadata("breakable");
-        if (meta == null || meta.isEmpty()) {
+        if (!e.getBlock().hasMetadata("breakable") && e.getBlock().getType() != Material.BED_BLOCK) {
             e.setCancelled(true);
         }
     }
 
     @EventHandler
-    public void onTNT(BlockExplodeEvent e) {
-        e.setCancelled(true);
-    }
-    @EventHandler
-    public void tntHandler(EntityExplodeEvent e) {
-        List<Block> toremove = new ArrayList<>();
-        for(Block b : e.blockList()) {
-            if(b.getType() == Material.BED_BLOCK) {
-                toremove.add(b);
-                continue;
-            }
-            if(!b.hasMetadata("breakable")) {
-                toremove.add(b);
-                continue;
-            }
-
+    public void onEntityExplode(EntityExplodeEvent e) {
+        List<Material> unbreakable = new ArrayList<>();
+        unbreakable.add(Material.BED_BLOCK);
+        if (e.getEntityType() == EntityType.FIREBALL) {
+            unbreakable.add(Material.ENDER_STONE);
         }
-
-        for(Block b2 : toremove) {
-            e.blockList().remove(b2);
-        }
-
+        e.blockList().removeIf(
+                b -> unbreakable.contains(b.getType())
+                        || !b.hasMetadata("breakable")
+        );
     }
+
     @EventHandler
     public void onBlockPlace(BlockPlaceEvent e) {
-
         Block b = e.getBlock();
         b.setMetadata("breakable", new FixedMetadataValue(parent, "true"));
         if (b.getType() == Material.TNT) {
             b.setType(Material.AIR);
-            Location l = new Location(b.getLocation().getWorld(), b.getX(), b.getY(),b.getZ());
-            e.getPlayer().getWorld().spawnEntity(l, EntityType.PRIMED_TNT);
+            Location l = new Location(b.getLocation().getWorld(), b.getX(), b.getY(), b.getZ());
+            e.getPlayer().getWorld().spawnEntity(l.add(0.5, 0, 0.5), EntityType.PRIMED_TNT);
 
         }
     }

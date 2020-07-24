@@ -15,6 +15,10 @@ public abstract class TeamPlayer extends HypixelPlayer {
     }
 
     public String getDisplayName() {
-        return "§" + team.getTeamColor().getColorChar() + getPlayer().getName();
+        String name = getPlayer().getName();
+        if (team != null) {
+            name = "§" + team.getTeamColor().getColorChar() + name;
+        }
+        return name;
     }
 }
