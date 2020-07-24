@@ -12,10 +12,10 @@ import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.metadata.FixedMetadataValue;
 
 
-public class TNTEvents implements Listener {
+public class BlockEvents implements Listener {
     private Bedwars parent;
 
-    public TNTEvents(Bedwars parent) {
+    public BlockEvents(Bedwars parent) {
         this.parent = parent;
         Bukkit.getPluginManager().registerEvents(this, parent);
     }
