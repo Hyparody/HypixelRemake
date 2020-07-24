@@ -7,7 +7,7 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum TeamColor {
     RED(0xFF0000, 'c'),
-    BLUE(0x0000FF, '5'),
+    BLUE(0x0000FF, '9'),
     GREEN(0x008000, 'a'),
     YELLOW(0xFFFF00, 'e'),
     AQUA(0x00FFFF, 'b'),

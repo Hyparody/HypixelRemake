@@ -49,8 +49,8 @@ public class DeathEvents implements Listener {
                         bpl.setLastDamager(bplk);
                         message = KillMessages.defaultMessage.getMessage(
                                 KillMessages.KillMessageType.MELEE,
-                                bplk.getDisplayName(),
-                                bpl.getDisplayName()
+                                bpl.getDisplayName(),
+                                bplk.getDisplayName()
                         );
                     } else if (damager instanceof IronGolem) {
                         IronGolem golem = (IronGolem) damager;
@@ -61,8 +61,8 @@ public class DeathEvents implements Listener {
 
                         message = KillMessages.defaultMessage.getMessage(
                                 KillMessages.KillMessageType.GOLEM,
-                                bplk.getDisplayName(),
-                                bpl.getDisplayName()
+                                bpl.getDisplayName(),
+                                bplk.getDisplayName()
                         );
                     }
                 }
@@ -71,8 +71,8 @@ public class DeathEvents implements Listener {
                     if (lastDamager != null) {
                         message = KillMessages.defaultMessage.getMessage(
                                 KillMessages.KillMessageType.FALL_DAMAGE,
-                                lastDamager.getDisplayName(),
-                                bpl.getDisplayName()
+                                bpl.getDisplayName(),
+                                lastDamager.getDisplayName()
                         );
                     }
                 }
