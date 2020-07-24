@@ -86,4 +86,8 @@ public final class Bedwars extends TeamGame<BedwarsPlayer> {
         }
         setState(GameState.GAME);
     }
+
+    public void broadcast(String message) {
+        Bukkit.broadcastMessage(message);
+    }
 }

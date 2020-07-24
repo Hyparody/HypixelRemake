@@ -70,6 +70,7 @@ public class BedwarsPlayer extends TeamPlayer {
         // TODO: Start respawn timer
         setState(PlayerState.RESPAWNING); // TODO: If has bed, respawning, else dead
         setRespawnTimer(5);
+        setLastDamager(null);
         getPlayer().setGameMode(GameMode.SPECTATOR);
         getPlayer().teleport(new Location(getPlayer().getWorld(), 0, 100, 0));
     }
