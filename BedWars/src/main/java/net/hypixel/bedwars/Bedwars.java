@@ -33,6 +33,11 @@ public final class Bedwars extends TeamGame<BedwarsPlayer> {
     }
 
     @Override
+    public int getMaxPlayers() {
+        return 16;
+    }
+
+    @Override
     public void onDisable() {
 
     }

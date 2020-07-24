@@ -6,6 +6,7 @@ import net.hypixel.util.items.NBTUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Sound;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -35,6 +36,15 @@ public class DeathEvents implements Listener {
             BedwarsPlayer bpl = parent.getPlayerManager().getPlayer(player);
             if (bpl != null) {
                 bpl.die();
+                if (event.getCause() == EntityDamageEvent.DamageCause.ENTITY_ATTACK) {
+                    EntityDamageByEntityEvent ebee = (EntityDamageByEntityEvent) event;
+                    Entity damager = ebee.getDamager();
+                    if (damager instanceof Player) {
+                        Player killer = (Player) damager;
+                        BedwarsPlayer bplk = parent.getPlayerManager().getPlayer(killer);
+
+                    }
+                }
             }
         }
     }

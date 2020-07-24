@@ -34,7 +34,9 @@ public abstract class Game<T extends HypixelPlayer> extends JavaPlugin {
                 Player player = e.getPlayer();
                 Result res = canJoin(player);
                 if (res.isAllowed()) {
-                    playerManager.addPlayer(createPlayer(player));
+                    T pl = createPlayer(player);
+                    playerManager.addPlayer(pl);
+                    e.setJoinMessage("§7" + player.getName() + "§e has joined (§b" + Bukkit.getOnlinePlayers().size() + "§e/§b" + getMaxPlayers() + "§e)!");
                 } else {
                     player.kickPlayer(res.getMessage());
                 }
@@ -63,4 +65,6 @@ public abstract class Game<T extends HypixelPlayer> extends JavaPlugin {
     public abstract Result canJoin(Player player);
 
     public abstract void enable();
+
+    public abstract int getMaxPlayers();
 }

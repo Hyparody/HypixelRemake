@@ -12,15 +12,9 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 public class BedwarsPlayer extends TeamPlayer {
-    public enum PlayerState {
-        WAITING, PLAYING, RESPAWNING, DEAD, EDIT
-    }
-
     private PlayerState state;
-
     private int respawnTimer = -1;
     private int respawnTask = -1;
-
     public BedwarsPlayer(Player player) {
         super(player);
         this.state = PlayerState.WAITING;
@@ -29,6 +23,7 @@ public class BedwarsPlayer extends TeamPlayer {
     public void respawn() {
         if (respawnTask != -1) {
             Bukkit.getScheduler().cancelTask(respawnTask);
+            respawnTask = -1;
         }
         // TODO: Get team spawn location
         setState(PlayerState.PLAYING);
@@ -41,6 +36,9 @@ public class BedwarsPlayer extends TeamPlayer {
 
     public void update() {
         super.update();
+        if (getPlayer() == null) {
+            Bukkit.broadcastMessage("How did this happen?");
+        }
         if (getPlayer().getLocation().getY() < 10) {
             Bukkit.broadcastMessage("§" + getTeam().getTeamColor().getColorChar() + getPlayer().getName() + "§7 fell into the void.");
             die();
@@ -57,7 +55,7 @@ public class BedwarsPlayer extends TeamPlayer {
                 getPlayer().sendTitle("§cYOU DIED!", "§eYou will respawn in §c" + respawnTimer + "§e seconds!", 0, 25, 0);
                 getPlayer().sendMessage("§eYou will respawn in §c" + respawnTimer + "§e seconds!");
             }
-            respawnTimer --;
+            respawnTimer--;
         }
     }
 
@@ -86,5 +84,13 @@ public class BedwarsPlayer extends TeamPlayer {
         getPlayer().getInventory().clear();
         getPlayer().setGameMode(GameMode.CREATIVE);
         getPlayer().getInventory().setItem(4, EditItems.createPlaceFeatures());
+    }
+
+    public void broadcastDeathMessage(String message) {
+        Bukkit.broadcastMessage(message);
+    }
+
+    public enum PlayerState {
+        WAITING, PLAYING, RESPAWNING, DEAD, EDIT
     }
 }
