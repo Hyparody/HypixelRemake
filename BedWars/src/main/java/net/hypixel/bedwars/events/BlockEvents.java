@@ -11,10 +11,10 @@ import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.metadata.FixedMetadataValue;
 
 
-public class TNTEvents implements Listener {
+public class BlockEvents implements Listener {
     private Bedwars parent;
 
-    public TNTEvents(Bedwars parent) {
+    public BlockEvents(Bedwars parent) {
         this.parent = parent;
         Bukkit.getPluginManager().registerEvents(this, parent);
     }
@@ -27,10 +27,10 @@ public class TNTEvents implements Listener {
     @EventHandler
     public void onBlockPlace(BlockPlaceEvent e){
         Block b = e.getBlock();
-        b.setMetadata("breakable", new FixedMetadataValue(parent, ""));
-        if(b.getType() == Material.TNT){
+        b.setMetadata("breakable", new FixedMetadataValue(parent, true));
+        if(b.getType() == Material.TNT) {
             b.setType(Material.AIR);
             //spawn primed tnt
-
+        }
     }
 }
