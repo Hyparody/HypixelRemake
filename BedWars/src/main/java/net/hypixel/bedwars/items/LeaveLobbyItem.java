@@ -11,6 +11,7 @@ public class LeaveLobbyItem {
                 .addLore(
                         "§7Right-click to leave to the lobby!"
                 )
+                .addNBT("type", "lobbyleave")
                 .build();
     }
 }

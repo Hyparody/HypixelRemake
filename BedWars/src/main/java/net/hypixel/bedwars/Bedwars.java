@@ -8,11 +8,13 @@ import net.hypixel.bedwars.commands.ListTeamsCommand;
 import net.hypixel.bedwars.commands.SendNBTCommand;
 import net.hypixel.bedwars.events.DeathEvents;
 import net.hypixel.bedwars.events.EditPlaceFeatureEvent;
+import net.hypixel.bedwars.events.LeaveLobbyItemEvent;
 import net.hypixel.bedwars.events.TNTEvents;
 import net.hypixel.bedwars.items.LeaveLobbyItem;
 import net.hypixel.gamemanager.game.Result;
 import net.hypixel.gamemanager.game.TeamGame;
 import net.hypixel.gamemanager.teams.TeamManager;
+import net.hypixel.util.items.NBTUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -68,14 +70,14 @@ public final class Bedwars extends TeamGame<BedwarsPlayer> {
         new TNTEvents(this);
         new EditPlaceFeatureEvent(this);
         new DeathEvents(this);
+        new LeaveLobbyItemEvent(this);
     }
 
     private void installLobby() {
         setTeamManager(new TeamManager(4, 4));
-        ItemStack item = LeaveLobbyItem.create();
         for (Player player : Bukkit.getServer().getOnlinePlayers()) {
             player.getInventory().clear();
-            player.getInventory().setItem(8, item);
+            player.getInventory().setItem(8, LeaveLobbyItem.create());
         }
     }
 
