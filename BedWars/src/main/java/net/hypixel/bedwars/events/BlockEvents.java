@@ -32,7 +32,10 @@ public class BlockEvents implements Listener {
         if (e.getPlayer().getGameMode() != GameMode.SURVIVAL) {
             return;
         }
-        if (!e.getBlock().hasMetadata("breakable") && e.getBlock().getType() != Material.BED_BLOCK) {
+        if (e.getBlock().getType() == Material.BED_BLOCK) {
+            // TODO: Finish Game data and map data
+        }
+        if (!e.getBlock().hasMetadata("breakable")) {
             e.setCancelled(true);
         }
     }

@@ -28,10 +28,6 @@
             <id>jitpack.io</id>
             <url>https://jitpack.io</url>
         </repository>
-        <repository>
-            <id>ultradev</id>
-            <url>http://cdn.excelsiormc.net/mvnrepo</url>
-        </repository>
     </repositories>
 
     <dependencies>
@@ -55,7 +51,18 @@
         <dependency>
             <groupId>net.ultragrav</groupId>
             <artifactId>Serializer</artifactId>
+            <version>1.1.0</version>
+        </dependency>
+        <dependency>
+            <groupId>net.ultragrav</groupId>
+            <artifactId>AsyncWorldShade</artifactId>
             <version>1.0.1</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.spigotmc</groupId>
+                    <artifactId>spigot</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
     </dependencies>
 </project>

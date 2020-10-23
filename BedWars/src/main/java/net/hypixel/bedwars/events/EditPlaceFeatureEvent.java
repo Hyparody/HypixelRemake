@@ -1,6 +1,7 @@
 package net.hypixel.bedwars.events;
 
 import net.hypixel.bedwars.Bedwars;
+import net.hypixel.bedwars.edit.MenuEdit;
 import net.hypixel.util.items.NBTUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -31,7 +32,7 @@ public class EditPlaceFeatureEvent implements Listener {
             Location location = event.getBlock().getLocation();
             player.playSound(player.getLocation(), Sound.BLOCK_NOTE_BELL, 10, 1);
             location.getWorld().strikeLightningEffect(location);
-            // Open the GUI
+            new MenuEdit().open(player);
         }
     }
 }
