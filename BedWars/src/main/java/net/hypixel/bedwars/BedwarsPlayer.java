@@ -90,10 +90,6 @@ public class BedwarsPlayer extends TeamPlayer {
         getPlayer().getInventory().setItem(4, EditItems.createPlaceFeatures());
     }
 
-    public void broadcastDeathMessage(String message) {
-        Bukkit.broadcastMessage(message);
-    }
-
     @Override
     public BedwarsTeam getTeam() {
         return (BedwarsTeam) super.getTeam();
