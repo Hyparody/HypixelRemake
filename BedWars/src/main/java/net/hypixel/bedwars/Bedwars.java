@@ -8,6 +8,7 @@ import net.hypixel.bedwars.commands.ListTeamsCommand;
 import net.hypixel.bedwars.commands.SendNBTCommand;
 import net.hypixel.bedwars.events.*;
 import net.hypixel.bedwars.items.LeaveLobbyItem;
+import net.hypixel.bedwars.map.BedwarsMapData;
 import net.hypixel.bedwars.teams.BedwarsTeam;
 import net.hypixel.gamemanager.game.Result;
 import net.hypixel.gamemanager.game.TeamGame;
@@ -18,16 +19,19 @@ import org.bukkit.entity.Player;
 import java.util.UUID;
 
 @Getter
-public final class Bedwars extends TeamGame<BedwarsPlayer> {
+public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsMapData> {
     @Setter
     private GameState state = GameState.QUEUE;
 
     @Override
     public void enable() {
         System.out.println("Starting up!");
-        installLobby();
+
         registerCommands();
         registerEvents();
+
+        getMapManager().createWorld();
+        installLobby();
     }
 
     @Override

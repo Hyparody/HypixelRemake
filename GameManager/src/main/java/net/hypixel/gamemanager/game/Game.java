@@ -3,6 +3,10 @@ package net.hypixel.gamemanager.game;
 import lombok.Getter;
 import net.hypixel.gamemanager.HypixelPlayer;
 import net.hypixel.gamemanager.PlayerManager;
+import net.hypixel.gamemanager.map.MapData;
+import net.hypixel.gamemanager.map.MapDataPoint;
+import net.hypixel.gamemanager.map.MapManager;
+import net.ultragrav.serializer.GravSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -11,15 +15,28 @@ import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.IOException;
 import java.util.UUID;
 
 @Getter
-public abstract class Game<T extends HypixelPlayer> extends JavaPlugin {
+public abstract class Game<T extends HypixelPlayer, M extends MapData> extends JavaPlugin {
     private PlayerManager<T> playerManager;
+    private MapManager<M> mapManager;
 
     public void onEnable() {
         System.out.println("Enabling Game Plugin");
+
         playerManager = new PlayerManager<>();
+        try {
+            M mapData = MapData.deserialize(new GravSerializer(new FileInputStream(getMapDataFile())));
+            mapManager = new MapManager<>(mapData);
+        } catch (IOException e) {
+            e.printStackTrace();
+            Bukkit.getLogger().severe("Could not find or load map data!");
+        }
+
         Bukkit.getPluginManager().registerEvents(new Listener() {
             @EventHandler
             public void onLogin(AsyncPlayerPreLoginEvent e) {
@@ -52,6 +69,10 @@ public abstract class Game<T extends HypixelPlayer> extends JavaPlugin {
         }
         System.out.println("Calling enable");
         enable();
+    }
+
+    public File getMapDataFile() {
+        return new File(""); //TODO
     }
 
     public void onDisable() {
