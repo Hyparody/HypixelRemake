@@ -13,6 +13,7 @@ import net.ultragrav.asyncworld.schematics.Schematic;
 import net.ultragrav.command.Parameter;
 import net.ultragrav.command.provider.impl.StringProvider;
 import net.ultragrav.serializer.GravSerializer;
+import net.ultragrav.serializer.compressors.StandardCompressor;
 import net.ultragrav.serializer.util.Json;
 import net.ultragrav.utils.CuboidRegion;
 import net.ultragrav.utils.IntVector3D;
@@ -74,7 +75,7 @@ public class MapdataCreateCommand extends HypixelCommand<Bedwars> {
 
                     schem.setBlockAt(x, y, z, 0);
                     schem.setBlockAt(x, y + 1, z, 0);
-                    schem.getTiles().remove(new IntVector3D(x, y+1, z));
+                    schem.getTiles().remove(new IntVector3D(x, y + 1, z));
 
                     IntVector3D pos = new IntVector3D(x, y, z);
                     dataPoints.add(new Triplet<>(pos, data, lines));
@@ -165,19 +166,23 @@ public class MapdataCreateCommand extends HypixelCommand<Bedwars> {
 
         GravSerializer ser = new GravSerializer();
         data.serialize(ser);
-        try {
-            getGame().getDataFolder().mkdirs();
-            File output = new File(getGame().getDataFolder(), "newMap.bwmap");
-            output.createNewFile();
-            ser.writeToStream(new FileOutputStream(output));
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-        tell("&aMap created!");
+        tell("&aParsed map successfully, saving to newMap.bwmap...");
+
+        getGame().getDataFolder().mkdirs();
+        new Thread(() -> {
+            try {
+                File output = new File(getGame().getDataFolder(), "newMap.bwmap");
+                output.createNewFile();
+                ser.writeToStream(new FileOutputStream(output), StandardCompressor.instance);
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+            tell("&aMap created!");
+        }).start();
     }
 
     private static String formatJson(String in) {
         if (in.equals("{\"text\":\"\"}")) return null;
-        return in.substring(19, in.length()-14);
+        return in.substring(19, in.length() - 14);
     }
 }

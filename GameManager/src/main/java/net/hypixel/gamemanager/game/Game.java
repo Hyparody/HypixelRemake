@@ -11,6 +11,7 @@ import net.hypixel.util.events.EventSubscriptions;
 import net.hypixel.util.timings.TimingManager;
 import net.ultragrav.asyncworld.schematics.Schematic;
 import net.ultragrav.serializer.GravSerializer;
+import net.ultragrav.serializer.compressors.StandardCompressor;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
@@ -40,7 +41,7 @@ public abstract class Game<T extends HypixelPlayer, M extends MapData> extends J
         playerManager = new PlayerManager<>();
         try {
             TimingManager.startTiming("map.data.deserialize");
-            M mapData = MapData.deserialize(new GravSerializer(new FileInputStream(getMapDataFile())));
+            M mapData = MapData.deserialize(new GravSerializer(new FileInputStream(getMapDataFile()), StandardCompressor.instance));
             TimingManager.endTiming("map.data.deserialize");
 
             mapManager = new MapManager<>(mapData, new Schematic(new FileInputStream(getDefaultLobbySchematicFile()), null));
