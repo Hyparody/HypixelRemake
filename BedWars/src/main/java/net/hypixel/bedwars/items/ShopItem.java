@@ -14,13 +14,15 @@ public class ShopItem {
     public static final ShopItem FIREBALL = REGISTRY.register("fireball", ShopItem.builder(new ItemBuilder(Material.FIREBALL)
             .setName("Fireball")
             .addNBT("type", "fireball")
-            .build()).cost(new ItemBuilder(Material.IRON_INGOT).setAmount(40).build()).build());
+            .build()).cost(BedwarsResource.IRON, 40).build());
 
     private ItemStack item; //Item given TODO possibly make this dynamic by making it Function<BedwarsPlayer, ItemStack> for use by wool
-    private ItemStack cost; //Item taken
+    private BedwarsResource cost; //Item taken
+    private int costAmount = 0;
 
-    public ShopItem(ItemStack stack, ItemStack cost) {
+    public ShopItem(ItemStack stack, BedwarsResource cost, int costAmount) {
         this.item = stack;
+        this.costAmount = costAmount;
         this.cost = cost;
     }
 
@@ -32,19 +34,21 @@ public class ShopItem {
     public static class ShopItemBuilder {
 
         private ItemStack item;
-        private ItemStack cost;
+        private BedwarsResource cost;
+        private int costAmount = 0;
 
         public ShopItemBuilder(ItemStack item) {
             this.item = item;
         }
 
-        public ShopItemBuilder cost(ItemStack cost) {
+        public ShopItemBuilder cost(BedwarsResource cost, int costAmount) {
             this.cost = cost;
+            this.costAmount = costAmount;
             return this;
         }
 
         public ShopItem build() {
-            return new ShopItem(item, cost);
+            return new ShopItem(item, cost, costAmount);
         }
     }
 }
