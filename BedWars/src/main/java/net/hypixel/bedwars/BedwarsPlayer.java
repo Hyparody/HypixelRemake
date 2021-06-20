@@ -19,6 +19,7 @@ public class BedwarsPlayer extends TeamPlayer {
     private int respawnTimer = -1;
     private int respawnTask = -1;
     private Bedwars game;
+
     public BedwarsPlayer(Player player, Bedwars game) {
         super(player);
         this.game = game;
@@ -77,11 +78,13 @@ public class BedwarsPlayer extends TeamPlayer {
     public void die() {
         // TODO: Start respawn timer
 
-        setState(PlayerState.RESPAWNING); // TODO: If has bed, respawning, else dead
-        setRespawnTimer(5);
-        setLastDamager(null);
-        getPlayer().setGameMode(GameMode.SPECTATOR);
-        getPlayer().teleport(new Location(getPlayer().getWorld(), 0, 100, 0));
+        if (isOnline()) {
+            setState(PlayerState.RESPAWNING); // TODO: If has bed, respawning, else dead
+            setRespawnTimer(5);
+            setLastDamager(null);
+            getPlayer().setGameMode(GameMode.SPECTATOR);
+            getPlayer().teleport(new Location(getPlayer().getWorld(), 0, 100, 0));
+        }
     }
 
     public void setState(PlayerState state) {

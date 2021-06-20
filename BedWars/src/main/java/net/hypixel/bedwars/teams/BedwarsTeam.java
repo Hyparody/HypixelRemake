@@ -33,8 +33,12 @@ public class BedwarsTeam extends Team<BedwarsPlayer, Bedwars> {
         return bed;
     }
 
+    public boolean isEmpty() {
+        return getPlayers().isEmpty() || getPlayers().stream().noneMatch(HypixelPlayer::isOnline);
+    }
+
     public void bedBroken() {
-        if (getPlayers().isEmpty() || getPlayers().stream().noneMatch(HypixelPlayer::isOnline)) {
+        if (isEmpty()) {
             eliminate();
         }
     }

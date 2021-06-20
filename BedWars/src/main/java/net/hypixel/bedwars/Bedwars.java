@@ -115,9 +115,8 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
 
         for (BedwarsTeam team : getTeamManager().getTeams()) {
             team.getBed().place();
-            if (team.getPlayers().isEmpty()) {
+            if (team.isEmpty()) {
                 team.getBed().forceBreak();
-                team.eliminate();
             }
         }
 
