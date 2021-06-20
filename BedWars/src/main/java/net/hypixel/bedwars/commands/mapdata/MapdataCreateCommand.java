@@ -104,6 +104,8 @@ public class MapdataCreateCommand extends HypixelCommand<Bedwars> {
         data.setName(mapName);
         data.setSchematic(schem);
 
+        IntVector3D diff = origin.multiply(-1).add(0, 50, 0);
+
         for (Triplet<IntVector3D, Integer, String[]> dataPoint : dataPoints) {
             String type = dataPoint.getC()[0];
             if ("origin".equals(type)) continue;
@@ -111,7 +113,7 @@ public class MapdataCreateCommand extends HypixelCommand<Bedwars> {
                 BedwarsMapData.GeneratorType gentype = BedwarsMapData.GeneratorType.valueOf(dataPoint.getC()[1]);
                 int genSpawnDelay = Integer.parseInt(dataPoint.getC()[2]);
                 BedwarsMapData.Generator gen = new BedwarsMapData.Generator(new BedwarsMapData.GeneratorData(gentype, genSpawnDelay));
-                gen.getData().setLocation(dataPoint.getA().subtract(origin).toBukkitVector().toLocation(null));
+                gen.getData().setLocation(dataPoint.getA().add(diff).toBukkitVector().toLocation(null));
                 data.getLoadedGens().add(gen);
             } else if ("teamgen".equals(type)) {
                 TeamColor team = TeamColor.valueOf(dataPoint.getC()[1]);
@@ -120,7 +122,7 @@ public class MapdataCreateCommand extends HypixelCommand<Bedwars> {
                     clonesTeamSubGens.add(new BedwarsMapData.GeneratorData(gd.getType(), gd.getSpawnDelay()));
                 }
                 BedwarsMapData.TeamGenerator gen = new BedwarsMapData.TeamGenerator(new BedwarsMapData.TeamGeneratorData(team, clonesTeamSubGens));
-                gen.getData().setLocation(dataPoint.getA().subtract(origin).toBukkitVector().toLocation(null));
+                gen.getData().setLocation(dataPoint.getA().add(diff).toBukkitVector().toLocation(null));
                 data.getLoadedGens().add(gen);
             } else if ("bed".equals(dataPoint.getC()[0])) {
                 TeamColor color = TeamColor.valueOf(dataPoint.getC()[1]);
@@ -129,7 +131,7 @@ public class MapdataCreateCommand extends HypixelCommand<Bedwars> {
                 if (!data.getTeamInfos().containsKey(color)) {
                     data.getTeamInfos().put(color, new BedwarsMapData.TeamMapData());
                 }
-                data.getTeamInfos().get(color).setBed(dataPoint.getA().toBukkitVector().toLocation(null));
+                data.getTeamInfos().get(color).setBed(dataPoint.getA().add(diff).toBukkitVector().toLocation(null));
                 data.getTeamInfos().get(color).setBedDirection(direction);
             } else if ("spawn".equals(dataPoint.getC()[0])) {
                 TeamColor color = TeamColor.valueOf(dataPoint.getC()[1]);
@@ -137,7 +139,7 @@ public class MapdataCreateCommand extends HypixelCommand<Bedwars> {
                     data.getTeamInfos().put(color, new BedwarsMapData.TeamMapData());
                 }
                 float yaw = dataPoint.getB() * 22.5f;
-                Location loc = dataPoint.getA().toBukkitVector().toLocation(null);
+                Location loc = dataPoint.getA().add(diff).toBukkitVector().toLocation(null);
                 loc.setPitch(0);
                 loc.setYaw(yaw);
                 data.getTeamInfos().get(color).setSpawnPoint(loc);
@@ -147,7 +149,7 @@ public class MapdataCreateCommand extends HypixelCommand<Bedwars> {
                     data.getTeamInfos().put(color, new BedwarsMapData.TeamMapData());
                 }
                 float yaw = dataPoint.getB() * 22.5f;
-                Location loc = dataPoint.getA().toBukkitVector().toLocation(null);
+                Location loc = dataPoint.getA().add(diff).toBukkitVector().toLocation(null);
                 loc.setPitch(0);
                 loc.setYaw(yaw);
                 data.getTeamInfos().get(color).setItemShop(loc);
@@ -157,7 +159,7 @@ public class MapdataCreateCommand extends HypixelCommand<Bedwars> {
                     data.getTeamInfos().put(color, new BedwarsMapData.TeamMapData());
                 }
                 float yaw = dataPoint.getB() * 22.5f;
-                Location loc = dataPoint.getA().toBukkitVector().toLocation(null);
+                Location loc = dataPoint.getA().add(diff).toBukkitVector().toLocation(null);
                 loc.setPitch(0);
                 loc.setYaw(yaw);
                 data.getTeamInfos().get(color).setTeamShop(loc);
