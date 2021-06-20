@@ -54,6 +54,8 @@ public class DeathEvents implements Listener {
         if (player.getHealth() - event.getDamage() < 1) {
             event.setCancelled(true);
             BedwarsPlayer bpl = parent.getPlayerManager().getPlayer(player);
+            boolean finalKill = !bpl.getTeam().getBed().isBroken();
+            BedwarsPlayer bplk = null;
             if (bpl != null) {
                 String message = null;
                 if (event.getCause() == EntityDamageEvent.DamageCause.ENTITY_ATTACK) {
@@ -61,40 +63,47 @@ public class DeathEvents implements Listener {
                     Entity damager = ebee.getDamager();
                     if (damager instanceof Player) {
                         Player killer = (Player) damager;
-                        BedwarsPlayer bplk = parent.getPlayerManager().getPlayer(killer);
+                        bplk = parent.getPlayerManager().getPlayer(killer);
                         message = KillMessages.defaultMessage.getMessage(
                                 KillMessages.KillMessageType.MELEE,
                                 bpl.getDisplayName(),
-                                bplk.getDisplayName()
+                                bplk.getDisplayName(),
+                                finalKill
                         );
                     } else if (damager instanceof IronGolem) {
                         IronGolem golem = (IronGolem) damager;
                         String name = golem.getName();
                         Player killer = Bukkit.getPlayer(name);
-                        BedwarsPlayer bplk = parent.getPlayerManager().getPlayer(killer);
+                        bplk = parent.getPlayerManager().getPlayer(killer);
 
                         message = KillMessages.defaultMessage.getMessage(
                                 KillMessages.KillMessageType.GOLEM,
                                 bpl.getDisplayName(),
-                                bplk.getDisplayName()
+                                bplk.getDisplayName(),
+                                finalKill
                         );
                     }
                 }
                 if (event.getCause() == EntityDamageEvent.DamageCause.FALL) {
                     HypixelPlayer lastDamager = bpl.getLastDamager();
                     if (lastDamager != null) {
+                        bplk = (BedwarsPlayer) lastDamager;
+
                         message = KillMessages.defaultMessage.getMessage(
                                 KillMessages.KillMessageType.FALL_DAMAGE,
                                 bpl.getDisplayName(),
-                                lastDamager.getDisplayName()
+                                lastDamager.getDisplayName(),
+                                finalKill
                         );
                     }
                 }
                 if (message == null) {
-                    message = bpl.getDisplayName() + "§7 died.";
+                    message = bpl.getDisplayName() + "§7 died." + (finalKill ? " &b&lFINAL KILL" : "");
                 }
                 bpl.die();
                 parent.broadcast(message);
+
+                // TODO: Increment final or kill count of bplk
             }
         }
     }

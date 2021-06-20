@@ -49,7 +49,7 @@ public class BedwarsPlayer extends TeamPlayer {
         if (getPlayer() == null) {
             Bukkit.broadcastMessage("How did this happen?");
         }
-        if (getPlayer().getLocation().getY() < 50) { // TODO: Didn't we say y=60 is void height?
+        if (state == PlayerState.PLAYING && getPlayer().getLocation().getY() < 50) {
             game.broadcast("&" + getTeam().getTeamColor().getColorChar() + getPlayer().getName() + "&7 fell into the void.");
             die();
         }
@@ -83,6 +83,9 @@ public class BedwarsPlayer extends TeamPlayer {
         }
         if (getTeam().getBed().isBroken()) {
             setState(PlayerState.DEAD);
+            setLastDamager(null);
+            getPlayer().setGameMode(GameMode.SPECTATOR);
+            getPlayer().teleport(new Location(getPlayer().getWorld(), 0, 100, 0));
             return;
         }
         if (isOnline()) {
