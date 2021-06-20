@@ -1,13 +1,12 @@
 package net.hypixel.bedwars.map;
 
-import net.hypixel.gamemanager.map.MapDataPoint;
+import lombok.Getter;
+import lombok.Setter;
 import net.ultragrav.serializer.GravSerializable;
 import org.bukkit.Location;
 
+@Getter
+@Setter
 public abstract class AbstractGeneratorData implements GravSerializable {
     protected Location location;
-
-    public Location getLocation() {
-        return this.location;
-    }
 }

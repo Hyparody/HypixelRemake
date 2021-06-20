@@ -30,12 +30,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
         registerCommands();
         registerEvents();
 
-        // Temporary try/catch to allow creation of the teammanager even without schem
-        try {
-            getMapManager().createWorld();
-        } catch(Exception e) {
-            e.printStackTrace();
-        }
+        getMapManager().createWorld();
         installLobby();
     }
 
@@ -86,6 +81,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
         new ForceStartCommand(this).register();
         new MapdataCommand(this).register();
         new SendNBTCommand(this).register();
+        new DebugCommand(this).register();
     }
 
     private void registerEvents() {
@@ -104,7 +100,8 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
             player.getInventory().setItem(8, LeaveLobbyItem.create());
         }
 
-//        getMapManager().placeLobby(true); TODO
+        System.out.println("Pasting lobby!");
+        getMapManager().placeLobby(true);
 
         for (Player player : Bukkit.getServer().getOnlinePlayers()) {
             player.teleport(getMapManager().getLobbySpawnLocation());

@@ -43,7 +43,7 @@ public abstract class Game<T extends HypixelPlayer, M extends MapData> extends J
             M mapData = MapData.deserialize(new GravSerializer(new FileInputStream(getMapDataFile())));
             TimingManager.endTiming("map.data.deserialize");
 
-            mapManager = new MapManager<>(mapData, new Schematic(getDefaultLobbySchematicFile()));
+            mapManager = new MapManager<>(mapData, new Schematic(new FileInputStream(getDefaultLobbySchematicFile()), null));
         } catch (IOException e) {
             e.printStackTrace();
             Bukkit.getLogger().severe("Could not find or load map data!");
@@ -66,12 +66,11 @@ public abstract class Game<T extends HypixelPlayer, M extends MapData> extends J
     }
 
     public File getDefaultLobbySchematicFile() {
-        return new File(""); //TODO
-        // We might also want to have an option for no lobby, for example for lobbies
+        return new File(getDataFolder(), "lobby.schem");
     }
 
     public File getMapDataFile() {
-        return new File(""); //TODO
+        return new File(getDataFolder(), "map.map");
     }
 
     public void onDisable() {
@@ -97,6 +96,7 @@ public abstract class Game<T extends HypixelPlayer, M extends MapData> extends J
 
             if (getGameState() == GameState.QUEUE) {
                 e.setJoinMessage("§7" + player.getName() + "§e has joined (§b" + Bukkit.getOnlinePlayers().size() + "§e/§b" + getMaxPlayers() + "§e)!");
+                player.teleport(getMapManager().getLobbySpawnLocation());
             } else {
                 joinGame(pl);
             }

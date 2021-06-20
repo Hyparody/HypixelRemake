@@ -1,9 +1,6 @@
 package net.hypixel.bedwars.map;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.RequiredArgsConstructor;
+import lombok.*;
 import net.hypixel.gamemanager.map.MapData;
 import net.hypixel.gamemanager.map.MapDataPoint;
 import net.hypixel.gamemanager.teams.TeamColor;
@@ -73,6 +70,7 @@ public class BedwarsMapData extends MapData {
     }
 
     @Getter
+    @Setter
     @NoArgsConstructor
     @AllArgsConstructor
     public static class TeamMapData implements GravSerializable, MapDataPoint {
@@ -111,20 +109,24 @@ public class BedwarsMapData extends MapData {
     }
 
     @Getter
+    @NoArgsConstructor
+    @AllArgsConstructor
     public static class TeamGeneratorData extends AbstractGeneratorData {
+        private TeamColor team;
         private List<GeneratorData> subGens = new ArrayList<>();
 
         @Override
         public void serialize(GravSerializer serializer) {
             Location location = getLocation();
+            serializer.writeObject(team);
             SerializationUtils.serializeLocation(serializer, location);
             serializer.writeObject(subGens);
         }
 
         public static TeamGeneratorData deserialize(GravSerializer serializer) {
-            Location location = SerializationUtils.deserializeLocation(serializer);
             TeamGeneratorData data = new TeamGeneratorData();
-            data.location = location;
+            data.team = serializer.readObject();
+            data.location = SerializationUtils.deserializeLocation(serializer);
             data.subGens = serializer.readObject();
             return data;
         }
@@ -132,10 +134,11 @@ public class BedwarsMapData extends MapData {
 
 
     @Getter
+    @NoArgsConstructor
+    @AllArgsConstructor
     public static class GeneratorData extends AbstractGeneratorData {
         private GeneratorType type;
         private int spawnDelay;
-
 
         public void generate() {
             getLocation().getWorld().dropItem(getLocation(), new ItemStack(getType().getGenerate()));

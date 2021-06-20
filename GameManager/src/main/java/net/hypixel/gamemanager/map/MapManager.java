@@ -29,14 +29,13 @@ public class MapManager<T extends MapData> {
     public MapManager(T loadedMapData, Schematic lobbySchematic) {
         this.loadedMapData = loadedMapData;
         this.lobbySchematic = lobbySchematic;
-        invalidateLobbySpawnLocation();
     }
 
     public void invalidateLobbySpawnLocation() {
         lobbySpawnLocation = new Location(getWorld().getBukkitWorld(),
-                getLoadedMapData().getSchematic().getDimensions().getX() / 2D,
-                getLoadedMapData().getMapHeight() + 50 + 1.5,
-                getLoadedMapData().getSchematic().getDimensions().getZ() / 2D);
+                0,
+                101.5,
+                0);
     }
 
     public void placeLobby(boolean sync) {
@@ -51,16 +50,18 @@ public class MapManager<T extends MapData> {
         }
         try {
             world.pasteSchematic(lobbySchematic, new IntVector3D(
-                    loadedMapData.getSchematic().getDimensions().getX() / 2 - lobbySchematic.getDimensions().getX() / 2,
-                    50 + loadedMapData.getMapHeight(), //Map height + void height
-                    loadedMapData.getSchematic().getDimensions().getZ() / 2 - lobbySchematic.getDimensions().getZ() / 2));
+                    0,
+                    100, //Map height + void height
+                    0));
 
             if(!sync) {
                 world.flush();
             }
         } finally {
             if (sync) {
+                System.out.println("Sync flush");
                 world.syncFlush(2000);
+                System.out.println("Done!");
                 TimingManager.endTiming("map.lobby.place");
             }
         }
@@ -76,11 +77,19 @@ public class MapManager<T extends MapData> {
         try {
             IntVector3D dimensions = loadedMapData.getSchematic().getDimensions();
             world = new SpigotCustomWorld(GameManager.instance, loadedMapData.getName(), dimensions.getX() / 16 + 1, dimensions.getZ() / 16 + 1);
-            world.create(w -> w.pasteSchematic(loadedMapData.getSchematic(), new IntVector3D(0, 50, 0)));
+            world.create(w -> {
+                w.pasteSchematic(loadedMapData.getSchematic(), new IntVector3D(0, 50, 0));
+                w.pasteSchematic(lobbySchematic, new IntVector3D(
+                        0,
+                        100, //Map height + void height
+                        0));
+            });
             loadedMapData.initWorld(world.getBukkitWorld());
         } finally {
             TimingManager.endTiming("map.world.create");
         }
+
+        invalidateLobbySpawnLocation();
 
         return world.getBukkitWorld();
     }

@@ -3,6 +3,7 @@ package net.hypixel.bedwars;
 import net.hypixel.bedwars.edit.EditItems;
 import net.hypixel.bedwars.items.PlayerArmor;
 import net.hypixel.bedwars.teams.BedwarsTeam;
+import net.hypixel.gamemanager.game.GameState;
 import net.hypixel.gamemanager.teams.Team;
 import net.hypixel.gamemanager.teams.TeamPlayer;
 import net.hypixel.util.items.NBTUtils;
@@ -76,6 +77,10 @@ public class BedwarsPlayer extends TeamPlayer {
     }
 
     public void die() {
+        if (game.getGameState() != GameState.GAME) {
+            getPlayer().teleport(game.getMapManager().getLobbySpawnLocation());
+            return;
+        }
         if (getTeam().getBed().isBroken()) {
             setState(PlayerState.DEAD);
             return;

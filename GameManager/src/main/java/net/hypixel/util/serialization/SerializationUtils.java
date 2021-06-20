@@ -6,12 +6,18 @@ import org.bukkit.World;
 
 public class SerializationUtils {
     public static void serializeLocation(GravSerializer serializer, Location location) {
+        if (location == null) {
+            serializer.writeByte((byte) 0);
+            return;
+        }
+        serializer.writeByte((byte) 1);
         serializer.writeDouble(location.getX());
         serializer.writeDouble(location.getY());
         serializer.writeDouble(location.getZ());
     }
 
     public static Location deserializeLocation(GravSerializer serializer, World world) {
+        if (serializer.readByte() == 0) return null;
         return new Location(world, serializer.readDouble(), serializer.readDouble(), serializer.readDouble());
     }
     public static Location deserializeLocation(GravSerializer serializer) {
