@@ -12,7 +12,7 @@ public enum TeamColor {
     GREEN("Green", 0x008000, 'a', DyeColor.GREEN),
     YELLOW("Yellow", 0xFFFF00, 'e', DyeColor.YELLOW),
     AQUA("Aqua", 0x00FFFF, 'b', DyeColor.LIGHT_BLUE),
-    WHITE("White", 0x000000, 'f', DyeColor.WHITE), // TODO
+    WHITE("White", 0xFFFFFF, 'f', DyeColor.WHITE),
     PINK("Pink", 0x000000, 'd', DyeColor.PINK), // TODO
     GRAY("Gray", 0x808080, '8', DyeColor.GRAY);
 
