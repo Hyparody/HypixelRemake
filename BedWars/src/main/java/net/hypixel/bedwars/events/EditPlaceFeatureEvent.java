@@ -2,6 +2,8 @@ package net.hypixel.bedwars.events;
 
 import net.hypixel.bedwars.Bedwars;
 import net.hypixel.bedwars.edit.MenuEdit;
+import net.hypixel.util.events.EventSubscription;
+import net.hypixel.util.events.EventSubscriptions;
 import net.hypixel.util.items.NBTUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -17,10 +19,10 @@ public class EditPlaceFeatureEvent implements Listener {
 
     public EditPlaceFeatureEvent(Bedwars parent) {
         this.parent = parent;
-        Bukkit.getPluginManager().registerEvents(this, parent);
+        EventSubscriptions.instance.subscribe(this);
     }
 
-    @EventHandler
+    @EventSubscription
     public void onPlaceFeature(BlockPlaceEvent event) {
         Player player = event.getPlayer();
         ItemStack item = event.getItemInHand();

@@ -1,6 +1,8 @@
 package net.hypixel.bedwars.events;
 
 import net.hypixel.bedwars.Bedwars;
+import net.hypixel.util.events.EventSubscription;
+import net.hypixel.util.events.EventSubscriptions;
 import org.bukkit.Bukkit;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -11,10 +13,10 @@ public class InteractEvents implements Listener {
 
     public InteractEvents(Bedwars parent) {
         this.parent = parent;
-        Bukkit.getPluginManager().registerEvents(this, parent);
+        EventSubscriptions.instance.subscribe(this);
     }
 
-    @EventHandler
+    @EventSubscription
     public void onRightClick(PlayerInteractEvent event) {
 
     }

@@ -1,11 +1,16 @@
 package net.hypixel.gamemanager.game;
 
 import lombok.Getter;
+import lombok.Setter;
 import net.hypixel.gamemanager.HypixelPlayer;
 import net.hypixel.gamemanager.PlayerManager;
 import net.hypixel.gamemanager.map.MapData;
 import net.hypixel.gamemanager.map.MapDataPoint;
 import net.hypixel.gamemanager.map.MapManager;
+import net.hypixel.util.events.EventSubscription;
+import net.hypixel.util.events.EventSubscriptions;
+import net.hypixel.util.timings.TimingManager;
+import net.ultragrav.asyncworld.schematics.Schematic;
 import net.ultragrav.serializer.GravSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -23,6 +28,11 @@ import java.util.UUID;
 @Getter
 public abstract class Game<T extends HypixelPlayer, M extends MapData> extends JavaPlugin {
     private PlayerManager<T> playerManager;
+
+    @Setter
+    private GameState gameState = GameState.QUEUE;
+
+    @Setter
     private MapManager<M> mapManager;
 
     public void onEnable() {
@@ -30,35 +40,15 @@ public abstract class Game<T extends HypixelPlayer, M extends MapData> extends J
 
         playerManager = new PlayerManager<>();
         try {
+            TimingManager.startTiming("map.data.deserialize");
             M mapData = MapData.deserialize(new GravSerializer(new FileInputStream(getMapDataFile())));
-            mapManager = new MapManager<>(mapData);
+            TimingManager.endTiming("map.data.deserialize");
+
+            mapManager = new MapManager<>(mapData, new Schematic(getDefaultLobbySchematicFile()));
         } catch (IOException e) {
             e.printStackTrace();
             Bukkit.getLogger().severe("Could not find or load map data!");
         }
-
-        Bukkit.getPluginManager().registerEvents(new Listener() {
-            @EventHandler
-            public void onLogin(AsyncPlayerPreLoginEvent e) {
-                Result res = canLogin(e.getUniqueId());
-                if (!res.isAllowed()) {
-                    e.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, res.getMessage());
-                }
-            }
-
-            @EventHandler
-            public void onJoin(PlayerJoinEvent e) {
-                Player player = e.getPlayer();
-                Result res = canJoin(player);
-                if (res.isAllowed()) {
-                    T pl = createPlayer(player);
-                    playerManager.addPlayer(pl);
-                    e.setJoinMessage("§7" + player.getName() + "§e has joined (§b" + Bukkit.getOnlinePlayers().size() + "§e/§b" + getMaxPlayers() + "§e)!");
-                } else {
-                    player.kickPlayer(res.getMessage());
-                }
-            }
-        }, this);
         for (Player player : Bukkit.getOnlinePlayers()) {
             Result res = canJoin(player);
             if (res.isAllowed()) {
@@ -71,6 +61,10 @@ public abstract class Game<T extends HypixelPlayer, M extends MapData> extends J
         enable();
     }
 
+    public File getDefaultLobbySchematicFile() {
+        return new File(""); //TODO
+    }
+
     public File getMapDataFile() {
         return new File(""); //TODO
     }
@@ -79,13 +73,43 @@ public abstract class Game<T extends HypixelPlayer, M extends MapData> extends J
 
     }
 
+    @EventSubscription
+    public void onLogin(AsyncPlayerPreLoginEvent e) {
+        Result res = canLogin(e.getUniqueId());
+        if (!res.isAllowed()) {
+            e.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, res.getMessage());
+        }
+    }
+
+    @EventSubscription
+    private void onJoin(PlayerJoinEvent e) {
+        Player player = e.getPlayer();
+        Result res = canJoin(player);
+        if (res.isAllowed()) {
+            T pl = createPlayer(player);
+            playerManager.addPlayer(pl);
+
+            if(getGameState() == GameState.QUEUE) {
+                e.setJoinMessage("§7" + player.getName() + "§e has joined (§b" + Bukkit.getOnlinePlayers().size() + "§e/§b" + getMaxPlayers() + "§e)!");
+            } else {
+                joinGame(player);
+            }
+        } else {
+            player.kickPlayer(res.getMessage());
+        }
+    }
+
     public abstract T createPlayer(Player player);
 
     public abstract Result canLogin(UUID id);
 
     public abstract Result canJoin(Player player);
 
+    public abstract void joinGame(T player); //Another option might be to put this in PlayerManager
+    //and make PlayerManager either abstract or take a callback parameter
+
     public abstract void enable();
 
     public abstract int getMaxPlayers();
+
 }

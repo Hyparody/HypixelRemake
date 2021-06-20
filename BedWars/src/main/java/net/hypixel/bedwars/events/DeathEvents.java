@@ -4,6 +4,8 @@ import net.hypixel.bedwars.Bedwars;
 import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.bedwars.message.KillMessages;
 import net.hypixel.gamemanager.HypixelPlayer;
+import net.hypixel.util.events.EventSubscription;
+import net.hypixel.util.events.EventSubscriptions;
 import net.hypixel.util.items.NBTUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -25,10 +27,10 @@ public class DeathEvents implements Listener {
 
     public DeathEvents(Bedwars parent) {
         this.parent = parent;
-        Bukkit.getPluginManager().registerEvents(this, parent);
+        EventSubscriptions.instance.subscribe(this);
     }
 
-    @EventHandler
+    @EventSubscription
     public void onEde(EntityDamageByEntityEvent event) {
         if (event.getEntityType() != EntityType.PLAYER) {
             return;
@@ -43,7 +45,7 @@ public class DeathEvents implements Listener {
         }
     }
 
-    @EventHandler
+    @EventSubscription
     public void onDeath(EntityDamageEvent event) {
         if (event.getEntityType() != EntityType.PLAYER) {
             return;

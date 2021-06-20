@@ -16,9 +16,9 @@ import org.bukkit.World;
 public abstract class MapData implements GravSerializable {
 
     @Getter
-    private String name;
+    String name;
     @Getter
-    private Schematic schematic;
+    Schematic schematic;
 
     public MapData(String name, Schematic schematic) {
         this.name = name;
@@ -26,6 +26,10 @@ public abstract class MapData implements GravSerializable {
     }
 
     public MapData() {}
+
+    public int getMapHeight() {
+        return schematic.getDimensions().getY();
+    }
 
     @Override
     public void serialize(GravSerializer serializer) {

@@ -18,8 +18,10 @@ public class BedwarsPlayer extends TeamPlayer {
     private PlayerState state;
     private int respawnTimer = -1;
     private int respawnTask = -1;
-    public BedwarsPlayer(Player player) {
+    private Bedwars game;
+    public BedwarsPlayer(Player player, Bedwars game) {
         super(player);
+        this.game = game;
         this.state = PlayerState.WAITING;
     }
 
@@ -28,7 +30,9 @@ public class BedwarsPlayer extends TeamPlayer {
             Bukkit.getScheduler().cancelTask(respawnTask);
             respawnTask = -1;
         }
-        // TODO: Get team spawn location
+
+        Location spawnLocation = getTeam().getSpawnPoint();
+
         setState(PlayerState.PLAYING);
         getPlayer().setGameMode(GameMode.SURVIVAL);
         getPlayer().setHealth(20);
@@ -42,7 +46,7 @@ public class BedwarsPlayer extends TeamPlayer {
         if (getPlayer() == null) {
             Bukkit.broadcastMessage("How did this happen?");
         }
-        if (getPlayer().getLocation().getY() < 10) {
+        if (getPlayer().getLocation().getY() < 50) {
             Bukkit.broadcastMessage("§" + getTeam().getTeamColor().getColorChar() + getPlayer().getName() + "§7 fell into the void.");
             die();
         }

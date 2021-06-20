@@ -1,28 +1,27 @@
 package net.hypixel.bedwars.commands;
 
 import net.hypixel.util.items.NBTUtils;
+import net.ultragrav.command.UltraCommand;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
-public class SendNBTCommand implements CommandExecutor {
+public class SendNBTCommand extends UltraCommand {
+
+    public SendNBTCommand() {
+        this.setAllowConsole(false);
+    }
+
     @Override
-    public boolean onCommand(CommandSender sender, Command command, String label, String[] strings) {
+    protected void perform() {
+        Player sender = (Player)getPlayer().getWrappedObject();
         if(!sender.hasPermission("hypixel.admin")){
             sender.sendMessage("§cYou must be at least admin rank to execute that command!");
-            return true;
+            return;
         }
-
-        if (!(sender instanceof Player)) {
-            sender.sendMessage("§cYou must be a player to execute that command!");
-            return true;
-        }
-        Player player = (Player) sender;
-
-        ItemStack item = player.getInventory().getItemInMainHand();
-        player.sendMessage(NBTUtils.getString(item, "editItem"));
-        return true;
+        ItemStack item = sender.getInventory().getItemInMainHand();
+        sender.sendMessage(NBTUtils.getString(item, "editItem"));
     }
 }

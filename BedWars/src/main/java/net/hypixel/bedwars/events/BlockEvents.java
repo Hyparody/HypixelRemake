@@ -1,6 +1,8 @@
 package net.hypixel.bedwars.events;
 
 import net.hypixel.bedwars.Bedwars;
+import net.hypixel.util.events.EventSubscription;
+import net.hypixel.util.events.EventSubscriptions;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -24,10 +26,10 @@ public class BlockEvents implements Listener {
 
     public BlockEvents(Bedwars parent) {
         this.parent = parent;
-        Bukkit.getPluginManager().registerEvents(this, parent);
+        EventSubscriptions.instance.subscribe(this);
     }
 
-    @EventHandler
+    @EventSubscription
     public void onBlockBreak(BlockBreakEvent e) {
         if (e.getPlayer().getGameMode() != GameMode.SURVIVAL) {
             return;
@@ -40,7 +42,7 @@ public class BlockEvents implements Listener {
         }
     }
 
-    @EventHandler
+    @EventSubscription
     public void onEntityExplode(EntityExplodeEvent e) {
         List<Material> unbreakable = new ArrayList<>();
         unbreakable.add(Material.BED_BLOCK);
@@ -53,7 +55,7 @@ public class BlockEvents implements Listener {
         );
     }
 
-    @EventHandler
+    @EventSubscription
     public void onBlockPlace(BlockPlaceEvent e) {
         Block b = e.getBlock();
         b.setMetadata("breakable", new FixedMetadataValue(parent, "true"));

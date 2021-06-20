@@ -24,7 +24,13 @@ import java.util.function.BiConsumer;
 
 public class EventSubscriptions implements Listener {
     public static EventSubscriptions instance;
+
+
+    //TODO change to Map<Class, Schema> a, Map<Event, Set<RegisteredSubscription>> b where subscription is duality of class and object
+    //TODO use a for unsubscribing/subscribing as well as getting method callers quickly and use b for calling events quickly
+    //TODO use a lock instead of a concurrent hashmap
     private final LockingList<RegisteredSubscription2> subscriptions = new LockingList<>();
+
     private final RegisteredListener registeredListenerLowest = new RegisteredListener(EventSubscriptions.this, (listener, event) -> callMethods(event, EventPriority.LOWEST), EventPriority.LOWEST, GameManager.instance, false);
     private final RegisteredListener registeredListenerLow = new RegisteredListener(EventSubscriptions.this, (listener, event) -> callMethods(event, EventPriority.LOW), EventPriority.LOW, GameManager.instance, false);
     private final RegisteredListener registeredListenerNormal = new RegisteredListener(EventSubscriptions.this, (listener, event) -> callMethods(event, EventPriority.NORMAL), EventPriority.NORMAL, GameManager.instance, false);

@@ -1,6 +1,8 @@
 package net.hypixel.gamemanager.teams;
 
+import net.hypixel.gamemanager.game.TeamGame;
+
 @FunctionalInterface
-public interface TeamProvider<T extends Team> {
-    T createTeam(int size, TeamColor color);
+public interface TeamProvider<G extends TeamGame<?, ?>, T extends Team<G>> {
+    T createTeam(G game, int size, TeamColor color);
 }

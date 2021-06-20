@@ -1,6 +1,8 @@
 package net.hypixel.bedwars.events;
 
 import net.hypixel.bedwars.Bedwars;
+import net.hypixel.util.events.EventSubscription;
+import net.hypixel.util.events.EventSubscriptions;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -12,10 +14,10 @@ public class NoHungerEvent implements Listener {
 
     public NoHungerEvent(Bedwars parent) {
         this.parent = parent;
-        Bukkit.getPluginManager().registerEvents(this, parent);
+        EventSubscriptions.instance.subscribe(this);
     }
 
-    @EventHandler
+    @EventSubscription
     public void onLoseHunger(FoodLevelChangeEvent e) {
         e.setCancelled(true);
         Player p = (Player) e.getEntity();

@@ -1,6 +1,8 @@
 package net.hypixel.bedwars.events;
 
 import net.hypixel.bedwars.Bedwars;
+import net.hypixel.util.events.EventSubscription;
+import net.hypixel.util.events.EventSubscriptions;
 import net.hypixel.util.items.NBTUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
@@ -16,9 +18,9 @@ public class LeaveLobbyItemEvent implements Listener {
 
     public LeaveLobbyItemEvent(Bedwars parent) {
         this.parent = parent;
-        Bukkit.getPluginManager().registerEvents(this, parent);
+        EventSubscriptions.instance.subscribe(this);
     }
-    @EventHandler
+    @EventSubscription
     public void onLobbyClick(PlayerInteractEvent event){
         Player player = event.getPlayer();
         Action action = event.getAction();

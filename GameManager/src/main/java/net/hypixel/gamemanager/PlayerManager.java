@@ -3,8 +3,11 @@ package net.hypixel.gamemanager;
 import lombok.Getter;
 import net.hypixel.gamemanager.game.Game;
 import net.hypixel.gamemanager.game.TeamGame;
+import net.hypixel.util.events.EventSubscription;
+import net.hypixel.util.events.EventSubscriptions;
 import net.hypixel.util.tasks.Scheduler;
 import org.bukkit.entity.Player;
+import org.bukkit.event.player.PlayerJoinEvent;
 
 import java.util.ArrayList;
 import java.util.List;

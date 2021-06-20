@@ -2,40 +2,38 @@ package net.hypixel.bedwars.commands;
 
 import net.hypixel.bedwars.Bedwars;
 import net.hypixel.bedwars.BedwarsPlayer;
-import net.hypixel.bedwars.GameState;
-import org.bukkit.command.Command;
-import org.bukkit.command.CommandExecutor;
-import org.bukkit.command.CommandSender;
+import net.hypixel.gamemanager.game.GameState;
+import net.ultragrav.command.UltraCommand;
 import org.bukkit.entity.Player;
 
-public class EditCommand implements CommandExecutor {
+public class EditCommand extends UltraCommand {
     Bedwars parent;
 
     public EditCommand(Bedwars parent) {
         this.parent = parent;
+        this.addAlias("edit");
+        this.setAllowConsole(false);
     }
 
     @Override
-    public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if (!(sender instanceof Player)) {
-            sender.sendMessage("§cYou must be a player to execute that command!");
-            return true;
+    protected void perform() {
+
+        Player player = (Player) getPlayer().getWrappedObject();
+
+        if (!getPlayer().hasPermission("hypixel.admin")) {
+            player.sendMessage("§cYou must be at least admin rank to execute that command!");
+            return;
         }
-        if (!sender.hasPermission("hypixel.admin")) {
-            sender.sendMessage("§cYou must be at least admin rank to execute that command!");
-            return true;
+        if (parent.getGameState() != GameState.QUEUE) {
+            player.sendMessage("§cThe game has already started!");
+            return;
         }
-        if (parent.getState() != GameState.QUEUE) {
-            sender.sendMessage("§cThe game has already started!");
-            return true;
-        }
-        for (BedwarsPlayer player : parent.getPlayerManager().getPlayers()) {
-            if (!player.getPlayer().hasPermission("hypixel.admin")) {
-                player.getPlayer().kickPlayer("§cThis server is going under maintenance! Please rejoin");
+        for (BedwarsPlayer p : parent.getPlayerManager().getPlayers()) {
+            if (!p.getPlayer().hasPermission("hypixel.admin")) {
+                p.getPlayer().kickPlayer("§cThis server is going under maintenance! Please rejoin");
             }
         }
-        sender.sendMessage("§aEnabled edit mode!");
+        player.sendMessage("§aEnabled edit mode!");
         parent.getPlayerManager().getPlayer(((Player) sender).getUniqueId()).enableEditMode();
-        return true;
     }
 }
