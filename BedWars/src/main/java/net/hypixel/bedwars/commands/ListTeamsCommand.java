@@ -23,7 +23,7 @@ public class ListTeamsCommand extends HypixelCommand<Bedwars> {
     protected void perform() {
         Player sender = (Player) getPlayer().getWrappedObject();
 
-        for (Team team : getGame().getTeamManager().getTeams()) {
+        for (Team<?, ?> team : getGame().getTeamManager().getTeams()) {
             sender.sendMessage("§a" + team.toString());
         }
     }

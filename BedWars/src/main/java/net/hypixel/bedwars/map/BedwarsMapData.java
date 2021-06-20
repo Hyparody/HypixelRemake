@@ -18,13 +18,14 @@ import org.bukkit.World;
 import org.bukkit.block.BlockFace;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
 @Getter
 public class BedwarsMapData extends MapData {
     private Map<TeamColor, TeamMapData> teamInfos;
-    private List<Generator> loadedGens;
+    private List<AbstractGenerator<?>> loadedGens;
 
     private static final int SCHEMA_VERSION = 1;
 
@@ -109,15 +110,38 @@ public class BedwarsMapData extends MapData {
     }
 
     @Getter
-    public static class GeneratorData implements GravSerializable, MapDataPoint {
-        private TeamColor owningTeam; // For generator upgrades, null for diamond and em gens
-        private Location location;
-        private GeneratorType type;
-        private int spawnDelay;
+    public static class TeamGeneratorData extends AbstractGeneratorData {
+        private List<GeneratorData> subGens = new ArrayList<>();
 
         @Override
         public void serialize(GravSerializer serializer) {
-            serializer.writeObject(owningTeam);
+            Location location = getLocation();
+            SerializationUtils.serializeLocation(serializer, location);
+            serializer.writeObject(subGens);
+        }
+
+        public static TeamGeneratorData deserialize(GravSerializer serializer) {
+            Location location = SerializationUtils.deserializeLocation(serializer);
+            TeamGeneratorData data = new TeamGeneratorData();
+            data.location = location;
+            data.subGens = serializer.readObject();
+            return data;
+        }
+    }
+
+
+    @Getter
+    public static class GeneratorData extends AbstractGeneratorData {
+        private GeneratorType type;
+        private int spawnDelay;
+
+
+        public void generate() {
+            getLocation().getWorld().dropItem(getLocation(), new ItemStack(getType().getGenerate()));
+        }
+
+        @Override
+        public void serialize(GravSerializer serializer) {
             SerializationUtils.serializeLocation(serializer, location);
             serializer.writeObject(type);
             serializer.writeInt(spawnDelay);
@@ -125,43 +149,77 @@ public class BedwarsMapData extends MapData {
 
         public static GeneratorData deserialize(GravSerializer serializer) {
             GeneratorData data = new GeneratorData();
-            data.owningTeam = serializer.readObject();
             data.location = SerializationUtils.deserializeLocation(serializer);
             data.type = serializer.readObject();
             data.spawnDelay = serializer.readInt();
             return data;
         }
-
-        @Override
-        public void initWorld(World world) {
-            location.setWorld(world);
-        }
     }
 
-    @RequiredArgsConstructor
-    public static class Generator implements GravSerializable, MapDataPoint {
-        private final GeneratorData data;
+    public static class Generator extends AbstractGenerator<GeneratorData> {
+
         private int ticker = 0;
 
-        public void update() {
-            if (ticker++ > data.getSpawnDelay()) {
-                ticker = 0;
-                generate();
-            }
+        public Generator(GeneratorData data) {
+            super(data);
         }
 
-        public void generate() {
-            data.getLocation().getWorld().dropItem(data.getLocation(), new ItemStack(data.getType().getGenerate()));
+        @Override
+        public void update() {
+            ticker++;
+            if(ticker % getData().getSpawnDelay() == 0) {
+                getData().generate();
+            }
         }
 
         @Override
         public void serialize(GravSerializer serializer) {
-            data.serialize(serializer);
+            getData().serialize(serializer);
         }
 
         public static Generator deserialize(GravSerializer serializer) {
             return new Generator(GeneratorData.deserialize(serializer));
         }
+    }
+
+    public static class TeamGenerator extends AbstractGenerator<TeamGeneratorData> {
+
+        public int ticker = 0;
+
+        public TeamGenerator(TeamGeneratorData data) {
+            super(data);
+        }
+
+
+        @Override
+        public void update() {
+            ticker++;
+            for (GeneratorData g : getData().getSubGens()) {
+                if (ticker % g.getSpawnDelay() == 0) {
+                    g.generate();
+                }
+            }
+        }
+
+        @Override
+        public void serialize(GravSerializer serializer) {
+            getData().serialize(serializer);
+        }
+
+        public static TeamGenerator deserialize(GravSerializer serializer) {
+            return new TeamGenerator(TeamGeneratorData.deserialize(serializer));
+        }
+    }
+
+    @RequiredArgsConstructor
+    @Getter
+    public abstract static class AbstractGenerator<T extends AbstractGeneratorData> implements GravSerializable, MapDataPoint {
+        private final T data;
+
+        /**
+         * Called once per tick
+         */
+        public abstract void update();
 
         @Override
         public void initWorld(World world) {
