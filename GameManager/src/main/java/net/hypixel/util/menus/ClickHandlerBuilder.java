@@ -30,6 +30,10 @@ public class ClickHandlerBuilder {
         return this;
     }
 
+    public ClickHandlerBuilder onLeftOrRightClick(Consumer<InventoryClickEvent> runnable) {
+        return onLeftClick(runnable).onRightClick(runnable);
+    }
+
     public ClickHandlerBuilder onLeftClick(Consumer<InventoryClickEvent> runnable) {
         onLeftClick = runnable;
         return this;

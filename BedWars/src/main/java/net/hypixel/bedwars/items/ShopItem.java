@@ -1,54 +1,23 @@
 package net.hypixel.bedwars.items;
 
 import lombok.Getter;
+import net.hypixel.bedwars.BedwarsPlayer;
+import net.hypixel.util.collections.Triplet;
 import net.hypixel.util.items.ItemBuilder;
 import net.hypixel.util.registry.Registry;
+import org.apache.commons.lang3.tuple.Triple;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
-@Getter
-public class ShopItem {
+import java.util.function.Function;
 
-    public static final Registry<String, ShopItem> REGISTRY = new Registry<>();
+public interface ShopItem {
 
-    public static final ShopItem FIREBALL = REGISTRY.register("fireball", ShopItem.builder(new ItemBuilder(Material.FIREBALL)
-            .setName("Fireball")
-            .addNBT("type", "fireball")
-            .build()).cost(BedwarsResource.IRON, 40).build());
+    Registry<String, ShopItem> REGISTRY = new Registry<>();
 
-    private ItemStack item; //Item given TODO possibly make this dynamic by making it Function<BedwarsPlayer, ItemStack> for use by wool
-    private BedwarsResource cost; //Item taken
-    private int costAmount = 0;
-
-    public ShopItem(ItemStack stack, BedwarsResource cost, int costAmount) {
-        this.item = stack;
-        this.costAmount = costAmount;
-        this.cost = cost;
-    }
+    ShopItem FIREBALL = REGISTRY.register("fireball",
+            (player) -> new Triplet<>(new ItemBuilder(Material.FIREBALL).setName("Fireball").addNBT("type", "fireball").build(), BedwarsResource.IRON, 40));
 
 
-    public static ShopItemBuilder builder(ItemStack stack) {
-        return new ShopItemBuilder(stack);
-    }
-
-    public static class ShopItemBuilder {
-
-        private ItemStack item;
-        private BedwarsResource cost;
-        private int costAmount = 0;
-
-        public ShopItemBuilder(ItemStack item) {
-            this.item = item;
-        }
-
-        public ShopItemBuilder cost(BedwarsResource cost, int costAmount) {
-            this.cost = cost;
-            this.costAmount = costAmount;
-            return this;
-        }
-
-        public ShopItem build() {
-            return new ShopItem(item, cost, costAmount);
-        }
-    }
+    Triplet<ItemStack, BedwarsResource, Integer> get(BedwarsPlayer player);
 }

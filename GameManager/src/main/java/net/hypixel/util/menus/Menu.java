@@ -14,6 +14,7 @@ import org.bukkit.inventory.ItemFlag;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -176,6 +177,36 @@ public class Menu {
             System.out.println("Problem making size adjustment in Menus -> Menu -> setSize(int size)");
         }
         return this;
+    }
+
+    public void fillRect(int startRow, int startColumn, int endRow, int endColumn, List<MenuElement> elementList) {
+
+        //Reordering
+        int min = Math.min(startColumn, endColumn);
+        int max = Math.max(startColumn, endColumn);
+        startColumn = min;
+        endColumn = max;
+
+        min = Math.min(startRow, endRow);
+        max = Math.max(startRow, endRow);
+        startRow = min;
+        endRow = max;
+
+        //Place elements
+        int element = 0;
+        int index = startRow * 9 + startColumn;
+        int endIndex = endRow * 9 + endColumn;
+        for (int i = 0; i <= endIndex; i++) {
+            int col = index % 9;
+            if(col > endColumn) { //End of column
+                index += 9 - (endColumn - startColumn); //Skip to next row
+            }
+
+            if(element >= elementList.size())
+                break;
+
+            setElement(index, elementList.get(element++));
+        }
     }
 
     //Element management

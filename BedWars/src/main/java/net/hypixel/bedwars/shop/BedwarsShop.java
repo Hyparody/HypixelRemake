@@ -9,11 +9,19 @@ import java.util.ArrayList;
 import java.util.List;
 
 //1 per team
+@Getter
 public class BedwarsShop {
     private List<Section> sectionList = new ArrayList<>();
 
     public void addSection(Section section) {
         sectionList.add(section);
+    }
+
+    public Section getDefaultSection() {
+        if(sectionList.size() == 0) {
+            throw new IllegalStateException("BedwarsShop has no sections!");
+        }
+        return sectionList.get(0);
     }
 
     @Getter
