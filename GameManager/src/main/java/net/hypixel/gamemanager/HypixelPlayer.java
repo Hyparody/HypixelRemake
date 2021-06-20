@@ -2,6 +2,7 @@ package net.hypixel.gamemanager;
 
 import lombok.Getter;
 import lombok.Setter;
+import net.hypixel.util.commands.PermissionLevel;
 import net.ultragrav.serializer.GravSerializable;
 import net.ultragrav.serializer.GravSerializer;
 import net.ultragrav.serializer.Meta;
@@ -19,7 +20,9 @@ public abstract class HypixelPlayer {
     @Setter
     private boolean online;
 
-    private Meta savedData;
+    private PermissionLevel permissionLevel = PermissionLevel.ADMIN; // TODO: Change this before releasing!!!!
+
+    private Meta savedData; // TODO: Make a way to get and store data with mongo
 
     public HypixelPlayer(Player player) {
         this.id = player.getUniqueId();
@@ -38,5 +41,12 @@ public abstract class HypixelPlayer {
             savedData = new Meta();
         }
 
+    }
+
+    @Override
+    public String toString() {
+        return "HypixelPlayer{" +
+                "id=" + id +
+                '}';
     }
 }

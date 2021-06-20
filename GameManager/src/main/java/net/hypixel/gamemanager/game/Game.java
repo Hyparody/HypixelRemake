@@ -5,7 +5,6 @@ import lombok.Setter;
 import net.hypixel.gamemanager.HypixelPlayer;
 import net.hypixel.gamemanager.PlayerManager;
 import net.hypixel.gamemanager.map.MapData;
-import net.hypixel.gamemanager.map.MapDataPoint;
 import net.hypixel.gamemanager.map.MapManager;
 import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
@@ -14,8 +13,6 @@ import net.ultragrav.asyncworld.schematics.Schematic;
 import net.ultragrav.serializer.GravSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.Listener;
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -38,6 +35,7 @@ public abstract class Game<T extends HypixelPlayer, M extends MapData> extends J
 
     public void onEnable() {
         System.out.println("Enabling Game Plugin");
+        EventSubscriptions.instance.subscribe(this);
 
         playerManager = new PlayerManager<>();
         try {
@@ -59,7 +57,12 @@ public abstract class Game<T extends HypixelPlayer, M extends MapData> extends J
             }
         }
         System.out.println("Calling enable");
-        enable();
+        try {
+            enable();
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Error during enable of " + getClass().getName());
+        }
     }
 
     public File getDefaultLobbySchematicFile() {
@@ -84,7 +87,7 @@ public abstract class Game<T extends HypixelPlayer, M extends MapData> extends J
     }
 
     @EventSubscription
-    private void onJoin(PlayerJoinEvent e) {
+    public void onJoin(PlayerJoinEvent e) {
         Player player = e.getPlayer();
         Result res = canJoin(player);
         if (res.isAllowed()) {
@@ -92,7 +95,7 @@ public abstract class Game<T extends HypixelPlayer, M extends MapData> extends J
             pl.setOnline(true);
             playerManager.addPlayer(pl);
 
-            if(getGameState() == GameState.QUEUE) {
+            if (getGameState() == GameState.QUEUE) {
                 e.setJoinMessage("§7" + player.getName() + "§e has joined (§b" + Bukkit.getOnlinePlayers().size() + "§e/§b" + getMaxPlayers() + "§e)!");
             } else {
                 joinGame(pl);
@@ -116,6 +119,7 @@ public abstract class Game<T extends HypixelPlayer, M extends MapData> extends J
     public abstract Result canJoin(Player player);
 
     public abstract void joinGame(T player); //Another option might be to put this in PlayerManager
+
     //and make PlayerManager either abstract or take a callback parameter
     public abstract void leaveGame(T player);
 

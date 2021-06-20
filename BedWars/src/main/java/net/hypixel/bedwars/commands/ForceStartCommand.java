@@ -2,20 +2,21 @@ package net.hypixel.bedwars.commands;
 
 import net.hypixel.bedwars.Bedwars;
 import net.hypixel.bedwars.BedwarsPlayer;
+import net.hypixel.bedwars.teams.BedwarsTeam;
 import net.hypixel.gamemanager.game.GameState;
-import net.hypixel.gamemanager.teams.Team;
-import net.ultragrav.command.UltraCommand;
+import net.hypixel.util.commands.HypixelCommand;
+import net.hypixel.util.commands.PermissionLevel;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class ForceStartCommand extends UltraCommand {
-    Bedwars parent;
-
+public class ForceStartCommand extends HypixelCommand<Bedwars> {
     public ForceStartCommand(Bedwars parent) {
-        this.parent = parent;
+        super(parent);
+        addAlias("forcestart");
+        setPermissionLevel(PermissionLevel.ADMIN);
     }
 
     @Override
@@ -25,7 +26,7 @@ public class ForceStartCommand extends UltraCommand {
             sender.sendMessage("§cYou must be at least admin rank to execute that command!");
             return;
         }
-        if (parent.getGameState() != GameState.QUEUE) {
+        if (getGame().getGameState() != GameState.QUEUE) {
             sender.sendMessage("§cThe game has already started!");
             return;
         }
@@ -34,9 +35,9 @@ public class ForceStartCommand extends UltraCommand {
             return;
         }
 
-        List<BedwarsPlayer> toDistribute = new ArrayList<>(parent.getPlayerManager().getPlayers());
+        List<BedwarsPlayer> toDistribute = new ArrayList<>(getGame().getPlayerManager().getPlayers());
         while (!toDistribute.isEmpty()) {
-            for (Team team : parent.getTeamManager().getTeams()) {
+            for (BedwarsTeam team : getGame().getTeamManager().getTeams()) {
                 if (toDistribute.size() == 0) {
                     break;
                 }
@@ -45,6 +46,6 @@ public class ForceStartCommand extends UltraCommand {
             }
         }
         sender.sendMessage("§aThe game has started!");
-        parent.startGame();
+        getGame().startGame();
     }
 }

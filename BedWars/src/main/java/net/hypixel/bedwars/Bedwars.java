@@ -1,11 +1,7 @@
 package net.hypixel.bedwars;
 
 import lombok.Getter;
-import lombok.Setter;
-import net.hypixel.bedwars.commands.EditCommand;
-import net.hypixel.bedwars.commands.ForceStartCommand;
-import net.hypixel.bedwars.commands.ListTeamsCommand;
-import net.hypixel.bedwars.commands.SendNBTCommand;
+import net.hypixel.bedwars.commands.*;
 import net.hypixel.bedwars.events.*;
 import net.hypixel.bedwars.items.LeaveLobbyItem;
 import net.hypixel.bedwars.map.BedwarsMapData;
@@ -33,7 +29,12 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
         registerCommands();
         registerEvents();
 
-        getMapManager().createWorld();
+        // Temporary try/catch to allow creation of the teammanager even without schem
+        try {
+            getMapManager().createWorld();
+        } catch(Exception e) {
+            e.printStackTrace();
+        }
         installLobby();
     }
 
@@ -80,9 +81,10 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
 
     private void registerCommands() {
         new ListTeamsCommand(this).register();
+        new ListPlayersCommand(this).register();
         new ForceStartCommand(this).register();
         new EditCommand(this).register();
-        new SendNBTCommand().register();
+        new SendNBTCommand(this).register();
     }
 
     private void registerEvents() {
@@ -102,7 +104,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
             player.getInventory().setItem(8, LeaveLobbyItem.create());
         }
 
-        getMapManager().placeLobby(true);
+//        getMapManager().placeLobby(true); TODO
 
         for (Player player : Bukkit.getServer().getOnlinePlayers()) {
             player.teleport(getMapManager().getLobbySpawnLocation());

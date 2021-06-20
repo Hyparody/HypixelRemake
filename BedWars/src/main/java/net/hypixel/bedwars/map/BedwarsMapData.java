@@ -110,12 +110,14 @@ public class BedwarsMapData extends MapData {
 
     @Getter
     public static class GeneratorData implements GravSerializable, MapDataPoint {
+        private TeamColor owningTeam; // For generator upgrades, null for diamond and em gens
         private Location location;
         private GeneratorType type;
         private int spawnDelay;
 
         @Override
         public void serialize(GravSerializer serializer) {
+            serializer.writeObject(owningTeam);
             SerializationUtils.serializeLocation(serializer, location);
             serializer.writeObject(type);
             serializer.writeInt(spawnDelay);
@@ -123,6 +125,7 @@ public class BedwarsMapData extends MapData {
 
         public static GeneratorData deserialize(GravSerializer serializer) {
             GeneratorData data = new GeneratorData();
+            data.owningTeam = serializer.readObject();
             data.location = SerializationUtils.deserializeLocation(serializer);
             data.type = serializer.readObject();
             data.spawnDelay = serializer.readInt();
