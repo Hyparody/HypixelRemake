@@ -22,10 +22,6 @@ public class ForceStartCommand extends HypixelCommand<Bedwars> {
     @Override
     protected void perform() {
         Player sender = (Player) getPlayer().getWrappedObject();
-        if (!sender.hasPermission("hypixel.admin")) {
-            sender.sendMessage("§cYou must be at least admin rank to execute that command!");
-            return;
-        }
         if (getGame().getGameState() != GameState.QUEUE) {
             sender.sendMessage("§cThe game has already started!");
             return;
