@@ -1,46 +1,51 @@
 package net.hypixel.util.menus;
 
 import lombok.Getter;
+import lombok.Setter;
+import net.hypixel.util.TextUtils;
 import net.hypixel.util.items.ItemBuilder;
 import net.hypixel.util.tasks.Synchronizer;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.entity.HumanEntity;
+import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemFlag;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Function;
 
-public abstract class Menu {
-
+public class Menu {
     public static final Material BACK_BUTTON_ITEM = Material.BED;
     public static final Material PAGE_CONTROL_ITEM = Material.ARROW;
     //
-
-    @Getter
-    private ExecutorService asyncExecutor = Executors.newCachedThreadPool();
-
+    //Storage vars
+    private final Map<Integer, MenuElement> elements = new HashMap<>();
     //Value vars
     private String title;
-
-    private MenuElement.ClickHandler defaultClickHandler = null;
-
-    //Storage vars
-    private Map<Integer, MenuElement> elements = new HashMap<>();
     @Getter
-    private int currentPage = 0;
+    @Setter
+    private MenuElement.ClickHandler defaultClickHandler = (e, i) -> e.setCancelled(true);
+    @Getter
+    @Setter
+    private MenuElement.ClickHandler ownInventoryClickHandler = (e, i) -> e.setCancelled(true);
 
     //Construction
+    public Menu() {
+        this("", 3);
+    }
+
     public Menu(String title, int rows) {
-        this.title = title;
+        this.title = TextUtils.color(title);
         this.setSize(rows);
     }
 
     public static MenuElement getBackButton(MenuElement.ClickHandler handler) {
-        MenuElement element = new MenuElement(new ItemBuilder(BACK_BUTTON_ITEM, 1).setName("&b&lBack").build());
+        MenuElement element = new MenuElement(new ItemBuilder(BACK_BUTTON_ITEM, 1).setName("&b&lBack").addItemFlags(ItemFlag.HIDE_ATTRIBUTES).build());
         element.setClickHandler(handler).setStaticItem(true);
         return element;
     }
@@ -57,12 +62,16 @@ public abstract class Menu {
         return title;
     }
 
-    public void setTitle(String title) {
+    public Menu setTitle(String title) {
         this.title = title;
+        return this;
     }
 
-    public Inventory buildInventory() {
-        Inventory inv = Bukkit.createInventory(null, this.getSize(), title);
+    public void build(UUID player) {
+    }
+
+    public Inventory createInventory() {
+        Inventory inv = Bukkit.createInventory(new MenuHolder(this), this.getSize(), title);
         for (int i = 0; i < this.getSize(); i++) {
             MenuElement e = this.getElement(i);
             if (e == null) {
@@ -73,17 +82,12 @@ public abstract class Menu {
         return inv;
     }
 
-    public MenuElement.ClickHandler getDefaultClickHandler() {
-        return defaultClickHandler;
-    }
-
-    public void setDefaultClickHandler(MenuElement.ClickHandler handler) {
-        this.defaultClickHandler = handler;
-    }
-
     //open
     public void open(HumanEntity p, Object... data) {
-        Inventory inv = this.buildInventory();
+        if (p == null)
+            return;
+        build(p.getUniqueId());
+        Inventory inv = this.createInventory();
         InvInfo info = new InvInfo(inv, this, data);
 
         InvInfo pastInfo = MenuManager.instance.getInfo(p.getUniqueId());
@@ -104,6 +108,29 @@ public abstract class Menu {
                 MenuManager.instance.setInfo(p.getUniqueId(), info);
             }
         });
+    }
+
+    public void invalidate() {
+        MenuManager.instance.invalidateInvsForMenu(this);
+    }
+
+    public void evenlyDistribute(int row, MenuElement... elements) {
+        int size = elements.length;
+        if (size == 0)
+            return;
+
+        if (size <= Math.ceil((9 * 2) / 2d)) {
+            int fromMiddle = size - 1;
+            int i1 = 0;
+            for (int i = 4 - fromMiddle; i < 9 && i1 < size; i += 2) {
+                this.setElement(row * 9 + i, elements[i1]);
+                i1++;
+            }
+        } else {
+            for (int i = 0; i < 9 && i < size; i++) {
+                this.setElement(row * 9 + i, elements[i]);
+            }
+        }
     }
 
     public int indexOfElement(@NotNull MenuElement e) {
@@ -134,7 +161,7 @@ public abstract class Menu {
         return this.elements.size();
     }
 
-    public void setSize(int rows) {
+    public Menu setSize(int rows) {
         int size = rows * 9;
         if (elements.size() > size) {
             for (int i = elements.size() - 1; i != size - 1; i--) { // for -1 change if doesn't work but you did this briefly in your head (approx. 3m of thinking)
@@ -148,6 +175,7 @@ public abstract class Menu {
         if (size != this.elements.size()) {
             System.out.println("Problem making size adjustment in Menus -> Menu -> setSize(int size)");
         }
+        return this;
     }
 
     //Element management
@@ -156,11 +184,15 @@ public abstract class Menu {
         return this.elements.size() / 9;
     }
 
-    public void setElement(int position, MenuElement e) {
+    public Menu setElement(int position, MenuElement e) {
         if (position >= this.elements.size()) {
-            return;
+            return this;
         }
         this.elements.put(position, e);
+        if (e != null && e.isDoingUpdates()) {
+            e.forceUpdate();
+        }
+        return this;
     }
 
     public MenuElement getElement(int slot) {
@@ -203,9 +235,13 @@ public abstract class Menu {
         return elements;
     }
 
-    public void setupActionableList(int startPos, int endPos, int backPos, int nextPos, MenuElementSupplier elementSupplier, int page) {
+    public AtomicInteger setupActionableList(int startPos, int endPos, int backPos, int nextPos, Function<Integer, MenuElement> elementSupplier, int page) {
+        return setupActionableList(startPos, endPos, backPos, nextPos, elementSupplier, new AtomicInteger(page));
+    }
+
+    public AtomicInteger setupActionableList(int startPos, int endPos, int backPos, int nextPos, Function<Integer, MenuElement> elementSupplier, AtomicInteger pageHandler) {
         //Pageable list
-        currentPage = page;
+        int page = pageHandler.get();
 
         int calculatedMarginLeft = startPos % 9;
         int calculatedMarginRight = 8 - endPos % 9;
@@ -213,12 +249,9 @@ public abstract class Menu {
         int elementIndex = page * (9 - calculatedMarginLeft - calculatedMarginRight) * (((endPos - (endPos % 9)) / 9) - ((startPos - (startPos % 9)) / 9) + 1);
         boolean placing = true;
         for (int slot = startPos; slot <= endPos; slot++) {
-            if (8 - slot % 9 < calculatedMarginRight) {
-                slot += calculatedMarginLeft + calculatedMarginRight;
-            }
 
             if (placing) {
-                MenuElement element = elementSupplier.getElement(elementIndex);
+                MenuElement element = elementSupplier.apply(elementIndex);
                 if (element == null) {
                     placing = false;
                     this.setElement(slot, null);
@@ -228,25 +261,37 @@ public abstract class Menu {
             } else {
                 this.setElement(slot, null);
             }
+
+            if (8 - slot % 9 <= calculatedMarginRight) {
+                slot += calculatedMarginLeft + calculatedMarginRight;
+            }
+
             elementIndex++;
         }
 
-        MenuElement back = new MenuElement(new ItemBuilder(Material.ARROW, 1).setName("&fBack").build()).setClickHandler((e, i) -> this.setupActionableList(startPos, endPos, backPos
-                , nextPos, elementSupplier, page - 1));
-        MenuElement next = new MenuElement(new ItemBuilder(Material.ARROW, 1).setName("&fNext").build()).setClickHandler((e, i) -> this.setupActionableList(startPos, endPos, backPos
-                , nextPos, elementSupplier, page + 1));
+        MenuElement back = new MenuElement(new ItemBuilder(Material.ARROW, 1).setName("&fBack").build()).setClickHandler((e, i) -> {
+            pageHandler.decrementAndGet();
+            this.setupActionableList(startPos, endPos, backPos,
+                    nextPos, elementSupplier, pageHandler);
+        });
+        MenuElement next = new MenuElement(new ItemBuilder(Material.ARROW, 1).setName("&fNext").build()).setClickHandler((e, i) -> {
+            pageHandler.incrementAndGet();
+            this.setupActionableList(startPos, endPos, backPos,
+                    nextPos, elementSupplier, pageHandler);
+        });
 
         if (page != 0) {
             this.setElement(backPos, back);
         } else {
             this.setElement(backPos, null);
         }
-        if (elementSupplier.getElement(elementIndex + 1) != null) {
+        if (elementSupplier.apply(elementIndex) != null) {
             this.setElement(nextPos, next);
         } else {
             this.setElement(nextPos, null);
         }
         MenuManager.instance.invalidateInvsForMenu(this);
+        return pageHandler;
     }
 
     protected MenuElement getFiller(int dat) {
@@ -257,11 +302,6 @@ public abstract class Menu {
         ).setClickHandler(Handlers.noop);
     }
 
-    public interface Func {
-        void execute();
-    }
-
-    public interface MenuElementSupplier {
-        MenuElement getElement(int index);
+    public void onClose(InventoryCloseEvent event) {
     }
 }

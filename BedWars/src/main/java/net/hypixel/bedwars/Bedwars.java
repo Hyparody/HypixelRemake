@@ -15,13 +15,14 @@ import net.hypixel.gamemanager.game.Result;
 import net.hypixel.gamemanager.game.TeamGame;
 import net.hypixel.gamemanager.queue.QueueState;
 import net.hypixel.gamemanager.teams.TeamManager;
+import net.hypixel.util.TextUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import java.util.UUID;
 
 @Getter
-public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsMapData> {
+public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsMapData> {
 
     private QueueState queueState = new QueueState(20 * 20, this::startGame);
 
@@ -57,7 +58,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsMapData> {
             if (getPlayerManager().getPlayer(id) == null)
                 return new Result(false, "gameInProgress");
         }
-        return new Result(true, null);
+        return new Result(true, null); // TODO: Check player count
     }
 
     @Override
@@ -67,6 +68,14 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsMapData> {
 
     public void joinGame(BedwarsPlayer player) {
         player.respawn();
+    }
+
+    @Override
+    public void leaveGame(BedwarsPlayer player) {
+        player.die(); // Don't respawn
+        if (getGameState() == GameState.QUEUE) {
+            getPlayerManager().removePlayer(player); // During queueing, people who leave can't rejoin
+        }
     }
 
     private void registerCommands() {
@@ -104,6 +113,14 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsMapData> {
 
         //TODO divide into teams in here instead of in force start?
 
+        for (BedwarsTeam team : getTeamManager().getTeams()) {
+            team.getBed().place();
+            if (team.getPlayers().isEmpty()) {
+                team.getBed().forceBreak();
+                team.eliminate();
+            }
+        }
+
         for (BedwarsPlayer player : getPlayerManager().getPlayers()) {
             player.getPlayer().sendTitle("§aThe game has started!", "", 0, 20 * 3, 0);
             joinGame(player);
@@ -112,6 +129,6 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsMapData> {
     }
 
     public void broadcast(String message) {
-        Bukkit.broadcastMessage(message);
+        Bukkit.broadcastMessage(TextUtils.color(message));
     }
 }

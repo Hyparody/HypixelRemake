@@ -10,13 +10,13 @@ import java.util.List;
 
 @Getter
 @RequiredArgsConstructor
-public class Team<T extends TeamGame<?, ?>> {
+public class Team<P extends TeamPlayer, T extends TeamGame<P, ?, ?>> {
     private final T game;
     private final int maxSize;
     private final TeamColor teamColor;
-    private final List<TeamPlayer> players = new ArrayList<>();
+    private final List<P> players = new ArrayList<>();
 
-    public void addPlayer(TeamPlayer player) {
+    public void addPlayer(P player) {
         players.add(player);
         player.setTeam(this);
     }

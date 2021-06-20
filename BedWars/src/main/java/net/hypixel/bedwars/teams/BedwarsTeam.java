@@ -2,23 +2,44 @@ package net.hypixel.bedwars.teams;
 
 import lombok.Getter;
 import net.hypixel.bedwars.Bedwars;
+import net.hypixel.bedwars.BedwarsPlayer;
+import net.hypixel.gamemanager.HypixelPlayer;
 import net.hypixel.gamemanager.game.Game;
 import net.hypixel.gamemanager.teams.Team;
 import net.hypixel.gamemanager.teams.TeamColor;
+import org.bukkit.Location;
 import org.bukkit.block.Bed;
 
 import java.util.Map;
 import java.util.HashMap;
 
 @Getter
-public class BedwarsTeam extends Team<Bedwars> {
+public class BedwarsTeam extends Team<BedwarsPlayer, Bedwars> {
     private Map<TeamUpgradeType, Integer> teamUpgrades = new HashMap<>();
+    private TeamBed bed;
 
     public BedwarsTeam(Bedwars bedwars, int maxSize, TeamColor teamColor) {
         super(bedwars, maxSize, teamColor);
     }
     
-    public void getSpawnLocation() {
-        getGame().getMapManager().getLoadedMapData().getTeamInfos().get(getTeamColor());
+    public Location getSpawnLocation() {
+        return getGame().getMapManager().getLoadedMapData().getTeamInfos().get(getTeamColor()).getSpawnPoint();
+    }
+
+    public TeamBed getBed() {
+        if (bed == null) {
+            bed = new TeamBed(this);
+        }
+        return bed;
+    }
+
+    public void bedBroken() {
+        if (getPlayers().isEmpty() || getPlayers().stream().noneMatch(HypixelPlayer::isOnline)) {
+            eliminate();
+        }
+    }
+
+    public void eliminate() {
+        getGame().broadcast("&" + getTeamColor().getColorChar() + "This&7 team has been eliminated!");
     }
 }

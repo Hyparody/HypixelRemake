@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Getter
-public class TeamManager<G extends TeamGame<?, ?>, T extends Team<G>> {
+public class TeamManager<G extends TeamGame<?, T, ?>, T extends Team<?, G>> {
     private final TeamProvider<G, T> provider;
     private final List<T> teams;
     private final G game;
@@ -30,9 +30,9 @@ public class TeamManager<G extends TeamGame<?, ?>, T extends Team<G>> {
         }
     }
 
-    public Team getSmallestTeam() {
-        Team smallest = teams.get(0);
-        for (Team team : teams) {
+    public T getSmallestTeam() {
+        T smallest = teams.get(0);
+        for (T team : teams) {
             if (team.getSize() < smallest.getSize()) {
                 smallest = team;
             }

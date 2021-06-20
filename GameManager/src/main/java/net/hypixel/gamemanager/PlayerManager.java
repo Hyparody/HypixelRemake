@@ -39,4 +39,7 @@ public class PlayerManager<T extends HypixelPlayer> {
             players.add(player);
         }
     }
+    public void removePlayer(T player) {
+        players.remove(player);
+    }
 }

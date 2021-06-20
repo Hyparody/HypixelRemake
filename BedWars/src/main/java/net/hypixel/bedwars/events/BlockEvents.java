@@ -35,7 +35,14 @@ public class BlockEvents implements Listener {
             return;
         }
         if (e.getBlock().getType() == Material.BED_BLOCK) {
-            // TODO: Finish Game data and map data
+            parent.getTeamManager().getTeams().forEach(team -> {
+                if (team.getBed().blockBroken(e.getBlock().getLocation())) {
+                    parent.broadcast("&" + team.getTeamColor().getColorChar() + "This &7bed was broken by " + e.getPlayer().getName());
+                    // TODO: Message that you broke the bed
+                    // TODO: Increment bed broken count in stats
+                    // TODO: Make stats lol
+                }
+            });
         }
         if (!e.getBlock().hasMetadata("breakable")) {
             e.setCancelled(true);

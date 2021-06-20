@@ -86,7 +86,8 @@ public class MapManager<T extends MapData> {
     }
 
     public void deleteWorld() {
-        //TODO
+        world.unload();
+        world = null;
     }
 
 }

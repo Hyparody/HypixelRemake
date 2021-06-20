@@ -15,6 +15,7 @@ import net.ultragrav.serializer.Meta;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
+import org.bukkit.block.BlockFace;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.List;
@@ -77,6 +78,7 @@ public class BedwarsMapData extends MapData {
         private Location itemShop;
         private Location teamShop;
         private Location bed;
+        private BlockFace bedDirection;
 
         @Override
         public void serialize(GravSerializer serializer) {
@@ -84,6 +86,7 @@ public class BedwarsMapData extends MapData {
             SerializationUtils.serializeLocation(serializer, itemShop);
             SerializationUtils.serializeLocation(serializer, teamShop);
             SerializationUtils.serializeLocation(serializer, bed);
+            serializer.writeObject(bedDirection);
         }
 
         public static TeamMapData deserialize(GravSerializer serializer) {
@@ -92,6 +95,7 @@ public class BedwarsMapData extends MapData {
             data.itemShop = SerializationUtils.deserializeLocation(serializer);
             data.teamShop = SerializationUtils.deserializeLocation(serializer);
             data.bed = SerializationUtils.deserializeLocation(serializer);
+            data.bedDirection = serializer.readObject();
             return data;
         }
 

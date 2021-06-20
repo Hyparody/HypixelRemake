@@ -38,6 +38,10 @@ public class MenuElement {
         return this;
     }
 
+    public ClickHandlerBuilder clickBuilder() {
+        return new ClickHandlerBuilder(this);
+    }
+
     //Util
     public MenuElement setDoUpdates(boolean doUpdates) {
         this.doUpdates = doUpdates;
@@ -69,6 +73,7 @@ public class MenuElement {
     }
 
     public MenuElement setUpdateEvery(int updateEvery) {
+        this.setDoUpdates(true);
         this.updateEvery = updateEvery;
         return this;
     }
@@ -93,6 +98,10 @@ public class MenuElement {
     public MenuElement setItem(ItemStack stack) {
         this.stack = stack;
         return this;
+    }
+
+    public void forceUpdate() {
+        getUpdateHandler().handleUpdate(this);
     }
 
     //Extra classes and interfaces

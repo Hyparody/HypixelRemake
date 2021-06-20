@@ -25,7 +25,7 @@ public class ForceStartCommand extends UltraCommand {
             sender.sendMessage("§cYou must be at least admin rank to execute that command!");
             return;
         }
-        if (parent.getState() != GameState.QUEUE) {
+        if (parent.getGameState() != GameState.QUEUE) {
             sender.sendMessage("§cThe game has already started!");
             return;
         }

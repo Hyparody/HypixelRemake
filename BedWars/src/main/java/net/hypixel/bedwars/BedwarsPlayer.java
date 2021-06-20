@@ -31,7 +31,7 @@ public class BedwarsPlayer extends TeamPlayer {
             respawnTask = -1;
         }
 
-        Location spawnLocation = getTeam().getSpawnPoint();
+        Location spawnLocation = getTeam().getSpawnLocation();
 
         setState(PlayerState.PLAYING);
         getPlayer().setGameMode(GameMode.SURVIVAL);
@@ -39,6 +39,7 @@ public class BedwarsPlayer extends TeamPlayer {
         getPlayer().getInventory().clear();
         getPlayer().getInventory().setItem(0, new ItemStack(Material.WOOD_SWORD));
         getPlayer().getInventory().setArmorContents(PlayerArmor.createArmor(getTeam().getTeamColor()));
+        getPlayer().teleport(spawnLocation);
     }
 
     public void update() {
@@ -46,7 +47,7 @@ public class BedwarsPlayer extends TeamPlayer {
         if (getPlayer() == null) {
             Bukkit.broadcastMessage("How did this happen?");
         }
-        if (getPlayer().getLocation().getY() < 50) {
+        if (getPlayer().getLocation().getY() < 50) { // TODO: Didn't we say y=60 is void height?
             Bukkit.broadcastMessage("§" + getTeam().getTeamColor().getColorChar() + getPlayer().getName() + "§7 fell into the void.");
             die();
         }
@@ -75,6 +76,7 @@ public class BedwarsPlayer extends TeamPlayer {
 
     public void die() {
         // TODO: Start respawn timer
+
         setState(PlayerState.RESPAWNING); // TODO: If has bed, respawning, else dead
         setRespawnTimer(5);
         setLastDamager(null);
