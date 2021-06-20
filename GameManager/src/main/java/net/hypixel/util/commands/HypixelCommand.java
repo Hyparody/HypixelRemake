@@ -4,11 +4,11 @@ import lombok.Getter;
 import lombok.Setter;
 import net.hypixel.gamemanager.HypixelPlayer;
 import net.hypixel.gamemanager.game.Game;
-import net.ultragrav.command.UltraCommand;
 import net.ultragrav.command.exception.CommandException;
+import net.ultragrav.command.platform.SpigotCommand;
 
 @Getter
-public abstract class HypixelCommand<G extends Game<?, ?>> extends UltraCommand {
+public abstract class HypixelCommand<G extends Game<?, ?>> extends SpigotCommand {
     private G game;
     @Setter
     private PermissionLevel permissionLevel = PermissionLevel.ADMIN; // Default to admin to avoid /killdante

@@ -1,0 +1,33 @@
+package net.hypixel.bedwars.commands.mapdata;
+
+import net.hypixel.bedwars.Bedwars;
+import net.hypixel.util.commands.HypixelCommand;
+import net.hypixel.util.commands.PermissionLevel;
+
+public class MapdataCommand extends HypixelCommand<Bedwars> {
+    public static MapDataCreator creator;
+
+    public MapdataCommand(Bedwars parent) {
+        super(parent);
+        this.addAlias("mapdata");
+        this.setAllowConsole(false);
+        this.setPermissionLevel(PermissionLevel.ADMIN);
+
+        this.addChildren(
+                new MapdataWandCommand(parent),
+                new MapdataCreateCommand(parent)
+        );
+    }
+
+    @Override
+    protected void perform() {
+        if (creator == null) {
+            creator = new MapDataCreator();
+            tell("Initialized MapData creation");
+        } else {
+            creator.finish();
+            creator = null;
+            tell("Cancelled MapData creation");
+        }
+    }
+}

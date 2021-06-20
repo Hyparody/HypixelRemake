@@ -2,6 +2,7 @@ package net.hypixel.bedwars;
 
 import lombok.Getter;
 import net.hypixel.bedwars.commands.*;
+import net.hypixel.bedwars.commands.mapdata.MapdataCommand;
 import net.hypixel.bedwars.events.*;
 import net.hypixel.bedwars.items.LeaveLobbyItem;
 import net.hypixel.bedwars.map.BedwarsMapData;
@@ -83,13 +84,12 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
         new ListTeamsCommand(this).register();
         new ListPlayersCommand(this).register();
         new ForceStartCommand(this).register();
-        new EditCommand(this).register();
+        new MapdataCommand(this).register();
         new SendNBTCommand(this).register();
     }
 
     private void registerEvents() {
         new BlockEvents(this);
-        new EditPlaceFeatureEvent(this);
         new DeathEvents(this);
         new LeaveLobbyItemEvent(this);
         new NoHungerEvent(this);

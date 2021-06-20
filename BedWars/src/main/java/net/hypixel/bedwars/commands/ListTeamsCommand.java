@@ -21,7 +21,7 @@ public class ListTeamsCommand extends HypixelCommand<Bedwars> {
 
     @Override
     protected void perform() {
-        Player sender = (Player) getPlayer().getWrappedObject();
+        Player sender = getSpigotPlayer();
 
         for (Team<?, ?> team : getGame().getTeamManager().getTeams()) {
             sender.sendMessage("§a" + team.toString());

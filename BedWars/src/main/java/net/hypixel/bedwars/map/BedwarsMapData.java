@@ -19,13 +19,14 @@ import org.bukkit.block.BlockFace;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
 @Getter
 public class BedwarsMapData extends MapData {
-    private Map<TeamColor, TeamMapData> teamInfos;
-    private List<AbstractGenerator<?>> loadedGens;
+    private Map<TeamColor, TeamMapData> teamInfos = new HashMap<>();
+    private List<AbstractGenerator<?>> loadedGens = new ArrayList<>();
 
     private static final int SCHEMA_VERSION = 1;
 

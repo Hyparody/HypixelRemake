@@ -109,19 +109,12 @@ public class BedwarsPlayer extends TeamPlayer {
         // Any code that needs to be executed during a state change goes here
     }
 
-    public void enableEditMode() {
-        setState(PlayerState.EDIT);
-        getPlayer().getInventory().clear();
-        getPlayer().setGameMode(GameMode.CREATIVE);
-        getPlayer().getInventory().setItem(4, EditItems.createPlaceFeatures());
-    }
-
     @Override
     public BedwarsTeam getTeam() {
         return (BedwarsTeam) super.getTeam();
     }
 
     public enum PlayerState {
-        WAITING, PLAYING, RESPAWNING, DISCONNECTED, DEAD, EDIT
+        WAITING, PLAYING, RESPAWNING, DISCONNECTED, DEAD
     }
 }

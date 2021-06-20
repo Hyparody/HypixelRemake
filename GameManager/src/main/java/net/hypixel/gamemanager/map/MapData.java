@@ -1,6 +1,7 @@
 package net.hypixel.gamemanager.map;
 
 import lombok.Getter;
+import lombok.Setter;
 import net.hypixel.gamemanager.GameManager;
 import net.ultragrav.asyncworld.customworld.CustomWorld;
 import net.ultragrav.asyncworld.customworld.SpigotCustomWorld;
@@ -13,8 +14,8 @@ import net.ultragrav.utils.Vector3D;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 
+@Setter
 public abstract class MapData implements GravSerializable {
-
     @Getter
     String name;
     @Getter
