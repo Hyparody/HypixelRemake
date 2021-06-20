@@ -32,16 +32,16 @@ public class TeamBed {
     public void place() {
         byte dat = (byte) ((bedDirection.ordinal() + 2) & 4);
         Block bl = bed.getBlock();
-        bl.setType(Material.BED_BLOCK);
+        bl.setType(Material.BED_BLOCK, false);
         bl.setData(dat);
         Bed bed = (Bed) bl.getState();
         bed.setColor(parent.getTeamColor().getDyeColor());
 
         Block head = bl.getRelative(bedDirection);
-        head.setType(Material.BED_BLOCK);
+        head.setType(Material.BED_BLOCK, false);
         head.setData((byte) (8 + dat));
-        bed = (Bed) head.getState();
-        bed.setColor(parent.getTeamColor().getDyeColor());
+        //Bed bed2 = (Bed) head.getState();
+        //bed2.setColor(parent.getTeamColor().getDyeColor());
 
         broken = false;
     }

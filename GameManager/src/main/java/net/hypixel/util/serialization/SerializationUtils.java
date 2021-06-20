@@ -14,11 +14,13 @@ public class SerializationUtils {
         serializer.writeDouble(location.getX());
         serializer.writeDouble(location.getY());
         serializer.writeDouble(location.getZ());
+        serializer.writeFloat(location.getYaw());
+        serializer.writeFloat(location.getPitch());
     }
 
     public static Location deserializeLocation(GravSerializer serializer, World world) {
         if (serializer.readByte() == 0) return null;
-        return new Location(world, serializer.readDouble(), serializer.readDouble(), serializer.readDouble());
+        return new Location(world, serializer.readDouble(), serializer.readDouble(), serializer.readDouble(), serializer.readFloat(), serializer.readFloat());
     }
     public static Location deserializeLocation(GravSerializer serializer) {
         return deserializeLocation(serializer, null);

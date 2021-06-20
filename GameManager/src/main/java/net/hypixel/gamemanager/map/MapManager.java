@@ -79,10 +79,6 @@ public class MapManager<T extends MapData> {
             world = new SpigotCustomWorld(GameManager.instance, loadedMapData.getName(), dimensions.getX() / 16 + 1, dimensions.getZ() / 16 + 1);
             world.create(w -> {
                 w.pasteSchematic(loadedMapData.getSchematic(), new IntVector3D(0, 50, 0));
-                //w.pasteSchematic(lobbySchematic, new IntVector3D(
-//                        0,
-//                        100, //Map height + void height
-//                        0));
             });
             loadedMapData.initWorld(world.getBukkitWorld());
         } finally {

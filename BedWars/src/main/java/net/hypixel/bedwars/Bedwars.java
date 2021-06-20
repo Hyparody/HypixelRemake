@@ -16,12 +16,15 @@ import net.hypixel.util.TextUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Getter
 public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsMapData> {
 
     private QueueState queueState = new QueueState(20 * 20, this::startGame);
+    private List<Object> keepReferencesToThese = new ArrayList<>();
 
     @Override
     public void enable() {
@@ -85,11 +88,12 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
     }
 
     private void registerEvents() {
-        new BlockEvents(this);
-        new DeathEvents(this);
-        new LeaveLobbyItemEvent(this);
-        new NoHungerEvent(this);
-        new InteractEvents(this);
+        keepReferencesToThese.clear();
+        keepReferencesToThese.add(new BlockEvents(this));
+        keepReferencesToThese.add(new DeathEvents(this));
+        keepReferencesToThese.add(new LeaveLobbyItemEvent(this));
+        keepReferencesToThese.add(new NoHungerEvent(this));
+        keepReferencesToThese.add(new InteractEvents(this));
     }
 
     private void installLobby() {
