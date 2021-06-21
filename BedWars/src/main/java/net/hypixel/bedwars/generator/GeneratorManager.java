@@ -1,0 +1,57 @@
+package net.hypixel.bedwars.generator;
+
+import lombok.Getter;
+import net.hypixel.bedwars.Bedwars;
+import net.hypixel.bedwars.map.BedwarsMapData;
+import net.hypixel.gamemanager.game.GameState;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public class GeneratorManager {
+
+    public final Bedwars game;
+
+    @Getter
+    private List<AbstractGenerator<?>> generators = new ArrayList<>();
+
+    public GeneratorManager(Bedwars game) {
+        this.game = game;
+    }
+
+    public void addGenerator(AbstractGenerator<?> generator) {
+        generators.add(generator);
+    }
+
+    public void initGenerators(BedwarsMapData data) {
+        data.getGenerators().forEach(generatorData -> {
+            if(generatorData instanceof BedwarsMapData.TeamGeneratorData) {
+                addGenerator(new TeamGenerator(game, (BedwarsMapData.TeamGeneratorData) generatorData));
+            } else if(generatorData instanceof BedwarsMapData.GeneratorData) {
+                addGenerator(new Generator(game, (BedwarsMapData.GeneratorData) generatorData));
+            }
+        });
+    }
+
+    public void update() {
+        if(game.getGameState() != GameState.GAME)
+            return;
+        generators.forEach(AbstractGenerator::update);
+    }
+
+    public void spawnGenerators() {
+        generators.forEach((g) -> {
+            if(g instanceof Generator) {
+                ((Generator) g).createStand();
+            }
+        });
+    }
+
+    public void destroyGenerators() {
+        generators.forEach((g) -> {
+            if(g instanceof Generator) {
+                ((Generator) g).despawnStand();
+            }
+        });
+    }
+}

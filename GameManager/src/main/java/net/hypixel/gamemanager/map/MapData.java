@@ -2,17 +2,11 @@ package net.hypixel.gamemanager.map;
 
 import lombok.Getter;
 import lombok.Setter;
-import net.hypixel.gamemanager.GameManager;
-import net.ultragrav.asyncworld.customworld.CustomWorld;
-import net.ultragrav.asyncworld.customworld.SpigotCustomWorld;
 import net.ultragrav.asyncworld.schematics.Schematic;
 import net.ultragrav.serializer.GravSerializable;
 import net.ultragrav.serializer.GravSerializer;
 import net.ultragrav.serializer.Meta;
-import net.ultragrav.utils.IntVector3D;
-import net.ultragrav.utils.Vector3D;
 import org.bukkit.Bukkit;
-import org.bukkit.World;
 
 @Setter
 public abstract class MapData implements GravSerializable {
@@ -21,6 +15,7 @@ public abstract class MapData implements GravSerializable {
     @Getter
     Schematic schematic;
 
+
     public MapData(String name, Schematic schematic) {
         this.name = name;
         this.schematic = schematic;
@@ -28,7 +23,7 @@ public abstract class MapData implements GravSerializable {
 
     public MapData() {}
 
-    public int getMapHeight() {
+    public int getMapSchematicHeight() {
         return schematic.getDimensions().getY();
     }
 
@@ -81,5 +76,5 @@ public abstract class MapData implements GravSerializable {
 
     protected abstract void load(Meta meta);
     protected abstract void save(Meta meta);
-    protected abstract void initWorld(World world);
+    //protected abstract void init(World world, int mapHeight);
 }

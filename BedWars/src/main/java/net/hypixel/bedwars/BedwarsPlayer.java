@@ -7,6 +7,7 @@ import net.hypixel.bedwars.items.BedwarsPickaxe;
 import net.hypixel.bedwars.items.BedwarsSword;
 import net.hypixel.bedwars.items.PlayerArmor;
 import net.hypixel.bedwars.teams.BedwarsTeam;
+import net.hypixel.gamemanager.game.Game;
 import net.hypixel.gamemanager.game.GameState;
 import net.hypixel.gamemanager.teams.TeamPlayer;
 import net.hypixel.util.tasks.Scheduler;
@@ -76,7 +77,7 @@ public class BedwarsPlayer extends TeamPlayer {
         if (getPlayer() == null) {
             Bukkit.broadcastMessage("How did this happen?");
         }
-        if (state == PlayerState.PLAYING && getPlayer().getLocation().getY() < 50) {
+        if (state == PlayerState.PLAYING && getPlayer().getLocation().getY() < Game.MAP_HEIGHT) {
             game.broadcast("&" + getTeam().getTeamColor().getColorChar() + getPlayer().getName() + "&7 fell into the void." +
                     (getTeam().getBed().isBroken() ? " &b&lFINAL KILL" : ""));
             die();

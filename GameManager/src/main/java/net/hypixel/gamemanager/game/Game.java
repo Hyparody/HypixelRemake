@@ -26,6 +26,8 @@ import java.util.UUID;
 
 @Getter
 public abstract class Game<T extends HypixelPlayer, M extends MapData> extends JavaPlugin {
+    public static final int MAP_HEIGHT = 60;
+
     private PlayerManager<T> playerManager;
 
     @Setter
@@ -36,7 +38,7 @@ public abstract class Game<T extends HypixelPlayer, M extends MapData> extends J
 
     public void onEnable() {
         System.out.println("Enabling Game Plugin");
-        EventSubscriptions.instance.subscribe(this);
+        EventSubscriptions.instance.subscribe(this, Game.class);
 
         playerManager = new PlayerManager<>();
         try {

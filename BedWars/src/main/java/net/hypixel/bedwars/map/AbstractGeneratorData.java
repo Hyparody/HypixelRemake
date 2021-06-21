@@ -9,4 +9,5 @@ import org.bukkit.Location;
 @Setter
 public abstract class AbstractGeneratorData implements GravSerializable {
     protected Location location;
+    //public abstract void init(World world, int mapHeight);
 }

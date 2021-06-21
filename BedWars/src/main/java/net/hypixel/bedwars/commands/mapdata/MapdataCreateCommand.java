@@ -1,6 +1,7 @@
 package net.hypixel.bedwars.commands.mapdata;
 
 import net.hypixel.bedwars.Bedwars;
+import net.hypixel.bedwars.map.AbstractGeneratorData;
 import net.hypixel.bedwars.map.BedwarsMapData;
 import net.hypixel.gamemanager.teams.TeamColor;
 import net.hypixel.util.collections.Triplet;
@@ -14,10 +15,8 @@ import net.ultragrav.command.Parameter;
 import net.ultragrav.command.provider.impl.StringProvider;
 import net.ultragrav.serializer.GravSerializer;
 import net.ultragrav.serializer.compressors.StandardCompressor;
-import net.ultragrav.serializer.util.Json;
 import net.ultragrav.utils.CuboidRegion;
 import net.ultragrav.utils.IntVector3D;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.block.BlockFace;
 
@@ -51,6 +50,7 @@ public class MapdataCreateCommand extends HypixelCommand<Bedwars> {
         CuboidRegion reg = new CuboidRegion(pos1, pos2);
         AsyncWorld aw = new SpigotAsyncWorld(pos1.getWorld());
         Schematic schem = new Schematic(IntVector3D.ZERO, aw, reg);
+        tell("&aCopied map! Parsing...");
 
         IntVector3D origin = null;
 
@@ -104,7 +104,7 @@ public class MapdataCreateCommand extends HypixelCommand<Bedwars> {
         data.setName(mapName);
         data.setSchematic(schem);
 
-        IntVector3D diff = origin.multiply(-1).add(0, 50, 0);
+        IntVector3D diff = origin.multiply(-1);
 
         for (Triplet<IntVector3D, Integer, String[]> dataPoint : dataPoints) {
             String type = dataPoint.getC()[0];
@@ -112,18 +112,18 @@ public class MapdataCreateCommand extends HypixelCommand<Bedwars> {
             if ("gen".equals(type)) {
                 BedwarsMapData.GeneratorType gentype = BedwarsMapData.GeneratorType.valueOf(dataPoint.getC()[1]);
                 int genSpawnDelay = Integer.parseInt(dataPoint.getC()[2]);
-                BedwarsMapData.Generator gen = new BedwarsMapData.Generator(new BedwarsMapData.GeneratorData(gentype, genSpawnDelay));
-                gen.getData().setLocation(dataPoint.getA().add(diff).toBukkitVector().toLocation(null));
-                data.getLoadedGens().add(gen);
+                AbstractGeneratorData gen = new BedwarsMapData.GeneratorData(gentype, genSpawnDelay);
+                gen.setLocation(dataPoint.getA().add(diff).toBukkitVector().toLocation(null));
+                data.getGenerators().add(gen);
             } else if ("teamgen".equals(type)) {
                 TeamColor team = TeamColor.valueOf(dataPoint.getC()[1]);
                 List<BedwarsMapData.GeneratorData> clonesTeamSubGens = new ArrayList<>();
                 for (BedwarsMapData.GeneratorData gd : teamSubGens) {
                     clonesTeamSubGens.add(new BedwarsMapData.GeneratorData(gd.getType(), gd.getSpawnDelay()));
                 }
-                BedwarsMapData.TeamGenerator gen = new BedwarsMapData.TeamGenerator(new BedwarsMapData.TeamGeneratorData(team, clonesTeamSubGens));
-                gen.getData().setLocation(dataPoint.getA().add(diff).toBukkitVector().toLocation(null));
-                data.getLoadedGens().add(gen);
+                AbstractGeneratorData gen = new BedwarsMapData.TeamGeneratorData(team, clonesTeamSubGens);
+                gen.setLocation(dataPoint.getA().add(diff).toBukkitVector().toLocation(null));
+                data.getGenerators().add(gen);
             } else if ("bed".equals(dataPoint.getC()[0])) {
                 TeamColor color = TeamColor.valueOf(dataPoint.getC()[1]);
                 int ord = (int) (Math.round(dataPoint.getB() / 4d) & 0xF);

@@ -1,6 +1,9 @@
 package net.hypixel.bedwars.map;
 
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 import net.hypixel.gamemanager.map.MapData;
 import net.hypixel.gamemanager.map.MapDataPoint;
 import net.hypixel.gamemanager.teams.TeamColor;
@@ -11,14 +14,9 @@ import net.ultragrav.serializer.GravSerializer;
 import net.ultragrav.serializer.Meta;
 import org.bukkit.Location;
 import org.bukkit.Material;
-import org.bukkit.World;
 import org.bukkit.block.BlockFace;
-import org.bukkit.entity.ArmorStand;
-import org.bukkit.entity.EntityType;
-import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.ItemStack;
 
-import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -27,7 +25,7 @@ import java.util.Map;
 @Getter
 public class BedwarsMapData extends MapData {
     private Map<TeamColor, TeamMapData> teamInfos = new HashMap<>();
-    private List<AbstractGenerator<?>> loadedGens = new ArrayList<>();
+    private List<AbstractGeneratorData> generators = new ArrayList<>();
 
     private static final int SCHEMA_VERSION = 1;
 
@@ -40,21 +38,21 @@ public class BedwarsMapData extends MapData {
 
     @Override
     protected void load(Meta meta) {
-        loadedGens = meta.get(DataPoint.GENERATOR);
+        generators = meta.get(DataPoint.GENERATOR);
         teamInfos = meta.get(DataPoint.TEAM_INFO_MAP);
     }
 
     @Override
     protected void save(Meta meta) {
-        meta.set(DataPoint.GENERATOR, loadedGens);
+        meta.set(DataPoint.GENERATOR, generators);
         meta.set(DataPoint.TEAM_INFO_MAP, teamInfos);
     }
 
-    @Override
-    protected void initWorld(World world) {
-        teamInfos.values().forEach(v -> v.initWorld(world));
-        loadedGens.forEach(g -> g.initWorld(world));
-    }
+//    @Override
+//    protected void init(World world, int mapHeight) {
+//        teamInfos.values().forEach(v -> v.init(world, mapHeight));
+//        loadedGens.forEach(g -> g.init(world, mapHeight));
+//    }
 
 
     private static class DataPoint {
@@ -105,21 +103,27 @@ public class BedwarsMapData extends MapData {
             return data;
         }
 
-        @Override
-        public void initWorld(World world) {
-            spawnPoint.setWorld(world);
-            itemShop.setWorld(world);
-            teamShop.setWorld(world);
-            bed.setWorld(world);
-        }
+//        @Override
+//        public void init(World world, int mapHeight) {
+//            spawnPoint.add(0, mapHeight, 0).setWorld(world);
+//            itemShop.add(0, mapHeight, 0).setWorld(world);
+//            teamShop.add(0, mapHeight, 0).setWorld(world);
+//            bed.add(0, mapHeight, 0).setWorld(world);
+//            this.mapHeight = mapHeight;
+//        }
     }
 
     @Getter
     @NoArgsConstructor
-    @AllArgsConstructor
     public static class TeamGeneratorData extends AbstractGeneratorData {
         private TeamColor team;
         private List<GeneratorData> subGens = new ArrayList<>();
+        private int mapHeight = 0;
+
+        public TeamGeneratorData(TeamColor team, List<GeneratorData> subGens) {
+            this.team = team;
+            this.subGens = subGens;
+        }
 
         @Override
         public void serialize(GravSerializer serializer) {
@@ -136,18 +140,33 @@ public class BedwarsMapData extends MapData {
             data.subGens = serializer.readObject();
             return data;
         }
+
+//        @Override
+//        public void init(World world, int mapHeight) {
+//            this.mapHeight = mapHeight;
+//            Location loc = getLocation().add(0, mapHeight, 0);
+//            loc.setWorld(world);
+//            setLocation(loc);
+//        }
     }
 
 
     @Getter
     @NoArgsConstructor
-    @AllArgsConstructor
     public static class GeneratorData extends AbstractGeneratorData {
         private GeneratorType type;
         private int spawnDelay;
 
-        public void generate() {
-            getLocation().getWorld().dropItem(getLocation().clone().add(0.5, 0, 0.5), new ItemStack(getType().getGenerate()));
+        public GeneratorData(GeneratorType type, int spawnDelay) {
+            this.type = type;
+            this.spawnDelay = spawnDelay;
+        }
+
+        public void generate(Location loc) {
+            loc = loc.clone();
+            if(loc.getWorld() == null)
+                throw new IllegalStateException("You must set the world of the location to generate an item at!");
+            loc.getWorld().dropItem(loc.add(0.5, 0, 0.5), new ItemStack(getType().getGenerate()));
         }
 
         @Override
@@ -164,106 +183,13 @@ public class BedwarsMapData extends MapData {
             data.spawnDelay = serializer.readInt();
             return data;
         }
+
+//        @Override
+//        public void init(World world, int mapHeight) {
+//            location.setWorld(world);
+//            location.add(0, mapHeight, 0);
+//            this.mapHeight = mapHeight;
+//        }
     }
 
-    public static class Generator extends AbstractGenerator<GeneratorData> {
-
-        private int ticker = 0;
-        private WeakReference<ArmorStand> stand = new WeakReference<>(null);
-
-        public Generator(GeneratorData data) {
-            super(data);
-        }
-
-        @Override
-        public void update() {
-            ticker++;
-            if(ticker % getData().getSpawnDelay() == 0) {
-                getData().generate();
-            }
-
-            double speed = 0.05D;
-
-            double rot = ticker * speed;
-            rot = Math.sin(rot);
-            ArmorStand s = stand.get();
-            if(s != null) {
-                Location loc = getData().getLocation().clone().add(0.5, 2.8 + (Math.sin(speed * ticker)) * 0.5, 0.5);
-                loc.setYaw((float) (rot * 360D));
-                s.teleport(loc, PlayerTeleportEvent.TeleportCause.COMMAND);
-                s.setBasePlate(false);
-            }
-        }
-
-        public void createStand() {
-            despawnStand();
-            ArmorStand s = (ArmorStand) getData().getLocation().getWorld().spawnEntity(getData().getLocation().clone().add(0.5, 2.8, 0.5), EntityType.ARMOR_STAND);
-            stand = new WeakReference<>(s);
-            s.setMarker(true);
-            s.setGravity(false);
-            s.setVisible(false);
-            s.setInvulnerable(true);
-            s.setHelmet(new ItemStack(getData().getType().getArmorStandDisplay()));
-        }
-
-        public void despawnStand() {
-            ArmorStand entity = stand.get();
-            if(entity != null) entity.remove();
-        }
-
-        @Override
-        public void serialize(GravSerializer serializer) {
-            getData().serialize(serializer);
-        }
-
-        public static Generator deserialize(GravSerializer serializer) {
-            return new Generator(GeneratorData.deserialize(serializer));
-        }
-    }
-
-    public static class TeamGenerator extends AbstractGenerator<TeamGeneratorData> {
-
-        public int ticker = 0;
-
-        public TeamGenerator(TeamGeneratorData data) {
-            super(data);
-        }
-
-
-        @Override
-        public void update() {
-            ticker++;
-            for (GeneratorData g : getData().getSubGens()) {
-                if (ticker % g.getSpawnDelay() == 0) {
-                    g.setLocation(getData().getLocation());
-                    g.generate();
-                }
-            }
-        }
-
-        @Override
-        public void serialize(GravSerializer serializer) {
-            getData().serialize(serializer);
-        }
-
-        public static TeamGenerator deserialize(GravSerializer serializer) {
-            return new TeamGenerator(TeamGeneratorData.deserialize(serializer));
-        }
-    }
-
-    @RequiredArgsConstructor
-    @Getter
-    public abstract static class AbstractGenerator<T extends AbstractGeneratorData> implements GravSerializable, MapDataPoint {
-        private final T data;
-
-        /**
-         * Called once per tick
-         */
-        public abstract void update();
-
-        @Override
-        public void initWorld(World world) {
-            data.getLocation().setWorld(world);
-        }
-    }
 }

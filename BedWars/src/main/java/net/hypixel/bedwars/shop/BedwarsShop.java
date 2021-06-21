@@ -33,7 +33,7 @@ public class BedwarsShop {
         this.game = game;
         addSection(new Section(new ItemBuilder(Material.HARD_CLAY).setName("&7Blocks").build()));
 
-        for (ShopItem value : ShopItem.REGISTRY.asMap().values()) {
+        for (ShopElement value : ShopElement.REGISTRY.asMap().values()) {
             getSectionList().get(0).addItem(value);
         }
     }
@@ -58,6 +58,8 @@ public class BedwarsShop {
         v.setInvulnerable(true);
         v.setCustomNameVisible(true);
         v.setCustomName(ChatColor.GREEN + "Items Shop");
+        v.setCollidable(false);
+        v.setSilent(true);
     }
 
     public void despawnEntity() {
@@ -90,13 +92,13 @@ public class BedwarsShop {
     public static class Section {
         @Setter
         private ItemStack display;
-        private List<ShopItem> itemList = new ArrayList<>();
+        private List<ShopElement> itemList = new ArrayList<>();
 
         public Section(ItemStack display) {
             this.display = display;
         }
 
-        public void addItem(ShopItem item) {
+        public void addItem(ShopElement item) {
             this.itemList.add(item);
         }
     }

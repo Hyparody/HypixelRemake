@@ -4,10 +4,12 @@ import lombok.Getter;
 import net.hypixel.bedwars.commands.*;
 import net.hypixel.bedwars.commands.mapdata.MapdataCommand;
 import net.hypixel.bedwars.events.*;
+import net.hypixel.bedwars.generator.GeneratorManager;
 import net.hypixel.bedwars.items.LeaveLobbyItem;
 import net.hypixel.bedwars.map.BedwarsMapData;
 import net.hypixel.bedwars.shop.ShopManager;
 import net.hypixel.bedwars.teams.BedwarsTeam;
+import net.hypixel.gamemanager.game.Game;
 import net.hypixel.gamemanager.game.GameState;
 import net.hypixel.gamemanager.game.Result;
 import net.hypixel.gamemanager.game.TeamGame;
@@ -28,6 +30,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
     private QueueState queueState = new QueueState(20 * 20, this::startGame);
     private List<Object> keepReferencesToThese = new ArrayList<>();
     private ShopManager shopManager = new ShopManager(this);
+    private GeneratorManager generatorManager = new GeneratorManager(this);
 
     @Override
     public void enable() {
@@ -36,7 +39,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
         registerCommands();
         registerEvents();
 
-        getMapManager().createWorld();
+        getMapManager().createWorld(Game.MAP_HEIGHT);
         getMapManager().getWorld().getBukkitWorld().setSpawnFlags(false, false);
         installLobby();
 
@@ -55,7 +58,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
 
     public void update() {
         if(getGameState() == GameState.GAME) {
-            getMapManager().getLoadedMapData().getLoadedGens().forEach(BedwarsMapData.AbstractGenerator::update);
+            generatorManager.update();
         }
     }
 
@@ -128,6 +131,8 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
 
         //TODO divide into teams in here instead of in force start?
 
+        getMapManager().destroyLobby(false);
+
         for (BedwarsTeam team : getTeamManager().getTeams()) {
             team.getBed().place();
             if (team.isEmpty()) {
@@ -136,11 +141,8 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
         }
 
         shopManager.createShops(getTeamManager());
-        getMapManager().getLoadedMapData().getLoadedGens().forEach(g -> {
-            if(g instanceof BedwarsMapData.Generator) {
-                ((BedwarsMapData.Generator) g).createStand(); //TODO move to generator manager
-            }
-        });
+        generatorManager.initGenerators(getMapManager().getLoadedMapData());
+        generatorManager.spawnGenerators();
 
         for (BedwarsPlayer player : getPlayerManager().getPlayers()) {
             player.getPlayer().sendTitle("§aThe game has started!", "", 0, 20 * 3, 0);
@@ -152,11 +154,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
     @Override
     public void endGame() {
         shopManager.destroyShops();
-        getMapManager().getLoadedMapData().getLoadedGens().forEach(g -> {
-            if(g instanceof BedwarsMapData.Generator) {
-                ((BedwarsMapData.Generator) g).despawnStand(); //TODO move to generator manager
-            }
-        });
+        generatorManager.destroyGenerators();
     }
 
     public void broadcast(String message) {

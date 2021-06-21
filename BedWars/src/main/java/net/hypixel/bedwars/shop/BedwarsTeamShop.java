@@ -33,6 +33,8 @@ public class BedwarsTeamShop {
         v.setProfession(Villager.Profession.NITWIT);
         v.setCustomNameVisible(true);
         v.setCustomName(ChatColor.GREEN + "Team Upgrades");
+        v.setCollidable(false);
+        v.setSilent(true);
         EventSubscriptions.instance.subscribe(this);
     }
 

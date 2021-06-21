@@ -24,13 +24,19 @@ public class BedwarsTeam extends Team<BedwarsPlayer, Bedwars> {
             teamUpgrades.put(value, 0);
         }
     }
+
+    private Location addWorldToLocation(Location location) {
+        Location loc = location.clone();
+        loc.setWorld(getGame().getMapManager().getWorld().getBukkitWorld());
+        return loc;
+    }
     
     public Location getSpawnLocation() {
-        return getGame().getMapManager().getLoadedMapData().getTeamInfos().get(getTeamColor()).getSpawnPoint();
+        return addWorldToLocation(getGame().getMapManager().getLoadedMapData().getTeamInfos().get(getTeamColor()).getSpawnPoint());
     }
 
     public Location getItemShopLocation() {
-        return getGame().getMapManager().getLoadedMapData().getTeamInfos().get(getTeamColor()).getItemShop();
+        return addWorldToLocation(getGame().getMapManager().getLoadedMapData().getTeamInfos().get(getTeamColor()).getItemShop());
     }
 
     public TeamBed getBed() {

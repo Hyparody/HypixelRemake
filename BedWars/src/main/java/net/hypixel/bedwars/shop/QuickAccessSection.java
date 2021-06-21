@@ -19,9 +19,9 @@ public class QuickAccessSection extends BedwarsShop.Section implements GravSeria
         //TODO serialize display item
 
         int size = getItemList().size();
-        for (ShopItem shopItem : getItemList()) {
-            if (ShopItem.REGISTRY.getIdentifier(shopItem) != null) {
-                serializer.writeString(ShopItem.REGISTRY.getIdentifier(shopItem));
+        for (ShopElement shopItem : getItemList()) {
+            if (ShopElement.REGISTRY.getIdentifier(shopItem) != null) {
+                serializer.writeString(ShopElement.REGISTRY.getIdentifier(shopItem));
             }
         }
     }
@@ -31,7 +31,7 @@ public class QuickAccessSection extends BedwarsShop.Section implements GravSeria
         int size = serializer.readInt();
         for (int i = 0; i < size; i++) {
             String identifier = serializer.readString();
-            ShopItem item = ShopItem.REGISTRY.get(identifier);
+            ShopElement item = ShopElement.REGISTRY.get(identifier);
             if(item != null) {
                 section.addItem(item);
             }

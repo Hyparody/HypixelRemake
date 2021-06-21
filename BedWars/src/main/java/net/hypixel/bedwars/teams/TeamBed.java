@@ -20,7 +20,8 @@ public class TeamBed {
     public TeamBed(BedwarsTeam parent) {
         this.parent = parent;
         BedwarsMapData.TeamMapData dat = parent.getGame().getMapManager().getLoadedMapData().getTeamInfos().get(parent.getTeamColor());
-        this.bed = dat.getBed();
+        this.bed = dat.getBed().clone();
+        this.bed.setWorld(parent.getGame().getMapManager().getWorld().getBukkitWorld());
         this.bedDirection = dat.getBedDirection();
         this.headLocation = bed.add(bedDirection.getModX(), 0, bedDirection.getModZ());
     }
