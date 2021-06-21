@@ -11,7 +11,8 @@ import java.util.Map;
 
 @Getter
 public class ShopManager {
-    private Map<BedwarsTeam, BedwarsShop> shops = new HashMap<>();
+    private Map<BedwarsTeam, BedwarsShop> itemShops = new HashMap<>();
+    private Map<BedwarsTeam, BedwarsTeamShop> teamShops = new HashMap<>();
     private Bedwars game;
 
     public ShopManager(Bedwars game) {
@@ -21,18 +22,28 @@ public class ShopManager {
     public void createShops(TeamManager<?, BedwarsTeam> teamManager) {
         destroyShops();
         teamManager.getTeams().forEach(t -> {
-            shops.put(t, new BedwarsShop(game));
+            itemShops.put(t, new BedwarsShop(game));
+            teamShops.put(t, new BedwarsTeamShop(game, t));
+
             Location loc = t.getItemShopLocation();
-            shops.get(t).createEntity(loc.clone().add(0.5, 0, 0.5));
+            itemShops.get(t).createEntity(loc.clone().add(0.5, 0, 0.5));
+
+            loc = t.getTeamShopLocation();
+            teamShops.get(t).createEntity(loc.clone().add(0.5, 0, 0.5));
         });
     }
 
     public void destroyShops() {
-        shops.forEach((t, s) -> s.despawnEntity());
+        itemShops.forEach((t, s) -> s.despawnEntity());
+        teamShops.forEach((t, s) -> s.despawnEntity());
     }
 
-    public BedwarsShop getShop(BedwarsTeam team) {
-        return this.shops.get(team);
+    public BedwarsShop getItemShop(BedwarsTeam team) {
+        return this.itemShops.get(team);
+    }
+
+    public BedwarsTeamShop getTeamShop(BedwarsTeam team) {
+        return this.teamShops.get(team);
     }
 
     public void update() {

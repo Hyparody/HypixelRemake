@@ -18,6 +18,11 @@ public class BedwarsTeam extends Team<BedwarsPlayer, Bedwars> {
 
     public BedwarsTeam(Bedwars bedwars, int maxSize, TeamColor teamColor) {
         super(bedwars, maxSize, teamColor);
+
+        //Set all team upgrades to 0
+        for (TeamUpgradeType value : TeamUpgradeType.values()) {
+            teamUpgrades.put(value, 0);
+        }
     }
     
     public Location getSpawnLocation() {
@@ -47,5 +52,9 @@ public class BedwarsTeam extends Team<BedwarsPlayer, Bedwars> {
 
     public void eliminate() {
         getGame().broadcast("&" + getTeamColor().getColorChar() + "This&7 team has been eliminated!");
+    }
+
+    public Location getTeamShopLocation() {
+        return getGame().getMapManager().getLoadedMapData().getTeamInfos().get(getTeamColor()).getTeamShop();
     }
 }

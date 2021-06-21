@@ -29,15 +29,18 @@ public interface ShopItem {
             });
 
     ShopItem GLASS = REGISTRY.register("glass",
-            (player) -> new Quadruplet<>(new ItemBuilder(Material.STAINED_GLASS, 16, player.getTeam().getTeamColor().getDyeColor().getWoolData())
+            (player) -> new Quadruplet<>(new ItemBuilder(Material.STAINED_GLASS, 4, player.getTeam().getTeamColor().getDyeColor().getWoolData())
                     .setName("&" + player.getTeam().getTeamColor().getColorChar() + "Blast-proof Glass").build(),
                     BedwarsResource.IRON, 4, null));
 
     ShopItem END_STONE = REGISTRY.register("end_stone",
-            (player) -> new Quadruplet<>(new ItemBuilder(Material.ENDER_STONE).build(), BedwarsResource.IRON, 12, null));
+            (player) -> new Quadruplet<>(new ItemBuilder(Material.ENDER_STONE, 8).build(), BedwarsResource.IRON, 12, null));
 
     ShopItem OBSIDIAN = REGISTRY.register("obsidian",
             (player) -> new Quadruplet<>(new ItemBuilder(Material.OBSIDIAN).build(), BedwarsResource.EMERALD, 4, null));
+
+    ShopItem WOOD = REGISTRY.register("wood", //TODO I'm 100% sure this is not the right cost
+            (player) -> new Quadruplet<>(new ItemBuilder(Material.WOOD, 8).build(), BedwarsResource.IRON, 12, null));
 
     Quadruplet<ItemStack, BedwarsResource, Integer, Runnable> get(BedwarsPlayer player);
 }

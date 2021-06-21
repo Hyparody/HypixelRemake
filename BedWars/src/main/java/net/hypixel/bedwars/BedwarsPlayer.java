@@ -2,6 +2,7 @@ package net.hypixel.bedwars;
 
 import lombok.Getter;
 import lombok.Setter;
+import net.hypixel.bedwars.items.BedwarsAxe;
 import net.hypixel.bedwars.items.BedwarsPickaxe;
 import net.hypixel.bedwars.items.BedwarsSword;
 import net.hypixel.bedwars.items.PlayerArmor;
@@ -23,6 +24,9 @@ public class BedwarsPlayer extends TeamPlayer {
     private BedwarsSword sword = BedwarsSword.WOOD;
     @Setter
     private BedwarsPickaxe pickaxe = BedwarsPickaxe.NONE;
+    @Setter
+    private BedwarsAxe axe = BedwarsAxe.NONE;
+
     private PlayerState state;
     private int respawnTimer = -1;
     private int respawnTask = -1;
@@ -56,6 +60,12 @@ public class BedwarsPlayer extends TeamPlayer {
         if(pickaxe != BedwarsPickaxe.NONE) {
             pickaxe = BedwarsPickaxe.values()[Math.max(pickaxe.ordinal() - 1, 1)];
             getPlayer().getInventory().addItem(pickaxe.getItem());
+        }
+
+        //Axe
+        if(axe != BedwarsAxe.NONE) {
+            axe = BedwarsAxe.values()[Math.max(axe.ordinal() - 1, 1)];
+            getPlayer().getInventory().addItem(axe.getItem());
         }
 
         getPlayer().teleport(spawnLocation);
