@@ -116,7 +116,6 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
             player.getInventory().setItem(8, LeaveLobbyItem.create());
         }
 
-        System.out.println("Pasting lobby!");
         getMapManager().placeLobby(true);
 
         for (Player player : Bukkit.getServer().getOnlinePlayers()) {

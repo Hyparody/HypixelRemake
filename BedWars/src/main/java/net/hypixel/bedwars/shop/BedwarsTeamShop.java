@@ -5,6 +5,7 @@ import net.hypixel.bedwars.Bedwars;
 import net.hypixel.bedwars.teams.BedwarsTeam;
 import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
+import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Villager;
@@ -30,6 +31,8 @@ public class BedwarsTeamShop {
         v.setInvulnerable(true);
         v.setAI(false);
         v.setProfession(Villager.Profession.NITWIT);
+        v.setCustomNameVisible(true);
+        v.setCustomName(ChatColor.GREEN + "Team Upgrades");
         EventSubscriptions.instance.subscribe(this);
     }
 
@@ -48,5 +51,6 @@ public class BedwarsTeamShop {
         e.setCancelled(true);
 
         //Open Menu
+        new MenuTeamShop(game, this).open(e.getPlayer());
     }
 }

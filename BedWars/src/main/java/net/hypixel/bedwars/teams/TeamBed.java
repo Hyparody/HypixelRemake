@@ -8,9 +8,6 @@ import org.bukkit.block.Bed;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockFace;
 
-import java.time.LocalDate;
-import java.util.concurrent.BlockingQueue;
-
 public class TeamBed {
     private BedwarsTeam parent;
     private Location bed;            // Foot location
@@ -55,7 +52,9 @@ public class TeamBed {
     }
 
     public void forceBreak() {
+        bed.getBlock().getDrops().clear();
         bed.getBlock().setType(Material.AIR);
+        headLocation.getBlock().getDrops().clear();
         headLocation.getBlock().setType(Material.AIR);
         broken = true;
         parent.bedBroken();

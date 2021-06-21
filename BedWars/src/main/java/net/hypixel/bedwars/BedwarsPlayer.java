@@ -77,7 +77,8 @@ public class BedwarsPlayer extends TeamPlayer {
             Bukkit.broadcastMessage("How did this happen?");
         }
         if (state == PlayerState.PLAYING && getPlayer().getLocation().getY() < 50) {
-            game.broadcast("&" + getTeam().getTeamColor().getColorChar() + getPlayer().getName() + "&7 fell into the void.");
+            game.broadcast("&" + getTeam().getTeamColor().getColorChar() + getPlayer().getName() + "&7 fell into the void." +
+                    (getTeam().getBed().isBroken() ? " &b&lFINAL KILL" : ""));
             die();
         }
     }

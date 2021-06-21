@@ -43,7 +43,8 @@ public class MenuShop extends Menu {
 
         //Fill top row with sections
         int column = 1;
-        for (BedwarsShop.Section section : shop.getSectionList()) {
+        for (BedwarsShop.Section section : shop.getSectionList()
+        ) {
             if (column > 8)
                 throw new IllegalStateException("Too many shop sections!");
             setElement(column++, new MenuElement(section.getDisplay()).clickBuilder().onLeftClick((e) -> currentSection = section).build()); //TODO play sound?
