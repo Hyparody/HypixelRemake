@@ -1,6 +1,5 @@
 package net.hypixel.bedwars.shop;
 
-import net.hypixel.bedwars.items.ShopItem;
 import net.ultragrav.serializer.GravSerializable;
 import net.ultragrav.serializer.GravSerializer;
 import org.bukkit.inventory.ItemStack;

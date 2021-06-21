@@ -11,18 +11,22 @@ public class PlayerArmor {
                 new ItemBuilder(Material.LEATHER_BOOTS)
                         .setName("Boots")
                         .setLeatherColour(color.getArmorColor())
+                        .setUnbreakable(true)
                         .build(),
                 new ItemBuilder(Material.LEATHER_LEGGINGS)
                         .setName("Leggings")
                         .setLeatherColour(color.getArmorColor())
+                        .setUnbreakable(true)
                         .build(),
                 new ItemBuilder(Material.LEATHER_CHESTPLATE)
                         .setName("Chestplate")
                         .setLeatherColour(color.getArmorColor())
+                        .setUnbreakable(true)
                         .build(),
                 new ItemBuilder(Material.LEATHER_HELMET)
                         .setName("Helmet")
                         .setLeatherColour(color.getArmorColor())
+                        .setUnbreakable(true)
                         .build()
         };
     }

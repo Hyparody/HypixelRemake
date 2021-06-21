@@ -21,4 +21,9 @@ public class TimingManager {
         ms = System.currentTimeMillis() - ms;
         timingData.get(key).addEntry(ms);
     }
+
+    public static double getValue(String key) {
+        timingData.putIfAbsent(key, new AvgMeasure());
+        return timingData.get(key).getAvg();
+    }
 }

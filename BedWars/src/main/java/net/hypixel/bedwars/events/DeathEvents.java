@@ -4,23 +4,17 @@ import net.hypixel.bedwars.Bedwars;
 import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.bedwars.message.KillMessages;
 import net.hypixel.gamemanager.HypixelPlayer;
+import net.hypixel.gamemanager.game.GameState;
 import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
-import net.hypixel.util.items.NBTUtils;
 import org.bukkit.Bukkit;
-import org.bukkit.Location;
-import org.bukkit.Sound;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.IronGolem;
 import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
-import org.bukkit.event.entity.PlayerDeathEvent;
-import org.bukkit.inventory.ItemStack;
 
 public class DeathEvents implements Listener {
     private Bedwars parent;
@@ -47,6 +41,10 @@ public class DeathEvents implements Listener {
 
     @EventSubscription
     public void onDeath(EntityDamageEvent event) {
+        if(parent.getGameState() != GameState.GAME) {
+            event.setCancelled(true);
+            return;
+        }
         if (event.getEntityType() != EntityType.PLAYER) {
             return;
         }
@@ -54,9 +52,10 @@ public class DeathEvents implements Listener {
         if (player.getHealth() - event.getDamage() < 1) {
             event.setCancelled(true);
             BedwarsPlayer bpl = parent.getPlayerManager().getPlayer(player);
-            boolean finalKill = !bpl.getTeam().getBed().isBroken();
             BedwarsPlayer bplk = null;
             if (bpl != null) {
+                boolean finalKill = bpl.getTeam().getBed().isBroken();
+
                 String message = null;
                 if (event.getCause() == EntityDamageEvent.DamageCause.ENTITY_ATTACK) {
                     EntityDamageByEntityEvent ebee = (EntityDamageByEntityEvent) event;

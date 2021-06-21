@@ -124,6 +124,9 @@ public abstract class Game<T extends HypixelPlayer, M extends MapData> extends J
     //and make PlayerManager either abstract or take a callback parameter
     public abstract void leaveGame(T player);
 
+    public abstract void startGame();
+    public abstract void endGame();
+
     public abstract void enable();
 
     public abstract int getMaxPlayers();

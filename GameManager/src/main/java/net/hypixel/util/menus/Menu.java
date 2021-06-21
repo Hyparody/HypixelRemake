@@ -194,9 +194,8 @@ public class Menu {
 
         //Place elements
         int element = 0;
-        int index = startRow * 9 + startColumn;
         int endIndex = endRow * 9 + endColumn;
-        for (int i = 0; i <= endIndex; i++) {
+        for (int index = startRow * 9 + startColumn; index <= endIndex; index++) {
             int col = index % 9;
             if(col > endColumn) { //End of column
                 index += 9 - (endColumn - startColumn); //Skip to next row

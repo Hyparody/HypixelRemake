@@ -59,9 +59,7 @@ public class MapManager<T extends MapData> {
             }
         } finally {
             if (sync) {
-                System.out.println("Sync flush");
                 world.syncFlush(2000);
-                System.out.println("Done!");
                 TimingManager.endTiming("map.lobby.place");
             }
         }
@@ -78,7 +76,10 @@ public class MapManager<T extends MapData> {
             IntVector3D dimensions = loadedMapData.getSchematic().getDimensions();
             world = new SpigotCustomWorld(GameManager.instance, loadedMapData.getName(), dimensions.getX() / 16 + 1, dimensions.getZ() / 16 + 1);
             world.create(w -> {
-                w.pasteSchematic(loadedMapData.getSchematic(), new IntVector3D(0, 50, 0));
+                long ms = System.currentTimeMillis();
+                w.pasteSchematic(loadedMapData.getSchematic(), new IntVector3D(0, 50, 0), true);
+                ms = System.currentTimeMillis() - ms;
+                System.out.println("TOOK: " + ms + " MAP VOLUME: " + loadedMapData.getSchematic().getDimensions().getArea() + " blocks");
             });
             loadedMapData.initWorld(world.getBukkitWorld());
         } finally {

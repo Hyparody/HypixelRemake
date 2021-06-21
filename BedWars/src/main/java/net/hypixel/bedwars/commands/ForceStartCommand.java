@@ -6,7 +6,6 @@ import net.hypixel.bedwars.teams.BedwarsTeam;
 import net.hypixel.gamemanager.game.GameState;
 import net.hypixel.util.commands.HypixelCommand;
 import net.hypixel.util.commands.PermissionLevel;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
@@ -26,10 +25,10 @@ public class ForceStartCommand extends HypixelCommand<Bedwars> {
             sender.sendMessage("§cThe game has already started!");
             return;
         }
-        if (Bukkit.getServer().getOnlinePlayers().size() < 2) {
-            sender.sendMessage("§cYou need at least 2 players to start a game!");
-            return;
-        }
+//        if (Bukkit.getServer().getOnlinePlayers().size() < 2) {
+//            sender.sendMessage("§cYou need at least 2 players to start a game!");
+//            return;
+//        }
 
         List<BedwarsPlayer> toDistribute = new ArrayList<>(getGame().getPlayerManager().getPlayers());
         while (!toDistribute.isEmpty()) {

@@ -13,8 +13,12 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.BlockFace;
+import org.bukkit.entity.ArmorStand;
+import org.bukkit.entity.EntityType;
+import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.ItemStack;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -61,12 +65,14 @@ public class BedwarsMapData extends MapData {
     @Getter
     @AllArgsConstructor
     public enum GeneratorType {
-        IRON(Material.IRON_INGOT),
-        GOLD(Material.GOLD_INGOT),
-        DIAMOND(Material.DIAMOND),
-        EMERALD(Material.EMERALD);
+        IRON(Material.IRON_INGOT, null),
+        GOLD(Material.GOLD_INGOT, null),
+        DIAMOND(Material.DIAMOND, Material.DIAMOND_BLOCK),
+        EMERALD(Material.EMERALD, Material.EMERALD_BLOCK);
 
         private final Material generate;
+        private final Material armorStandDisplay;
+
     }
 
     @Getter
@@ -141,7 +147,7 @@ public class BedwarsMapData extends MapData {
         private int spawnDelay;
 
         public void generate() {
-            getLocation().getWorld().dropItem(getLocation(), new ItemStack(getType().getGenerate()));
+            getLocation().getWorld().dropItem(getLocation().clone().add(0.5, 0, 0.5), new ItemStack(getType().getGenerate()));
         }
 
         @Override
@@ -163,6 +169,7 @@ public class BedwarsMapData extends MapData {
     public static class Generator extends AbstractGenerator<GeneratorData> {
 
         private int ticker = 0;
+        private WeakReference<ArmorStand> stand = new WeakReference<>(null);
 
         public Generator(GeneratorData data) {
             super(data);
@@ -174,6 +181,34 @@ public class BedwarsMapData extends MapData {
             if(ticker % getData().getSpawnDelay() == 0) {
                 getData().generate();
             }
+
+            double speed = 0.05D;
+
+            double rot = ticker * speed;
+            rot = Math.sin(rot);
+            ArmorStand s = stand.get();
+            if(s != null) {
+                Location loc = getData().getLocation().clone().add(0.5, 2.8 + (Math.sin(speed * ticker)) * 0.5, 0.5);
+                loc.setYaw((float) (rot * 360D));
+                s.teleport(loc, PlayerTeleportEvent.TeleportCause.COMMAND);
+                s.setBasePlate(false);
+            }
+        }
+
+        public void createStand() {
+            despawnStand();
+            ArmorStand s = (ArmorStand) getData().getLocation().getWorld().spawnEntity(getData().getLocation().clone().add(0.5, 2.8, 0.5), EntityType.ARMOR_STAND);
+            stand = new WeakReference<>(s);
+            s.setMarker(true);
+            s.setGravity(false);
+            s.setVisible(false);
+            s.setInvulnerable(true);
+            s.setHelmet(new ItemStack(getData().getType().getArmorStandDisplay()));
+        }
+
+        public void despawnStand() {
+            ArmorStand entity = stand.get();
+            if(entity != null) entity.remove();
         }
 
         @Override
@@ -200,6 +235,7 @@ public class BedwarsMapData extends MapData {
             ticker++;
             for (GeneratorData g : getData().getSubGens()) {
                 if (ticker % g.getSpawnDelay() == 0) {
+                    g.setLocation(getData().getLocation());
                     g.generate();
                 }
             }

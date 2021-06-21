@@ -1,29 +1,36 @@
 package net.hypixel.bedwars;
 
-import net.hypixel.bedwars.edit.EditItems;
+import lombok.Getter;
+import lombok.Setter;
+import net.hypixel.bedwars.items.BedwarsPickaxe;
+import net.hypixel.bedwars.items.BedwarsSword;
 import net.hypixel.bedwars.items.PlayerArmor;
 import net.hypixel.bedwars.teams.BedwarsTeam;
 import net.hypixel.gamemanager.game.GameState;
-import net.hypixel.gamemanager.teams.Team;
 import net.hypixel.gamemanager.teams.TeamPlayer;
-import net.hypixel.util.items.NBTUtils;
 import net.hypixel.util.tasks.Scheduler;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
 
+@Getter
 public class BedwarsPlayer extends TeamPlayer {
+
+    private Bedwars game;
+
+    @Setter
+    private BedwarsSword sword = BedwarsSword.WOOD;
+    @Setter
+    private BedwarsPickaxe pickaxe = BedwarsPickaxe.NONE;
     private PlayerState state;
     private int respawnTimer = -1;
     private int respawnTask = -1;
-    private Bedwars game;
 
     public BedwarsPlayer(Player player, Bedwars game) {
         super(player);
         this.game = game;
+        player.getEnderChest().clear();
         this.state = PlayerState.WAITING;
     }
 
@@ -39,8 +46,18 @@ public class BedwarsPlayer extends TeamPlayer {
         getPlayer().setGameMode(GameMode.SURVIVAL);
         getPlayer().setHealth(20);
         getPlayer().getInventory().clear();
-        getPlayer().getInventory().setItem(0, new ItemStack(Material.WOOD_SWORD));
         getPlayer().getInventory().setArmorContents(PlayerArmor.createArmor(getTeam().getTeamColor()));
+
+        //Sword
+        sword = BedwarsSword.WOOD;
+        getPlayer().getInventory().addItem(sword.getItem());
+
+        //Pickaxe
+        if(pickaxe != BedwarsPickaxe.NONE) {
+            pickaxe = BedwarsPickaxe.values()[Math.max(pickaxe.ordinal() - 1, 1)];
+            getPlayer().getInventory().addItem(pickaxe.getItem());
+        }
+
         getPlayer().teleport(spawnLocation);
     }
 
