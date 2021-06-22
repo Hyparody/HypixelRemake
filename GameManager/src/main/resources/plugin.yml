@@ -1,5 +1,0 @@
-name: GameManager
-version: ${project.version}
-main: net.hypixel.gamemanager.GameManager
-authors: [JAYJAYTEE, UltraDev, FoundYourFlow]
-commands:
