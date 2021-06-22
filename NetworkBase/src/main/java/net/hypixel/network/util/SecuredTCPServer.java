@@ -1,6 +1,7 @@
 package net.hypixel.network.util;
 
 import net.ultragrav.serializer.GravSerializer;
+import net.ultragrav.serializer.Meta;
 
 import javax.crypto.Cipher;
 import javax.crypto.NoSuchPaddingException;
@@ -53,23 +54,23 @@ public class SecuredTCPServer implements AutoCloseable {
                         SecuredTCPConnection connection = new SecuredTCPConnection(finalSocket);
                         connection.next();
 
-                        GravSerializer serializer = new GravSerializer();
-                        serializer.writeString("RSA");
-                        serializer.writeByteArray(keyPair.getPublic().getEncoded());
+                        Meta meta = new Meta();
+                        meta.set("encryption_algorithm", "RSA");
+                        meta.set("encoded", keyPair.getPublic().getEncoded());
 
-                        connection.send(serializer);
+                        connection.send(meta);
 
                         connection.setEncryptionProvider(new EncryptionProvider("RSA", keyPair.getPrivate()));
 
-                        serializer = connection.next();
-                        String algo = serializer.readString();
-                        SecretKey key = new SecretKeySpec(serializer.readByteArray(), algo);
+                        meta = connection.next();
+                        String algo = meta.get("encryption_algorithm");
+                        SecretKey key = new SecretKeySpec(meta.get("encoded"), algo);
                         EncryptionProvider encryptionProvider = new EncryptionProvider(algo, key);
                         connection.setEncryptionProvider(encryptionProvider);
 
                         handleConnection(connection);
                     } catch (Exception e) {
-                        e.printStackTrace();
+                        throw new RuntimeException("Failed to encrypt connection, connection was discarded.", e);
                     }
                 }).start();
             }

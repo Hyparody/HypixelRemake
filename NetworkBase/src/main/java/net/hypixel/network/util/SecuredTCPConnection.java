@@ -1,6 +1,7 @@
 package net.hypixel.network.util;
 
 import net.ultragrav.serializer.GravSerializer;
+import net.ultragrav.serializer.Meta;
 
 import java.io.IOException;
 import java.net.Socket;
@@ -136,7 +137,7 @@ public class SecuredTCPConnection implements AutoCloseable {
         }
     }
 
-    public GravSerializer next() {
+    public Meta next() {
         //Prevent concurrent uses of this method and enforces "first come first serve"
         synchronized (nextLock) {
             GravSerializer out;
@@ -145,11 +146,17 @@ public class SecuredTCPConnection implements AutoCloseable {
                 fill(true); //Fill the buffer
             }
 
-            return out;
+            try {
+                return new Meta(out);
+            } catch(IllegalStateException e) {
+                throw new IllegalStateException("Could not deserialize into meta!");
+            }
         }
     }
 
-    public void send(GravSerializer serializer) {
+    public void send(Meta meta) {
+        GravSerializer serializer = new GravSerializer();
+        meta.serialize(serializer);
         byte[] toSend = serializer.toByteArray();
 
         if (encryptionProvider != null) {

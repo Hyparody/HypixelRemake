@@ -1,6 +1,7 @@
 package net.hypixel.network.util;
 
 import net.ultragrav.serializer.GravSerializer;
+import net.ultragrav.serializer.Meta;
 
 import javax.crypto.KeyGenerator;
 import javax.crypto.NoSuchPaddingException;
@@ -30,15 +31,15 @@ public class SecuredTCPClient implements AutoCloseable {
         EncryptionProvider target = new EncryptionProvider(targetAlgorithm, targetKey);
 
         //Send encryption request
-        GravSerializer serializer = new GravSerializer();
-        serializer.writeString("REQ::ENCRYPT");
-        connection.send(serializer);
+        Meta meta = new Meta();
+        meta.set("request", "encryption");
+        connection.send(meta);
 
         //Receive encryption key
-        serializer = connection.next();
-        String algorithm = serializer.readString();
+        meta = connection.next();
+        String algorithm = meta.get("encryption_algorithm");
 
-        X509EncodedKeySpec keySpec = new X509EncodedKeySpec(serializer.readByteArray());
+        X509EncodedKeySpec keySpec = new X509EncodedKeySpec(meta.get("encoded"));
 
         PublicKey key = KeyFactory.getInstance(algorithm).generatePublic(keySpec);
         EncryptionProvider p = new EncryptionProvider(algorithm, key);
@@ -47,10 +48,10 @@ public class SecuredTCPClient implements AutoCloseable {
         connection.setEncryptionProvider(p);
 
         //Send target key
-        serializer = new GravSerializer();
-        serializer.writeString(targetAlgorithm);
-        serializer.writeByteArray(targetKey.getEncoded());
-        connection.send(serializer);
+        meta = new Meta();
+        meta.set("encryption_algorithm", targetAlgorithm);
+        meta.set("encoded", targetKey.getEncoded());
+        connection.send(meta);
 
         //Set to target encryption
         connection.setEncryptionProvider(target);
