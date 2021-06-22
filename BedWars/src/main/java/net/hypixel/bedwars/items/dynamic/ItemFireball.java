@@ -41,9 +41,6 @@ public class ItemFireball extends DynamicItemHandler {
 
     @EventSubscription(priority = EventPriority.LOW) //So it executes first
     private void onDamage(EntityDamageByEntityEvent event) {
-        if (event.getDamager() instanceof Fireball) {
-            event.setCancelled(true);
-        }
     }
 
     @EventSubscription

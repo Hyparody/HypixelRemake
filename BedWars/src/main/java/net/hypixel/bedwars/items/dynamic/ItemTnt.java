@@ -34,9 +34,6 @@ public class ItemTnt extends DynamicItemHandler {
             List<Material> unbreakable = new ArrayList<>();
             unbreakable.add(Material.BED_BLOCK);
             unbreakable.add(Material.STAINED_GLASS);
-            if (e.getEntityType() == EntityType.FIREBALL) {
-                unbreakable.add(Material.ENDER_STONE);
-            }
             e.blockList().removeIf(
                     b -> unbreakable.contains(b.getType())
                             || !b.hasMetadata("breakable")
