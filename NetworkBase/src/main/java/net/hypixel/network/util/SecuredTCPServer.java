@@ -10,12 +10,16 @@ import javax.crypto.spec.SecretKeySpec;
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.net.SocketException;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ThreadFactory;
 
 public class SecuredTCPServer implements AutoCloseable {
     private ServerSocket serverSocket;
@@ -24,6 +28,7 @@ public class SecuredTCPServer implements AutoCloseable {
     private KeyPair keyPair;
     private Cipher cipherRSA;
     private int port;
+    private ExecutorService service = Executors.newCachedThreadPool();
 
     public SecuredTCPServer(int port) {
         this.port = port;
@@ -38,18 +43,18 @@ public class SecuredTCPServer implements AutoCloseable {
         cipherRSA = Cipher.getInstance("RSA");
         serverSocket = new ServerSocket(port);
 
-        System.out.println("Server started on " + serverSocket.getInetAddress().getHostAddress() + " " + serverSocket.getInetAddress().getCanonicalHostName());
-
         new Thread(() -> {
             while (true) {
                 Socket socket = null;
                 try {
                     socket = serverSocket.accept();
+                } catch(SocketException e) {
+                    //Socket closed
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
                 Socket finalSocket = socket;
-                new Thread(() -> {
+                service.submit(() -> {
                     try {
                         SecuredTCPConnection connection = new SecuredTCPConnection(finalSocket);
                         connection.next();
@@ -72,18 +77,23 @@ public class SecuredTCPServer implements AutoCloseable {
                     } catch (Exception e) {
                         throw new RuntimeException("Failed to encrypt connection, connection was discarded.", e);
                     }
-                }).start();
+                });
             }
-        }).start();
+        }, "TCP Server connection handler").start();
     }
 
     public void handleConnection(SecuredTCPConnection connection) {
-
+        try {
+            connection.close();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
 
     @Override
     public void close() throws Exception {
         serverSocket.close();
+        this.service.shutdown();
     }
 }
