@@ -6,6 +6,7 @@ import net.hypixel.bedwars.commands.mapdata.MapdataCommand;
 import net.hypixel.bedwars.events.*;
 import net.hypixel.bedwars.generator.GeneratorManager;
 import net.hypixel.bedwars.items.LeaveLobbyItem;
+import net.hypixel.bedwars.items.dynamic.DynamicItem;
 import net.hypixel.bedwars.map.BedwarsMapData;
 import net.hypixel.bedwars.shop.ShopManager;
 import net.hypixel.bedwars.teams.BedwarsTeam;
@@ -14,10 +15,15 @@ import net.hypixel.gamemanager.game.GameState;
 import net.hypixel.gamemanager.game.Result;
 import net.hypixel.gamemanager.game.TeamGame;
 import net.hypixel.gamemanager.queue.QueueState;
+import net.hypixel.gamemanager.scoreboard.BoardManager;
+import net.hypixel.gamemanager.scoreboard.SBElement;
+import net.hypixel.gamemanager.scoreboard.SBTextGetter;
+import net.hypixel.gamemanager.scoreboard.SBoard;
 import net.hypixel.gamemanager.teams.TeamManager;
 import net.hypixel.util.TextUtils;
 import net.hypixel.util.tasks.Scheduler;
 import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
@@ -27,23 +33,44 @@ import java.util.UUID;
 @Getter
 public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsMapData> {
 
+    public static final int VOID_HEIGHT = 40;
+
     private QueueState queueState = new QueueState(20 * 20, this::startGame);
     private List<Object> keepReferencesToThese = new ArrayList<>();
     private ShopManager shopManager = new ShopManager(this);
     private GeneratorManager generatorManager = new GeneratorManager(this);
+    private BoardManager boardManager;
+
+    private SBElement infoSBElementText = new SBElement("");
 
     @Override
     public void enable() {
+        boardManager = new BoardManager(null);
         System.out.println("Starting up!");
 
         registerCommands();
         registerEvents();
 
+        //Create the map and place the lobby
         getMapManager().createWorld(Game.MAP_HEIGHT);
         getMapManager().getWorld().getBukkitWorld().setSpawnFlags(false, false);
         installLobby();
 
+        //Create the scoreboard
+        SBoard board = new SBoard("Bedwars", new SBElement("&e&lBedwars"));
+        board.addElement(new SBElement(""));
+        board.addElement(infoSBElementText);
+        board.addElement(new SBElement(""));
+
+        boardManager.setDefaultBoard(board);
+
+        //Schedule the update function for execution once per tick
         Scheduler.scheduleSyncRepeatingTaskT(this::update, 0, 1);
+
+        setScoreboardInfoText((p) -> "&eStarting in " + (getQueueState().getStartTicks() - getQueueState().getWaitTicks()) + "s");
+
+        //Register dynamic items
+        DynamicItem.register();//This will load the class
     }
 
     @Override
@@ -57,9 +84,19 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
     }
 
     public void update() {
+        if(boardManager != null)
+            boardManager.update();
         if(getGameState() == GameState.GAME) {
             generatorManager.update();
         }
+    }
+
+    public void setScoreboardInfoText(String text) {
+        setScoreboardInfoText((p) -> text);
+    }
+
+    public void setScoreboardInfoText(SBTextGetter textGetter) {
+        infoSBElementText.setTextGetter(textGetter);
     }
 
     @Override
@@ -70,6 +107,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
     @Override
     public Result canLogin(UUID id) {
         if (getGameState() != GameState.QUEUE) {
+
             if (getPlayerManager().getPlayer(id) == null)
                 return new Result(false, "gameInProgress");
         }
@@ -83,6 +121,13 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
 
     public void joinGame(BedwarsPlayer player) {
         player.respawn();
+    }
+
+    @Override
+    public void joinQueue(BedwarsPlayer player) {
+        player.getPlayer().getInventory().clear();
+        player.getPlayer().setGameMode(GameMode.ADVENTURE);
+        player.getPlayer().teleport(getMapManager().getLobbySpawnLocation());
     }
 
     @Override
@@ -134,6 +179,12 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
         getMapManager().destroyLobby(false);
 
         for (BedwarsTeam team : getTeamManager().getTeams()) {
+            boardManager.getDefaultBoard().addElement(new SBElement("").setTextGetter((player) -> {
+                BedwarsPlayer bedwarsPlayer = getPlayerManager().getPlayer(player.getUniqueId());
+                return "&" + team.getTeamColor().getColorChar() + "&l" + team.getTeamColor().getName().charAt(0)
+                        + " &f" + team.getTeamColor().getName() + " " + (team.getBed().isBroken() ? "&c&l✘" : "&a&l✔") +
+                        (bedwarsPlayer.getTeam().equals(team) ? " &7(You)" : "");
+            }));
             team.getBed().place();
             if (team.isEmpty()) {
                 team.getBed().forceBreak();

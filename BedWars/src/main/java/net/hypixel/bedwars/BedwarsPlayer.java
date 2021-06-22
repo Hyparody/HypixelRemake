@@ -6,8 +6,8 @@ import net.hypixel.bedwars.items.BedwarsAxe;
 import net.hypixel.bedwars.items.BedwarsPickaxe;
 import net.hypixel.bedwars.items.BedwarsSword;
 import net.hypixel.bedwars.items.PlayerArmor;
+import net.hypixel.bedwars.shop.UpgradableShopElement;
 import net.hypixel.bedwars.teams.BedwarsTeam;
-import net.hypixel.gamemanager.game.Game;
 import net.hypixel.gamemanager.game.GameState;
 import net.hypixel.gamemanager.teams.TeamPlayer;
 import net.hypixel.util.tasks.Scheduler;
@@ -15,6 +15,10 @@ import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Getter
 public class BedwarsPlayer extends TeamPlayer {
@@ -23,10 +27,11 @@ public class BedwarsPlayer extends TeamPlayer {
 
     @Setter
     private BedwarsSword sword = BedwarsSword.WOOD;
-    @Setter
-    private BedwarsPickaxe pickaxe = BedwarsPickaxe.NONE;
-    @Setter
-    private BedwarsAxe axe = BedwarsAxe.NONE;
+
+    public BedwarsPickaxe pickaxe;
+    public BedwarsAxe axe;
+
+    private List<ItemStack> respawn = new ArrayList<>();
 
     private PlayerState state;
     private int respawnTimer = -1;
@@ -53,21 +58,10 @@ public class BedwarsPlayer extends TeamPlayer {
         getPlayer().getInventory().clear();
         getPlayer().getInventory().setArmorContents(PlayerArmor.createArmor(getTeam().getTeamColor()));
 
-        //Sword
-        sword = BedwarsSword.WOOD;
-        getPlayer().getInventory().addItem(sword.getItem());
-
-        //Pickaxe
-        if(pickaxe != BedwarsPickaxe.NONE) {
-            pickaxe = BedwarsPickaxe.values()[Math.max(pickaxe.ordinal() - 1, 1)];
-            getPlayer().getInventory().addItem(pickaxe.getItem());
-        }
-
-        //Axe
-        if(axe != BedwarsAxe.NONE) {
-            axe = BedwarsAxe.values()[Math.max(axe.ordinal() - 1, 1)];
-            getPlayer().getInventory().addItem(axe.getItem());
-        }
+        respawn.removeIf((i) -> {
+            getPlayer().getInventory().addItem(i);
+            return true;
+        });
 
         getPlayer().teleport(spawnLocation);
     }
@@ -77,7 +71,7 @@ public class BedwarsPlayer extends TeamPlayer {
         if (getPlayer() == null) {
             Bukkit.broadcastMessage("How did this happen?");
         }
-        if (state == PlayerState.PLAYING && getPlayer().getLocation().getY() < Game.MAP_HEIGHT) {
+        if (state == PlayerState.PLAYING && getPlayer().getLocation().getY() < Bedwars.VOID_HEIGHT) {
             game.broadcast("&" + getTeam().getTeamColor().getColorChar() + getPlayer().getName() + "&7 fell into the void." +
                     (getTeam().getBed().isBroken() ? " &b&lFINAL KILL" : ""));
             die();
@@ -105,11 +99,25 @@ public class BedwarsPlayer extends TeamPlayer {
         }
     }
 
+    private void computeRespawnItems() {
+         UpgradableShopElement.Enum pickaxe = BedwarsPickaxe.WOOD.getLevel(this);
+         UpgradableShopElement.Enum axe = BedwarsAxe.WOOD.getLevel(this);
+
+         if(pickaxe != null) {
+
+         }
+    }
+
     public void die() {
         if (game.getGameState() != GameState.GAME) {
             getPlayer().teleport(game.getMapManager().getLobbySpawnLocation());
             return;
         }
+
+        computeRespawnItems();
+
+        getPlayer().getInventory().clear();
+
         if (getTeam().getBed().isBroken()) {
             setState(PlayerState.DEAD);
             setLastDamager(null);

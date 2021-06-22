@@ -7,6 +7,7 @@ import net.ultragrav.serializer.GravSerializable;
 import net.ultragrav.serializer.GravSerializer;
 import net.ultragrav.serializer.Meta;
 import org.bukkit.Bukkit;
+import org.bukkit.World;
 
 @Setter
 public abstract class MapData implements GravSerializable {
@@ -76,5 +77,5 @@ public abstract class MapData implements GravSerializable {
 
     protected abstract void load(Meta meta);
     protected abstract void save(Meta meta);
-    //protected abstract void init(World world, int mapHeight);
+    protected abstract void init(World world, int mapHeight);
 }

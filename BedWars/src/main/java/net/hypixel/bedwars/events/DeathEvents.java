@@ -41,6 +41,8 @@ public class DeathEvents implements Listener {
 
     @EventSubscription
     public void onDeath(EntityDamageEvent event) {
+        if(event.isCancelled())
+            return;
         if(parent.getGameState() != GameState.GAME) {
             event.setCancelled(true);
             return;

@@ -14,6 +14,7 @@ import net.ultragrav.serializer.GravSerializer;
 import net.ultragrav.serializer.Meta;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.World;
 import org.bukkit.block.BlockFace;
 import org.bukkit.inventory.ItemStack;
 
@@ -48,16 +49,18 @@ public class BedwarsMapData extends MapData {
         meta.set(DataPoint.TEAM_INFO_MAP, teamInfos);
     }
 
-//    @Override
-//    protected void init(World world, int mapHeight) {
-//        teamInfos.values().forEach(v -> v.init(world, mapHeight));
-//        loadedGens.forEach(g -> g.init(world, mapHeight));
-//    }
+    @Override
+    protected void init(World world, int mapHeight) {
+        teamInfos.values().forEach(v -> v.init(world, mapHeight));
+        generators.forEach(g -> g.init(world, mapHeight));
+    }
 
 
     private static class DataPoint {
-        public static final String TEAM_INFO_MAP = "team.info.map",
-                GENERATOR = "gen";
+        public static final String
+                TEAM_INFO_MAP = "team.info.map",
+                GENERATOR = "gen",
+                VOID_HEIGHT = "void.height";
     }
 
     @Getter
@@ -103,14 +106,13 @@ public class BedwarsMapData extends MapData {
             return data;
         }
 
-//        @Override
-//        public void init(World world, int mapHeight) {
-//            spawnPoint.add(0, mapHeight, 0).setWorld(world);
-//            itemShop.add(0, mapHeight, 0).setWorld(world);
-//            teamShop.add(0, mapHeight, 0).setWorld(world);
-//            bed.add(0, mapHeight, 0).setWorld(world);
-//            this.mapHeight = mapHeight;
-//        }
+        @Override
+        public void init(World world, int mapHeight) {
+            spawnPoint.add(0, mapHeight, 0).setWorld(world);
+            itemShop.add(0, mapHeight, 0).setWorld(world);
+            teamShop.add(0, mapHeight, 0).setWorld(world);
+            bed.add(0, mapHeight, 0).setWorld(world);
+        }
     }
 
     @Getter
@@ -141,13 +143,13 @@ public class BedwarsMapData extends MapData {
             return data;
         }
 
-//        @Override
-//        public void init(World world, int mapHeight) {
-//            this.mapHeight = mapHeight;
-//            Location loc = getLocation().add(0, mapHeight, 0);
-//            loc.setWorld(world);
-//            setLocation(loc);
-//        }
+        @Override
+        public void init(World world, int mapHeight) {
+            this.mapHeight = mapHeight;
+            Location loc = getLocation().add(0, mapHeight, 0);
+            loc.setWorld(world);
+            setLocation(loc);
+        }
     }
 
 
@@ -184,12 +186,11 @@ public class BedwarsMapData extends MapData {
             return data;
         }
 
-//        @Override
-//        public void init(World world, int mapHeight) {
-//            location.setWorld(world);
-//            location.add(0, mapHeight, 0);
-//            this.mapHeight = mapHeight;
-//        }
+        @Override
+        public void init(World world, int mapHeight) {
+            location.setWorld(world);
+            location.add(0, mapHeight, 0);
+        }
     }
 
 }

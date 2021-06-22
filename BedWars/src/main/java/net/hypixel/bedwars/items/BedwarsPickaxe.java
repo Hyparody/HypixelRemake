@@ -2,6 +2,7 @@ package net.hypixel.bedwars.items;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.bedwars.shop.UpgradableShopElement;
 import net.hypixel.util.items.ItemBuilder;
 import org.bukkit.Material;
@@ -11,8 +12,6 @@ import org.bukkit.inventory.ItemStack;
 
 @AllArgsConstructor
 public enum BedwarsPickaxe implements UpgradableShopElement.Enum {
-
-    NONE(null, BedwarsResource.IRON, 69),
     WOOD(new ItemBuilder(Material.WOOD_PICKAXE).addItemFlags(ItemFlag.HIDE_ATTRIBUTES).addEnchantment(Enchantment.DIG_SPEED, 1).setUnbreakable(true).build(),
             BedwarsResource.IRON, 10),
     STONE(new ItemBuilder(Material.STONE_PICKAXE).addItemFlags(ItemFlag.HIDE_ATTRIBUTES).addEnchantment(Enchantment.DIG_SPEED, 1).setUnbreakable(true).build(),
@@ -41,5 +40,20 @@ public enum BedwarsPickaxe implements UpgradableShopElement.Enum {
     @Override
     public int getMax() {
         return values().length;
+    }
+
+    @Override
+    public UpgradableShopElement.Enum[] getValues() {
+        return values();
+    }
+
+    @Override
+    public UpgradableShopElement.Enum getLevel(BedwarsPlayer player) {
+        return player.pickaxe;
+    }
+
+    @Override
+    public void setLevel(BedwarsPlayer player) {
+        player.pickaxe = this;
     }
 }

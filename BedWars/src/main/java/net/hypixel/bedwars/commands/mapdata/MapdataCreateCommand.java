@@ -58,13 +58,15 @@ public class MapdataCreateCommand extends HypixelCommand<Bedwars> {
 
         List<BedwarsMapData.GeneratorData> teamSubGens = new ArrayList<>();
 
+        BedwarsMapData data = new BedwarsMapData();
+
         for (int x = 0; x < schem.getDimensions().getX(); x++) {
             for (int y = 0; y < schem.getDimensions().getY() - 1; y++) {
                 for (int z = 0; z < schem.getDimensions().getZ(); z++) {
                     if (schem.getBlockAt(x, y, z) != 19) continue;
                     int block = schem.getBlockAt(x, y + 1, z);
                     int id = block & 0xFFF;
-                    int data = block >>> 12;
+                    int data1 = block >>> 12;
                     if (id != 63) continue;
 
                     TagCompound compound = schem.getTiles().get(new IntVector3D(x, y + 1, z));
@@ -78,13 +80,10 @@ public class MapdataCreateCommand extends HypixelCommand<Bedwars> {
                     schem.getTiles().remove(new IntVector3D(x, y + 1, z));
 
                     IntVector3D pos = new IntVector3D(x, y, z);
-                    dataPoints.add(new Triplet<>(pos, data, lines));
+                    dataPoints.add(new Triplet<>(pos, data1, lines));
                     if ("origin".equals(lines[0])) {
-                        if (origin != null) {
-                            throw new IllegalStateException("Multiple origins placed");
-                        }
                         origin = pos;
-                        schem.setOrigin(pos);
+                        schem.setOrigin(origin);
                     }
                     if ("teamsubgen".equals(lines[0])) {
                         BedwarsMapData.GeneratorType type = BedwarsMapData.GeneratorType.valueOf(lines[1]);
@@ -98,9 +97,6 @@ public class MapdataCreateCommand extends HypixelCommand<Bedwars> {
         if (origin == null) {
             throw new IllegalStateException("Origin cannot be null!");
         }
-
-        BedwarsMapData data = new BedwarsMapData();
-
         data.setName(mapName);
         data.setSchematic(schem);
 

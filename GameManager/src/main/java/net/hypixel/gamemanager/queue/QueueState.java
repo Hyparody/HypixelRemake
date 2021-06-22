@@ -10,8 +10,8 @@ public class QueueState {
     @Setter
     private Status status = Status.WAITING;
 
-    private int waitTicks;
-    private int startTicks;
+    private int waitTicks; //Ticks waited
+    private int startTicks; //Start at this many ticks
     private Runnable callback;
 
     public QueueState(int startTicks, Runnable callback) {

@@ -61,6 +61,6 @@ public class BedwarsTeam extends Team<BedwarsPlayer, Bedwars> {
     }
 
     public Location getTeamShopLocation() {
-        return getGame().getMapManager().getLoadedMapData().getTeamInfos().get(getTeamColor()).getTeamShop();
+        return addWorldToLocation(getGame().getMapManager().getLoadedMapData().getTeamInfos().get(getTeamColor()).getTeamShop());
     }
 }

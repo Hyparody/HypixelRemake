@@ -10,8 +10,7 @@ import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 
 @AllArgsConstructor
-public enum BedwarsAxe implements UpgradableShopElement.Enum{
-    NONE(null, BedwarsResource.IRON, 69),
+public enum BedwarsAxe implements UpgradableShopElement.Enum {
     WOOD(new ItemBuilder(Material.WOOD_AXE).addItemFlags(ItemFlag.HIDE_ATTRIBUTES).addEnchantment(Enchantment.DIG_SPEED, 1).setUnbreakable(true).build(),
             BedwarsResource.IRON, 10),
     STONE(new ItemBuilder(Material.STONE_AXE).addItemFlags(ItemFlag.HIDE_ATTRIBUTES).addEnchantment(Enchantment.DIG_SPEED, 1).setUnbreakable(true).build(),
@@ -46,7 +45,17 @@ public enum BedwarsAxe implements UpgradableShopElement.Enum{
     }
 
     @Override
+    public UpgradableShopElement.Enum[] getValues() {
+        return values();
+    }
+
+    @Override
     public UpgradableShopElement.Enum getLevel(BedwarsPlayer player) {
-        return UpgradableShopElement.Enum.super.getLevel(player);
+        return player.axe;
+    }
+
+    @Override
+    public void setLevel(BedwarsPlayer player) {
+        player.axe = this;
     }
 }

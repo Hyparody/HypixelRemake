@@ -15,14 +15,17 @@ public class UpgradableShopElement implements ShopElement{
     @Override
     public ShopItemData getData(BedwarsPlayer player) {
         Enum e = item.getLevel(player);
+        int nextOrdinal = e == null ? 0 : e.ordinal()+1;
+        Enum incr = nextOrdinal < item.getMax() ? item.getValues()[nextOrdinal] : e;
 
-        return new ShopItemData(player, e.ordinal()+1 < e.getMax() ? e.values()[e.ordinal()+1].getItem() : e.getItem(),
-                "TODO", new Result(e.ordinal()+1 < e.getMax(),
-                "&cMax level reached!"), e.getCostResource(), e.getCost(), () -> {
+        return new ShopItemData(player, nextOrdinal < item.getMax() ? incr.getItem() : e == null ? null : e.getItem(),
+                "TODO", new Result(nextOrdinal < item.getMax(),
+                "&cMax level reached!"), incr.getCostResource(), incr.getCost(), () -> {
             Player player1 = Bukkit.getPlayer(player.getId());
-            if(player1 != null) {
+            if(player1 != null && e != null) {
                 player1.getInventory().remove(e.getItem());
             }
+            incr.setLevel(player);
         });
     }
 
@@ -32,24 +35,8 @@ public class UpgradableShopElement implements ShopElement{
         int getCost();
         int getMax();
         int ordinal();
-        Enum[] values();
-        default Enum getLevel(BedwarsPlayer player) {
-            {
-                Player player1 = Bukkit.getPlayer(player.getId());
-                if(player1 == null)
-                    return null;
-
-                UpgradableShopElement.Enum e = null;
-                for (int i = 0; i < values().length; i++) {
-                    ItemStack stack = values()[i].getItem();
-                    if(stack != null) {
-                        if(!player1.getInventory().containsAtLeast(stack, 1))
-                            break;
-                    }
-                    e = values()[i];
-                }
-                return e;
-            }
-        }
+        Enum[] getValues();
+        Enum getLevel(BedwarsPlayer player);
+        void setLevel(BedwarsPlayer player);
     }
 }

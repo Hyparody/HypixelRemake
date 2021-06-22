@@ -4,6 +4,7 @@ import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.bedwars.items.BedwarsAxe;
 import net.hypixel.bedwars.items.BedwarsPickaxe;
 import net.hypixel.bedwars.items.BedwarsResource;
+import net.hypixel.bedwars.items.dynamic.DynamicItem;
 import net.hypixel.util.items.ItemBuilder;
 import net.hypixel.util.registry.Registry;
 import org.bukkit.Material;
@@ -13,13 +14,13 @@ public interface ShopElement {
     Registry<String, ShopElement> REGISTRY = new Registry<>();
 
     ShopElement FIREBALL = REGISTRY.register("fireball",
-            new StaticShopElement(new ItemBuilder(Material.FIREBALL).setName("Fireball").addNBT("type", "fireball").build(), "", BedwarsResource.IRON, 40));
+            new StaticShopElement(DynamicItem.FIREBALL.getItem(), "", BedwarsResource.IRON, 40));
 
     ShopElement WOOL = REGISTRY.register("wool",new TeamColoredShopElement(Material.WOOL, 16, "TODO",
             BedwarsResource.IRON, 4));
 
-    ShopElement PICKAXE = REGISTRY.register("pickaxe", new UpgradableShopElement(BedwarsPickaxe.NONE));
-    ShopElement AXE = REGISTRY.register("axe", new UpgradableShopElement(BedwarsAxe.NONE));
+    ShopElement PICKAXE = REGISTRY.register("pickaxe", new UpgradableShopElement(BedwarsPickaxe.WOOD));
+    ShopElement AXE = REGISTRY.register("axe", new UpgradableShopElement(BedwarsAxe.WOOD));
 
     ShopElement GLASS = REGISTRY.register("glass", new TeamColoredShopElement(Material.STAINED_GLASS, 4, "TODO",
             BedwarsResource.IRON, 12));
@@ -32,6 +33,9 @@ public interface ShopElement {
 
     ShopElement WOOD = REGISTRY.register("wood",
             new StaticShopElement(new ItemBuilder(Material.WOOD, 16).build(), "", BedwarsResource.GOLD, 4));
+
+    ShopElement TNT = REGISTRY.register("tnt",
+            new StaticShopElement(DynamicItem.TNT.getItem(), "&7Blows things up?", BedwarsResource.GOLD, 8));
 
     ShopItemData getData(BedwarsPlayer player);
 }

@@ -28,7 +28,7 @@ public class Registry<I, T> {
         return object;
     }
 
-    public T register(I identifier, T object) {
+    public <B extends T> B register(I identifier, B object) {
         lock.lock();
         try {
             int id;

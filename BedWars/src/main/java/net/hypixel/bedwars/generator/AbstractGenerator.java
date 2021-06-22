@@ -4,13 +4,12 @@ import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import net.hypixel.bedwars.Bedwars;
 import net.hypixel.bedwars.map.AbstractGeneratorData;
-import net.hypixel.gamemanager.map.MapDataPoint;
 import net.ultragrav.serializer.GravSerializable;
 import org.bukkit.Location;
 
 @RequiredArgsConstructor
 @Getter
-public abstract class AbstractGenerator<T extends AbstractGeneratorData> implements GravSerializable, MapDataPoint {
+public abstract class AbstractGenerator<T extends AbstractGeneratorData> implements GravSerializable {
     private final Bedwars game;
     private final T data;
 

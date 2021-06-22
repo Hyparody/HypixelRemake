@@ -26,7 +26,7 @@ import java.util.UUID;
 
 @Getter
 public abstract class Game<T extends HypixelPlayer, M extends MapData> extends JavaPlugin {
-    public static final int MAP_HEIGHT = 60;
+    public static final int MAP_HEIGHT = 80;
 
     private PlayerManager<T> playerManager;
 
@@ -99,7 +99,7 @@ public abstract class Game<T extends HypixelPlayer, M extends MapData> extends J
 
             if (getGameState() == GameState.QUEUE) {
                 e.setJoinMessage("§7" + player.getName() + "§e has joined (§b" + Bukkit.getOnlinePlayers().size() + "§e/§b" + getMaxPlayers() + "§e)!");
-                player.teleport(getMapManager().getLobbySpawnLocation());
+                joinQueue(pl);
             } else {
                 joinGame(pl);
             }
@@ -122,6 +122,8 @@ public abstract class Game<T extends HypixelPlayer, M extends MapData> extends J
     public abstract Result canJoin(Player player);
 
     public abstract void joinGame(T player); //Another option might be to put this in PlayerManager
+
+    public abstract void joinQueue(T player);
 
     //and make PlayerManager either abstract or take a callback parameter
     public abstract void leaveGame(T player);

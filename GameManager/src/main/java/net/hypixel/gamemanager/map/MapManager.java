@@ -1,8 +1,11 @@
 package net.hypixel.gamemanager.map;
 
 import lombok.Getter;
+import lombok.Setter;
 import net.hypixel.gamemanager.GameManager;
 import net.hypixel.gamemanager.game.Game;
+import net.hypixel.util.events.EventSubscription;
+import net.hypixel.util.events.EventSubscriptions;
 import net.hypixel.util.timings.TimingManager;
 import net.ultragrav.asyncworld.AsyncWorld;
 import net.ultragrav.asyncworld.SpigotAsyncWorld;
@@ -14,6 +17,7 @@ import net.ultragrav.utils.IntVector3D;
 import net.ultragrav.utils.Vector3D;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.event.weather.WeatherChangeEvent;
 
 public class MapManager<T extends MapData> {
 
@@ -29,9 +33,14 @@ public class MapManager<T extends MapData> {
     @Getter
     private Location lobbySpawnLocation;
 
+    @Getter
+    @Setter
+    private boolean weatherEnabled = false;
+
     public MapManager(T loadedMapData, Schematic lobbySchematic) {
         this.loadedMapData = loadedMapData;
         this.lobbySchematic = lobbySchematic;
+        EventSubscriptions.instance.subscribe(this);
     }
 
     public void invalidateLobbySpawnLocation() {
@@ -116,6 +125,8 @@ public class MapManager<T extends MapData> {
             TimingManager.endTiming("map.world.create");
         }
 
+        loadedMapData.init(world.getBukkitWorld(), mapHeight);
+
         invalidateLobbySpawnLocation();
 
         return world.getBukkitWorld();
@@ -126,4 +137,9 @@ public class MapManager<T extends MapData> {
         world = null;
     }
 
+    @EventSubscription
+    private void onWeatherChange(WeatherChangeEvent event) {
+        if(event.toWeatherState() && !weatherEnabled)
+            event.setCancelled(true);
+    }
 }

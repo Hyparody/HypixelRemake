@@ -1,6 +1,7 @@
 package net.hypixel.bedwars.teams;
 
 import lombok.Getter;
+import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.bedwars.map.BedwarsMapData;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -44,8 +45,8 @@ public class TeamBed {
         broken = false;
     }
 
-    public boolean blockBroken(Location loc) {
-        if (loc.equals(bed) || loc.equals(headLocation)) {
+    public boolean blockBroken(Location loc, BedwarsPlayer player) {
+        if ((loc.equals(bed) || loc.equals(headLocation)) && (player == null || !player.getTeam().equals(parent))) {
             forceBreak();
             return true;
         }
