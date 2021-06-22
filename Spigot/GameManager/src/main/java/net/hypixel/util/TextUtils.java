@@ -1,0 +1,64 @@
+package net.hypixel.util;
+
+import org.bukkit.ChatColor;
+import org.bukkit.command.CommandSender;
+
+import java.util.*;
+import java.util.stream.Collectors;
+
+public class TextUtils {
+    public static String color(String str) {
+        return ChatColor.translateAlternateColorCodes('&', str);
+    }
+
+    public static List<String> color(List<String> strs) {
+        return strs.stream()
+                .map(TextUtils::color)
+                .collect(Collectors.toList());
+    }
+
+    public static void send(CommandSender sender, String... strs) {
+        for (String str : strs) {
+            sender.sendMessage(color(str));
+        }
+    }
+
+    public static String replacePlaceholder(String str, String plac, String n) {
+        return str.replaceAll("\\{" + plac + "}", n);
+    }
+    public static List<String> replacePlaceholder(List<String> strs, String plac, String n) {
+        return strs.stream()
+                .map(str -> replacePlaceholder(str, plac, n))
+                .collect(Collectors.toList());
+    }
+
+    public static String formatSeconds(long totalSecs) {
+        long hours = totalSecs / 3600;
+        long minutes = (totalSecs % 3600) / 60;
+        long seconds = totalSecs % 60;
+
+        return String.format("%02d:%02d:%02d", hours, minutes, seconds);
+    }
+
+    public static String shuffle(String str) {
+        List<Character> chars = new ArrayList<>();
+        for (char ch : str.toCharArray()) {
+            chars.add(ch);
+        }
+        Collections.shuffle(chars);
+        StringBuilder builder = new StringBuilder();
+        for (Character ch : chars) {
+            builder.append(ch);
+        }
+        return builder.toString();
+    }
+
+    public static String shuffleNice(String str) {
+        String[] strs = str.split(" ");
+        StringBuilder ret = new StringBuilder();
+        for (String s : strs) {
+            ret.append(shuffle(s)).append(' ');
+        }
+        return ret.toString().trim();
+    }
+}

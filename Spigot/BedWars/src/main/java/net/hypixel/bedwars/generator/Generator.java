@@ -1,0 +1,67 @@
+package net.hypixel.bedwars.generator;
+
+import net.hypixel.bedwars.Bedwars;
+import net.hypixel.bedwars.map.BedwarsMapData;
+import net.ultragrav.serializer.GravSerializer;
+import org.bukkit.Location;
+import org.bukkit.entity.ArmorStand;
+import org.bukkit.entity.EntityType;
+import org.bukkit.event.player.PlayerTeleportEvent;
+import org.bukkit.inventory.ItemStack;
+
+import java.lang.ref.WeakReference;
+
+public class Generator extends AbstractGenerator<BedwarsMapData.GeneratorData> {
+
+    private int ticker = 0;
+    private WeakReference<ArmorStand> stand = new WeakReference<>(null);
+
+    public Generator(Bedwars game, BedwarsMapData.GeneratorData data) {
+        super(game, data);
+    }
+
+    @Override
+    public void update() {
+        ticker++;
+        if (ticker % getData().getSpawnDelay() == 0) {
+            getData().generate(getGenerationLocation());
+        }
+
+        double speed = 0.05D;
+
+        double rot = ticker * speed;
+        rot = Math.sin(rot);
+        ArmorStand s = stand.get();
+        if (s != null) {
+            Location loc = getGenerationLocation().add(0.5, 2.8 + (Math.sin(speed * ticker)) * 0.5, 0.5);
+            loc.setYaw((float) (rot * 180D * 1.5));
+            s.teleport(loc, PlayerTeleportEvent.TeleportCause.COMMAND);
+            s.setBasePlate(false);
+        }
+    }
+
+    public void createStand() {
+        despawnStand();
+        ArmorStand s = (ArmorStand) getGame().getMapManager().getWorld().getBukkitWorld().spawnEntity(getGenerationLocation().add(0.5, 2.8, 0.5), EntityType.ARMOR_STAND);
+        stand = new WeakReference<>(s);
+        s.setMarker(true);
+        s.setGravity(false);
+        s.setVisible(false);
+        s.setInvulnerable(true);
+        s.setHelmet(new ItemStack(getData().getType().getArmorStandDisplay()));
+    }
+
+    public void despawnStand() {
+        ArmorStand entity = stand.get();
+        if (entity != null) entity.remove();
+    }
+
+    @Override
+    public void serialize(GravSerializer serializer) {
+        getData().serialize(serializer);
+    }
+
+    public static Generator deserialize(GravSerializer serializer, Bedwars game) {
+        return new Generator(game, BedwarsMapData.GeneratorData.deserialize(serializer));
+    }
+}

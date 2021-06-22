@@ -1,0 +1,26 @@
+package net.hypixel.bedwars.shop;
+
+import lombok.AllArgsConstructor;
+import net.hypixel.bedwars.BedwarsPlayer;
+import net.hypixel.bedwars.items.BedwarsResource;
+import net.hypixel.gamemanager.game.Result;
+import org.bukkit.Material;
+import org.bukkit.inventory.ItemStack;
+
+@AllArgsConstructor
+public class TeamColoredShopElement implements ShopElement {
+
+    private final Material material;
+    private final int amount;
+
+    private final String description;
+
+    private final BedwarsResource costResource;
+    private final int cost;
+
+    @Override
+    public ShopItemData getData(BedwarsPlayer player) {
+        return new ShopItemData(player, new ItemStack(material, amount, player.getTeam().getTeamColor().getDyeColor().getWoolData()),
+                description, new Result(true, ""), costResource, cost, null);
+    }
+}
