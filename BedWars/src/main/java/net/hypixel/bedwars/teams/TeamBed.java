@@ -24,7 +24,7 @@ public class TeamBed {
         this.bed = dat.getBed().clone();
         this.bed.setWorld(parent.getGame().getMapManager().getWorld().getBukkitWorld());
         this.bedDirection = dat.getBedDirection();
-        this.headLocation = bed.add(bedDirection.getModX(), 0, bedDirection.getModZ());
+        this.headLocation = bed.clone().add(bedDirection.getModX(), 0, bedDirection.getModZ());
     }
 
     // Place the bed
@@ -54,10 +54,8 @@ public class TeamBed {
     }
 
     public void forceBreak() {
-        bed.getBlock().getDrops().clear();
-        bed.getBlock().setType(Material.AIR);
-        headLocation.getBlock().getDrops().clear();
-        headLocation.getBlock().setType(Material.AIR);
+        bed.getBlock().setType(Material.AIR, false);
+        headLocation.getBlock().setType(Material.AIR, false);
         broken = true;
         parent.bedBroken();
     }

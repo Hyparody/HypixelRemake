@@ -43,10 +43,10 @@ public class BedwarsShop {
     }
 
     public Section getDefaultSection() {
-        if(sectionList.size() == 0) {
+        if (sectionList.size() == 0) {
             throw new IllegalStateException("BedwarsShop has no sections!");
         }
-        return sectionList.get(0);
+        return sectionList.get(0); // TODO: Quick buy section
     }
 
     public void createEntity(Location location) {
@@ -64,7 +64,7 @@ public class BedwarsShop {
 
     public void despawnEntity() {
         Entity e = entity.get();
-        if(e != null)
+        if (e != null)
             e.remove();
     }
 
@@ -79,9 +79,9 @@ public class BedwarsShop {
     @EventSubscription
     private void onClick(PlayerInteractEntityEvent event) {
         Villager v = entity.get();
-        if(v == null)
+        if (v == null)
             return;
-        if(event.getRightClicked().getUniqueId().equals(v.getUniqueId())) {
+        if (event.getRightClicked().getUniqueId().equals(v.getUniqueId())) {
             event.setCancelled(true);
             MenuShop menu = new MenuShop(game, this);
             menu.open(event.getPlayer());

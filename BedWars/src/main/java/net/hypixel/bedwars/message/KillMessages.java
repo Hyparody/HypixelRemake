@@ -52,6 +52,7 @@ public class KillMessages {
     private static Registry<String, MessageSet> killMessageSets = new Registry<>();
 
     public static final MessageSet defaultMessage = new MessageSet(
+            "Default", // TODO
             "#v#§7 was killed by #k#§7.",
             "#v#§7 was knocked into the void by #k#§7.",
             "#v#§7 was knocked off a cliff by #k#§7.",

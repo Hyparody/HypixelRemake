@@ -17,14 +17,11 @@ import java.util.List;
 import java.util.UUID;
 
 public class MenuTeamShop extends Menu {
-
-    private Bedwars game;
     private BedwarsTeamShop shop;
 
-    public MenuTeamShop(Bedwars game, BedwarsTeamShop shop) {
+    public MenuTeamShop(BedwarsTeamShop shop) {
         this.setSize(3);
         this.setTitle("Team Upgrades");
-        this.game = game;
         this.shop = shop;
     }
 
@@ -34,8 +31,9 @@ public class MenuTeamShop extends Menu {
         List<MenuElement> elementList = new ArrayList<>();
         for (TeamUpgradeType value : TeamUpgradeType.values()) {
             int level = shop.getTeam().getTeamUpgrades().get(value);
-            elementList.add(new MenuElement(new ItemBuilder(value.getIcon()).addLore("",
-                    level == value.getMax() ? "&cMax level reached!" : "&b" + value.getCosts()[level] + " Diamonds").build())
+            elementList.add(new MenuElement(new ItemBuilder(value.getIcon())
+                    .addLore("",
+                    level == value.getMax() ? "&cMax level reached!" : "&7Cost: &b" + value.getCosts()[level] + " Diamonds").build())
                     .clickBuilder().onLeftClick((e) -> {
                         int currentLevel = shop.getTeam().getTeamUpgrades().get(value); //Get current level, as it may have changed
                         if(!MenuShop.removeFromInventory(e.getWhoClicked().getInventory(), new ItemStack(Material.DIAMOND), value.getCosts()[currentLevel])) {

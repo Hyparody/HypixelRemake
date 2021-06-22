@@ -53,6 +53,6 @@ public class BedwarsTeamShop {
         e.setCancelled(true);
 
         //Open Menu
-        new MenuTeamShop(game, this).open(e.getPlayer());
+        new MenuTeamShop(this).open(e.getPlayer());
     }
 }

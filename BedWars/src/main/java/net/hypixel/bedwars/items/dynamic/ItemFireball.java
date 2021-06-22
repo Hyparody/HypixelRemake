@@ -19,7 +19,7 @@ public class ItemFireball extends DynamicItemHandler {
     Set<UUID> fired = new HashSet<>();
 
     public ItemFireball() {
-        super(new ItemBuilder(Material.FIREBALL).build());
+        super(new ItemBuilder(Material.FIREBALL).setName("&fFireball").build());
     }
 
     @EventSubscription
