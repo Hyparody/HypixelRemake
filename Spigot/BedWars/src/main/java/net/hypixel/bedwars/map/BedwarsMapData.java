@@ -7,6 +7,7 @@ import lombok.Setter;
 import net.hypixel.gamemanager.map.MapData;
 import net.hypixel.gamemanager.map.MapDataPoint;
 import net.hypixel.gamemanager.teams.TeamColor;
+import net.hypixel.util.items.ItemBuilder;
 import net.hypixel.util.serialization.SerializationUtils;
 import net.ultragrav.asyncworld.schematics.Schematic;
 import net.ultragrav.serializer.GravSerializable;
@@ -16,12 +17,10 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.BlockFace;
+import org.bukkit.entity.Item;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Getter
 public class BedwarsMapData extends MapData {
@@ -168,7 +167,8 @@ public class BedwarsMapData extends MapData {
             loc = loc.clone();
             if(loc.getWorld() == null)
                 throw new IllegalStateException("You must set the world of the location to generate an item at!");
-            loc.getWorld().dropItem(loc.add(0.5, 0, 0.5), new ItemStack(getType().getGenerate()));
+            Item it = loc.getWorld().spawn(loc.add(0.5, 0, 0.5), Item.class);
+            it.setItemStack(new ItemBuilder(getType().getGenerate()).addNBT("gen", UUID.randomUUID().toString()).build());
         }
 
         @Override

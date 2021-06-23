@@ -48,6 +48,7 @@ public class BlockEvents implements Listener {
             });
         }
         if (!breakable(e.getBlock())) {
+            bedwarsPlayer.sendMessage("&cYou can only break blocks placed by a player!");
             e.setCancelled(true);
         }
     }

@@ -1,0 +1,215 @@
+package net.hypixel.util.items;
+
+import org.bukkit.Material;
+import org.bukkit.entity.HumanEntity;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+public class InvUtils {
+    public static boolean isFull(Player player) {
+        Inventory inv = player.getInventory();
+        return inv.firstEmpty() == -1;
+    }
+
+    public static boolean invCanHold(HumanEntity player, ItemStack item) {
+        if (item == null) {
+            return true;
+        }
+        return invCanHold(player, item, item.getAmount());
+    }
+
+    public static boolean invCanHold(HumanEntity player, ItemStack item, int count) {
+        if (count == 0) return true;
+        Inventory inv = player.getInventory();
+        int freeSlots = 0;
+        int st = item.getMaxStackSize();
+        ItemStack[] contents = inv.getStorageContents();
+        for (int i = 0; i < contents.length; i++) {
+            if (contents[i] == null || contents[i].getType() == Material.AIR) {
+                freeSlots += st;
+            } else if (contents[i].isSimilar(item)) {
+                freeSlots = st - contents[i].getAmount();
+            }
+            if (freeSlots >= count) return true;
+        }
+        return freeSlots >= count;
+    }
+
+    public static boolean invCanHoldPartial(Player player, ItemStack item) {
+        Inventory inv = player.getInventory();
+        int freeSlots = 0;
+        ItemStack[] contents = inv.getContents();
+        for (int i = 0; i < 36; i++) {
+            if (contents[i] == null) {
+                freeSlots += item.getMaxStackSize();
+                continue;
+            }
+            if (contents[i].isSimilar(item)) {
+                freeSlots = item.getMaxStackSize() - contents[i].getAmount();
+            }
+        }
+        return freeSlots > 0;
+    }
+
+    public static int giveItems(ItemStack item, HumanEntity player, int amount) {
+        int remAm = amount;
+        int st = item.getMaxStackSize();
+
+        ItemStack fullStack = item.clone();
+        fullStack.setAmount(st);
+
+        ItemStack leftOver = fullStack.clone();
+
+        ItemStack[] contents = player.getInventory().getStorageContents();
+        for (int i = 0; i < contents.length; i++) {
+            if (remAm == 0)
+                break;
+            if (contents[i] == null)
+                continue;
+            if (contents[i].isSimilar(item)) {
+                int toAdd = Math.max(Math.min(remAm, st - contents[i].getAmount()), 0);
+                contents[i].setAmount(contents[i].getAmount() + toAdd);
+                remAm -= toAdd;
+            }
+        }
+        for (int i = 0; i < contents.length; i++) {
+            if (remAm == 0)
+                break;
+            if (contents[i] == null) {
+                if (remAm >= st) {
+                    contents[i] = fullStack;
+                    remAm -= st;
+                } else {
+                    leftOver.setAmount(remAm);
+                    contents[i] = leftOver;
+                    remAm = 0;
+                    break;
+                }
+            }
+        }
+
+        player.getInventory().setStorageContents(contents);
+
+        return remAm;
+    }
+
+    public static int getMaxAmount(HumanEntity player, ItemStack item) {
+        int amTot = 0;
+        int st = item.getMaxStackSize();
+
+        ItemStack[] contents = player.getInventory().getStorageContents();
+        for (int i = 0; i < contents.length; i++) {
+            if (contents[i] == null) {
+                amTot += st;
+            }
+            if (contents[i].isSimilar(item)) {
+                amTot += Math.max(0, st - contents[i].getAmount());
+            }
+        }
+
+        return amTot;
+    }
+
+    public static List<ItemStack> stackify(ItemStack item, int amount) {
+        List<ItemStack> ret = new ArrayList<>();
+
+        if (item == null) {
+            return ret;
+        }
+        int st = item.getMaxStackSize();
+        ItemStack stack = item.clone();
+        stack.setAmount(st);
+
+        while (amount > st) {
+            ret.add(stack);
+            amount -= st;
+        }
+
+        if (amount > 0) {
+            ItemStack rem = item.clone();
+            rem.setAmount(amount);
+            ret.add(rem);
+        }
+
+        return ret;
+    }
+
+    public static List<ItemStack> addItems(HumanEntity player, List<ItemStack> items) {
+        List<ItemStack> remaining = new ArrayList<>();
+
+        ItemStack[] contents = player.getInventory().getStorageContents();
+        for (ItemStack item : items) {
+            if (item == null)
+                continue;
+            int remAm = item.getAmount();
+            int st = item.getMaxStackSize();
+            ItemStack stack = item.clone();
+            stack.setAmount(st);
+            for (int i = 0; i < contents.length; i++) {
+                if (remAm == 0)
+                    break;
+                if (contents[i] == null)
+                    continue;
+                if (contents[i].isSimilar(item)) {
+                    int toAdd = Math.max(Math.min(remAm, st - contents[i].getAmount()), 0);
+                    contents[i].setAmount(contents[i].getAmount() + toAdd);
+                    remAm -= toAdd;
+                }
+            }
+            for (int i = 0; i < contents.length; i++) {
+                if (remAm == 0)
+                    break;
+                if (contents[i] == null) {
+                    if (remAm >= st) {
+                        contents[i] = stack;
+                        remAm -= st;
+                    } else {
+                        ItemStack it = item.clone();
+                        it.setAmount(remAm);
+                        contents[i] = it;
+                        remAm = 0;
+                    }
+                }
+            }
+            if (remAm > 0) {
+                ItemStack r = item.clone();
+                r.setAmount(remAm);
+                remaining.add(r);
+            }
+        }
+
+        player.getInventory().setStorageContents(contents);
+        return remaining;
+    }
+
+
+    public static List<ItemStack> shrink(List<ItemStack> its) {
+        List<ItemStack> ret = new ArrayList<>();
+
+        for (ItemStack it : its) {
+            int am = it.getAmount();
+            for (ItemStack r : ret) {
+                if (r.getAmount() < r.getMaxStackSize() && r.isSimilar(it)) {
+                    int amp = r.getAmount();
+                    int t = r.getMaxStackSize() - amp;
+                    t = Math.min(t, am);
+                    am -= t;
+                    r.setAmount(amp + t);
+                }
+                if (am == 0) break;
+            }
+            if (am != 0) {
+                ItemStack add = it.clone();
+                add.setAmount(am);
+                ret.add(add);
+            }
+        }
+
+        return ret;
+    }
+}
