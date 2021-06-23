@@ -18,7 +18,7 @@ public interface ShopElement {
     ShopElement FIREBALL = REGISTRY.register("fireball",
             new StaticShopElement(DynamicItem.FIREBALL.getItem(), "", BedwarsResource.IRON, 40));
 
-    ShopElement WOOL = REGISTRY.register("wool",new TeamColoredShopElement(Material.WOOL, 16,
+    ShopElement WOOL = REGISTRY.register("wool", StaticShopElement
             "Great for bridging across\n islands. Turns into your team's\ncolor.",
             BedwarsResource.IRON, 4));
 

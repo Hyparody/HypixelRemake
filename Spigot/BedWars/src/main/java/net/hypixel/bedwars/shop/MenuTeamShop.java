@@ -35,10 +35,10 @@ public class MenuTeamShop extends Menu {
                     level == value.getMax() ? "&cMax level reached!" : "&7Cost: &b" + value.getCosts()[level] + " Diamonds").build())
                     .clickBuilder().onLeftClick((e) -> {
                         int currentLevel = shop.getTeam().getTeamUpgrades().get(value); //Get current level, as it may have changed
-                        if(!MenuShop.removeFromInventory(e.getWhoClicked().getInventory(), new ItemStack(Material.DIAMOND), value.getCosts()[currentLevel])) {
+                        int missing;
+                        if((missing = MenuShop.removeFromInventory(e.getWhoClicked().getInventory(), new ItemStack(Material.DIAMOND), value.getCosts()[currentLevel])) == 0) {
                             build(player);
-                            getElement(e.getSlot()).addTempLore(this, "&cYou don't have enough diamonds!", 60);
-                            ((Player)e.getWhoClicked()).playSound(e.getWhoClicked().getLocation(), Sound.ENTITY_ITEM_BREAK, 0.5f, 0.8f);
+                            ((Player)e.getWhoClicked()).playSound(e.getWhoClicked().getLocation(), Sound.ENTITY_ENDERMEN_TELEPORT, 0.5f, 0.8f);
                             return;
                         }
                         ((Player)e.getWhoClicked()).playSound(e.getWhoClicked().getLocation(), Sound.BLOCK_NOTE_XYLOPHONE, 0.5f, 1.2f);
@@ -52,6 +52,7 @@ public class MenuTeamShop extends Menu {
                                         ChatColor.GOLD + value.name() + " " + (level+1));
                             }
                         });
+                        open(e.getWhoClicked());
                     }).build());
         }
         evenlyDistribute(1, elementList.toArray(new MenuElement[0]));

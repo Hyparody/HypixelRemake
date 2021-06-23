@@ -5,6 +5,7 @@ import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.util.items.ItemBuilder;
 import net.hypixel.util.menus.Menu;
 import net.hypixel.util.menus.MenuElement;
+import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
@@ -72,14 +73,17 @@ public class MenuShop extends Menu {
                     return;
                 }
 
-                if (!removeFromInventory(e.getWhoClicked().getInventory(), new ItemStack(currentData.getResource().getMaterial()), currentData.getCost())) {
+                int missing;
+                if ((missing = removeFromInventory(e.getWhoClicked().getInventory(), new ItemStack(currentData.getResource().getMaterial()), currentData.getCost())) == 0) {
                     build(player);
-                    getElement(e.getSlot()).addTempLore(this, "&cNot enough resources!", 60);
-                    ((Player) e.getWhoClicked()).playSound(e.getWhoClicked().getLocation(), Sound.ENTITY_ITEM_BREAK, 0.5f, 0.8f);
+                    ((Player) e.getWhoClicked()).playSound(e.getWhoClicked().getLocation(), Sound.ENTITY_ENDERMEN_TELEPORT, 0.5f, 0.8f);
+                    e.getWhoClicked().sendMessage(ChatColor.RED + "You don't have enough " + new StringBuilder(data.getResource().name().toLowerCase())
+                            .deleteCharAt(0).insert(0, data.getResource().name().substring(0, 1).toUpperCase().charAt(0)) + "! Need " + missing + " more!");
                     return;
                 }
 
                 if (currentData.getBuyCallback() != null) currentData.getBuyCallback().run();
+                e.getWhoClicked().sendMessage(ChatColor.GREEN + "You purchased " + ChatColor.GOLD + new ItemBuilder(data.getItem()).getName());
                 open(e.getWhoClicked());
             }).build());
         });
@@ -95,9 +99,9 @@ public class MenuShop extends Menu {
         return arr;
     }
 
-    public static boolean removeFromInventory(Inventory inventory, ItemStack stack, int amount) {
+    public static int removeFromInventory(Inventory inventory, ItemStack stack, int amount) {
         if (stack == null)
-            return true;
+            return amount;
         ItemStack[] contents = inventory.getContents();
         for (int i = 0; i < contents.length; i++) {
             ItemStack curr = contents[i];
@@ -116,6 +120,6 @@ public class MenuShop extends Menu {
         if (amount == 0) {
             inventory.setContents(contents);
         }
-        return amount == 0;
+        return amount;
     }
 }
