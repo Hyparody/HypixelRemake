@@ -39,18 +39,20 @@ public class TeamBed {
         Block head = bl.getRelative(bedDirection);
         head.setType(Material.BED_BLOCK, false);
         head.setData((byte) (8 + dat));
-        //Bed bed2 = (Bed) head.getState();
-        //bed2.setColor(parent.getTeamColor().getDyeColor());
+        Bed bed2 = (Bed) head.getState();
+        bed2.setColor(parent.getTeamColor().getDyeColor());
 
         broken = false;
     }
 
     public boolean blockBroken(Location loc, BedwarsPlayer player) {
-        if ((loc.equals(bed) || loc.equals(headLocation)) && (player == null || !player.getTeam().equals(parent))) {
-            forceBreak();
-            return true;
+        if (!(loc.equals(bed) || loc.equals(headLocation))) return false;
+        if (player != null && player.getTeam().equals(parent)) {
+            player.sendMessage("&cYou can't destroy your own bed!");
+            return false;
         }
-        return false;
+        forceBreak();
+        return true;
     }
 
     public void forceBreak() {

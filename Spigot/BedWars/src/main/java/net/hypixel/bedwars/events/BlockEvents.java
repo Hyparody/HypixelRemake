@@ -37,7 +37,7 @@ public class BlockEvents implements Listener {
             return;
         }
 
-        if (e.getBlock().getType() == Material.BED_BLOCK || e.getBlock().getType() == Material.BED) {
+        if (e.getBlock().getType() == Material.BED_BLOCK) {
             parent.getTeamManager().getTeams().forEach(team -> {
                 if (team.getBed().blockBroken(e.getBlock().getLocation(), bedwarsPlayer)) {
                     parent.broadcast("&" + team.getTeamColor().getColorChar() + "This &7bed was broken by " + e.getPlayer().getName());
