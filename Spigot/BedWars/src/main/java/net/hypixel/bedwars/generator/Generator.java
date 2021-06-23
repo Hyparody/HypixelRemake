@@ -27,13 +27,13 @@ public class Generator extends AbstractGenerator<BedwarsMapData.GeneratorData> {
             getData().generate(getGenerationLocation());
         }
 
-        double speed = 0.05D;
+        double speed = 2 * Math.PI / 120;
 
         double rot = ticker * speed;
         rot = Math.sin(rot);
         ArmorStand s = stand.get();
         if (s != null) {
-            Location loc = getGenerationLocation().add(0.5, 2.8 + (Math.sin(speed * ticker)) * 0.5, 0.5);
+            Location loc = getGenerationLocation().add(0.5, 2.8 + (Math.sin(speed * ticker)) * 0.25, 0.5);
             loc.setYaw((float) (rot * 180D * 1.5));
             ((CraftArmorStand) s).getHandle().setLocation(loc.getX(), loc.getY(), loc.getZ(), loc.getYaw(), loc.getPitch());
         }
