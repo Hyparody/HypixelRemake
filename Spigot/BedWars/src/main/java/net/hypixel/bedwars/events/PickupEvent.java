@@ -32,8 +32,9 @@ public class PickupEvent {
         Item it = ev.getItem();
         ItemStack item = it.getItemStack();
         if (NBTUtils.hasTag(item, "gen")) {
-            ItemStack newIt = new ItemStack(item.getType());
             ev.setCancelled(true);
+            it.remove();
+            ItemStack newIt = new ItemStack(item.getType());
             for (Entity ent : player.getNearbyEntities(2, 1, 2)) {
                 if (ent instanceof Player) {
                     Player opl = (Player) ent;
