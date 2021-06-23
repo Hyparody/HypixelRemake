@@ -1,11 +1,13 @@
 package net.hypixel.bedwars.items.dynamic;
 
+import net.hypixel.bedwars.Bedwars;
 import net.hypixel.util.events.EventSubscriptions;
 import org.bukkit.inventory.ItemStack;
 
 public abstract class DynamicItemHandler {
 
-    private ItemStack item;
+    public ItemStack item;
+    public Bedwars game;
 
     public DynamicItemHandler(ItemStack item) {
         this.item = item;

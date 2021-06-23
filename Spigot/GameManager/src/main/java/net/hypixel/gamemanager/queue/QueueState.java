@@ -16,6 +16,7 @@ public class QueueState {
 
     public QueueState(int startTicks, Runnable callback) {
         this.startTicks = startTicks;
+        this.callback = callback;
     }
 
     public void updatePlayerCount(int players) {
@@ -23,8 +24,10 @@ public class QueueState {
     }
 
     public void update() {
-        if(waitTicks++ >= startTicks)
+        if(waitTicks++ >= startTicks) {
             callback.run();
+            status = Status.ENDED;
+        }
     }
 
     // I think we can remove status, since the queue is deleted once countdown reaches zero

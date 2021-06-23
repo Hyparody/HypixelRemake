@@ -21,6 +21,7 @@ public class TeamColoredShopElement implements ShopElement {
     @Override
     public ShopItemData getData(BedwarsPlayer player) {
         return new ShopItemData(player, new ItemStack(material, amount, player.getTeam().getTeamColor().getDyeColor().getWoolData()),
-                description, new Result(true, ""), costResource, cost, null);
+                description, new Result(true, ""), costResource, cost,
+                () -> player.getPlayer().getInventory().addItem(new ItemStack(material, amount, player.getTeam().getTeamColor().getDyeColor().getWoolData())));
     }
 }

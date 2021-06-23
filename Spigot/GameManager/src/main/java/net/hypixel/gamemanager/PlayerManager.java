@@ -1,45 +1,41 @@
 package net.hypixel.gamemanager;
 
-import lombok.Getter;
-import net.hypixel.gamemanager.game.Game;
-import net.hypixel.gamemanager.game.TeamGame;
-import net.hypixel.util.events.EventSubscription;
-import net.hypixel.util.events.EventSubscriptions;
 import net.hypixel.util.tasks.Scheduler;
 import org.bukkit.entity.Player;
-import org.bukkit.event.player.PlayerJoinEvent;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
-@Getter
 public class PlayerManager<T extends HypixelPlayer> {
-    private final List<T> players;
+
+    private final Map<UUID, T> players;
 
     public PlayerManager() {
-        this.players = new ArrayList<>();
-        Scheduler.scheduleSyncRepeatingTaskT(() -> players.forEach(HypixelPlayer::update), 5, 5);
+        this.players = new ConcurrentHashMap<>();
+        Scheduler.scheduleSyncRepeatingTaskT(() -> players.forEach((a, p) -> p.update()), 5, 5);
+    }
+
+    public List<T> getPlayers() {
+        return new ArrayList<>(players.values());
     }
 
     public T getPlayer(UUID id) {
-        for (T player : players) {
-            if (player.getId().equals(id)) {
-                return player;
-            }
-        }
-        return null;
+        return players.get(id);
     }
     public T getPlayer(Player player) {
         return getPlayer(player.getUniqueId());
     }
 
     public void addPlayer(T player) {
-        if (!players.contains(player)) {
-            players.add(player);
+        if(player == null) return;
+        if (!players.containsKey(player.getId())) {
+            players.put(player.getId(), player);
         }
     }
     public void removePlayer(T player) {
-        players.remove(player);
+        players.remove(player.getId());
     }
 }

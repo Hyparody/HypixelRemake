@@ -3,13 +3,9 @@ package net.hypixel.network.util;
 import net.ultragrav.serializer.GravSerializer;
 import net.ultragrav.serializer.Meta;
 
-import javax.crypto.NoSuchPaddingException;
 import java.io.IOException;
 import java.net.Socket;
 import java.net.SocketException;
-import java.security.InvalidKeyException;
-import java.security.NoSuchAlgorithmException;
-import java.security.spec.InvalidKeySpecException;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.ReentrantLock;
 
@@ -55,7 +51,7 @@ public class SecuredTCPConnection implements AutoCloseable {
 
     private GravSerializer next0() {
 
-        synchronized (bufferLock) {
+        synchronized (bufferLock) { //Allows modifying bufferPos and the buffer structure (only modifies bufferPos though)
 
             int mark = bufferPos;
 

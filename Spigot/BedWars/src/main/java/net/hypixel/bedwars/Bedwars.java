@@ -8,6 +8,7 @@ import net.hypixel.bedwars.generator.GeneratorManager;
 import net.hypixel.bedwars.items.LeaveLobbyItem;
 import net.hypixel.bedwars.items.dynamic.DynamicItem;
 import net.hypixel.bedwars.map.BedwarsMapData;
+import net.hypixel.bedwars.packet.PacketListener;
 import net.hypixel.bedwars.shop.ShopManager;
 import net.hypixel.bedwars.teams.BedwarsTeam;
 import net.hypixel.gamemanager.game.Game;
@@ -43,6 +44,8 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
 
     private SBElement infoSBElementText = new SBElement("");
 
+    private int updateTicks = 0;
+
     @Override
     public void enable() {
         boardManager = new BoardManager(null);
@@ -58,7 +61,12 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
 
         //Create the scoreboard
         SBoard board = new SBoard("Bedwars", new SBElement("&e&lBedwars"));
-        board.addElement(new SBElement(""));
+        board.addElement(new SBElement("").setTextGetter(() -> {
+            if(getGameState() == GameState.QUEUE) {
+                return "Map:&a default";
+            }
+            return "";
+        }));
         board.addElement(infoSBElementText);
         board.addElement(new SBElement(""));
 
@@ -67,10 +75,11 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
         //Schedule the update function for execution once per tick
         Scheduler.scheduleSyncRepeatingTaskT(this::update, 0, 1);
 
-        setScoreboardInfoText((p) -> "&eStarting in " + (getQueueState().getStartTicks() - getQueueState().getWaitTicks()) + "s");
+        setScoreboardInfoText((p) -> "Starting in &a" + ((getQueueState().getStartTicks() - getQueueState().getWaitTicks())/20) + "s");
 
         //Register dynamic items
-        DynamicItem.register();//This will load the class
+        DynamicItem.register(this);//This will load the class
+        PacketListener.init();
     }
 
     @Override
@@ -84,7 +93,12 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
     }
 
     public void update() {
-        if(boardManager != null)
+        if(getQueueState().getStatus() == QueueState.Status.COUNTING_DOWN) {
+            getQueueState().update();
+        }
+
+        updateTicks++;
+        if(boardManager != null && updateTicks % 4 == 0)
             boardManager.update();
         if(getGameState() == GameState.GAME) {
             generatorManager.update();
@@ -174,16 +188,28 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
     @Override
     public void startGame() {
 
-        //TODO divide into teams in here instead of in force start?
+        //Divide into teams
+        List<BedwarsPlayer> toDistribute = new ArrayList<>(getPlayerManager().getPlayers());
+        while (!toDistribute.isEmpty()) {
+            for (BedwarsTeam team : getTeamManager().getTeams()) {
+                if (toDistribute.size() == 0) {
+                    break;
+                }
+                BedwarsPlayer player = toDistribute.remove(0);
+                team.addPlayer(player);
+            }
+        }
 
         getMapManager().destroyLobby(false);
 
         for (BedwarsTeam team : getTeamManager().getTeams()) {
             boardManager.getDefaultBoard().addElement(new SBElement("").setTextGetter((player) -> {
                 BedwarsPlayer bedwarsPlayer = getPlayerManager().getPlayer(player.getUniqueId());
+                int count = (int) team.getPlayers().stream()
+                        .filter(BedwarsPlayer::isOnline).count();
                 return "&" + team.getTeamColor().getColorChar() + "&l" + team.getTeamColor().getName().charAt(0)
-                        + " &f" + team.getTeamColor().getName() + " " + (team.getBed().isBroken() ? "&c&l✘" : "&a&l✔") +
-                        (bedwarsPlayer.getTeam().equals(team) ? " &7(You)" : "");
+                        + " &f" + team.getTeamColor().getName() + " " + (team.getBed().isBroken() ? (count != 0 ? "&a" + count : "&c&l✘") : "&a&l✔") +
+                        (bedwarsPlayer.getTeam().equals(team) ? " &7YOU" : "");
             }));
             team.getBed().place();
             if (team.isEmpty()) {

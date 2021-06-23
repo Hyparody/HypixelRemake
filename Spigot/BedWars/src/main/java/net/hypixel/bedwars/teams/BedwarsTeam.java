@@ -63,4 +63,20 @@ public class BedwarsTeam extends Team<BedwarsPlayer, Bedwars> {
     public Location getTeamShopLocation() {
         return addWorldToLocation(getGame().getMapManager().getLoadedMapData().getTeamInfos().get(getTeamColor()).getTeamShop());
     }
+
+    public void broadcastTitle(String title, String subtitle) {
+        getPlayers().forEach(p -> {
+            if(p.isOnline()) {
+                p.getPlayer().sendTitle(title, subtitle);
+            }
+        });
+    }
+
+    public void broadcast(String message) {
+        getPlayers().forEach(p -> {
+            if(p.isOnline()) {
+                p.getPlayer().sendMessage(message);
+            }
+        });
+    }
 }

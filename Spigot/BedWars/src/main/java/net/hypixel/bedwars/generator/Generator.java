@@ -4,9 +4,9 @@ import net.hypixel.bedwars.Bedwars;
 import net.hypixel.bedwars.map.BedwarsMapData;
 import net.ultragrav.serializer.GravSerializer;
 import org.bukkit.Location;
+import org.bukkit.craftbukkit.v1_12_R1.entity.CraftArmorStand;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.EntityType;
-import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.ItemStack;
 
 import java.lang.ref.WeakReference;
@@ -35,8 +35,7 @@ public class Generator extends AbstractGenerator<BedwarsMapData.GeneratorData> {
         if (s != null) {
             Location loc = getGenerationLocation().add(0.5, 2.8 + (Math.sin(speed * ticker)) * 0.5, 0.5);
             loc.setYaw((float) (rot * 180D * 1.5));
-            s.teleport(loc, PlayerTeleportEvent.TeleportCause.COMMAND);
-            s.setBasePlate(false);
+            ((CraftArmorStand) s).getHandle().setLocation(loc.getX(), loc.getY(), loc.getZ(), loc.getYaw(), loc.getPitch());
         }
     }
 

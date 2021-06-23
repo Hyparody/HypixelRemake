@@ -5,9 +5,7 @@ import net.hypixel.util.items.ItemBuilder;
 import org.bukkit.Material;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Fireball;
-import org.bukkit.event.EventPriority;
 import org.bukkit.event.block.Action;
-import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityExplodeEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.util.Vector;
@@ -37,10 +35,6 @@ public class ItemFireball extends DynamicItemHandler {
         fireball.setVelocity(event.getPlayer().getLocation().getDirection());
         fireball.setYield(2);
         fired.add(fireball.getUniqueId());
-    }
-
-    @EventSubscription(priority = EventPriority.LOW) //So it executes first
-    private void onDamage(EntityDamageByEntityEvent event) {
     }
 
     @EventSubscription

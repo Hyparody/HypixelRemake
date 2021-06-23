@@ -16,6 +16,7 @@ public class StaticShopElement implements ShopElement {
 
     @Override
     public ShopItemData getData(BedwarsPlayer player) {
-        return new ShopItemData(player, item, description, new Result(true, ""), resource, cost, null);
+        return new ShopItemData(player, item, description, new Result(true, ""), resource, cost,
+                () -> player.getPlayer().getInventory().addItem(item));
     }
 }

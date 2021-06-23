@@ -8,6 +8,8 @@ import net.hypixel.bedwars.items.dynamic.DynamicItem;
 import net.hypixel.util.items.ItemBuilder;
 import net.hypixel.util.registry.Registry;
 import org.bukkit.Material;
+import org.bukkit.enchantments.Enchantment;
+import org.bukkit.inventory.ItemStack;
 
 public interface ShopElement {
 
@@ -35,7 +37,42 @@ public interface ShopElement {
             new StaticShopElement(new ItemBuilder(Material.WOOD, 16).build(), "", BedwarsResource.GOLD, 4));
 
     ShopElement TNT = REGISTRY.register("tnt",
-            new StaticShopElement(DynamicItem.TNT.getItem(), "&7Blows things up?", BedwarsResource.GOLD, 8));
+            new StaticShopElement(DynamicItem.TNT.getItem(), "&7Instantly ignites, appropriate\nto explode things!", BedwarsResource.GOLD, 8));
+
+    ShopElement KNOCKBACK_STICK = REGISTRY.register("knockback_stick",
+            new StaticShopElement(new ItemBuilder(Material.STICK).addEnchantment(Enchantment.KNOCKBACK, 1).build(),
+                    "&7Knockback stick", BedwarsResource.GOLD, 5));
+
+    ShopElement BOW = REGISTRY.register("bow",
+            new StaticShopElement(new ItemStack(Material.BOW), "", BedwarsResource.GOLD, 12));
+
+    ShopElement BOW_POWER_I = REGISTRY.register("bow_powerI",
+            new StaticShopElement(new ItemBuilder(Material.BOW).addEnchantment(Enchantment.ARROW_DAMAGE, 1).build(),
+                    "", BedwarsResource.GOLD, 24));
+
+    ShopElement BOW_POWER_I_PUNCH_I = REGISTRY.register("bow_powerI_punchI",
+            new StaticShopElement(new ItemBuilder(Material.BOW).addEnchantment(Enchantment.ARROW_DAMAGE, 1)
+            .addEnchantment(Enchantment.ARROW_KNOCKBACK, 1).build(),
+            "", BedwarsResource.EMERALD, 6));
+
+    ShopElement ARROW = REGISTRY.register("arrow",
+            new StaticShopElement(new ItemStack(Material.ARROW, 8), "Ammo.", BedwarsResource.GOLD, 2));
+
+    ShopElement GOLDEN_APPLE = REGISTRY.register("golden_apple",
+            new StaticShopElement(new ItemStack(Material.GOLDEN_APPLE), "Well-rounded healing.", BedwarsResource.GOLD, 3));
+
+    ShopElement ENDER_PEARL = REGISTRY.register("ender_pearl",
+            new StaticShopElement(new ItemStack(Material.ENDER_PEARL), "The quickest way to invade enemy bases.", BedwarsResource.EMERALD, 4));
+
+    ShopElement WATER_BUCKET = REGISTRY.register("water_bucket",
+            new StaticShopElement(new ItemStack(Material.WATER_BUCKET),
+                    "Great to slow down approaching\nenemies. Can also protect\nagainst TNT.", BedwarsResource.GOLD, 6));
+
+    ShopElement INVIS_POT = REGISTRY.register("invis_pot",
+            new StaticShopElement(DynamicItem.INVIS_POT.getItem(), "Turn invisible!", BedwarsResource.EMERALD, 2));
+
+    ShopElement MAGIC_MILK = REGISTRY.register("magic_milk",
+            new StaticShopElement(new ItemBuilder(Material.MILK_BUCKET).build(), "", BedwarsResource.GOLD, 4));
 
     ShopItemData getData(BedwarsPlayer player);
 }

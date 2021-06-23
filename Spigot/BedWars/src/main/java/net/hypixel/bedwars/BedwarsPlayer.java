@@ -2,11 +2,7 @@ package net.hypixel.bedwars;
 
 import lombok.Getter;
 import lombok.Setter;
-import net.hypixel.bedwars.items.BedwarsAxe;
-import net.hypixel.bedwars.items.BedwarsPickaxe;
-import net.hypixel.bedwars.items.BedwarsSword;
-import net.hypixel.bedwars.items.PlayerArmor;
-import net.hypixel.bedwars.shop.UpgradableShopElement;
+import net.hypixel.bedwars.items.*;
 import net.hypixel.bedwars.teams.BedwarsTeam;
 import net.hypixel.gamemanager.game.GameState;
 import net.hypixel.gamemanager.teams.TeamPlayer;
@@ -36,6 +32,7 @@ public class BedwarsPlayer extends TeamPlayer {
     private PlayerState state;
     private int respawnTimer = -1;
     private int respawnTask = -1;
+    public long lastTrapped = -1;
 
     public BedwarsPlayer(Player player, Bedwars game) {
         super(player);
@@ -57,6 +54,9 @@ public class BedwarsPlayer extends TeamPlayer {
         getPlayer().setHealth(20);
         getPlayer().getInventory().clear();
         getPlayer().getInventory().setArmorContents(PlayerArmor.createArmor(getTeam().getTeamColor()));
+
+        if(pickaxe != null) getPlayer().getInventory().addItem(pickaxe.getItem());
+        if(axe != null) getPlayer().getInventory().addItem(axe.getItem());
 
         respawn.removeIf((i) -> {
             getPlayer().getInventory().addItem(i);
@@ -99,22 +99,11 @@ public class BedwarsPlayer extends TeamPlayer {
         }
     }
 
-    private void computeRespawnItems() {
-         UpgradableShopElement.Enum pickaxe = BedwarsPickaxe.WOOD.getLevel(this);
-         UpgradableShopElement.Enum axe = BedwarsAxe.WOOD.getLevel(this);
-
-         if(pickaxe != null) {
-
-         }
-    }
-
     public void die() {
         if (game.getGameState() != GameState.GAME) {
             getPlayer().teleport(game.getMapManager().getLobbySpawnLocation());
             return;
         }
-
-        computeRespawnItems();
 
         getPlayer().getInventory().clear();
 

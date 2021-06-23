@@ -53,8 +53,10 @@ public class MenuShop extends Menu {
         List<MenuElement> elementList = new ArrayList<>();
         currentSection.getItemList().forEach(i -> {
             ShopItemData data = i.getData(bedwarsPlayer);
+            boolean hasDescription = data.getDescription() != null && !data.getDescription().isEmpty();
             elementList.add(new MenuElement(new ItemBuilder(data.getItem())
-                    .addLore("").addLore(data.getDescription().split("\n"))
+                    //.addLore(hasDescription ? new String[]{""} : new String[0])
+                    .addLore(hasDescription ? addToAllIn("&7", data.getDescription().split("\n")) : new String[0])
                     .addLore("", "&7" + data.getCost() + " " + data.getResource().name()) //TODO give BedwarsResource a display name
                     .addLore(data.getBuyable().isAllowed() ? new String[0] : new String[]{"", data.getBuyable().getMessage()})
                     .build()).clickBuilder().onLeftOrRightClick((e) -> {
@@ -78,13 +80,19 @@ public class MenuShop extends Menu {
                 }
 
                 if (currentData.getBuyCallback() != null) currentData.getBuyCallback().run();
-                e.getWhoClicked().getInventory().addItem(currentData.getItem());
                 open(e.getWhoClicked());
             }).build());
         });
 
         fillRect(2, 1, 3, 7, elementList); //TODO give fillRect an alignment option (CENTER, LEFT, RIGHT)
 
+    }
+
+    public static String[] addToAllIn(String str, String[] arr) {
+        for (int i = 0; i < arr.length; i++) {
+            arr[i] = str + arr[i];
+        }
+        return arr;
     }
 
     public static boolean removeFromInventory(Inventory inventory, ItemStack stack, int amount) {

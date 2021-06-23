@@ -1,12 +1,10 @@
 package net.hypixel.network.util;
 
-import net.ultragrav.serializer.GravSerializer;
 import net.ultragrav.serializer.Meta;
 
 import javax.crypto.KeyGenerator;
 import javax.crypto.NoSuchPaddingException;
 import javax.crypto.SecretKey;
-import java.io.IOException;
 import java.net.Socket;
 import java.security.InvalidKeyException;
 import java.security.KeyFactory;
@@ -16,9 +14,9 @@ import java.security.spec.InvalidKeySpecException;
 import java.security.spec.X509EncodedKeySpec;
 
 public class SecuredTCPClient implements AutoCloseable {
-    private SecuredTCPConnection connection;
+    protected SecuredTCPConnection connection;
 
-    public SecuredTCPClient(String remote, int remotePort) throws IOException, NoSuchPaddingException, NoSuchAlgorithmException, InvalidKeySpecException, InvalidKeyException {
+    public SecuredTCPClient(String remote, int remotePort) throws Exception {
         connection = new SecuredTCPConnection(new Socket(remote, remotePort));
         initEncryption();
     }
