@@ -57,7 +57,6 @@ public class BlockEvents implements Listener {
     public void onEntityExplode(EntityExplodeEvent e) {
         List<Material> unbreakable = new ArrayList<>();
         unbreakable.add(Material.BED_BLOCK);
-        unbreakable.add(Material.GLASS);
         unbreakable.add(Material.STAINED_GLASS);
         if (e.getEntityType() == EntityType.FIREBALL) {
             unbreakable.add(Material.ENDER_STONE);

@@ -47,8 +47,12 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
 
     private int updateTicks = 0;
 
+    private GameSettings gameSettings;
+
     @Override
     public void enable() {
+        gameSettings = new GameSettings();
+
         boardManager = new BoardManager(null);
         System.out.println("Starting up!");
 
@@ -90,7 +94,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
 
     @Override
     public void onDisable() {
-
+        gameSettings.disable();
     }
 
     public void update() {
