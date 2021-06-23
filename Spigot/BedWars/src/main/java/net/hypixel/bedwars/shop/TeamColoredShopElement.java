@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.bedwars.items.BedwarsResource;
 import net.hypixel.gamemanager.game.Result;
+import net.hypixel.util.items.ItemUtils;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
@@ -20,8 +21,8 @@ public class TeamColoredShopElement implements ShopElement {
 
     @Override
     public ShopItemData getData(BedwarsPlayer player) {
-        return new ShopItemData(player, new ItemStack(material, amount, player.getTeam().getTeamColor().getDyeColor().getWoolData()),
+        return new ShopItemData(player, new ItemStack(material, amount),
                 description, new Result(true, ""), costResource, cost,
-                () -> player.getPlayer().getInventory().addItem(new ItemStack(material, amount, player.getTeam().getTeamColor().getDyeColor().getWoolData())));
+                () -> player.getPlayer().getInventory().addItem(new ItemStack(ItemUtils.getStained(material), amount, player.getTeam().getTeamColor().getDyeColor().getWoolData())));
     }
 }

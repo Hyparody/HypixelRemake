@@ -33,7 +33,7 @@ public class Generator extends AbstractGenerator<BedwarsMapData.GeneratorData> {
         rot = Math.sin(rot);
         ArmorStand s = stand.get();
         if (s != null) {
-            Location loc = getGenerationLocation().add(0.5, 2.8 + (Math.sin(speed * ticker)) * 0.25, 0.5);
+            Location loc = getGenerationLocation().add(0.5, 1.75 + (Math.sin(speed * ticker)) * 0.25, 0.5);
             loc.setYaw((float) (rot * 180D * 1.5));
             ((CraftArmorStand) s).getHandle().setLocation(loc.getX(), loc.getY(), loc.getZ(), loc.getYaw(), loc.getPitch());
         }
@@ -41,7 +41,7 @@ public class Generator extends AbstractGenerator<BedwarsMapData.GeneratorData> {
 
     public void createStand() {
         despawnStand();
-        ArmorStand s = (ArmorStand) getGame().getMapManager().getWorld().getBukkitWorld().spawnEntity(getGenerationLocation().add(0.5, 2.8, 0.5), EntityType.ARMOR_STAND);
+        ArmorStand s = (ArmorStand) getGame().getMapManager().getWorld().getBukkitWorld().spawnEntity(getGenerationLocation().add(0.5, 1.75, 0.5), EntityType.ARMOR_STAND);
         stand = new WeakReference<>(s);
         s.setMarker(true);
         s.setGravity(false);
