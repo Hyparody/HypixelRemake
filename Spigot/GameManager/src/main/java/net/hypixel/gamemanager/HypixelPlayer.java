@@ -2,6 +2,7 @@ package net.hypixel.gamemanager;
 
 import lombok.Getter;
 import lombok.Setter;
+import net.hypixel.util.TextUtils;
 import net.hypixel.util.commands.PermissionLevel;
 import net.ultragrav.serializer.GravSerializable;
 import net.ultragrav.serializer.GravSerializer;
@@ -41,6 +42,10 @@ public abstract class HypixelPlayer {
             savedData = new Meta();
         }
 
+    }
+
+    public void sendMessage(String str) {
+        getPlayer().sendMessage(TextUtils.color(str));
     }
 
     @Override
