@@ -25,7 +25,6 @@ import net.hypixel.util.TextUtils;
 import net.hypixel.util.tasks.Scheduler;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
@@ -67,7 +66,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
         //Create the scoreboard
         SBoard board = new SBoard("Bedwars", new SBElement("&e&lBedwars"));
         board.addElement(new SBElement("").setTextGetter(() -> {
-            if(getGameState() == GameState.QUEUE) {
+            if (getGameState() == GameState.QUEUE) {
                 return "Map:&a default";
             }
             return "";
@@ -80,7 +79,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
         //Schedule the update function for execution once per tick
         Scheduler.scheduleSyncRepeatingTaskT(this::update, 0, 1);
 
-        setScoreboardInfoText((p) -> "Starting in &a" + ((getQueueState().getStartTicks() - getQueueState().getWaitTicks())/20) + "s");
+        setScoreboardInfoText((p) -> "Starting in &a" + ((getQueueState().getStartTicks() - getQueueState().getWaitTicks()) / 20) + "s");
 
         //Register dynamic items
         DynamicItem.register(this);//This will load the class
@@ -98,14 +97,14 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
     }
 
     public void update() {
-        if(getQueueState().getStatus() == QueueState.Status.COUNTING_DOWN) {
+        if (getQueueState().getStatus() == QueueState.Status.COUNTING_DOWN) {
             getQueueState().update();
         }
 
         updateTicks++;
-        if(boardManager != null && updateTicks % 4 == 0)
+        if (boardManager != null && updateTicks % 4 == 0)
             boardManager.update();
-        if(getGameState() == GameState.GAME) {
+        if (getGameState() == GameState.GAME) {
             generatorManager.update();
         }
     }
@@ -173,6 +172,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
         keepReferencesToThese.add(new LeaveLobbyItemEvent(this));
         keepReferencesToThese.add(new NoHungerEvent(this));
         keepReferencesToThese.add(new InteractEvents(this));
+        keepReferencesToThese.add(new PickupEvent(this));
     }
 
     private void installLobby() {

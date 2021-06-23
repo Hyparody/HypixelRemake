@@ -38,6 +38,7 @@ public class BlockEvents implements Listener {
         }
 
         if (e.getBlock().getType() == Material.BED_BLOCK) {
+            e.setCancelled(true);
             parent.getTeamManager().getTeams().forEach(team -> {
                 if (team.getBed().blockBroken(e.getBlock().getLocation(), bedwarsPlayer)) {
                     parent.broadcast("&" + team.getTeamColor().getColorChar() + "This &7bed was broken by " + e.getPlayer().getName());
@@ -46,6 +47,7 @@ public class BlockEvents implements Listener {
                     // TODO: Make stats lol
                 }
             });
+            return;
         }
         if (!breakable(e.getBlock())) {
             bedwarsPlayer.sendMessage("&cYou can only break blocks placed by a player!");
