@@ -8,6 +8,7 @@ import net.hypixel.util.menus.MenuElement;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.Sound;
+import org.bukkit.craftbukkit.v1_12_R1.inventory.CraftItemStack;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -84,7 +85,7 @@ public class MenuShop extends Menu {
 
                 if (currentData.getBuyCallback() != null) currentData.getBuyCallback().run();
                 e.getWhoClicked().sendMessage(ChatColor.GREEN + "You purchased " + ChatColor.GOLD +
-                        capitalizeFirstLetter(new ItemBuilder(data.getItem()).getName()));
+                        capitalizeFirstLetter(CraftItemStack.asNMSCopy(data.getItem()).getName()));
                 open(e.getWhoClicked());
             }).build());
         });

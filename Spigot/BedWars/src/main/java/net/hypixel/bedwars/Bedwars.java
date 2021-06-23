@@ -213,7 +213,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
                 int count = (int) team.getPlayers().stream()
                         .filter(BedwarsPlayer::isOnline).count();
                 return "&" + team.getTeamColor().getColorChar() + "&l" + team.getTeamColor().getName().charAt(0)
-                        + " &f" + team.getTeamColor().getName() + " " + (team.getBed().isBroken() ? (count != 0 ? "&a" + count : "&c&l✘") : "&a&l✔") +
+                        + " &f" + team.getTeamColor().getName() + " " + (team.getBed().isBroken() ? (count != 0 ? "&a" + count : "&c&l✘") : "&a&l✓") +
                         (bedwarsPlayer.getTeam().equals(team) ? " &7YOU" : "");
             }));
             team.getBed().place();
