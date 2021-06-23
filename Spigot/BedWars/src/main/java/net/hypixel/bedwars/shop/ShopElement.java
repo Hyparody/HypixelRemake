@@ -18,18 +18,25 @@ public interface ShopElement {
     ShopElement FIREBALL = REGISTRY.register("fireball",
             new StaticShopElement(DynamicItem.FIREBALL.getItem(), "", BedwarsResource.IRON, 40));
 
-    ShopElement WOOL = REGISTRY.register("wool", StaticShopElement
+    ShopElement WOOL = REGISTRY.register("wool",new TeamColoredShopElement(Material.WOOL, 16,
             "Great for bridging across\n islands. Turns into your team's\ncolor.",
             BedwarsResource.IRON, 4));
 
     ShopElement PICKAXE = REGISTRY.register("pickaxe", new UpgradableShopElement(BedwarsPickaxe.WOOD));
     ShopElement AXE = REGISTRY.register("axe", new UpgradableShopElement(BedwarsAxe.WOOD));
 
-    ShopElement GLASS = REGISTRY.register("glass", new TeamColoredShopElement(Material.STAINED_GLASS, 4, "TODO",
+    ShopElement GLASS = REGISTRY.register("glass", new TeamColoredShopElement(Material.STAINED_GLASS, 4, "Immune to explosions.",
             BedwarsResource.IRON, 12));
 
     ShopElement END_STONE = REGISTRY.register("end_stone",
-            new StaticShopElement(new ItemBuilder(Material.ENDER_STONE, 8).build(), "", BedwarsResource.IRON, 12));
+            new StaticShopElement(new ItemBuilder(Material.ENDER_STONE, 12).build(), "Solid block to defend your bed.", BedwarsResource.IRON, 24));
+
+    ShopElement LADDERS = REGISTRY.register("ladders",
+            new StaticShopElement(new ItemBuilder(Material.LADDER, 12).build(), "Useful to save cats stuck in\ntrees.", BedwarsResource.IRON, 4));
+
+
+    ShopElement HARDENED_CLAY = REGISTRY.register("hardened_clay",
+            new StaticShopElement(new ItemBuilder(Material.STAINED_CLAY, 16).build(), "Basic block to defend your bed.", BedwarsResource.IRON, 12));
 
     ShopElement OBSIDIAN = REGISTRY.register("obsidian",
             new StaticShopElement(new ItemBuilder(Material.OBSIDIAN, 4).build(), "", BedwarsResource.EMERALD, 4));

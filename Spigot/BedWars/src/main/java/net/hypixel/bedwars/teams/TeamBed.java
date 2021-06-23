@@ -29,7 +29,7 @@ public class TeamBed {
 
     // Place the bed
     public void place() {
-        byte dat = (byte) ((bedDirection.ordinal() + 2) & 4);
+        byte dat = (byte) ((bedDirection.ordinal() + 2) & 3);
         Block bl = bed.getBlock();
         bl.setType(Material.BED_BLOCK, false);
         bl.setData(dat);

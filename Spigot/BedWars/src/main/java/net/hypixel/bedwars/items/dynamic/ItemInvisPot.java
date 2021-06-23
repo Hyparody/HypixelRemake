@@ -77,6 +77,7 @@ public class ItemInvisPot extends DynamicItemHandler {
             player.getWorld().getPlayers().forEach((p) ->
                     packets.forEach((packet) -> ((CraftPlayer) p).getHandle().playerConnection.sendPacket(packet)));
         } else { //Make visible
+            player.removePotionEffect(PotionEffectType.INVISIBILITY);
             invisibleEntities.remove(player.getEntityId());
 
             List<PacketPlayOutEntityEquipment> packets = new ArrayList<>();

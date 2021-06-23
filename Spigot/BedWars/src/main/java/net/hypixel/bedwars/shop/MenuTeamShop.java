@@ -36,7 +36,7 @@ public class MenuTeamShop extends Menu {
                     .clickBuilder().onLeftClick((e) -> {
                         int currentLevel = shop.getTeam().getTeamUpgrades().get(value); //Get current level, as it may have changed
                         int missing;
-                        if((missing = MenuShop.removeFromInventory(e.getWhoClicked().getInventory(), new ItemStack(Material.DIAMOND), value.getCosts()[currentLevel])) == 0) {
+                        if((missing = MenuShop.removeFromInventory(e.getWhoClicked().getInventory(), new ItemStack(Material.DIAMOND), value.getCosts()[currentLevel])) != 0) {
                             build(player);
                             ((Player)e.getWhoClicked()).playSound(e.getWhoClicked().getLocation(), Sound.ENTITY_ENDERMEN_TELEPORT, 0.5f, 0.8f);
                             return;
