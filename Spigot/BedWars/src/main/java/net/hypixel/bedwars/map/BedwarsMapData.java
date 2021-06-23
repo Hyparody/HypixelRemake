@@ -18,7 +18,6 @@ import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Item;
-import org.bukkit.inventory.ItemStack;
 
 import java.util.*;
 
@@ -165,7 +164,7 @@ public class BedwarsMapData extends MapData {
 
         public void generate(Location loc) {
             loc = loc.clone();
-            if(loc.getWorld() == null)
+            if (loc.getWorld() == null)
                 throw new IllegalStateException("You must set the world of the location to generate an item at!");
             Item it = loc.getWorld().spawn(loc.add(0.5, 0, 0.5), Item.class);
             it.setItemStack(new ItemBuilder(getType().getGenerate()).addNBT("gen", UUID.randomUUID().toString()).build());

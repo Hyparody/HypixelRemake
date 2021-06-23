@@ -5,12 +5,14 @@ import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
 import net.hypixel.util.items.NBTUtils;
+import org.bukkit.Material;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityPickupItemEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.PlayerInventory;
 
 public class PickupEvent {
     private Bedwars parent;
@@ -30,9 +32,8 @@ public class PickupEvent {
         Item it = ev.getItem();
         ItemStack item = it.getItemStack();
         if (NBTUtils.hasTag(item, "gen")) {
-            ev.setCancelled(true);
-            it.remove();
             ItemStack newIt = new ItemStack(item.getType());
+            it.setItemStack(newIt);
             for (Entity ent : player.getNearbyEntities(2, 1, 2)) {
                 if (ent instanceof Player) {
                     Player opl = (Player) ent;
@@ -41,7 +42,6 @@ public class PickupEvent {
                     opl.getInventory().addItem(newIt);
                 }
             }
-            player.getInventory().addItem(newIt);
         }
     }
 }
