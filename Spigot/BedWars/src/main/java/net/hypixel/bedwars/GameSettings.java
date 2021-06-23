@@ -11,7 +11,7 @@ public class GameSettings {
     BlockOverride glass = new BlockOverride(Blocks.GLASS);
 
     private void explosionResistances() {
-        glass.set("durability", 6000000.0F);
+        glass.set("durability", Float.MAX_VALUE);
     }
 
     private void disableExplosionResistances() {
