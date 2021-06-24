@@ -22,7 +22,7 @@ public enum BedwarsPickaxe implements UpgradableShopElement.Enum {
             BedwarsResource.GOLD, 6);
 
 
-    @Getter
+    private final String name;
     private final ItemStack item;
     private final BedwarsResource costResource;
     private final int cost;
@@ -30,6 +30,16 @@ public enum BedwarsPickaxe implements UpgradableShopElement.Enum {
     @Override
     public BedwarsResource getCostResource() {
         return costResource;
+    }
+
+    @Override
+    public String getName() {
+        return name;
+    }
+
+    @Override
+    public ItemStack getItem() {
+        return item;
     }
 
     @Override

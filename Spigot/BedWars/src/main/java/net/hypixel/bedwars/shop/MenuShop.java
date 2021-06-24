@@ -2,13 +2,14 @@ package net.hypixel.bedwars.shop;
 
 import net.hypixel.bedwars.Bedwars;
 import net.hypixel.bedwars.BedwarsPlayer;
+import net.hypixel.bedwars.items.BedwarsResource;
+import net.hypixel.util.items.InvUtils;
 import net.hypixel.util.items.ItemBuilder;
 import net.hypixel.util.menus.Menu;
 import net.hypixel.util.menus.MenuElement;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.Sound;
-import org.bukkit.craftbukkit.v1_12_R1.inventory.CraftItemStack;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
@@ -51,12 +52,25 @@ public class MenuShop extends Menu {
             setElement(column++, new MenuElement(section.getDisplay()).clickBuilder().onLeftClick((e) -> currentSection = section).build()); //TODO play sound?
         }
 
+        //Count resources that the player has
+        ItemStack[] resources = new ItemStack[BedwarsResource.values().length];
+        for (int i1 = 0; i1 < BedwarsResource.values().length; i1++) {
+            resources[i1] = new ItemStack(BedwarsResource.values()[i1].getMaterial());
+        }
+        int[] countedResources = InvUtils.count(bedwarsPlayer.getPlayer(), resources);
+
+
         //Fill will section items
         List<MenuElement> elementList = new ArrayList<>();
         currentSection.getItemList().forEach(i -> {
             ShopItemData data = i.getData(bedwarsPlayer);
             boolean hasDescription = data.getDescription() != null && !data.getDescription().isEmpty();
+
+            int resourceDiff = data.getCost() - countedResources[data.getResource().ordinal()];
+            boolean canBuy = data.getBuyable().isAllowed() && resourceDiff >= 0;
+
             elementList.add(new MenuElement(new ItemBuilder(data.getItem())
+                    .setName((canBuy ? "&a" : "&c") + data.getName())
                     .addLore("&7Cost: &" + data.getResource().getColorChar() + data.getCost() + " " + data.getResource().name().toLowerCase())
                     .addLore(hasDescription ? new String[]{""} : new String[0])
                     .addLore(hasDescription ? addToAllIn("&7", data.getDescription().split("\n")) : new String[0])//TODO give BedwarsResource a display name
@@ -85,7 +99,7 @@ public class MenuShop extends Menu {
 
                 if (currentData.getBuyCallback() != null) currentData.getBuyCallback().run();
                 e.getWhoClicked().sendMessage(ChatColor.GREEN + "You purchased " + ChatColor.GOLD +
-                        capitalizeFirstLetter(CraftItemStack.asNMSCopy(data.getItem()).getName()));
+                        capitalizeFirstLetter(data.getName()));
                 open(e.getWhoClicked());
             }).build());
         });

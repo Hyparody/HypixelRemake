@@ -7,10 +7,23 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 public class InvUtils {
+
+    public static int[] count(HumanEntity player, ItemStack[] stacks) {
+        int[] arr = new int[stacks.length];
+        ItemStack[] contents = player.getInventory().getStorageContents();
+        for (ItemStack content : contents) {
+            for (int i = 0; i < arr.length; i++) {
+                if(content == null ? stacks[i] == null : content.isSimilar(stacks[i])) {
+                    arr[i] += content == null ? 1 : content.getAmount();
+                }
+            }
+        }
+        return arr;
+    }
+
     public static boolean isFull(Player player) {
         Inventory inv = player.getInventory();
         return inv.firstEmpty() == -1;

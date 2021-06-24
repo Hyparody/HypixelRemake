@@ -20,9 +20,15 @@ public enum BedwarsAxe implements UpgradableShopElement.Enum {
     DIAMOND(new ItemBuilder(Material.DIAMOND_AXE).addItemFlags(ItemFlag.HIDE_ATTRIBUTES).addEnchantment(Enchantment.DIG_SPEED, 1).setUnbreakable(true).build(),
             BedwarsResource.GOLD, 6);
 
+    private String name;
     private final ItemStack item;
     private final BedwarsResource costResource;
     private final int cost;
+
+    @Override
+    public String getName() {
+        return name;
+    }
 
     @Override
     public ItemStack getItem() {

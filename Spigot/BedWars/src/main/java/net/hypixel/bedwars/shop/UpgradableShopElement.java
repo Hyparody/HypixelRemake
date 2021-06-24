@@ -20,7 +20,7 @@ public class UpgradableShopElement implements ShopElement {
         int nextOrdinal = e == null ? 0 : e.ordinal() + 1;
         Enum incr = nextOrdinal < item.getMax() ? item.getValues()[nextOrdinal] : e;
 
-        return new ShopItemData(player, nextOrdinal < item.getMax() ? incr.getItem() : e == null ? null : e.getItem(),
+        return new ShopItemData(incr.getName(), player, incr.getItem(),
                 "TODO", new Result(nextOrdinal < item.getMax(),
                 "&cMax level reached!"), incr.getCostResource(), incr.getCost(), () -> {
             Player player1 = player.getPlayer();
@@ -32,6 +32,8 @@ public class UpgradableShopElement implements ShopElement {
     }
 
     public interface Enum {
+        String getName();
+
         ItemStack getItem();
 
         BedwarsResource getCostResource();

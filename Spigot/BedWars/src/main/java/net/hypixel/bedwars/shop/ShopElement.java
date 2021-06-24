@@ -48,7 +48,7 @@ public interface ShopElement {
             new StaticShopElement(DynamicItem.TNT.getItem(), "&7Instantly ignites, appropriate\nto explode things!", BedwarsResource.GOLD, 8));
 
     ShopElement KNOCKBACK_STICK = REGISTRY.register("knockback_stick",
-            new StaticShopElement(new ItemBuilder(Material.STICK).addEnchantment(Enchantment.KNOCKBACK, 1).build(),
+            new StaticShopElement(new ItemBuilder(Material.STICK).setName("Stick (Knockback I)").addEnchantment(Enchantment.KNOCKBACK, 1).build(),
                     "&7Knockback stick", BedwarsResource.GOLD, 5));
 
     ShopElement BOW = REGISTRY.register("bow",
@@ -80,7 +80,7 @@ public interface ShopElement {
             new StaticShopElement(DynamicItem.INVIS_POT.getItem(), "Turn invisible!", BedwarsResource.EMERALD, 2));
 
     ShopElement MAGIC_MILK = REGISTRY.register("magic_milk",
-            new StaticShopElement(new ItemBuilder(Material.MILK_BUCKET).build(), "", BedwarsResource.GOLD, 4));
+            new StaticShopElement(new ItemBuilder(Material.MILK_BUCKET).build(), "Avoids trigger traps for 30\nseconds after consuming.", BedwarsResource.GOLD, 4));
 
     ShopItemData getData(BedwarsPlayer player);
 }

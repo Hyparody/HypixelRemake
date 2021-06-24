@@ -11,6 +11,7 @@ import org.bukkit.inventory.ItemStack;
 @AllArgsConstructor
 public class TeamColoredShopElement implements ShopElement {
 
+    private String name;
     private final Material material;
     private final int amount;
 
@@ -21,7 +22,7 @@ public class TeamColoredShopElement implements ShopElement {
 
     @Override
     public ShopItemData getData(BedwarsPlayer player) {
-        return new ShopItemData(player, new ItemStack(material, amount),
+        return new ShopItemData(name, player, new ItemStack(material, amount),
                 description, new Result(true, ""), costResource, cost,
                 () -> player.getPlayer().getInventory().addItem(new ItemStack(ItemUtils.getStained(material), amount, player.getTeam().getTeamColor().getDyeColor().getWoolData())));
     }

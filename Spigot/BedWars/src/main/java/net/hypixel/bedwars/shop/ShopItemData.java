@@ -10,6 +10,7 @@ import org.bukkit.inventory.ItemStack;
 @AllArgsConstructor
 @Getter
 public class ShopItemData {
+    private final String name;
     private final BedwarsPlayer player;
     private final ItemStack item;
     private final String description;
