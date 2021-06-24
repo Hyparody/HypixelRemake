@@ -2,12 +2,16 @@ package net.hypixel.bedwars.events;
 
 import net.hypixel.bedwars.Bedwars;
 import net.hypixel.bedwars.BedwarsPlayer;
+import net.hypixel.bedwars.message.KillMessages;
 import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
+import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
+import org.bukkit.Sound;
 import org.bukkit.block.Block;
 import org.bukkit.entity.EntityType;
+import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
@@ -41,10 +45,17 @@ public class BlockEvents implements Listener {
             e.setCancelled(true);
             parent.getTeamManager().getTeams().forEach(team -> {
                 if (team.getBed().blockBroken(e.getBlock().getLocation(), bedwarsPlayer)) {
-                    parent.broadcast("&" + team.getTeamColor().getColorChar() + "This &7bed was broken by " + e.getPlayer().getName());
-                    // TODO: Message that you broke the bed
-                    // TODO: Increment bed broken count in stats
-                    // TODO: Make stats lol
+                    KillMessages.MessageSet messages = KillMessages.defaultMessage; // TODO: Get player's selected messages
+                    String message = messages.getMessage(KillMessages.KillMessageType.BED_DESTROY, "&" + team.getTeamColor().getColorChar() + team.getTeamColor().getName() + " Bed", e.getPlayer().getName(), false);
+
+                    parent.broadcast("&f&lBED DESTRUCTION > " + message);
+                    for (BedwarsPlayer bpl : parent.getPlayerManager().getPlayers()) {
+                        if (team.getPlayers().contains(bpl)) {
+                            bpl.getPlayer().playSound(bpl.getPlayer().getLocation(), Sound.ENTITY_WITHER_DEATH, 1.0f, 1.0f);
+                        } else {
+                            bpl.getPlayer().playSound(bpl.getPlayer().getLocation(), Sound.ENTITY_ENDERDRAGON_GROWL, 1.0f, 1.0f);
+                        }
+                    }
                 }
             });
             return;

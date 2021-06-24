@@ -57,7 +57,7 @@ public class BedwarsTeam extends Team<BedwarsPlayer, Bedwars> {
     }
 
     public void eliminate() {
-        getGame().broadcast("&" + getTeamColor().getColorChar() + "This&7 team has been eliminated!");
+        getGame().broadcast("&f&lTEAM ELIMINATED > &" + getTeamColor().getColorChar() + getTeamColor().getName() + " Team&c has been eliminated!");
     }
 
     public Location getTeamShopLocation() {

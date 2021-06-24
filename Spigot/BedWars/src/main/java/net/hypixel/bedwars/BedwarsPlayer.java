@@ -114,6 +114,9 @@ public class BedwarsPlayer extends TeamPlayer {
             setLastDamager(null);
             getPlayer().setGameMode(GameMode.SPECTATOR);
             getPlayer().teleport(new Location(getPlayer().getWorld(), 0, 100, 0));
+            if (getTeam().getPlayers().stream().allMatch(bpl -> bpl.getState() == PlayerState.DEAD)) {
+                getTeam().eliminate();
+            }
             return;
         }
         if (isOnline()) {
