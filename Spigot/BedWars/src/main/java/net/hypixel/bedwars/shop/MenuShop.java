@@ -100,8 +100,7 @@ public class MenuShop extends Menu {
                 }
 
                 if (currentData.getBuyCallback() != null) currentData.getBuyCallback().run();
-                e.getWhoClicked().sendMessage(ChatColor.GREEN + "You purchased " + ChatColor.GOLD +
-                        capitalizeFirstLetter(data.getName()));
+                e.getWhoClicked().sendMessage(ChatColor.GREEN + "You purchased " + ChatColor.GOLD + data.getName());
                 open(e.getWhoClicked());
             }).build());
         });
