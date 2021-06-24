@@ -13,6 +13,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.function.Consumer;
 
 public class SBoard {
@@ -29,10 +30,10 @@ public class SBoard {
 
     public void update(SBPlayer sbPlayer) {
         Player player = Bukkit.getPlayer(sbPlayer.getId());
-        if(player == null)
+        if (player == null)
             return;
         Scoreboard board = sbPlayer.getCurrentScoreboardObject();
-        if(board == null || board.equals(Bukkit.getScoreboardManager().getMainScoreboard())) {
+        if (board == null || board.equals(Bukkit.getScoreboardManager().getMainScoreboard())) {
             board = Bukkit.getScoreboardManager().getNewScoreboard();
             sbPlayer.setCurrentScoreboardObject(board);
             player.setScoreboard(board);
@@ -51,9 +52,10 @@ public class SBoard {
         if (titleStr.length() > 32) {
             titleStr = titleStr.substring(0, 32);
         }
-        objective.setDisplayName(titleStr);
+        if (!Objects.equals(objective.getDisplayName(), titleStr))
+            objective.setDisplayName(titleStr);
 
-        ArrayList<String> foundValidElements = new ArrayList<>(); // To store the names of the elements on the scoreboard and to remove the lines on the scoreboard
+        List<String> foundValidElements = new ArrayList<>(); // To store the names of the elements on the scoreboard and to remove the lines on the scoreboard
         // that don't have a corresponding element
 
         int i = elements.size();
@@ -117,19 +119,17 @@ public class SBoard {
                 suffix = suffix.substring(0, 16);
             }
 
+            //Get team
             Team team = element.getName() != null ? board.getTeam(element.getName()) : null;
 
-            boolean l = false;
+            boolean l = !name.equals(element.getName()) && team != null;
 
-            if (!name.equals(element.getName()) && team != null) { //If the names don't match up
+            if (l) { //If the names don't match up
                 board.resetScores(team.getName()); //Remove team
                 team.unregister();
                 team = null;
-                l = true;
-            }
-
-            if(!l) {
-                element.setName(name);
+            } else {
+                element.setName(name); //Set the element's name (element not team)
                 team = board.getTeam(name);
             }
 
@@ -138,8 +138,10 @@ public class SBoard {
                 team = board.registerNewTeam(element.getName());
             }
 
-            team.setPrefix(prefix);
-            team.setSuffix(suffix);
+            if (!Objects.equals(team.getPrefix(), prefix))
+                team.setPrefix(prefix);
+            if (!Objects.equals(team.getSuffix(), suffix))
+                team.setSuffix(suffix);
 
             if (!team.hasEntry(element.getName())) {
                 team.addEntry(element.getName());

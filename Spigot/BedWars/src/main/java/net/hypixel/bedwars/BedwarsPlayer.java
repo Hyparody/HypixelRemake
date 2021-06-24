@@ -34,6 +34,8 @@ public class BedwarsPlayer extends TeamPlayer {
     private int respawnTask = -1;
     public long lastTrapped = -1;
 
+    public BedwarsStats stats = new BedwarsStats();
+
     public BedwarsPlayer(Player player, Bedwars game) {
         super(player);
         this.game = game;

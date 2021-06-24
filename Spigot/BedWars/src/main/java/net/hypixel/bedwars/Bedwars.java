@@ -27,7 +27,9 @@ import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 
@@ -208,19 +210,13 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
         getMapManager().destroyLobby(false);
 
         for (BedwarsTeam team : getTeamManager().getTeams()) {
-            boardManager.getDefaultBoard().addElement(new SBElement("").setTextGetter((player) -> {
-                BedwarsPlayer bedwarsPlayer = getPlayerManager().getPlayer(player.getUniqueId());
-                int count = (int) team.getPlayers().stream()
-                        .filter(BedwarsPlayer::isOnline).count();
-                return "&" + team.getTeamColor().getColorChar() + "&l" + team.getTeamColor().getName().charAt(0)
-                        + " &f" + team.getTeamColor().getName() + " " + (team.getBed().isBroken() ? (count != 0 ? "&a" + count : "&c&l✘") : "&a&l✓") +
-                        (bedwarsPlayer.getTeam().equals(team) ? " &7YOU" : "");
-            }));
             team.getBed().place();
             if (team.isEmpty()) {
                 team.getBed().forceBreak();
             }
         }
+
+        setScoreboard(GameState.GAME);
 
         shopManager.createShops(getTeamManager());
         generatorManager.initGenerators(getMapManager().getLoadedMapData());
@@ -241,5 +237,33 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
 
     public void broadcast(String message) {
         Bukkit.broadcastMessage(TextUtils.color(message));
+    }
+
+    public void setScoreboard(GameState state) {
+        boardManager.getDefaultBoard().clear();
+        SBoard board = boardManager.getDefaultBoard();
+        board.addElement(new SBElement("&7" + new SimpleDateFormat("MM/dd/yy").format(new Date(System.currentTimeMillis())) + " &8m1A"));
+        board.addElement(new SBElement(""));
+        if(state == GameState.GAME) {
+            board.addElement(infoSBElementText);
+            board.addElement(new SBElement(""));
+            getTeamManager().getTeams().forEach(team -> {
+                board.addElement(new SBElement("").setTextGetter((player) -> {
+                    BedwarsPlayer bedwarsPlayer = getPlayerManager().getPlayer(player.getUniqueId());
+                    int count = (int) team.getPlayers().stream()
+                            .filter(BedwarsPlayer::isOnline).count();
+                    return "&" + team.getTeamColor().getColorChar() + "&l" + team.getTeamColor().getName().charAt(0)
+                            + " &f" + team.getTeamColor().getName() + " " + (team.getBed().isBroken() ? (count != 0 ? "&a" + count : "&c&l✘") : "&a&l✓") +
+                            (bedwarsPlayer.getTeam().equals(team) ? " &7YOU" : "");
+                }));
+            });
+            board.addElement(new SBElement(""));
+            board.addElement(new SBElement("").setTextGetter((p) -> "Kills:&a " +
+                    getPlayerManager().getPlayer(p.getUniqueId()).stats.kills.get()));
+            board.addElement(new SBElement("").setTextGetter((p) -> "Final Kills:&a " +
+                    getPlayerManager().getPlayer(p.getUniqueId()).stats.finalKills.get()));
+            board.addElement(new SBElement("").setTextGetter((p) -> "Beds Broken:&a " +
+                    getPlayerManager().getPlayer(p.getUniqueId()).stats.bedsBroken.get()));
+        }
     }
 }
