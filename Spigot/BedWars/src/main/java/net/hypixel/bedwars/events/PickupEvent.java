@@ -32,10 +32,12 @@ public class PickupEvent {
         if (NBTUtils.hasTag(item, "gen")) {
             item.setItemMeta(NBTUtils.remove(item, "gen").getItemMeta());
             for (Entity ent : it.getNearbyEntities(2, 1, 2)) {
+                if(player.getUniqueId().equals(ent.getUniqueId()))
+                    continue;
                 if (ent instanceof Player) {
                     Player opl = (Player) ent;
                     BedwarsPlayer obpl = parent.getPlayerManager().getPlayer(opl);
-                    //if (obpl.getTeam() != bpl.getTeam()) continue;
+                    if (obpl.getTeam() != bpl.getTeam()) continue;
                     opl.getInventory().addItem(item);
                 }
             }

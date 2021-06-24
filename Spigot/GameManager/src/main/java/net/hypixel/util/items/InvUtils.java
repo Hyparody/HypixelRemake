@@ -225,4 +225,17 @@ public class InvUtils {
 
         return ret;
     }
+
+    public static boolean replace(Player player, ItemStack prev, ItemStack item) {
+        ItemStack[] contents = player.getInventory().getStorageContents();
+        boolean modified = false;
+        for (int i = 0; i < contents.length; i++) {
+            if(prev.isSimilar(contents[i])) {
+                contents[i] = item;
+                modified = true;
+            }
+        }
+        player.getInventory().setStorageContents(contents);
+        return modified;
+    }
 }

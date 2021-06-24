@@ -68,14 +68,17 @@ public class MenuShop extends Menu {
             boolean hasDescription = data.getDescription() != null && !data.getDescription().isEmpty();
 
             int resourceDiff = data.getCost() - countedResources[data.getResource().ordinal()];
-            boolean canBuy = data.getBuyable().isAllowed() && resourceDiff >= 0;
+            boolean canBuy = data.getBuyable().isAllowed() && resourceDiff <= 0;
 
             elementList.add(new MenuElement(new ItemBuilder(data.getItem())
                     .setName((canBuy ? "&a" : "&c") + data.getName())
                     .addLore("&7Cost: &" + data.getResource().getColorChar() + data.getCost() + " " + data.getResource().name().toLowerCase())
                     .addLore(hasDescription ? new String[]{""} : new String[0])
                     .addLore(hasDescription ? addToAllIn("&7", data.getDescription().split("\n")) : new String[0])//TODO give BedwarsResource a display name
-                    .addLore(data.getBuyable().isAllowed() ? new String[0] : new String[]{"", data.getBuyable().getMessage()})
+                    .addLore("")
+                    .addLore(data.getBuyable().isAllowed() ?
+                            (resourceDiff <= 0 ? "&eClick to purchase!" : "&cYou don't have enough &c" + data.getResource().getName() + "!") :
+                            data.getBuyable().getInventory())
                     .addItemFlags(ItemFlag.HIDE_ENCHANTS)
                     .build()).clickBuilder().onLeftOrRightClick((e) -> {
 
@@ -83,10 +86,8 @@ public class MenuShop extends Menu {
                 ShopItemData currentData = i.getData(bedwarsPlayer);
                 if (!currentData.getBuyable().isAllowed() || !Objects.equals(currentData.getItem(), data.getItem())) {
                     build(player);
-                    if (!Objects.equals(currentData.getItem(), data.getItem())) {
-                        getElement(e.getSlot()).addTempLore(this, "&cCould not buy, try again!", 60);
-                    }
-                    ((Player) e.getWhoClicked()).playSound(e.getWhoClicked().getLocation(), Sound.ENTITY_ITEM_BREAK, 0.5f, 0.8f);
+                    bedwarsPlayer.sendMessage(currentData.getBuyable().getChat());
+                    ((Player) e.getWhoClicked()).playSound(e.getWhoClicked().getLocation(), Sound.ENTITY_ENDERMEN_TELEPORT, 0.5f, 1f);
                     return;
                 }
 
@@ -94,12 +95,12 @@ public class MenuShop extends Menu {
                 if ((missing = removeFromInventory(e.getWhoClicked().getInventory(), new ItemStack(currentData.getResource().getMaterial()), currentData.getCost())) != 0) {
                     build(player);
                     ((Player) e.getWhoClicked()).playSound(e.getWhoClicked().getLocation(), Sound.ENTITY_ENDERMEN_TELEPORT, 0.5f, 1f);
-                    e.getWhoClicked().sendMessage(ChatColor.RED + "You don't have enough " + new StringBuilder(data.getResource().name().toLowerCase())
-                            .deleteCharAt(0).insert(0, data.getResource().name().substring(0, 1).toUpperCase().charAt(0)) + "! Need " + missing + " more!");
+                    e.getWhoClicked().sendMessage(ChatColor.RED + "You don't have enough " + data.getResource().getName() + "! Need " + missing + " more!");
                     return;
                 }
 
                 if (currentData.getBuyCallback() != null) currentData.getBuyCallback().run();
+                ((Player) e.getWhoClicked()).playSound(e.getWhoClicked().getLocation(), Sound.BLOCK_NOTE_PLING, 0.8f, 2.0f);
                 e.getWhoClicked().sendMessage(ChatColor.GREEN + "You purchased " + ChatColor.GOLD + data.getName());
                 open(e.getWhoClicked());
             }).build());
@@ -107,11 +108,6 @@ public class MenuShop extends Menu {
 
         fillRect(2, 1, 3, 7, elementList); //TODO give fillRect an alignment option (CENTER, LEFT, RIGHT)
 
-    }
-
-    public String capitalizeFirstLetter(String s) {
-        String l = s.substring(0, 1).toUpperCase();
-        return l + s.substring(1).toLowerCase();
     }
 
     public static String[] addToAllIn(String str, String[] arr) {

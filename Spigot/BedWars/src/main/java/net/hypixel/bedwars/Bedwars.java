@@ -66,7 +66,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
         installLobby();
 
         //Create the scoreboard
-        SBoard board = new SBoard("Bedwars", new SBElement("&e&lBedwars"));
+        SBoard board = new SBoard("Bedwars", new SBElement("&e&lBED WARS"));
         board.addElement(new SBElement("").setTextGetter(() -> {
             if (getGameState() == GameState.QUEUE) {
                 return "Map:&a default";
@@ -264,6 +264,9 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
                     getPlayerManager().getPlayer(p.getUniqueId()).stats.finalKills.get()));
             board.addElement(new SBElement("").setTextGetter((p) -> "Beds Broken:&a " +
                     getPlayerManager().getPlayer(p.getUniqueId()).stats.bedsBroken.get()));
+
+            board.addElement(new SBElement(""));
+            board.addElement(new SBElement("&ewww.hyparody.net"));
         }
     }
 }

@@ -17,6 +17,11 @@ public class TextUtils {
                 .collect(Collectors.toList());
     }
 
+    public static String capitalizeFirstLetter(String s) {
+        String l = s.substring(0, 1).toUpperCase();
+        return l + s.substring(1).toLowerCase();
+    }
+
     public static void send(CommandSender sender, String... strs) {
         for (String str : strs) {
             sender.sendMessage(color(str));
