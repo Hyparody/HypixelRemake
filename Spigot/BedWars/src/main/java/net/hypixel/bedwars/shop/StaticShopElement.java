@@ -8,8 +8,6 @@ import org.bukkit.inventory.ItemStack;
 
 @AllArgsConstructor
 public class StaticShopElement implements ShopElement {
-
-    private String name;
     private ItemStack item;
     private String description;
     private BedwarsResource resource;
@@ -17,7 +15,7 @@ public class StaticShopElement implements ShopElement {
 
     @Override
     public ShopItemData getData(BedwarsPlayer player) {
-        return new ShopItemData(name, player, item, description, new Result(true, ""), resource, cost,
+        return new ShopItemData(player, item, description, new Result(true, ""), resource, cost,
                 () -> player.getPlayer().getInventory().addItem(item));
     }
 }

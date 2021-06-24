@@ -18,14 +18,14 @@ public interface ShopElement {
     ShopElement FIREBALL = REGISTRY.register("fireball",
             new StaticShopElement(DynamicItem.FIREBALL.getItem(), "Right-click to launch! Great to\nknock back enemies walking on\nthin bridges.", BedwarsResource.IRON, 40));
 
-    ShopElement WOOL = REGISTRY.register("wool",new TeamColoredShopElement(Material.WOOL, 16,
+    ShopElement WOOL = REGISTRY.register("wool",new TeamColoredShopElement("Wool", Material.WOOL, 16,
             "Great for bridging across\nislands. Turns into your team's\ncolor.",
             BedwarsResource.IRON, 4));
 
     ShopElement PICKAXE = REGISTRY.register("pickaxe", new UpgradableShopElement(BedwarsPickaxe.WOOD));
     ShopElement AXE = REGISTRY.register("axe", new UpgradableShopElement(BedwarsAxe.WOOD));
 
-    ShopElement GLASS = REGISTRY.register("glass", new TeamColoredShopElement(Material.STAINED_GLASS, 4, "Immune to explosions.",
+    ShopElement GLASS = REGISTRY.register("glass", new TeamColoredShopElement("Blast-Proof Glass", Material.STAINED_GLASS, 4, "Immune to explosions.",
             BedwarsResource.IRON, 12));
 
     ShopElement END_STONE = REGISTRY.register("end_stone",
@@ -34,14 +34,13 @@ public interface ShopElement {
     ShopElement LADDERS = REGISTRY.register("ladders",
             new StaticShopElement(new ItemBuilder(Material.LADDER, 12).build(), "Useful to save cats stuck in\ntrees.", BedwarsResource.IRON, 4));
 
-
     ShopElement HARDENED_CLAY = REGISTRY.register("hardened_clay",
             new StaticShopElement(new ItemBuilder(Material.STAINED_CLAY, 16).build(), "Basic block to defend your bed.", BedwarsResource.IRON, 12));
 
     ShopElement OBSIDIAN = REGISTRY.register("obsidian",
             new StaticShopElement(new ItemBuilder(Material.OBSIDIAN, 4).build(), "", BedwarsResource.EMERALD, 4));
 
-    ShopElement WOOD = REGISTRY.register("wood",
+    ShopElement WOOD = REGISTRY.register("wood", // TODO: Types of wood
             new StaticShopElement(new ItemBuilder(Material.WOOD, 16).build(), "", BedwarsResource.GOLD, 4));
 
     ShopElement TNT = REGISTRY.register("tnt",

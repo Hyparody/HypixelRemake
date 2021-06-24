@@ -13,22 +13,16 @@ import org.bukkit.inventory.ItemStack;
 public enum BedwarsAxe implements UpgradableShopElement.Enum {
     WOOD(new ItemBuilder(Material.WOOD_AXE).addItemFlags(ItemFlag.HIDE_ATTRIBUTES).addEnchantment(Enchantment.DIG_SPEED, 1).setUnbreakable(true).build(),
             BedwarsResource.IRON, 10),
-    STONE(new ItemBuilder(Material.STONE_AXE).addItemFlags(ItemFlag.HIDE_ATTRIBUTES).addEnchantment(Enchantment.DIG_SPEED, 1).setUnbreakable(true).build(),
+    STONE(new ItemBuilder(Material.STONE_AXE).addItemFlags(ItemFlag.HIDE_ATTRIBUTES).addEnchantment(Enchantment.DIG_SPEED, 2).setUnbreakable(true).build(),
             BedwarsResource.IRON, 10),
-    IRON(new ItemBuilder(Material.IRON_AXE).addItemFlags(ItemFlag.HIDE_ATTRIBUTES).addEnchantment(Enchantment.DIG_SPEED, 1).setUnbreakable(true).build(),
+    IRON(new ItemBuilder(Material.IRON_AXE).addItemFlags(ItemFlag.HIDE_ATTRIBUTES).addEnchantment(Enchantment.DIG_SPEED, 2).setUnbreakable(true).build(),
             BedwarsResource.GOLD, 3),
-    DIAMOND(new ItemBuilder(Material.DIAMOND_AXE).addItemFlags(ItemFlag.HIDE_ATTRIBUTES).addEnchantment(Enchantment.DIG_SPEED, 1).setUnbreakable(true).build(),
+    DIAMOND(new ItemBuilder(Material.DIAMOND_AXE).addItemFlags(ItemFlag.HIDE_ATTRIBUTES).addEnchantment(Enchantment.DIG_SPEED, 3).setUnbreakable(true).build(),
             BedwarsResource.GOLD, 6);
 
-    private String name;
     private final ItemStack item;
     private final BedwarsResource costResource;
     private final int cost;
-
-    @Override
-    public String getName() {
-        return name;
-    }
 
     @Override
     public ItemStack getItem() {

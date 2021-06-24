@@ -12,17 +12,32 @@ import org.bukkit.inventory.ItemStack;
 
 @AllArgsConstructor
 public enum BedwarsPickaxe implements UpgradableShopElement.Enum {
-    WOOD(new ItemBuilder(Material.WOOD_PICKAXE).addItemFlags(ItemFlag.HIDE_ATTRIBUTES).addEnchantment(Enchantment.DIG_SPEED, 1).setUnbreakable(true).build(),
+    WOOD(new ItemBuilder(Material.WOOD_PICKAXE)
+            .addItemFlags(ItemFlag.HIDE_ATTRIBUTES)
+            .addEnchantment(Enchantment.DIG_SPEED, 1)
+            .setUnbreakable(true).build(),
             BedwarsResource.IRON, 10),
-    STONE(new ItemBuilder(Material.STONE_PICKAXE).addItemFlags(ItemFlag.HIDE_ATTRIBUTES).addEnchantment(Enchantment.DIG_SPEED, 1).setUnbreakable(true).build(),
+
+    IRON(new ItemBuilder(Material.STONE_PICKAXE)
+            .addItemFlags(ItemFlag.HIDE_ATTRIBUTES)
+            .addEnchantment(Enchantment.DIG_SPEED, 2)
+            .setUnbreakable(true).build(),
             BedwarsResource.IRON, 10),
-    GOLD(new ItemBuilder(Material.GOLD_PICKAXE).addItemFlags(ItemFlag.HIDE_ATTRIBUTES).addEnchantment(Enchantment.DIG_SPEED, 1).setUnbreakable(true).build(),
+
+    GOLD(new ItemBuilder(Material.GOLD_PICKAXE)
+            .addItemFlags(ItemFlag.HIDE_ATTRIBUTES)
+            .addEnchantment(Enchantment.DIG_SPEED, 3)
+            .addEnchantment(Enchantment.DAMAGE_ALL, 2)
+            .setUnbreakable(true).build(),
             BedwarsResource.GOLD, 3),
-    DIAMOND(new ItemBuilder(Material.DIAMOND_PICKAXE).addItemFlags(ItemFlag.HIDE_ATTRIBUTES).addEnchantment(Enchantment.DIG_SPEED, 3).setUnbreakable(true).build(),
+
+    DIAMOND(new ItemBuilder(Material.DIAMOND_PICKAXE)
+            .addItemFlags(ItemFlag.HIDE_ATTRIBUTES)
+            .addEnchantment(Enchantment.DIG_SPEED, 3)
+            .setUnbreakable(true).build(),
             BedwarsResource.GOLD, 6);
 
 
-    private final String name;
     private final ItemStack item;
     private final BedwarsResource costResource;
     private final int cost;
@@ -30,11 +45,6 @@ public enum BedwarsPickaxe implements UpgradableShopElement.Enum {
     @Override
     public BedwarsResource getCostResource() {
         return costResource;
-    }
-
-    @Override
-    public String getName() {
-        return name;
     }
 
     @Override

@@ -12,6 +12,7 @@ import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.ArrayList;
@@ -75,6 +76,7 @@ public class MenuShop extends Menu {
                     .addLore(hasDescription ? new String[]{""} : new String[0])
                     .addLore(hasDescription ? addToAllIn("&7", data.getDescription().split("\n")) : new String[0])//TODO give BedwarsResource a display name
                     .addLore(data.getBuyable().isAllowed() ? new String[0] : new String[]{"", data.getBuyable().getMessage()})
+                    .addItemFlags(ItemFlag.HIDE_ENCHANTS)
                     .build()).clickBuilder().onLeftOrRightClick((e) -> {
 
                 //Data may of changed, check if we can still buy this

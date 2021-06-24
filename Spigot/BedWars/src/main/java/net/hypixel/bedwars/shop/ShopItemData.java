@@ -5,12 +5,19 @@ import lombok.Getter;
 import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.bedwars.items.BedwarsResource;
 import net.hypixel.gamemanager.game.Result;
+import net.hypixel.util.math.NumberUtils;
+import net.hypixel.util.items.ItemUtils;
+import org.bukkit.craftbukkit.v1_12_R1.inventory.CraftItemStack;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemStack;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 
 @AllArgsConstructor
 @Getter
 public class ShopItemData {
-    private final String name;
     private final BedwarsPlayer player;
     private final ItemStack item;
     private final String description;
@@ -18,4 +25,13 @@ public class ShopItemData {
     private final BedwarsResource resource;
     private final int cost;
     private final Runnable buyCallback;
+
+    public String getName() {
+        String nmsName = CraftItemStack.asNMSCopy(item).getName();
+        List<String> ecs = new ArrayList<>();
+        for (Map.Entry<Enchantment, Integer> ent : item.getEnchantments().entrySet()) {
+            ecs.add(ItemUtils.getNiceName(ent.getKey()) + " " + NumberUtils.toRoman(ent.getValue()));
+        }
+        return nmsName + " (" + String.join(", ", ecs) + ")";
+    }
 }
