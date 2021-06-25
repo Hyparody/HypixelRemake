@@ -34,7 +34,6 @@ public class MenuShop extends Menu {
         this.setSize(6);
         this.game = game;
         this.shop = shop;
-        currentSection = shop.getDefaultSection();
     }
 
     @Override
@@ -52,17 +51,26 @@ public class MenuShop extends Menu {
         //Fill top row with sections
         int column = 1;
         int selected = 0;
+
+        QuickAccessSection quickBuy = new QuickAccessSection(bedwarsPlayer);
+        setElement(0, new MenuElement(quickBuy.getDisplay()).clickBuilder().onLeftClick(e -> {
+            currentSection = null;
+            open(e.getWhoClicked());
+        }).build());
+
+        if (currentSection == null) currentSection = quickBuy;
+
         List<BedwarsShop.Section> sectionList = shop.getSectionList();
         for (int i = 0, sectionListSize = sectionList.size(); i < sectionListSize; i++) {
             BedwarsShop.Section section = sectionList.get(i);
             if (column > 8)
                 throw new IllegalStateException("Too many shop sections!");
             if (section.equals(currentSection))
-                selected = i;
-            setElement(column++, new MenuElement(section.getDisplay()).clickBuilder().onLeftClick((e) -> {
+                selected = i + 1;
+            setElement(column++, new MenuElement(section.getDisplay()).setClickHandler((e, info) -> {
                 currentSection = section;
                 open(e.getWhoClicked());
-            }).build()); //TODO play sound?
+            }));
         }
 
         ItemBuilder categoryPointer = new ItemBuilder(Material.STAINED_GLASS_PANE, 1, DyeColor.GRAY.getWoolData())
@@ -70,7 +78,7 @@ public class MenuShop extends Menu {
         ItemBuilder categoryPointerGreen = new ItemBuilder(Material.STAINED_GLASS_PANE, 1, DyeColor.GREEN.getWoolData())
                 .setName("&8↑ &7Category").addLore("&8↓ &7Items");
         setRow(1, new MenuElement(categoryPointer.build()));
-        setElement(10 + selected, new MenuElement(categoryPointerGreen.build()));
+        setElement(9 + selected, new MenuElement(categoryPointerGreen.build()));
 
         //Count resources that the player has
         ItemStack[] resources = new ItemStack[BedwarsResource.values().length];
@@ -84,7 +92,8 @@ public class MenuShop extends Menu {
         List<MenuElement> elementList = new ArrayList<>();
         currentSection.getItemList().forEach(i -> {
             if (i == null) {
-
+                elementList.add(new MenuElement(new ItemBuilder(Material.STAINED_GLASS_PANE, 1, (byte) 14).setName("&cEmpty slot!").addLore("&7This is a Quick Buy Slot!", "&bSneak Click&7 any item in the", "&7shop to add it here.").build()));
+                return;
             }
             ShopItemData data = i.getData(bedwarsPlayer);
             boolean hasDescription = data.getDescription() != null && !data.getDescription().isEmpty();
@@ -96,14 +105,18 @@ public class MenuShop extends Menu {
                     .setName((canBuy ? "&a" : "&c") + data.getName())
                     .addLore("&7Cost: &" + data.getResource().getColorChar() + data.getCost() + " " +
                             (data.getCost() != 1 ? data.getResource().getNamePlural() : data.getResource().getName()))
-                    .addLore(hasDescription ? new String[]{""} : new String[0])
+                    .addLore(hasDescription ? "" : null)
                     .addLore(hasDescription ? addToAllIn("&7", data.getDescription().split("\n")) : new String[0])//TODO give BedwarsResource a display name
                     .addLore("")
+                    .addLore(currentSection == quickBuy ? "&bSneak Click to remove from Quick Buy!" : (quickBuy.getItemList().contains(i) ? null : "&bSneak Click to add to Quick Buy!"))
                     .addLore(data.getBuyable().isAllowed() ?
                             (resourceDiff <= 0 ? "&eClick to purchase!" : "&cYou don't have enough &c" + data.getResource().getNamePlural() + "!") :
                             data.getBuyable().getInventory())
                     .addItemFlags(ItemFlag.HIDE_ENCHANTS)
-                    .build()).clickBuilder().onLeftOrRightClick((e) -> {
+                    .build()).setClickHandler((e, info) -> {
+                if (currentSection == quickBuy && e.getClick().isShiftClick()) {
+                    // TODO: Remove from quickbuy
+                }
 
                 //Data may of changed, check if we can still buy this
                 ShopItemData currentData = i.getData(bedwarsPlayer);
@@ -129,10 +142,10 @@ public class MenuShop extends Menu {
                 ((Player) e.getWhoClicked()).playSound(e.getWhoClicked().getLocation(), Sound.BLOCK_NOTE_PLING, 0.8f, 2.0f);
                 e.getWhoClicked().sendMessage(ChatColor.GREEN + "You purchased " + ChatColor.GOLD + data.getName());
                 open(e.getWhoClicked());
-            }).build());
+            }));
         });
 
-        fillRect(2, 1, 3, 7, elementList); //TODO give fillRect an alignment option (CENTER, LEFT, RIGHT)
+        fillRect(2, 1, 4, 7, elementList); //TODO give fillRect an alignment option (CENTER, LEFT, RIGHT)
 
     }
 

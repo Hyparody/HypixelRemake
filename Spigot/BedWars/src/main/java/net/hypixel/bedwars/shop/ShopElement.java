@@ -21,7 +21,7 @@ public interface ShopElement {
             BedwarsResource.IRON, 4));
 
     ShopElement PICKAXE = REGISTRY.register("wooden_pickaxe", new UpgradableShopElement(BedwarsPickaxe.WOOD));
-    ShopElement AXE = REGISTRY.register("axe", new UpgradableShopElement(BedwarsAxe.WOOD));
+    ShopElement AXE = REGISTRY.register("wooden_axe", new UpgradableShopElement(BedwarsAxe.WOOD));
 
     ShopElement GLASS = REGISTRY.register("glass", new TeamColoredShopElement("Blast-Proof Glass", Material.GLASS, 4, "Immune to explosions.",
             BedwarsResource.IRON, 12));

@@ -127,10 +127,12 @@ public class ItemBuilder {
     }
 
     public ItemBuilder addLore(String s) {
+        if (s == null) return this;
         return addLore(s, true);
     }
 
     public ItemBuilder addLore(String... s) {
+        if (s == null) return this;
         for (String str : s) {
             addLore(str);
         }
@@ -138,6 +140,7 @@ public class ItemBuilder {
     }
 
     public ItemBuilder addLore(List<String> s) {
+        if (s == null) return this;
         for (String str : s) {
             addLore(str);
         }

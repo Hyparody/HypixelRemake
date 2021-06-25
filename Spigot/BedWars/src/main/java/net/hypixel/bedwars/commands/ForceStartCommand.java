@@ -15,16 +15,15 @@ public class ForceStartCommand extends HypixelCommand<Bedwars> {
 
     @Override
     protected void perform() {
-        Player sender = (Player) getPlayer().getWrappedObject();
         if (getGame().getGameState() != GameState.QUEUE) {
-            sender.sendMessage("§cThe game has already started!");
+            tell("§cThe game has already started!");
             return;
         }
 //        if (Bukkit.getServer().getOnlinePlayers().size() < 2) {
 //            sender.sendMessage("§cYou need at least 2 players to start a game!");
 //            return;
 //        }
-        sender.sendMessage("§aThe game has started!");
+        tell("§aThe game has started!");
         getGame().startGame();
     }
 }
