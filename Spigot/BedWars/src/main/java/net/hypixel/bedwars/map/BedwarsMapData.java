@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import net.hypixel.bedwars.items.BedwarsResource;
 import net.hypixel.gamemanager.map.MapData;
 import net.hypixel.gamemanager.map.MapDataPoint;
 import net.hypixel.gamemanager.teams.TeamColor;
@@ -66,13 +67,17 @@ public class BedwarsMapData extends MapData {
     @Getter
     @AllArgsConstructor
     public enum GeneratorType {
-        IRON(Material.IRON_INGOT, null),
-        GOLD(Material.GOLD_INGOT, null),
-        DIAMOND(Material.DIAMOND, Material.DIAMOND_BLOCK),
-        EMERALD(Material.EMERALD, Material.EMERALD_BLOCK);
+        IRON(BedwarsResource.IRON, null),
+        GOLD(BedwarsResource.GOLD, null),
+        DIAMOND(BedwarsResource.DIAMOND, Material.DIAMOND_BLOCK),
+        EMERALD(BedwarsResource.EMERALD, Material.EMERALD_BLOCK);
 
-        private final Material generate;
+        private final BedwarsResource resource;
         private final Material armorStandDisplay;
+
+        public Material getGenerate() {
+            return resource.getMaterial();
+        }
 
     }
 

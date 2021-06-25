@@ -46,7 +46,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
     private ShopManager shopManager = new ShopManager(this);
     private GeneratorManager generatorManager = new GeneratorManager(this);
     private BoardManager boardManager;
-    private BedwarsGameEventManager gameEventManager = new BedwarsGameEventManager();
+    private BedwarsGameEventManager gameEventManager = new BedwarsGameEventManager(this);
 
     private SBElement infoSBElementText = new SBElement("");
 

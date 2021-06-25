@@ -8,7 +8,7 @@ public enum BedwarsResource {
     IRON(Material.IRON_INGOT, 'f', true),
     GOLD(Material.GOLD_INGOT, '6', true),
     DIAMOND(Material.DIAMOND, 'b', false),
-    EMERALD(Material.EMERALD, 'a', false);
+    EMERALD(Material.EMERALD, '2', false);
 
     @Getter
     Material material;

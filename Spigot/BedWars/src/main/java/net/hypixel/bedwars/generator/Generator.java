@@ -5,6 +5,7 @@ import net.hypixel.bedwars.event.BedwarsGeneratorSpawnItemEvent;
 import net.hypixel.bedwars.map.BedwarsMapData;
 import net.hypixel.util.entity.EntityRef;
 import net.hypixel.util.events.EventSubscriptions;
+import net.hypixel.util.math.NumberUtils;
 import net.ultragrav.serializer.GravSerializer;
 import org.bukkit.Location;
 import org.bukkit.craftbukkit.v1_12_R1.entity.CraftArmorStand;
@@ -17,6 +18,12 @@ public class Generator extends AbstractGenerator<BedwarsMapData.GeneratorData> {
     private int ticker = 0;
     private EntityRef<ArmorStand> stand = new EntityRef<>(null);
 
+    private EntityRef<ArmorStand> timerStand = new EntityRef<>(null);
+    private EntityRef<ArmorStand> typeStand = new EntityRef<>(null);
+    private EntityRef<ArmorStand> tierStand = new EntityRef<>(null);
+
+    private int tier = 1;
+
     public Generator(Bedwars game, BedwarsMapData.GeneratorData data) {
         super(game, data);
     }
@@ -24,6 +31,27 @@ public class Generator extends AbstractGenerator<BedwarsMapData.GeneratorData> {
     @Override
     public void update() {
         ticker++;
+
+        //Armor stands
+        ArmorStand s = timerStand.get();
+        if(s != null) {
+            s.setCustomName("&eSpawns in &c" + (getData().getSpawnDelay() - ticker % getData().getSpawnDelay()) + "&e seconds");
+        }
+        s = tierStand.get();
+        if(s != null) {
+            String nm = "&eTier &c" + NumberUtils.toRoman(tier);
+            if (!nm.equals(s.getCustomName())) {
+                s.setCustomName(nm);
+            }
+        }
+        s = typeStand.get();
+        if(s != null) {
+            String type = "&" + getData().getType().getResource().getColorChar() + getData().getType().getResource().getName();
+            if(!type.equals(s.getCustomName())) {
+                s.setCustomName(type);
+            }
+        }
+
         if (ticker % getData().getSpawnDelay() == 0) {
 
             BedwarsGeneratorSpawnItemEvent event = new BedwarsGeneratorSpawnItemEvent(this);
@@ -51,11 +79,31 @@ public class Generator extends AbstractGenerator<BedwarsMapData.GeneratorData> {
         despawnStand();
         ArmorStand s = (ArmorStand) getGame().getMapManager().getWorld().getBukkitWorld().spawnEntity(getGenerationLocation().add(0.5, 1.75, 0.5), EntityType.ARMOR_STAND);
         stand = new EntityRef<>(s);
+        setupStand(s);
+        s.setHelmet(new ItemStack(getData().getType().getArmorStandDisplay()));
+
+        s = (ArmorStand) getGame().getMapManager().getWorld().getBukkitWorld().spawnEntity(getGenerationLocation().add(0.5, 4.5, 0.5), EntityType.ARMOR_STAND);
+        timerStand = new EntityRef<>(s);
+        setupStand(s);
+        s.setCustomNameVisible(true);
+
+        s = (ArmorStand) getGame().getMapManager().getWorld().getBukkitWorld().spawnEntity(getGenerationLocation().add(0.5, 4.8, 0.5), EntityType.ARMOR_STAND);
+        typeStand = new EntityRef<>(s);
+        setupStand(s);
+        s.setCustomNameVisible(true);
+
+        s = (ArmorStand) getGame().getMapManager().getWorld().getBukkitWorld().spawnEntity(getGenerationLocation().add(0.5, 5.1, 0.5), EntityType.ARMOR_STAND);
+        tierStand = new EntityRef<>(s);
+        setupStand(s);
+        s.setCustomNameVisible(true);
+
+    }
+
+    private void setupStand(ArmorStand s) {
         s.setMarker(true);
         s.setGravity(false);
         s.setVisible(false);
         s.setInvulnerable(true);
-        s.setHelmet(new ItemStack(getData().getType().getArmorStandDisplay()));
     }
 
     /**
@@ -63,6 +111,12 @@ public class Generator extends AbstractGenerator<BedwarsMapData.GeneratorData> {
      */
     public void despawnStand() {
         ArmorStand entity = stand.get();
+        if (entity != null) entity.remove();
+        entity = typeStand.get();
+        if (entity != null) entity.remove();
+        entity = timerStand.get();
+        if (entity != null) entity.remove();
+        entity = tierStand.get();
         if (entity != null) entity.remove();
     }
 

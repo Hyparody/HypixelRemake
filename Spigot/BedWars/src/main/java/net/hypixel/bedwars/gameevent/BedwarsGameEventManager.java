@@ -10,6 +10,10 @@ public class BedwarsGameEventManager {
     public Bedwars game;
     public Queue<BedwarsGameEvent> eventQueue = new LinkedList<>();
 
+    public BedwarsGameEventManager(Bedwars game) {
+        this.game = game;
+    }
+
     public void update() {
         BedwarsGameEvent nextEvent = eventQueue.peek();
         if(nextEvent !=  null) {
