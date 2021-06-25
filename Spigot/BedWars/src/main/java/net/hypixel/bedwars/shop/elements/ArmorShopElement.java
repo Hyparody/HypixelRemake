@@ -1,13 +1,9 @@
-package net.hypixel.bedwars.shop;
+package net.hypixel.bedwars.shop.elements;
 
-import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.bedwars.items.BedwarsArmor;
-import net.hypixel.bedwars.items.BedwarsResource;
+import net.hypixel.bedwars.shop.ShopResult;
+import net.hypixel.bedwars.shop.elements.PermanentItemElement;
 import net.hypixel.util.items.ItemBuilder;
-import org.bukkit.inventory.ItemStack;
-
-import java.util.function.Consumer;
-import java.util.function.Function;
 
 public class ArmorShopElement extends PermanentItemElement {
     public ArmorShopElement(BedwarsArmor armor) {

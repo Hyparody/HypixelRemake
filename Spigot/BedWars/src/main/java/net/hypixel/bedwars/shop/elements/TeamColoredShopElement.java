@@ -1,13 +1,14 @@
-package net.hypixel.bedwars.shop;
+package net.hypixel.bedwars.shop.elements;
 
 import lombok.AllArgsConstructor;
 import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.bedwars.items.BedwarsResource;
-import net.hypixel.gamemanager.game.Result;
+import net.hypixel.bedwars.shop.ShopElement;
+import net.hypixel.bedwars.shop.ShopItemData;
+import net.hypixel.bedwars.shop.ShopResult;
 import net.hypixel.util.items.ItemBuilder;
 import net.hypixel.util.items.ItemUtils;
 import org.bukkit.Material;
-import org.bukkit.inventory.ItemStack;
 
 @AllArgsConstructor
 public class TeamColoredShopElement implements ShopElement {

@@ -207,6 +207,13 @@ public class BedwarsPlayer extends TeamPlayer {
         }
     }
 
+    public String[] getFavorites() {
+        return getStats("Bedwars").getOrSet("favourites_2", "wool,stone_sword,null,wooden_pickaxe,null,speed_ii_potion_(45_seconds),tnt,null,oak_wood_planks,iron_boots,wooden_axe,null,invisibility_potion_(30_seconds),water_bucket,null,shears,null,null,dream_defender,fireball,golden_apple").split(",");
+    }
+    public void setFavorites(String[] favs) {
+        getStats("Bedwars").set("favourites_2", String.join(",", favs));
+    }
+
     public KillMessages.MessageSet getMessages() {
         return KillMessages.defaultMessage; // TODO: Get player's selected messages
     }

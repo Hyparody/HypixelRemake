@@ -3,12 +3,10 @@ package net.hypixel.bedwars.items;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import net.hypixel.bedwars.BedwarsPlayer;
-import net.hypixel.bedwars.shop.UpgradableShopElement;
-import net.hypixel.util.events.EventSubscription;
+import net.hypixel.bedwars.shop.elements.UpgradableShopElement;
 import net.hypixel.util.items.ItemBuilder;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
-import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 

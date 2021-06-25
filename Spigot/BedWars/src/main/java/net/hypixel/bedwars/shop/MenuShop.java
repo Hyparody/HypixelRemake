@@ -22,6 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicInteger;
 
 public class MenuShop extends Menu {
 
@@ -89,8 +90,10 @@ public class MenuShop extends Menu {
 
 
         //Fill will section items
+        AtomicInteger slot = new AtomicInteger();
         List<MenuElement> elementList = new ArrayList<>();
         currentSection.getItemList().forEach(i -> {
+            int s = slot.getAndIncrement();
             if (i == null) {
                 elementList.add(new MenuElement(new ItemBuilder(Material.STAINED_GLASS_PANE, 1, (byte) 14).setName("&cEmpty slot!").addLore("&7This is a Quick Buy Slot!", "&bSneak Click&7 any item in the", "&7shop to add it here.").build()));
                 return;
@@ -114,8 +117,18 @@ public class MenuShop extends Menu {
                             data.getBuyable().getInventory())
                     .addItemFlags(ItemFlag.HIDE_ENCHANTS)
                     .build()).setClickHandler((e, info) -> {
-                if (currentSection == quickBuy && e.getClick().isShiftClick()) {
-                    // TODO: Remove from quickbuy
+                if (e.getClick().isShiftClick()) {
+                    if (currentSection == quickBuy) {
+                        String[] favs = bedwarsPlayer.getFavorites();
+                        favs[s] = "null";
+                        bedwarsPlayer.setFavorites(favs);
+                        ((Player) e.getWhoClicked()).playSound(e.getWhoClicked().getLocation(), Sound.BLOCK_NOTE_PLING, 0.8f, 2.0f);
+                        open(e.getWhoClicked());
+                    } else {
+                        new MenuEditQuickbuy(game, this, i).open(e.getWhoClicked());
+                        currentSection = null;
+                    }
+                    return;
                 }
 
                 //Data may of changed, check if we can still buy this

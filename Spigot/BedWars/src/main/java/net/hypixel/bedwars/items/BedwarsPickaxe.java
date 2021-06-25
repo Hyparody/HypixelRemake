@@ -3,7 +3,7 @@ package net.hypixel.bedwars.items;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import net.hypixel.bedwars.BedwarsPlayer;
-import net.hypixel.bedwars.shop.UpgradableShopElement;
+import net.hypixel.bedwars.shop.elements.UpgradableShopElement;
 import net.hypixel.util.items.ItemBuilder;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;

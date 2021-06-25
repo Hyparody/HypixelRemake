@@ -22,6 +22,10 @@ public enum BedwarsResource {
         this.plural = plural;
     }
 
+    public String getName(int cost) {
+        return cost == 1 ? getName() : getNamePlural();
+    }
+
     public String getName() {
         return TextUtils.capitalizeFirstLetter(name().toLowerCase());
     }

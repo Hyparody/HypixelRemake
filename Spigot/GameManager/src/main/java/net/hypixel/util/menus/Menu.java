@@ -64,7 +64,7 @@ public class Menu {
     }
 
     public Menu setTitle(String title) {
-        this.title = title;
+        this.title = TextUtils.color(title);
         return this;
     }
 

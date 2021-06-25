@@ -1,7 +1,10 @@
-package net.hypixel.bedwars.shop;
+package net.hypixel.bedwars.shop.elements;
 
 import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.bedwars.items.BedwarsResource;
+import net.hypixel.bedwars.shop.ShopElement;
+import net.hypixel.bedwars.shop.ShopItemData;
+import net.hypixel.bedwars.shop.ShopResult;
 import net.hypixel.util.items.InvUtils;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;

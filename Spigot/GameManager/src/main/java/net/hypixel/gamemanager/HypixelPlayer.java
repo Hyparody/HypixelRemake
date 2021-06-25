@@ -4,10 +4,7 @@ import lombok.Getter;
 import lombok.Setter;
 import net.hypixel.util.TextUtils;
 import net.hypixel.util.commands.PermissionLevel;
-import net.ultragrav.serializer.GravSerializable;
-import net.ultragrav.serializer.GravSerializer;
 import net.ultragrav.serializer.Meta;
-import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import java.util.UUID;
@@ -23,18 +20,14 @@ public abstract class HypixelPlayer {
 
     private PermissionLevel permissionLevel = PermissionLevel.ADMIN; // TODO: Change this before releasing!!!!
 
-    private PlayerStatsManager statsManager;
-
-    private Meta savedData; // TODO: Make a way to get and store data with mongo
+    private Meta fullData = new Meta(); // TODO: Make a way to get and store data with mongo
 
     public HypixelPlayer(Player player) {
         this.id = player.getUniqueId();
         this.player = player;
-        this.statsManager = new PlayerStatsManager(this);
     }
 
     public void update() {
-        statsManager.update();
     }
 
     public String getDisplayName() {
@@ -42,10 +35,10 @@ public abstract class HypixelPlayer {
     }
 
     public void saveData() {
-        if (savedData == null) {
-            savedData = new Meta();
+        if (fullData == null) {
+            fullData = new Meta();
         }
-
+        // TODO: Let grav handle mongodb
     }
 
     public void sendMessage(String str) {
@@ -53,7 +46,14 @@ public abstract class HypixelPlayer {
     }
 
     public Meta getStats(String game) {
-        return statsManager.getStats(game);
+        if (fullData.get("stats") == null) {
+            fullData.set("stats", new Meta());
+        }
+        Meta stats = fullData.getMeta("stats");
+        if (stats.get(game) == null) {
+            stats.set(game, new Meta());
+        }
+        return stats.getMeta(game);
     }
 
     @Override
