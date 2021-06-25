@@ -2,7 +2,9 @@ package net.hypixel.bedwars.shop;
 
 import net.hypixel.bedwars.Bedwars;
 import net.hypixel.bedwars.BedwarsPlayer;
+import net.hypixel.bedwars.event.BedwarsPlayerBuyItemEvent;
 import net.hypixel.bedwars.items.BedwarsResource;
+import net.hypixel.util.events.EventSubscriptions;
 import net.hypixel.util.items.InvUtils;
 import net.hypixel.util.items.ItemBuilder;
 import net.hypixel.util.menus.Menu;
@@ -115,6 +117,9 @@ public class MenuShop extends Menu {
                     e.getWhoClicked().sendMessage(ChatColor.RED + "You don't have enough " + data.getResource().getName() + "! Need " + missing + " more!");
                     return;
                 }
+
+                BedwarsPlayerBuyItemEvent event = new BedwarsPlayerBuyItemEvent(i);
+                EventSubscriptions.instance.call(event);
 
                 if (currentData.getBuyCallback() != null) currentData.getBuyCallback().run();
                 ((Player) e.getWhoClicked()).playSound(e.getWhoClicked().getLocation(), Sound.BLOCK_NOTE_PLING, 0.8f, 2.0f);

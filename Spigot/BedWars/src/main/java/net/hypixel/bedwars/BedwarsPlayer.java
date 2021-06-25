@@ -1,12 +1,15 @@
 package net.hypixel.bedwars;
 
 import lombok.Getter;
+import net.hypixel.bedwars.event.BedwarsPlayerDeathEvent;
+import net.hypixel.bedwars.event.BedwarsPlayerRespawnEvent;
 import net.hypixel.bedwars.items.BedwarsAxe;
 import net.hypixel.bedwars.items.BedwarsPickaxe;
 import net.hypixel.bedwars.items.PlayerArmor;
 import net.hypixel.bedwars.teams.BedwarsTeam;
 import net.hypixel.gamemanager.game.GameState;
 import net.hypixel.gamemanager.teams.TeamPlayer;
+import net.hypixel.util.events.EventSubscriptions;
 import net.hypixel.util.tasks.Scheduler;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -50,6 +53,9 @@ public class BedwarsPlayer extends TeamPlayer {
             Bukkit.getScheduler().cancelTask(respawnTask);
             respawnTask = -1;
         }
+
+        BedwarsPlayerRespawnEvent event = new BedwarsPlayerRespawnEvent(this);
+        EventSubscriptions.instance.call(event);
 
         Location spawnLocation = getTeam().getSpawnLocation();
 
@@ -111,6 +117,9 @@ public class BedwarsPlayer extends TeamPlayer {
             getPlayer().teleport(game.getMapManager().getLobbySpawnLocation());
             return;
         }
+
+        BedwarsPlayerDeathEvent event = new BedwarsPlayerDeathEvent(this);
+        EventSubscriptions.instance.call(event);
 
         getPlayer().getInventory().clear();
 

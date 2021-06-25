@@ -23,6 +23,9 @@ public class Generator extends AbstractGenerator<BedwarsMapData.GeneratorData> {
     public void update() {
         ticker++;
         if (ticker % getData().getSpawnDelay() == 0) {
+
+            Generator
+
             getData().generate(getGenerationLocation());
         }
 

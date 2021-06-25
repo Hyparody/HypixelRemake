@@ -15,7 +15,7 @@ public class TrapHandlerRingadingding extends TrapHandler {
         AtomicInteger counter = new AtomicInteger();
         AtomicInteger id = new AtomicInteger();
         id.set(Scheduler.scheduleSyncRepeatingTaskT(() -> {
-            if (trapped.getGame().getGameState() != GameState.GAME) {
+            if (trapped.getGame().getGameState() != GameState.GAME || counter.get() > 20) {
                 Bukkit.getScheduler().cancelTask(id.get());
                 return;
             }
@@ -30,6 +30,6 @@ public class TrapHandlerRingadingding extends TrapHandler {
                     player.getPlayer().playSound(player.getPlayer().getLocation(), Sound.BLOCK_NOTE_HARP, 0.5f, pitch);
                 }
             });
-        }, 0, 5));
+        }, 0, 4));
     }
 }
