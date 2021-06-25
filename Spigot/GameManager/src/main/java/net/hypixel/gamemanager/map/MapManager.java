@@ -99,8 +99,9 @@ public class MapManager<T extends MapData> {
 
         AsyncWorld world = new SpigotAsyncWorld(getWorld().getBukkitWorld());
 
-            TimingManager.startTiming("map.lobby.place");
+        TimingManager.startTiming("map.lobby.place");
         try {
+            System.out.println("Pasting Lobby");
             world.pasteSchematic(lobbySchematic, new IntVector3D(
                     0,
                     Game.MAP_HEIGHT + getLoadedMapData().getSchematic().getDimensions().getY() + lobbySchematic.getOrigin().getY(), //Map height + void height
@@ -111,7 +112,9 @@ public class MapManager<T extends MapData> {
             }
         } finally {
             if (sync) {
+                System.out.println("Flushing");
                 world.syncFlush(2000);
+                System.out.println("Done flushing");
                 TimingManager.endTiming("map.lobby.place");
             }
         }
