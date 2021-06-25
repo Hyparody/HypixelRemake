@@ -17,7 +17,7 @@ public interface ShopElement {
     ShopElement FIREBALL = REGISTRY.register("fireball",
             new StaticShopElement(DynamicItem.FIREBALL.getItem(), "Right-click to launch! Great to\nknock back enemies walking on\nthin bridges.", BedwarsResource.IRON, 40));
 
-    ShopElement WOOL = REGISTRY.register("wool",new TeamColoredShopElement("Wool", Material.WOOL, 16,
+    ShopElement WOOL = REGISTRY.register("wool", new TeamColoredShopElement("Wool", Material.WOOL, 16,
             "Great for bridging across\nislands. Turns into your team's\ncolor.",
             BedwarsResource.IRON, 4));
 
@@ -58,8 +58,8 @@ public interface ShopElement {
 
     ShopElement BOW_POWER_I_PUNCH_I = REGISTRY.register("bow_powerI_punchI",
             new StaticShopElement(new ItemBuilder(Material.BOW).addEnchantment(Enchantment.ARROW_DAMAGE, 1)
-            .addEnchantment(Enchantment.ARROW_KNOCKBACK, 1).build(),
-            "", BedwarsResource.EMERALD, 6));
+                    .addEnchantment(Enchantment.ARROW_KNOCKBACK, 1).build(),
+                    "", BedwarsResource.EMERALD, 6));
 
     ShopElement ARROW = REGISTRY.register("arrow",
             new StaticShopElement(new ItemStack(Material.ARROW, 8), "Ammo.", BedwarsResource.GOLD, 2));
@@ -82,8 +82,10 @@ public interface ShopElement {
 
     ShopElement SHEARS = REGISTRY.register("shears",
             new PermanentItemElement(new ItemBuilder(Material.SHEARS).build(), "Great to get rid of wool. You\nwill always respawn with these\nshears.",
-                    BedwarsResource.IRON, 20, (p) -> p.getPlayer().getInventory().addItem(new ItemStack(Material.SHEARS)),
-                    (p) -> new ShopResult(!p.getPlayer().getInventory().contains(Material.SHEARS), "&aUNLOCKED", "&cYou've already purchased this item!")));
+                    BedwarsResource.IRON, 20, (p) -> {
+                p.getPlayer().getInventory().addItem(new ItemStack(Material.SHEARS));
+                p.boughtShears = true;
+            }, (p) -> new ShopResult(!p.getPlayer().getInventory().contains(Material.SHEARS), "&aUNLOCKED", "&cYou've already purchased this item!")));
 
     ShopElement STONE_SWORD = REGISTRY.register("stone_sword", new SwordShopElement(BedwarsSword.STONE));
 

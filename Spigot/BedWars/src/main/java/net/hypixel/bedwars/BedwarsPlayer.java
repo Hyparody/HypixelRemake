@@ -32,7 +32,8 @@ public class BedwarsPlayer extends TeamPlayer {
     //Upgradable items
     public BedwarsPickaxe pickaxe;
     public BedwarsAxe axe;
-    private BedwarsArmor armor = BedwarsArmor.LEATHER;
+    public BedwarsArmor armor = BedwarsArmor.LEATHER;
+    public boolean boughtShears = false;
 
     private List<ItemStack> respawn = new ArrayList<>();
 

@@ -5,8 +5,11 @@ import net.hypixel.bedwars.items.BedwarsResource;
 import net.hypixel.bedwars.shop.ShopElement;
 import net.hypixel.bedwars.shop.ShopItemData;
 import net.hypixel.bedwars.shop.ShopResult;
+import net.hypixel.util.events.EventSubscription;
+import net.hypixel.util.events.EventSubscriptions;
 import net.hypixel.util.items.InvUtils;
 import org.bukkit.entity.Player;
+import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.inventory.ItemStack;
 
 
@@ -15,6 +18,7 @@ public class UpgradableShopElement implements ShopElement {
 
     public UpgradableShopElement(Enum item) {
         this.item = item;
+        EventSubscriptions.instance.subscribe(this);
     }
 
     @Override
@@ -41,6 +45,15 @@ public class UpgradableShopElement implements ShopElement {
             }
             incr.setLevel(player);
         });
+    }
+
+    @EventSubscription
+    private void onDrop(PlayerDropItemEvent event) {
+        for (int i = 0; i < item.getValues().length; i++) {
+            ItemStack it = item.getValues()[i].getItem();
+            if(it.isSimilar(event.getItemDrop().getItemStack()))
+                event.setCancelled(true);
+        }
     }
 
     public interface Enum {

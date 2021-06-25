@@ -3,6 +3,7 @@ package net.hypixel.bedwars.generator;
 import net.hypixel.bedwars.Bedwars;
 import net.hypixel.bedwars.event.BedwarsGeneratorSpawnItemEvent;
 import net.hypixel.bedwars.map.BedwarsMapData;
+import net.hypixel.util.TextUtils;
 import net.hypixel.util.entity.EntityRef;
 import net.hypixel.util.events.EventSubscriptions;
 import net.hypixel.util.math.NumberUtils;
@@ -35,11 +36,12 @@ public class Generator extends AbstractGenerator<BedwarsMapData.GeneratorData> {
         //Armor stands
         ArmorStand s = timerStand.get();
         if(s != null) {
-            s.setCustomName("&eSpawns in &c" + (getData().getSpawnDelay() - ticker % getData().getSpawnDelay()) + "&e seconds");
+            s.setCustomName(TextUtils.color("&eSpawns in &c" + ((getData().getSpawnDelay() - ticker % getData().getSpawnDelay())/20) + "&e seconds"));
         }
         s = tierStand.get();
         if(s != null) {
             String nm = "&eTier &c" + NumberUtils.toRoman(tier);
+            nm = TextUtils.color(nm);
             if (!nm.equals(s.getCustomName())) {
                 s.setCustomName(nm);
             }
@@ -47,6 +49,7 @@ public class Generator extends AbstractGenerator<BedwarsMapData.GeneratorData> {
         s = typeStand.get();
         if(s != null) {
             String type = "&" + getData().getType().getResource().getColorChar() + getData().getType().getResource().getName();
+            type = TextUtils.color(type);
             if(!type.equals(s.getCustomName())) {
                 s.setCustomName(type);
             }
