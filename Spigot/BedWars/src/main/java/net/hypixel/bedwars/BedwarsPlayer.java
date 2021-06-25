@@ -75,7 +75,7 @@ public class BedwarsPlayer extends TeamPlayer {
         if (pickaxe != null)
             getPlayer().getInventory().addItem(pickaxe.getValues()[Math.max(0, pickaxe.ordinal() - 1)].getItem());
         if (axe != null)
-            getPlayer().getInventory().addItem(pickaxe.getValues()[Math.max(0, pickaxe.ordinal() - 1)].getItem());
+            getPlayer().getInventory().addItem(axe.getValues()[Math.max(0, axe.ordinal() - 1)].getItem());
 
         respawn.removeIf((i) -> {
             getPlayer().getInventory().addItem(i);
