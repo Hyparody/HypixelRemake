@@ -79,6 +79,11 @@ public class BedwarsTeam extends Team<BedwarsPlayer, Bedwars> {
      * Called when the bed is broken
      */
     public void bedBroken() {
+        for (BedwarsPlayer pl : getPlayers()) {
+            if (!pl.isOnline()) {
+                pl.setState(BedwarsPlayer.PlayerState.DEAD);
+            }
+        }
         if (isEmpty()) {
             eliminate();
         }
