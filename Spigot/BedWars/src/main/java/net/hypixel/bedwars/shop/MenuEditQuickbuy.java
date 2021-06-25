@@ -47,9 +47,6 @@ public class MenuEditQuickbuy extends Menu {
         }
 
         QuickAccessSection quickBuy = new QuickAccessSection(bedwarsPlayer);
-        setElement(0, new MenuElement(quickBuy.getDisplay()).clickBuilder().onLeftClick(e -> {
-            open(e.getWhoClicked());
-        }).build());
 
         //Count resources that the player has
         ItemStack[] resources = new ItemStack[BedwarsResource.values().length];
