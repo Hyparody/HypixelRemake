@@ -36,6 +36,8 @@ public class ShopManager {
     public void destroyShops() {
         itemShops.forEach((t, s) -> s.despawnEntity());
         teamShops.forEach((t, s) -> s.despawnEntity());
+        itemShops.clear();
+        teamShops.clear();
     }
 
     public BedwarsShop getItemShop(BedwarsTeam team) {

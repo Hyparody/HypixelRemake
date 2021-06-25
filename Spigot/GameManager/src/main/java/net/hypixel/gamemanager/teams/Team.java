@@ -3,7 +3,6 @@ package net.hypixel.gamemanager.teams;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import net.hypixel.gamemanager.game.TeamGame;
-import net.hypixel.gamemanager.map.MapData;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -16,6 +15,9 @@ public class Team<P extends TeamPlayer, T extends TeamGame<P, ?, ?>> {
     private final TeamColor teamColor;
     private final List<P> players = new ArrayList<>();
 
+    /**
+     * Add a player to the team
+     */
     public void addPlayer(P player) {
         players.add(player);
         player.setTeam(this);

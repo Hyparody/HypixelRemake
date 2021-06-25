@@ -24,6 +24,11 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.util.UUID;
 
+/**
+ * The abstract game class
+ * @param <T> Type of Player
+ * @param <M> Type of MapData
+ */
 @Getter
 public abstract class Game<T extends HypixelPlayer, M extends MapData> extends JavaPlugin {
     public static final int MAP_HEIGHT = 80;
@@ -38,8 +43,16 @@ public abstract class Game<T extends HypixelPlayer, M extends MapData> extends J
 
     public void onEnable() {
         System.out.println("Enabling Game Plugin");
-        EventSubscriptions.instance.subscribe(this, Game.class);
 
+        //Subscribe to events (for player joins/quits)
+        EventSubscriptions.instance.subscribe(this, Game.class);
+        setupAndEnable();
+    }
+
+    public void setupAndEnable() {
+        /**
+         * Create the player manager
+         */
         playerManager = new PlayerManager<>();
         try {
             TimingManager.startTiming("map.data.deserialize");
@@ -51,6 +64,8 @@ public abstract class Game<T extends HypixelPlayer, M extends MapData> extends J
             e.printStackTrace();
             Bukkit.getLogger().severe("Could not find or load map data!");
         }
+
+        //For every player, if they're not allowed online, kick them, otherwise, add them to the player manager
         for (Player player : Bukkit.getOnlinePlayers()) {
             Result res = canJoin(player);
             if (res.isAllowed()) {
@@ -59,8 +74,7 @@ public abstract class Game<T extends HypixelPlayer, M extends MapData> extends J
                 player.kickPlayer(res.getMessage());
             }
         }
-        System.out.println("Calling enable");
-        try {
+        try { //Call the game enable function
             enable();
         } catch (Exception e) {
             e.printStackTrace();
@@ -68,10 +82,16 @@ public abstract class Game<T extends HypixelPlayer, M extends MapData> extends J
         }
     }
 
+    /**
+     * Get the file that contains the lobby schematic
+     */
     public File getDefaultLobbySchematicFile() {
         return new File(getDataFolder(), "lobby.schem");
     }
 
+    /**
+     * Get the file that contains the map data
+     */
     public File getMapDataFile() {
         return new File(getDataFolder(), "map.map");
     }
@@ -115,10 +135,19 @@ public abstract class Game<T extends HypixelPlayer, M extends MapData> extends J
         leaveGame(pl);
     }
 
+    /**
+     * Create a game-specific player object
+     */
     public abstract T createPlayer(Player player);
 
+    /**
+     * Returns whether or not the player is allowed to login
+     */
     public abstract Result canLogin(UUID id);
 
+    /**
+     * Not sure what the purpose of having both canLogin and canJoin is??
+     */
     public abstract Result canJoin(Player player);
 
     public abstract void joinGame(T player); //Another option might be to put this in PlayerManager
@@ -128,11 +157,24 @@ public abstract class Game<T extends HypixelPlayer, M extends MapData> extends J
     //and make PlayerManager either abstract or take a callback parameter
     public abstract void leaveGame(T player);
 
+    /**
+     * Start the game
+     */
     public abstract void startGame();
+
+    /**
+     * End the game
+     */
     public abstract void endGame();
 
+    /**
+     * Enable the game
+     */
     public abstract void enable();
 
+    /**
+     * Get the max amount of players allowed to play this game
+     */
     public abstract int getMaxPlayers();
 
 }

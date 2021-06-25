@@ -8,6 +8,7 @@ import net.hypixel.util.items.ItemBuilder;
 import net.hypixel.util.menus.Menu;
 import net.hypixel.util.menus.MenuElement;
 import org.bukkit.ChatColor;
+import org.bukkit.DyeColor;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.entity.Player;
@@ -36,6 +37,8 @@ public class MenuShop extends Menu {
 
     @Override
     public void build(UUID player) {
+        setAll(null);
+
         BedwarsPlayer bedwarsPlayer = game.getPlayerManager().getPlayer(player);
 
         if (bedwarsPlayer == null) {
@@ -46,12 +49,26 @@ public class MenuShop extends Menu {
 
         //Fill top row with sections
         int column = 1;
-        for (BedwarsShop.Section section : shop.getSectionList()
-        ) {
+        int selected = 0;
+        List<BedwarsShop.Section> sectionList = shop.getSectionList();
+        for (int i = 0, sectionListSize = sectionList.size(); i < sectionListSize; i++) {
+            BedwarsShop.Section section = sectionList.get(i);
             if (column > 8)
                 throw new IllegalStateException("Too many shop sections!");
-            setElement(column++, new MenuElement(section.getDisplay()).clickBuilder().onLeftClick((e) -> currentSection = section).build()); //TODO play sound?
+            if (section.equals(currentSection))
+                selected = i;
+            setElement(column++, new MenuElement(section.getDisplay()).clickBuilder().onLeftClick((e) -> {
+                currentSection = section;
+                open(e.getWhoClicked());
+            }).build()); //TODO play sound?
         }
+
+        ItemBuilder categoryPointer = new ItemBuilder(Material.STAINED_GLASS_PANE, 1, DyeColor.GRAY.getWoolData())
+                .setName("&8↑ &7Category").addLore("&8↓ &7Category");
+        ItemBuilder categoryPointerGreen = new ItemBuilder(Material.STAINED_GLASS_PANE, 1, DyeColor.GREEN.getWoolData())
+                .setName("&8↑ &7Category").addLore("&8↓ &7Category");
+        setRow(1, new MenuElement(categoryPointer.build()));
+        setElement(10 + selected, new MenuElement(categoryPointerGreen.build()));
 
         //Count resources that the player has
         ItemStack[] resources = new ItemStack[BedwarsResource.values().length];
@@ -72,7 +89,7 @@ public class MenuShop extends Menu {
 
             elementList.add(new MenuElement(new ItemBuilder(data.getItem())
                     .setName((canBuy ? "&a" : "&c") + data.getName())
-                    .addLore("&7Cost: &" + data.getResource().getColorChar() + data.getCost() + " " + data.getResource().name().toLowerCase())
+                    .addLore("&7Cost: &" + data.getResource().getColorChar() + data.getCost() + " " + data.getResource().getName())
                     .addLore(hasDescription ? new String[]{""} : new String[0])
                     .addLore(hasDescription ? addToAllIn("&7", data.getDescription().split("\n")) : new String[0])//TODO give BedwarsResource a display name
                     .addLore("")

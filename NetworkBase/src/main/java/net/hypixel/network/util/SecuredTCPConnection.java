@@ -152,6 +152,9 @@ public class SecuredTCPConnection implements AutoCloseable {
         }
     }
 
+    /**
+     * Get the next message optionally blocking until one is received
+     */
     public Meta next(boolean blocking) {
 
         if (blocking) {
@@ -178,10 +181,16 @@ public class SecuredTCPConnection implements AutoCloseable {
         }
     }
 
+    /**
+     * Gets the next message, or blocks until one is received
+     */
     public Meta next() {
         return next(true);
     }
 
+    /**
+     * Send a message
+     */
     public void send(Meta meta) {
         GravSerializer serializer = new GravSerializer();
         meta.serialize(serializer);

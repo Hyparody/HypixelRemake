@@ -18,6 +18,9 @@ public abstract class DynamicItemHandler {
         return item;
     }
 
+    /**
+     * Checks if the item matches the item this handler represents
+     */
     public boolean matches(ItemStack stack) {
         return item.isSimilar(stack);
     }

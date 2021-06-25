@@ -1,8 +1,9 @@
 package net.hypixel.bedwars;
 
 import lombok.Getter;
-import lombok.Setter;
-import net.hypixel.bedwars.items.*;
+import net.hypixel.bedwars.items.BedwarsAxe;
+import net.hypixel.bedwars.items.BedwarsPickaxe;
+import net.hypixel.bedwars.items.PlayerArmor;
 import net.hypixel.bedwars.teams.BedwarsTeam;
 import net.hypixel.gamemanager.game.GameState;
 import net.hypixel.gamemanager.teams.TeamPlayer;
@@ -21,9 +22,7 @@ public class BedwarsPlayer extends TeamPlayer {
 
     private Bedwars game;
 
-    @Setter
-    private BedwarsSword sword = BedwarsSword.WOOD;
-
+    //Upgradable items
     public BedwarsPickaxe pickaxe;
     public BedwarsAxe axe;
 
@@ -43,6 +42,9 @@ public class BedwarsPlayer extends TeamPlayer {
         this.state = PlayerState.WAITING;
     }
 
+    /**
+     * Respawn the palyer
+     */
     public void respawn() {
         if (respawnTask != -1) {
             Bukkit.getScheduler().cancelTask(respawnTask);
@@ -101,6 +103,9 @@ public class BedwarsPlayer extends TeamPlayer {
         }
     }
 
+    /**
+     * Kill the player
+     */
     public void die() {
         if (game.getGameState() != GameState.GAME) {
             getPlayer().teleport(game.getMapManager().getLobbySpawnLocation());
@@ -130,6 +135,9 @@ public class BedwarsPlayer extends TeamPlayer {
         }
     }
 
+    /**
+     * Rejoin the game
+     */
     public void rejoin() {
         if (getTeam().getBed().isBroken()) {
             setState(PlayerState.DEAD);
@@ -143,6 +151,9 @@ public class BedwarsPlayer extends TeamPlayer {
         }
     }
 
+    /**
+     * Set the player state
+     */
     public void setState(PlayerState state) {
         this.state = state;
         // Any code that needs to be executed during a state change goes here

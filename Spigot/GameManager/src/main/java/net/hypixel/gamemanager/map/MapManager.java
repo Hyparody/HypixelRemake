@@ -19,6 +19,9 @@ import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.event.weather.WeatherChangeEvent;
 
+/**
+ * Manages the map
+ */
 public class MapManager<T extends MapData> {
 
     @Getter
@@ -43,6 +46,9 @@ public class MapManager<T extends MapData> {
         EventSubscriptions.instance.subscribe(this);
     }
 
+    /**
+     * Recalculate lobby spawn location
+     */
     public void invalidateLobbySpawnLocation() {
         lobbySpawnLocation = new Location(getWorld().getBukkitWorld(),
                 0,
@@ -50,6 +56,9 @@ public class MapManager<T extends MapData> {
                 0);
     }
 
+    /**
+     * Destroy the lobby
+     */
     public void destroyLobby(boolean sync) {
         if (world == null) {
             return;
@@ -80,6 +89,9 @@ public class MapManager<T extends MapData> {
         }
     }
 
+    /**
+     * Place the lobby
+     */
     public void placeLobby(boolean sync) {
         if (world == null) {
             throw new IllegalStateException("World hasn't been created yet!");
@@ -105,6 +117,9 @@ public class MapManager<T extends MapData> {
         }
     }
 
+    /**
+     * Create the world, the map will be placed into the world by the time this function returns
+     */
     public World createWorld(int mapHeight) {
 
         if (world != null) {
@@ -132,6 +147,9 @@ public class MapManager<T extends MapData> {
         return world.getBukkitWorld();
     }
 
+    /**
+     * Unloads the world and removes any reference to it
+     */
     public void deleteWorld() {
         world.unload();
         world = null;

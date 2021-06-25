@@ -3,20 +3,20 @@ package net.hypixel.bedwars.shop;
 import lombok.Getter;
 import lombok.Setter;
 import net.hypixel.bedwars.Bedwars;
+import net.hypixel.util.entity.EntityRef;
 import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
-import net.hypixel.util.items.ItemBuilder;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
-import org.bukkit.Material;
+import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Villager;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.inventory.ItemStack;
 
-import java.lang.ref.WeakReference;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 //1 per team
@@ -27,14 +27,17 @@ public class BedwarsShop {
 
     private List<Section> sectionList = new ArrayList<>();
 
-    private WeakReference<Villager> entity = new WeakReference<>(null);
+    private EntityRef<Villager> entity = new EntityRef<>(null);
+    private EntityRef<ArmorStand> entity2 = new EntityRef<>(null);
 
     public BedwarsShop(Bedwars game) {
         this.game = game;
-        addSection(new Section(new ItemBuilder(Material.HARD_CLAY).setName("&7Blocks").build()));
 
-        for (ShopElement value : ShopElement.REGISTRY.asMap().values()) {
-            getSectionList().get(0).addItem(value);
+        for (int i = 0; i < ShopCategory.values().length; i++) {
+            ShopCategory category = ShopCategory.values()[i];
+            Section section = new Section(category.getDisplay());
+            section.itemList.addAll(Arrays.asList(category.getElements()));
+            addSection(section);
         }
     }
 
@@ -49,22 +52,40 @@ public class BedwarsShop {
         return sectionList.get(0); // TODO: Quick buy section
     }
 
+    /**
+     * Creates the entities associated with the shop
+     */
     public void createEntity(Location location) {
         EventSubscriptions.instance.subscribe(this);
         despawnEntity();
         Villager v;
-        entity = new WeakReference<>((v = (Villager) location.getWorld().spawnEntity(location, EntityType.VILLAGER)));
+        entity = new EntityRef<>((v = (Villager) location.getWorld().spawnEntity(location, EntityType.VILLAGER)));
         v.setAI(false);
         v.setInvulnerable(true);
         v.setCustomNameVisible(true);
-        v.setCustomName(ChatColor.GREEN + "Items Shop");
+        v.setProfession(Villager.Profession.BLACKSMITH);
+        v.setCustomName(ChatColor.YELLOW + "" + ChatColor.BOLD + "RIGHT CLICK");
         v.setCollidable(false);
         v.setSilent(true);
+
+        ArmorStand stand;
+        entity2 = new EntityRef<>((stand = (ArmorStand) location.getWorld().spawnEntity(location.add(0, 2.3, 0), EntityType.ARMOR_STAND)));
+        stand.setVisible(false);
+        stand.setMarker(true);
+        stand.setGravity(false);
+        stand.setCustomNameVisible(true);
+        stand.setCustomName(ChatColor.AQUA + "ITEM SHOP");
     }
 
+    /**
+     * Destroys the entities associated with the shop
+     */
     public void despawnEntity() {
         Entity e = entity.get();
         if (e != null)
+            e.remove();
+        e = entity2.get();
+        if(e != null)
             e.remove();
     }
 

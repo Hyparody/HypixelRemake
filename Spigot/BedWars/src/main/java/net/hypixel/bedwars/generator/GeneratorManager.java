@@ -24,6 +24,7 @@ public class GeneratorManager {
     }
 
     public void initGenerators(BedwarsMapData data) {
+        destroyGenerators();
         data.getGenerators().forEach(generatorData -> {
             if(generatorData instanceof BedwarsMapData.TeamGeneratorData) {
                 addGenerator(new TeamGenerator(game, (BedwarsMapData.TeamGeneratorData) generatorData));
@@ -39,6 +40,9 @@ public class GeneratorManager {
         generators.forEach(AbstractGenerator::update);
     }
 
+    /**
+     * Calls createStand() on all generators
+     */
     public void spawnGenerators() {
         generators.forEach((g) -> {
             if(g instanceof Generator) {
@@ -47,11 +51,15 @@ public class GeneratorManager {
         });
     }
 
+    /**
+     * Calls despawnStand() on all generators
+     */
     public void destroyGenerators() {
         generators.forEach((g) -> {
             if(g instanceof Generator) {
                 ((Generator) g).despawnStand();
             }
         });
+        generators.clear();
     }
 }

@@ -1,6 +1,5 @@
 package net.hypixel.network.util;
 
-import net.ultragrav.serializer.GravSerializer;
 import net.ultragrav.serializer.Meta;
 
 import javax.crypto.Cipher;
@@ -19,7 +18,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.ThreadFactory;
 
 public class SecuredTCPServer implements AutoCloseable {
     private ServerSocket serverSocket;
@@ -82,6 +80,9 @@ public class SecuredTCPServer implements AutoCloseable {
         }, "TCP Server connection handler").start();
     }
 
+    /**
+     * Handle a connection, must be overridden as the default implementation immediately closes the connection
+     */
     public void handleConnection(SecuredTCPConnection connection) {
         try {
             connection.close();

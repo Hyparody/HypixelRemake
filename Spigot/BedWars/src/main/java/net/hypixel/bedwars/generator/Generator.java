@@ -2,6 +2,7 @@ package net.hypixel.bedwars.generator;
 
 import net.hypixel.bedwars.Bedwars;
 import net.hypixel.bedwars.map.BedwarsMapData;
+import net.hypixel.util.entity.EntityRef;
 import net.ultragrav.serializer.GravSerializer;
 import org.bukkit.Location;
 import org.bukkit.craftbukkit.v1_12_R1.entity.CraftArmorStand;
@@ -9,12 +10,10 @@ import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.EntityType;
 import org.bukkit.inventory.ItemStack;
 
-import java.lang.ref.WeakReference;
-
 public class Generator extends AbstractGenerator<BedwarsMapData.GeneratorData> {
 
     private int ticker = 0;
-    private WeakReference<ArmorStand> stand = new WeakReference<>(null);
+    private EntityRef<ArmorStand> stand = new EntityRef<>(null);
 
     public Generator(Bedwars game, BedwarsMapData.GeneratorData data) {
         super(game, data);
@@ -39,10 +38,13 @@ public class Generator extends AbstractGenerator<BedwarsMapData.GeneratorData> {
         }
     }
 
+    /**
+     * Create the armor stands for this generator
+     */
     public void createStand() {
         despawnStand();
         ArmorStand s = (ArmorStand) getGame().getMapManager().getWorld().getBukkitWorld().spawnEntity(getGenerationLocation().add(0.5, 1.75, 0.5), EntityType.ARMOR_STAND);
-        stand = new WeakReference<>(s);
+        stand = new EntityRef<>(s);
         s.setMarker(true);
         s.setGravity(false);
         s.setVisible(false);
@@ -50,6 +52,9 @@ public class Generator extends AbstractGenerator<BedwarsMapData.GeneratorData> {
         s.setHelmet(new ItemStack(getData().getType().getArmorStandDisplay()));
     }
 
+    /**
+     * Destroy the armor stands for this generator
+     */
     public void despawnStand() {
         ArmorStand entity = stand.get();
         if (entity != null) entity.remove();

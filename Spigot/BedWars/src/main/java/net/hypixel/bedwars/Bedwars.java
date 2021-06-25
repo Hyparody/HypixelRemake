@@ -52,6 +52,8 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
 
     @Override
     public void enable() {
+        queueState.setStatus(QueueState.Status.WAITING);
+        queueState.setWaitTicks(0);
         gameSettings = new GameSettings();
 
         boardManager = new BoardManager(null);
@@ -207,8 +209,10 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
             }
         }
 
+        //Destroy the lobby
         getMapManager().destroyLobby(false);
 
+        //Place the beds
         for (BedwarsTeam team : getTeamManager().getTeams()) {
             team.getBed().place();
             if (team.isEmpty()) {
@@ -216,8 +220,10 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
             }
         }
 
+        //Setup the scoreboard
         setScoreboard(GameState.GAME);
 
+        //Create shops, and generators
         shopManager.createShops(getTeamManager());
         generatorManager.initGenerators(getMapManager().getLoadedMapData());
         generatorManager.spawnGenerators();
@@ -226,6 +232,8 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
             player.getPlayer().sendTitle("§aThe game has started!", "", 0, 20 * 3, 0);
             joinGame(player);
         }
+
+        //Set the game state to GameState.GAME
         this.setGameState(GameState.GAME);
     }
 
@@ -240,13 +248,23 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
     }
 
     public void setScoreboard(GameState state) {
-        boardManager.getDefaultBoard().clear();
         SBoard board = boardManager.getDefaultBoard();
+
+        //Clear the current board
+        board.clear();
+
+        //Date
         board.addElement(new SBElement("&7" + new SimpleDateFormat("MM/dd/yy").format(new Date(System.currentTimeMillis())) + " &8m1A"));
         board.addElement(new SBElement(""));
+
+        //If the state is becoming GameState.GAME
         if(state == GameState.GAME) {
+
+            //Misc element
             board.addElement(infoSBElementText);
             board.addElement(new SBElement(""));
+
+            //Bed status elements
             getTeamManager().getTeams().forEach(team -> {
                 board.addElement(new SBElement("").setTextGetter((player) -> {
                     BedwarsPlayer bedwarsPlayer = getPlayerManager().getPlayer(player.getUniqueId());
@@ -257,6 +275,8 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
                             (bedwarsPlayer.getTeam().equals(team) ? " &7YOU" : "");
                 }));
             });
+
+            //Player stats elements
             board.addElement(new SBElement(""));
             board.addElement(new SBElement("").setTextGetter((p) -> "Kills:&a " +
                     getPlayerManager().getPlayer(p.getUniqueId()).stats.kills.get()));
@@ -265,6 +285,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
             board.addElement(new SBElement("").setTextGetter((p) -> "Beds Broken:&a " +
                     getPlayerManager().getPlayer(p.getUniqueId()).stats.bedsBroken.get()));
 
+            //Website element
             board.addElement(new SBElement(""));
             board.addElement(new SBElement("&ewww.hyparody.net"));
         }

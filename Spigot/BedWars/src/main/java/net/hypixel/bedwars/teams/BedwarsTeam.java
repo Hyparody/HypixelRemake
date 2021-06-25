@@ -30,15 +30,24 @@ public class BedwarsTeam extends Team<BedwarsPlayer, Bedwars> {
         loc.setWorld(getGame().getMapManager().getWorld().getBukkitWorld());
         return loc;
     }
-    
+
+    /**
+     * Get the spawn location of this team
+     */
     public Location getSpawnLocation() {
         return addWorldToLocation(getGame().getMapManager().getLoadedMapData().getTeamInfos().get(getTeamColor()).getSpawnPoint());
     }
 
+    /**
+     * Get the location of this team's item shop
+     */
     public Location getItemShopLocation() {
         return addWorldToLocation(getGame().getMapManager().getLoadedMapData().getTeamInfos().get(getTeamColor()).getItemShop());
     }
 
+    /**
+     * Get the representation of the bed of this team
+     */
     public TeamBed getBed() {
         if (bed == null) {
             bed = new TeamBed(this);
@@ -50,16 +59,25 @@ public class BedwarsTeam extends Team<BedwarsPlayer, Bedwars> {
         return getPlayers().isEmpty() || getPlayers().stream().noneMatch(HypixelPlayer::isOnline);
     }
 
+    /**
+     * Called when the bed is broken
+     */
     public void bedBroken() {
         if (isEmpty()) {
             eliminate();
         }
     }
 
+    /**
+     * Eliminate this team
+     */
     public void eliminate() {
         getGame().broadcast("&f&lTEAM ELIMINATED > &" + getTeamColor().getColorChar() + getTeamColor().getName() + " Team&c has been eliminated!");
     }
 
+    /**
+     * Get the location of this team's team shop
+     */
     public Location getTeamShopLocation() {
         return addWorldToLocation(getGame().getMapManager().getLoadedMapData().getTeamInfos().get(getTeamColor()).getTeamShop());
     }

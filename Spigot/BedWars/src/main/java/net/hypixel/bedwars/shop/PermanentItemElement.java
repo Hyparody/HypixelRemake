@@ -1,14 +1,15 @@
 package net.hypixel.bedwars.shop;
 
-import lombok.AllArgsConstructor;
 import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.bedwars.items.BedwarsResource;
+import net.hypixel.util.events.EventSubscription;
+import net.hypixel.util.events.EventSubscriptions;
+import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.function.Consumer;
 import java.util.function.Function;
 
-@AllArgsConstructor
 public class PermanentItemElement implements ShopElement {
 
     private ItemStack stack;
@@ -18,6 +19,21 @@ public class PermanentItemElement implements ShopElement {
     private Consumer<BedwarsPlayer> applier;
     private Function<BedwarsPlayer, ShopResult> condition;
 
+    public PermanentItemElement(ItemStack stack, String description, BedwarsResource resource, int cost, Consumer<BedwarsPlayer> applier, Function<BedwarsPlayer, ShopResult> condition) {
+        this.stack = stack;
+        this.description = description;
+        this.resource = resource;
+        this.cost = cost;
+        this.applier = applier;
+        this.condition = condition;
+        EventSubscriptions.instance.subscribe(this);
+    }
+
+    @EventSubscription
+    private void onDrop(PlayerDropItemEvent event) {
+        if(stack.isSimilar(event.getItemDrop().getItemStack()))
+            event.setCancelled(true);
+    }
 
     @Override
     public ShopItemData getData(BedwarsPlayer player) {

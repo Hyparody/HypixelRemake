@@ -9,5 +9,4 @@ import java.util.UUID;
 public class WrappedPacketPlayOutEntityEquipment implements WrappedPacket {
     public PacketPlayOutEntityEquipment packet;
     public UUID player;
-
 }

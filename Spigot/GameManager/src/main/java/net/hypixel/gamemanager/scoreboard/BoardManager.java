@@ -33,6 +33,9 @@ public class BoardManager {
         }
     }
 
+    /**
+     * Re-creates everyone's SBPlayer object and sets everyone's board to the default board
+     */
     public void invalidatePlayers() {
         this.players.clear();
         Bukkit.getOnlinePlayers().forEach(p -> {

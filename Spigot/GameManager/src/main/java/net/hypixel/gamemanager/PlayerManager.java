@@ -25,6 +25,7 @@ public class PlayerManager<T extends HypixelPlayer> {
     public T getPlayer(UUID id) {
         return players.get(id);
     }
+
     public T getPlayer(Player player) {
         return getPlayer(player.getUniqueId());
     }

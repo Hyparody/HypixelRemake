@@ -86,5 +86,14 @@ public interface ShopElement {
                     BedwarsResource.IRON, 20, (p) -> p.getPlayer().getInventory().addItem(new ItemStack(Material.SHEARS)),
                     (p) -> new ShopResult(!p.getPlayer().getInventory().contains(Material.SHEARS), "&aUNLOCKED", "&cYou've already purchased this item!")));
 
+    ShopElement STONE_SWORD = REGISTRY.register("stone_sword",
+            new StaticShopElement(new ItemBuilder(Material.STONE_SWORD).build(), "", BedwarsResource.IRON, 10));
+
+    ShopElement IRON_SWORD = REGISTRY.register("iron_sword",
+            new StaticShopElement(new ItemBuilder(Material.IRON_SWORD).build(), "", BedwarsResource.GOLD, 7));
+
+    ShopElement DIAMOND_SWORD = REGISTRY.register("diamond_sword",
+            new StaticShopElement(new ItemBuilder(Material.DIAMOND_SWORD).build(), "", BedwarsResource.EMERALD, 3));
+
     ShopItemData getData(BedwarsPlayer player);
 }

@@ -9,6 +9,9 @@ import net.ultragrav.serializer.Meta;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
 
+/**
+ * Contains all data about a specific map
+ */
 @Setter
 public abstract class MapData implements GravSerializable {
     @Getter
