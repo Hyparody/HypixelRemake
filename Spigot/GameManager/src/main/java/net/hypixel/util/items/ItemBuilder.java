@@ -203,6 +203,7 @@ public class ItemBuilder {
     }
 
     public ItemBuilder addEnchantment(Enchantment enchantment, int level) {
+        if (level == 0) return removeEnchantment(enchantment);
         this.item.addUnsafeEnchantment(enchantment, level);
         return this;
     }
@@ -213,7 +214,7 @@ public class ItemBuilder {
     }
 
     public ItemBuilder setLeatherColour(int color) {
-        if (!this.item.hasItemMeta() || !(this.item.getItemMeta() instanceof LeatherArmorMeta)) {
+        if (/*!this.item.hasItemMeta() || */!(this.item.getItemMeta() instanceof LeatherArmorMeta)) {
             return this;
         }
 

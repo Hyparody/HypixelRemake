@@ -7,7 +7,7 @@ import net.hypixel.bedwars.map.BedwarsMapData;
 //TODO rename?
 public class BedwarsGameEventDiamondII extends BedwarsGameEvent {
     public BedwarsGameEventDiamondII() {
-        super("&bDiamond II", 6 * 60 * 20);
+        super("Diamond II", 6 * 60 * 20);
     }
 
     @Override

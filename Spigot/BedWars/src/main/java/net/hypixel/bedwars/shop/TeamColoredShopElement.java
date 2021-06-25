@@ -26,10 +26,10 @@ public class TeamColoredShopElement implements ShopElement {
         if (player.getPlayer().getInventory().firstEmpty() == -1) {
             res = new ShopResult(false, "&cInventory Full!", "&cPurchase Failed! Your inventory is full!");
         }
-        return new ShopItemData(player, new ItemStack(material, amount),
+        return new ShopItemData(player, new ItemBuilder(material, amount).setName(name).build(),
                 description, res, costResource, cost,
                 () -> player.getPlayer().getInventory().addItem(new ItemBuilder(ItemUtils.getStained(material), amount, player.getTeam().getTeamColor().getDyeColor().getWoolData())
-                        .setName(name)
+                        .setName("&f" + name)
                         .build()));
     }
 }

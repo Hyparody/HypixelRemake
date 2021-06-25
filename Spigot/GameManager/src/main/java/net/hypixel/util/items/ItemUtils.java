@@ -84,4 +84,17 @@ public class ItemUtils {
         System.out.println("You've got a fucking error 5head. git gud at coding");
         return "Unknown enchantment: " + ench.getId();
     }
+
+    public static boolean isSword(Material mat) {
+        switch (mat) {
+            case WOOD_SWORD:
+            case STONE_SWORD:
+            case IRON_SWORD:
+            case GOLD_SWORD:
+            case DIAMOND_SWORD:
+                return true;
+            default:
+                return false;
+        }
+    }
 }

@@ -43,7 +43,7 @@ public class BlockEvents implements Listener {
             e.setCancelled(true);
             parent.getTeamManager().getTeams().forEach(team -> {
                 if (team.getBed().blockBroken(e.getBlock().getLocation(), bedwarsPlayer)) {
-                    KillMessages.MessageSet messages = KillMessages.defaultMessage; // TODO: Get player's selected messages
+                    KillMessages.MessageSet messages = bedwarsPlayer.getMessages();
                     String message = messages.getMessage(KillMessages.KillMessageType.BED_DESTROY, "&" + team.getTeamColor().getColorChar() + team.getTeamColor().getName() + " Bed", e.getPlayer().getName(), false);
 
                     parent.broadcast("&f&lBED DESTRUCTION > " + message);

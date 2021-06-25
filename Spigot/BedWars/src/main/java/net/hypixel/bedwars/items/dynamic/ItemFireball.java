@@ -17,7 +17,7 @@ public class ItemFireball extends DynamicItemHandler {
     Set<UUID> fired = new HashSet<>();
 
     public ItemFireball() {
-        super(new ItemBuilder(Material.FIREBALL).setName("Fireball").build());
+        super(new ItemBuilder(Material.FIREBALL).setName("&fFireball").build());
     }
 
     @EventSubscription
@@ -29,11 +29,13 @@ public class ItemFireball extends DynamicItemHandler {
             return;
 
         Fireball fireball = (Fireball) event.getPlayer().getWorld()
-                .spawnEntity(event.getPlayer().getEyeLocation().add(event.getPlayer().getLocation().getDirection().multiply(2.5)), EntityType.FIREBALL);
+                .spawnEntity(event.getPlayer().getEyeLocation().add(event.getPlayer().getLocation().getDirection().multiply(2)), EntityType.FIREBALL);
 
         fireball.setIsIncendiary(false);
+        fireball.setShooter(event.getPlayer());
         fireball.setVelocity(event.getPlayer().getLocation().getDirection());
-        fireball.setYield(2);
+        fireball.setDirection(event.getPlayer().getLocation().getDirection());
+        fireball.setYield(1);
         fired.add(fireball.getUniqueId());
     }
 

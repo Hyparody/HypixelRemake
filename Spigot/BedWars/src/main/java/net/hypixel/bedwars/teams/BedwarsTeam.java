@@ -88,7 +88,7 @@ public class BedwarsTeam extends Team<BedwarsPlayer, Bedwars> {
      * Eliminate this team
      */
     public void eliminate() {
-        getGame().broadcast("&f&lTEAM ELIMINATED > &" + getTeamColor().getColorChar() + getTeamColor().getName() + " Team&c has been eliminated!");
+        getGame().broadcast("\n&f&lTEAM ELIMINATED > &" + getTeamColor().getColorChar() + getTeamColor().getName() + " Team&c has been eliminated!\n&7 ");
     }
 
     /**

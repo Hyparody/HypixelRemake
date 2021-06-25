@@ -1,14 +1,18 @@
 package net.hypixel.bedwars.items;
 
 import lombok.AllArgsConstructor;
+import lombok.Getter;
 import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.bedwars.shop.UpgradableShopElement;
+import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.items.ItemBuilder;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
+import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 
+@Getter
 @AllArgsConstructor
 public enum BedwarsAxe implements UpgradableShopElement.Enum {
     WOOD(new ItemBuilder(Material.WOOD_AXE).addItemFlags(ItemFlag.HIDE_ATTRIBUTES).addEnchantment(Enchantment.DIG_SPEED, 1).setUnbreakable(true).build(),
@@ -23,21 +27,6 @@ public enum BedwarsAxe implements UpgradableShopElement.Enum {
     private final ItemStack item;
     private final BedwarsResource costResource;
     private final int cost;
-
-    @Override
-    public ItemStack getItem() {
-        return item;
-    }
-
-    @Override
-    public BedwarsResource getCostResource() {
-        return costResource;
-    }
-
-    @Override
-    public int getCost() {
-        return cost;
-    }
 
     @Override
     public int getMax() {

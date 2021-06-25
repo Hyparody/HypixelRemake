@@ -15,7 +15,9 @@ public class PlayerManager<T extends HypixelPlayer> {
 
     public PlayerManager() {
         this.players = new ConcurrentHashMap<>();
-        Scheduler.scheduleSyncRepeatingTaskT(() -> players.forEach((a, p) -> p.update()), 5, 5);
+        Scheduler.scheduleSyncRepeatingTaskT(() -> players.forEach((a, p) -> {
+            if (p.isOnline()) p.update();
+        }), 5, 5);
     }
 
     public List<T> getPlayers() {

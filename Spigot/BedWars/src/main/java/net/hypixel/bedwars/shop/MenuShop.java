@@ -66,9 +66,9 @@ public class MenuShop extends Menu {
         }
 
         ItemBuilder categoryPointer = new ItemBuilder(Material.STAINED_GLASS_PANE, 1, DyeColor.GRAY.getWoolData())
-                .setName("&8↑ &7Category").addLore("&8↓ &7Category");
+                .setName("&8↑ &7Category").addLore("&8↓ &7Items");
         ItemBuilder categoryPointerGreen = new ItemBuilder(Material.STAINED_GLASS_PANE, 1, DyeColor.GREEN.getWoolData())
-                .setName("&8↑ &7Category").addLore("&8↓ &7Category");
+                .setName("&8↑ &7Category").addLore("&8↓ &7Items");
         setRow(1, new MenuElement(categoryPointer.build()));
         setElement(10 + selected, new MenuElement(categoryPointerGreen.build()));
 
@@ -83,6 +83,9 @@ public class MenuShop extends Menu {
         //Fill will section items
         List<MenuElement> elementList = new ArrayList<>();
         currentSection.getItemList().forEach(i -> {
+            if (i == null) {
+
+            }
             ShopItemData data = i.getData(bedwarsPlayer);
             boolean hasDescription = data.getDescription() != null && !data.getDescription().isEmpty();
 

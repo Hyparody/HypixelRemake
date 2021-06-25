@@ -23,14 +23,18 @@ public abstract class HypixelPlayer {
 
     private PermissionLevel permissionLevel = PermissionLevel.ADMIN; // TODO: Change this before releasing!!!!
 
+    private PlayerStatsManager statsManager;
+
     private Meta savedData; // TODO: Make a way to get and store data with mongo
 
     public HypixelPlayer(Player player) {
         this.id = player.getUniqueId();
         this.player = player;
+        this.statsManager = new PlayerStatsManager(this);
     }
 
     public void update() {
+        statsManager.update();
     }
 
     public String getDisplayName() {
@@ -46,6 +50,10 @@ public abstract class HypixelPlayer {
 
     public void sendMessage(String str) {
         getPlayer().sendMessage(TextUtils.color(str));
+    }
+
+    public Meta getStats(String game) {
+        return statsManager.getStats(game);
     }
 
     @Override

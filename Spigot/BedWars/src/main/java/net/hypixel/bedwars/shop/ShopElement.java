@@ -1,9 +1,7 @@
 package net.hypixel.bedwars.shop;
 
 import net.hypixel.bedwars.BedwarsPlayer;
-import net.hypixel.bedwars.items.BedwarsAxe;
-import net.hypixel.bedwars.items.BedwarsPickaxe;
-import net.hypixel.bedwars.items.BedwarsResource;
+import net.hypixel.bedwars.items.*;
 import net.hypixel.bedwars.items.dynamic.DynamicItem;
 import net.hypixel.util.items.ItemBuilder;
 import net.hypixel.util.registry.Registry;
@@ -22,10 +20,10 @@ public interface ShopElement {
             "Great for bridging across\nislands. Turns into your team's\ncolor.",
             BedwarsResource.IRON, 4));
 
-    ShopElement PICKAXE = REGISTRY.register("pickaxe", new UpgradableShopElement(BedwarsPickaxe.WOOD));
+    ShopElement PICKAXE = REGISTRY.register("wooden_pickaxe", new UpgradableShopElement(BedwarsPickaxe.WOOD));
     ShopElement AXE = REGISTRY.register("axe", new UpgradableShopElement(BedwarsAxe.WOOD));
 
-    ShopElement GLASS = REGISTRY.register("glass", new TeamColoredShopElement("Blast-Proof Glass", Material.STAINED_GLASS, 4, "Immune to explosions.",
+    ShopElement GLASS = REGISTRY.register("glass", new TeamColoredShopElement("Blast-Proof Glass", Material.GLASS, 4, "Immune to explosions.",
             BedwarsResource.IRON, 12));
 
     ShopElement END_STONE = REGISTRY.register("end_stone",
@@ -35,12 +33,12 @@ public interface ShopElement {
             new StaticShopElement(new ItemBuilder(Material.LADDER, 12).build(), "Useful to save cats stuck in\ntrees.", BedwarsResource.IRON, 4));
 
     ShopElement HARDENED_CLAY = REGISTRY.register("hardened_clay",
-            new StaticShopElement(new ItemBuilder(Material.STAINED_CLAY, 16).build(), "Basic block to defend your bed.", BedwarsResource.IRON, 12));
+            new TeamColoredShopElement("Hardened Clay", Material.HARD_CLAY, 16, "Basic block to defend your bed.", BedwarsResource.IRON, 12));
 
     ShopElement OBSIDIAN = REGISTRY.register("obsidian",
             new StaticShopElement(new ItemBuilder(Material.OBSIDIAN, 4).build(), "", BedwarsResource.EMERALD, 4));
 
-    ShopElement WOOD = REGISTRY.register("wood", // TODO: Types of wood
+    ShopElement WOOD = REGISTRY.register("oak_wood_planks",
             new StaticShopElement(new ItemBuilder(Material.WOOD, 16).build(), "", BedwarsResource.GOLD, 4));
 
     ShopElement TNT = REGISTRY.register("tnt",
@@ -75,7 +73,7 @@ public interface ShopElement {
             new StaticShopElement(new ItemStack(Material.WATER_BUCKET),
                     "Great to slow down approaching\nenemies. Can also protect\nagainst TNT.", BedwarsResource.GOLD, 6));
 
-    ShopElement INVIS_POT = REGISTRY.register("invis_pot",
+    ShopElement INVIS_POT = REGISTRY.register("invisibility_potion_(30_seconds)",
             new StaticShopElement(DynamicItem.INVIS_POT.getItem(), "Turn invisible!", BedwarsResource.EMERALD, 2));
 
     ShopElement MAGIC_MILK = REGISTRY.register("magic_milk",
@@ -86,14 +84,15 @@ public interface ShopElement {
                     BedwarsResource.IRON, 20, (p) -> p.getPlayer().getInventory().addItem(new ItemStack(Material.SHEARS)),
                     (p) -> new ShopResult(!p.getPlayer().getInventory().contains(Material.SHEARS), "&aUNLOCKED", "&cYou've already purchased this item!")));
 
-    ShopElement STONE_SWORD = REGISTRY.register("stone_sword",
-            new StaticShopElement(new ItemBuilder(Material.STONE_SWORD).build(), "", BedwarsResource.IRON, 10));
+    ShopElement STONE_SWORD = REGISTRY.register("stone_sword", new SwordShopElement(BedwarsSword.STONE));
 
-    ShopElement IRON_SWORD = REGISTRY.register("iron_sword",
-            new StaticShopElement(new ItemBuilder(Material.IRON_SWORD).build(), "", BedwarsResource.GOLD, 7));
+    ShopElement IRON_SWORD = REGISTRY.register("iron_sword", new SwordShopElement(BedwarsSword.IRON));
 
-    ShopElement DIAMOND_SWORD = REGISTRY.register("diamond_sword",
-            new StaticShopElement(new ItemBuilder(Material.DIAMOND_SWORD).build(), "", BedwarsResource.EMERALD, 3));
+    ShopElement DIAMOND_SWORD = REGISTRY.register("diamond_sword", new SwordShopElement(BedwarsSword.DIAMOND));
+
+    ShopElement CHAIN_ARMOR = REGISTRY.register("chain_boots", new ArmorShopElement(BedwarsArmor.CHAIN));
+    ShopElement IRON_ARMOR = REGISTRY.register("iron_boots", new ArmorShopElement(BedwarsArmor.IRON));
+    ShopElement DIAMOND_ARMOR = REGISTRY.register("diamond_boots", new ArmorShopElement(BedwarsArmor.DIAMOND));
 
     ShopItemData getData(BedwarsPlayer player);
 }

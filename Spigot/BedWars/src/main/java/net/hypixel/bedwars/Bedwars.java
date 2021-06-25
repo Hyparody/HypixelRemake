@@ -60,7 +60,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
         queueState.setWaitTicks(0);
         gameSettings = new GameSettings();
 
-        boardManager = new BoardManager(null);
+        boardManager = new BoardManager(null); // TODO: Generalize to Game
         System.out.println("Starting up!");
 
         registerCommands();
@@ -273,7 +273,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
 
             infoSBElementText.setTextGetter(() -> {
                 BedwarsGameEvent event = getGameEventManager().eventQueue.peek();
-                return event != null ? event.displayName + "&f in &a" + TextUtils.formatSeconds(event.countDown / 20) : "&7No events";
+                return event != null ? "&f" + event.displayName + " in &a" + TextUtils.formatSeconds(event.countDown / 20) : "&7No events";
             });
 
             //Bed status elements

@@ -1,41 +1,33 @@
 package net.hypixel.bedwars.shop;
 
+import net.hypixel.bedwars.BedwarsPlayer;
+import net.hypixel.util.items.ItemBuilder;
 import net.ultragrav.serializer.GravSerializable;
 import net.ultragrav.serializer.GravSerializer;
+import net.ultragrav.serializer.Meta;
+import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
 
-public class QuickAccessSection extends BedwarsShop.Section implements GravSerializable {
-    public QuickAccessSection(ItemStack display) {
-        super(display);
+public class QuickAccessSection extends BedwarsShop.Section {
+    public QuickAccessSection(BedwarsPlayer player) {
+        super(new ItemBuilder(Material.NETHER_STAR).build()); // TODO name
+        String data = "wool,stone_sword,null,wooden_pickaxe,null,speed_ii_potion_(45_seconds),tnt,null,oak_wood_planks,iron_boots,wooden_axe,null,invisibility_potion_(30_seconds),water_bucket,null,shears,null,null,dream_defender,fireball,golden_apple";
+        if (player != null) {
+            Meta stats = player.getStats("Bedwars");
+            if (stats.get("favourites_2") == null) {
+                stats.set("favourites_2", data);
+            } else {
+                data = stats.get("favourites_2");
+            }
+        }
+        generate(data.split(","));
+    }
+
+    private void generate(String[] its) {
+
     }
 
     public static QuickAccessSection getDefault() {
         return new QuickAccessSection(null); //TODO
-    }
-
-    @Override
-    public void serialize(GravSerializer serializer) {
-
-        //TODO serialize display item
-
-        int size = getItemList().size();
-        for (ShopElement shopItem : getItemList()) {
-            if (ShopElement.REGISTRY.getIdentifier(shopItem) != null) {
-                serializer.writeString(ShopElement.REGISTRY.getIdentifier(shopItem));
-            }
-        }
-    }
-
-    public static QuickAccessSection deserialize(GravSerializer serializer) {
-        QuickAccessSection section = new QuickAccessSection(null); //TODO deserialize display item
-        int size = serializer.readInt();
-        for (int i = 0; i < size; i++) {
-            String identifier = serializer.readString();
-            ShopElement item = ShopElement.REGISTRY.get(identifier);
-            if(item != null) {
-                section.addItem(item);
-            }
-        }
-        return section;
     }
 }

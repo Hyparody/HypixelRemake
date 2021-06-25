@@ -10,6 +10,7 @@ import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 
+@Getter
 @AllArgsConstructor
 public enum BedwarsPickaxe implements UpgradableShopElement.Enum {
     WOOD(new ItemBuilder(Material.WOOD_PICKAXE)
@@ -41,21 +42,6 @@ public enum BedwarsPickaxe implements UpgradableShopElement.Enum {
     private final ItemStack item;
     private final BedwarsResource costResource;
     private final int cost;
-
-    @Override
-    public BedwarsResource getCostResource() {
-        return costResource;
-    }
-
-    @Override
-    public ItemStack getItem() {
-        return item;
-    }
-
-    @Override
-    public int getCost() {
-        return cost;
-    }
 
     @Override
     public int getMax() {
