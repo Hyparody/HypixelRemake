@@ -27,6 +27,8 @@ public class Team<P extends TeamPlayer, T extends TeamGame<P, ?, ?>> {
         return players.size();
     }
 
+    public void update() {}
+
     @Override
     public String toString() {
         return "Team{" +

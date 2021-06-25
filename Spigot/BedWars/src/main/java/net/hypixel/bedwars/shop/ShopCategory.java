@@ -15,7 +15,7 @@ public enum ShopCategory {
     MELEE(new ItemBuilder(Material.GOLD_SWORD).setName("&aMelee").build(), new ShopElement[]{STONE_SWORD, IRON_SWORD, DIAMOND_SWORD, KNOCKBACK_STICK}),
     TOOLS(new ItemBuilder(Material.STONE_PICKAXE).setName("&aTools").build(), new ShopElement[]{SHEARS, PICKAXE, AXE}),
     RANGED(new ItemBuilder(Material.BOW).setName("&aRanged").build(), new ShopElement[]{ARROW, BOW, BOW_POWER_I, BOW_POWER_I_PUNCH_I}),
-    POTIONS(new ItemBuilder(Material.POTION).setName("&aPotions").build(), new ShopElement[]{INVIS_POT}),
+    POTIONS(new ItemBuilder(Material.BREWING_STAND_ITEM).setName("&aPotions").build(), new ShopElement[]{INVIS_POT}),
     UTILITY(new ItemBuilder(Material.TNT).setName("&aUtility").build(), new ShopElement[]{GOLDEN_APPLE, FIREBALL, TNT, ENDER_PEARL, WATER_BUCKET});
 
     private final ItemStack display;

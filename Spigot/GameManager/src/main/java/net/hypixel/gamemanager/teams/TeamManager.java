@@ -2,6 +2,7 @@ package net.hypixel.gamemanager.teams;
 
 import lombok.Getter;
 import net.hypixel.gamemanager.game.TeamGame;
+import net.hypixel.util.tasks.Scheduler;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,6 +20,7 @@ public class TeamManager<G extends TeamGame<?, T, ?>, T extends Team<?, G>> {
         for (int i = 0; i < teamCount; i++) {
             teams.add(provider.createTeam(game, teamSize, TeamColor.values()[i]));
         }
+        Scheduler.scheduleSyncRepeatingTaskT(() -> teams.forEach(Team::update), 0, 1);
     }
 
     public TeamManager(G game, TeamProvider<G, T> provider, int teamSize, TeamColor... teamColors) {

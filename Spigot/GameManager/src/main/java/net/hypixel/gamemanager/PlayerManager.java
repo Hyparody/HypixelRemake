@@ -22,6 +22,10 @@ public class PlayerManager<T extends HypixelPlayer> {
         return new ArrayList<>(players.values());
     }
 
+    public void clear() {
+        this.players.clear();
+    }
+
     public T getPlayer(UUID id) {
         return players.get(id);
     }

@@ -5,21 +5,28 @@ import net.hypixel.util.TextUtils;
 import org.bukkit.Material;
 
 public enum BedwarsResource {
-    IRON(Material.IRON_INGOT, 'f'),
-    GOLD(Material.GOLD_INGOT, '6'),
-    DIAMOND(Material.DIAMOND, 'b'),
-    EMERALD(Material.EMERALD, 'a');
+    IRON(Material.IRON_INGOT, 'f', true),
+    GOLD(Material.GOLD_INGOT, '6', true),
+    DIAMOND(Material.DIAMOND, 'b', false),
+    EMERALD(Material.EMERALD, 'a', false);
 
     @Getter
     Material material;
     @Getter
     char colorChar;
-    BedwarsResource(Material material, char colorChar) {
+    @Getter
+    boolean plural;
+    BedwarsResource(Material material, char colorChar, boolean plural) {
         this.material = material;
         this.colorChar = colorChar;
+        this.plural = plural;
     }
 
     public String getName() {
         return TextUtils.capitalizeFirstLetter(name().toLowerCase());
+    }
+
+    public String getNamePlural() {
+        return TextUtils.capitalizeFirstLetter(name().toLowerCase() + (plural ? "" : "s"));
     }
 }

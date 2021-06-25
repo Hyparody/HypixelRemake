@@ -157,6 +157,7 @@ public class BedwarsMapData extends MapData {
     @NoArgsConstructor
     public static class GeneratorData extends AbstractGeneratorData {
         private GeneratorType type;
+        @Setter
         private int spawnDelay;
 
         public GeneratorData(GeneratorType type, int spawnDelay) {

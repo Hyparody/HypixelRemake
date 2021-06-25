@@ -1,8 +1,10 @@
 package net.hypixel.bedwars.generator;
 
 import net.hypixel.bedwars.Bedwars;
+import net.hypixel.bedwars.event.BedwarsGeneratorSpawnItemEvent;
 import net.hypixel.bedwars.map.BedwarsMapData;
 import net.hypixel.util.entity.EntityRef;
+import net.hypixel.util.events.EventSubscriptions;
 import net.ultragrav.serializer.GravSerializer;
 import org.bukkit.Location;
 import org.bukkit.craftbukkit.v1_12_R1.entity.CraftArmorStand;
@@ -24,7 +26,8 @@ public class Generator extends AbstractGenerator<BedwarsMapData.GeneratorData> {
         ticker++;
         if (ticker % getData().getSpawnDelay() == 0) {
 
-            Generator
+            BedwarsGeneratorSpawnItemEvent event = new BedwarsGeneratorSpawnItemEvent(this);
+            EventSubscriptions.instance.call(event);
 
             getData().generate(getGenerationLocation());
         }

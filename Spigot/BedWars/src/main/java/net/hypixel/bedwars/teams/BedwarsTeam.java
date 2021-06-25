@@ -14,6 +14,7 @@ import java.util.Map;
 @Getter
 public class BedwarsTeam extends Team<BedwarsPlayer, Bedwars> {
     private Map<TeamUpgradeType, Integer> teamUpgrades = new HashMap<>();
+    private int updateNum = 0;
     private TeamBed bed;
 
     public BedwarsTeam(Bedwars bedwars, int maxSize, TeamColor teamColor) {
@@ -22,6 +23,21 @@ public class BedwarsTeam extends Team<BedwarsPlayer, Bedwars> {
         //Set all team upgrades to 0
         for (TeamUpgradeType value : TeamUpgradeType.values()) {
             teamUpgrades.put(value, 0);
+        }
+    }
+
+    public void update() {
+        updateNum++;
+        if(updateNum % 10 == 0) {
+            for (Map.Entry<TeamUpgradeType, Integer> entry : teamUpgrades.entrySet()) {
+                TeamUpgradeType upgrade = entry.getKey();
+                int level = entry.getValue();
+                for (BedwarsPlayer player : getPlayers()) {
+                    if (player.isOnline()) {
+                        upgrade.getApplier().accept(player, level);
+                    }
+                }
+            }
         }
     }
 

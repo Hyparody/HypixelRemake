@@ -1,4 +1,4 @@
-package net.hypixel.bedwars.events;
+package net.hypixel.bedwars.eventhandler;
 
 import net.hypixel.bedwars.Bedwars;
 import net.hypixel.bedwars.BedwarsPlayer;

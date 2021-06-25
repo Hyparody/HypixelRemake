@@ -26,6 +26,7 @@ import java.util.UUID;
 
 /**
  * The abstract game class
+ *
  * @param <T> Type of Player
  * @param <M> Type of MapData
  */
@@ -33,7 +34,7 @@ import java.util.UUID;
 public abstract class Game<T extends HypixelPlayer, M extends MapData> extends JavaPlugin {
     public static final int MAP_HEIGHT = 80;
 
-    private PlayerManager<T> playerManager;
+    private PlayerManager<T> playerManager = null;
 
     @Setter
     private GameState gameState = GameState.QUEUE;
@@ -50,6 +51,7 @@ public abstract class Game<T extends HypixelPlayer, M extends MapData> extends J
     }
 
     public void setupAndEnable() {
+        cleanup();
         /**
          * Create the player manager
          */
@@ -83,6 +85,14 @@ public abstract class Game<T extends HypixelPlayer, M extends MapData> extends J
     }
 
     /**
+     * Clean up
+     */
+    public void cleanup() {
+        if (playerManager != null)
+            getPlayerManager().clear();
+    }
+
+    /**
      * Get the file that contains the lobby schematic
      */
     public File getDefaultLobbySchematicFile() {
@@ -97,7 +107,6 @@ public abstract class Game<T extends HypixelPlayer, M extends MapData> extends J
     }
 
     public void onDisable() {
-
     }
 
     @EventSubscription

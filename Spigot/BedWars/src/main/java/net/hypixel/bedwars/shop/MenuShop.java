@@ -91,12 +91,13 @@ public class MenuShop extends Menu {
 
             elementList.add(new MenuElement(new ItemBuilder(data.getItem())
                     .setName((canBuy ? "&a" : "&c") + data.getName())
-                    .addLore("&7Cost: &" + data.getResource().getColorChar() + data.getCost() + " " + data.getResource().getName())
+                    .addLore("&7Cost: &" + data.getResource().getColorChar() + data.getCost() + " " +
+                            (data.getCost() != 1 ? data.getResource().getNamePlural() : data.getResource().getName()))
                     .addLore(hasDescription ? new String[]{""} : new String[0])
                     .addLore(hasDescription ? addToAllIn("&7", data.getDescription().split("\n")) : new String[0])//TODO give BedwarsResource a display name
                     .addLore("")
                     .addLore(data.getBuyable().isAllowed() ?
-                            (resourceDiff <= 0 ? "&eClick to purchase!" : "&cYou don't have enough &c" + data.getResource().getName() + "!") :
+                            (resourceDiff <= 0 ? "&eClick to purchase!" : "&cYou don't have enough &c" + data.getResource().getNamePlural() + "!") :
                             data.getBuyable().getInventory())
                     .addItemFlags(ItemFlag.HIDE_ENCHANTS)
                     .build()).clickBuilder().onLeftOrRightClick((e) -> {
@@ -114,7 +115,7 @@ public class MenuShop extends Menu {
                 if ((missing = removeFromInventory(e.getWhoClicked().getInventory(), new ItemStack(currentData.getResource().getMaterial()), currentData.getCost())) != 0) {
                     build(player);
                     ((Player) e.getWhoClicked()).playSound(e.getWhoClicked().getLocation(), Sound.ENTITY_ENDERMEN_TELEPORT, 0.5f, 1f);
-                    e.getWhoClicked().sendMessage(ChatColor.RED + "You don't have enough " + data.getResource().getName() + "! Need " + missing + " more!");
+                    e.getWhoClicked().sendMessage(ChatColor.RED + "You don't have enough " + data.getResource().getNamePlural() + "! Need " + missing + " more!");
                     return;
                 }
 

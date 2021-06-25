@@ -1,6 +1,7 @@
 package net.hypixel.util.items;
 
 import org.bukkit.Material;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
@@ -11,7 +12,7 @@ import java.util.List;
 
 public class InvUtils {
 
-    public static int[] count(HumanEntity player, ItemStack[] stacks) {
+    public static int[] count(HumanEntity player, ItemStack... stacks) {
         int[] arr = new int[stacks.length];
         ItemStack[] contents = player.getInventory().getStorageContents();
         for (ItemStack content : contents) {
@@ -237,5 +238,19 @@ public class InvUtils {
         }
         player.getInventory().setStorageContents(contents);
         return modified;
+    }
+
+    public static void enchantPossible(HumanEntity player, Enchantment enchant, int level) {
+        ItemStack[] contents = player.getInventory().getContents();
+        for (int i = 0; i < contents.length; i++) {
+            ItemStack content = contents[i];
+            if(content == null)
+                continue;
+            if(enchant.canEnchantItem(content)) {
+                if(content.getEnchantmentLevel(enchant) < level) {
+                    content.addEnchantment(enchant, level);
+                }
+            }
+        }
     }
 }

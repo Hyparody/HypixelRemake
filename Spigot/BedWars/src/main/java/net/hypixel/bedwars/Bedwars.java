@@ -3,7 +3,10 @@ package net.hypixel.bedwars;
 import lombok.Getter;
 import net.hypixel.bedwars.commands.*;
 import net.hypixel.bedwars.commands.mapdata.MapdataCommand;
-import net.hypixel.bedwars.events.*;
+import net.hypixel.bedwars.eventhandler.*;
+import net.hypixel.bedwars.gameevent.BedwarsGameEvent;
+import net.hypixel.bedwars.gameevent.BedwarsGameEventDiamondII;
+import net.hypixel.bedwars.gameevent.BedwarsGameEventManager;
 import net.hypixel.bedwars.generator.GeneratorManager;
 import net.hypixel.bedwars.items.LeaveLobbyItem;
 import net.hypixel.bedwars.items.dynamic.DynamicItem;
@@ -43,6 +46,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
     private ShopManager shopManager = new ShopManager(this);
     private GeneratorManager generatorManager = new GeneratorManager(this);
     private BoardManager boardManager;
+    private BedwarsGameEventManager gameEventManager = new BedwarsGameEventManager();
 
     private SBElement infoSBElementText = new SBElement("");
 
@@ -110,6 +114,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
             boardManager.update();
         if (getGameState() == GameState.GAME) {
             generatorManager.update();
+            gameEventManager.update();
         }
     }
 
@@ -233,6 +238,8 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
             joinGame(player);
         }
 
+        getGameEventManager().eventQueue.add(new BedwarsGameEventDiamondII());
+
         //Set the game state to GameState.GAME
         this.setGameState(GameState.GAME);
     }
@@ -263,6 +270,11 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
             //Misc element
             board.addElement(infoSBElementText);
             board.addElement(new SBElement(""));
+
+            infoSBElementText.setTextGetter(() -> {
+                BedwarsGameEvent event = getGameEventManager().eventQueue.peek();
+                return event != null ? event.displayName + "&f in &a" + TextUtils.formatSeconds(event.countDown / 20) : "&7No events";
+            });
 
             //Bed status elements
             getTeamManager().getTeams().forEach(team -> {
