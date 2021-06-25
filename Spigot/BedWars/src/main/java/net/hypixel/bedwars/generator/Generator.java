@@ -64,7 +64,7 @@ public class Generator extends AbstractGenerator<BedwarsMapData.GeneratorData> {
 
         double rot = ticker * speed;
         rot = Math.sin(rot);
-        ArmorStand s = stand.get();
+        s = stand.get();
         if (s != null) {
             Location loc = getGenerationLocation().add(0.5, 1.75 + (Math.sin(speed * ticker)) * 0.25, 0.5);
             loc.setYaw((float) (rot * 180D * 1.5));
