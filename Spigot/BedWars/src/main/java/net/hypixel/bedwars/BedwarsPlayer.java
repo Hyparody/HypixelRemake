@@ -5,6 +5,7 @@ import net.hypixel.bedwars.event.BedwarsPlayerDeathEvent;
 import net.hypixel.bedwars.event.BedwarsPlayerRespawnEvent;
 import net.hypixel.bedwars.items.*;
 import net.hypixel.bedwars.message.KillMessages;
+import net.hypixel.bedwars.shop.ShopElement;
 import net.hypixel.bedwars.teams.BedwarsTeam;
 import net.hypixel.bedwars.teams.TeamUpgradeType;
 import net.hypixel.gamemanager.game.GameState;
@@ -76,6 +77,8 @@ public class BedwarsPlayer extends TeamPlayer {
             getPlayer().getInventory().addItem(pickaxe.getValues()[Math.max(0, pickaxe.ordinal() - 1)].getItem());
         if (axe != null)
             getPlayer().getInventory().addItem(axe.getValues()[Math.max(0, axe.ordinal() - 1)].getItem());
+        if(boughtShears)
+            getPlayer().getInventory().addItem(ShopElement.SHEARS.getData(this).getItem());
 
         respawn.removeIf((i) -> {
             getPlayer().getInventory().addItem(i);

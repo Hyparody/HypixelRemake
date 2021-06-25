@@ -281,7 +281,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
                 board.addElement(new SBElement("").setTextGetter((player) -> {
                     BedwarsPlayer bedwarsPlayer = getPlayerManager().getPlayer(player.getUniqueId());
                     int count = (int) team.getPlayers().stream()
-                            .filter(BedwarsPlayer::isOnline).count();
+                            .filter((bp) -> bp.getState() != BedwarsPlayer.PlayerState.DEAD).count();
                     return "&" + team.getTeamColor().getColorChar() + "&l" + team.getTeamColor().getName().charAt(0)
                             + " &f" + team.getTeamColor().getName() + " " + (team.getBed().isBroken() ? (count != 0 ? "&a" + count : "&c&l✘") : "&a&l✓") +
                             (bedwarsPlayer.getTeam().equals(team) ? " &7YOU" : "");

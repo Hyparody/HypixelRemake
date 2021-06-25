@@ -46,9 +46,7 @@ public abstract class HypixelPlayer {
     }
 
     public Meta getStats(String game) {
-        if (fullData.get("stats") == null) {
-            fullData.set("stats", new Meta());
-        }
+        fullData.getOrSet("stats", new Meta());
         Meta stats = fullData.getMeta("stats");
         if (stats.get(game) == null) {
             stats.set(game, new Meta());

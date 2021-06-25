@@ -16,7 +16,7 @@ public class BedwarsGameEventDiamondII extends BedwarsGameEvent {
             if(g instanceof Generator) {
                 Generator generator = (Generator) g;
                 if(generator.getData().getType() == BedwarsMapData.GeneratorType.DIAMOND) {
-                    generator.getData().setSpawnDelay(generator.getData().getSpawnDelay()/2); //TODO idk the correct modifier
+                    generator.tier++;
                 }
             }
         });
