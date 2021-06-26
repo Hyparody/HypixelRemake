@@ -36,7 +36,7 @@ public class Generator extends AbstractGenerator<BedwarsMapData.GeneratorData> {
         //Armor stands
         ArmorStand s = timerStand.get();
         if(s != null) {
-            s.setCustomName(TextUtils.color("&eSpawns in &c" + ((getData().getSpawnDelay() - ticker % getData().getSpawnDelay())/20) + "&e seconds"));
+            s.setCustomName(TextUtils.color("&eSpawns in &c" + ((getData().getSpawnDelay() - ticker % getData().getSpawnDelay())/20 + 1) + "&e seconds"));
         }
         s = tierStand.get();
         if(s != null) {

@@ -123,6 +123,7 @@ public class MenuShop extends Menu {
                         favs[s] = "null";
                         bedwarsPlayer.setFavorites(favs);
                         ((Player) e.getWhoClicked()).playSound(e.getWhoClicked().getLocation(), Sound.BLOCK_NOTE_PLING, 0.8f, 2.0f);
+                        currentSection = null;
                         open(e.getWhoClicked());
                     } else {
                         new MenuEditQuickbuy(game, this, i).open(e.getWhoClicked());
