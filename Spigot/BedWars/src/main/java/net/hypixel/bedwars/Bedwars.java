@@ -265,7 +265,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
         board.addElement(new SBElement(""));
 
         //If the state is becoming GameState.GAME
-        if(state == GameState.GAME) {
+        if (state == GameState.GAME) {
 
             //Misc element
             board.addElement(infoSBElementText);

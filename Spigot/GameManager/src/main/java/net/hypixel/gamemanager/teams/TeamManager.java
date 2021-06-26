@@ -3,6 +3,8 @@ package net.hypixel.gamemanager.teams;
 import lombok.Getter;
 import net.hypixel.gamemanager.game.TeamGame;
 import net.hypixel.util.tasks.Scheduler;
+import org.bukkit.Bukkit;
+import org.bukkit.scoreboard.Scoreboard;
 
 import java.util.ArrayList;
 import java.util.List;

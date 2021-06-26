@@ -9,6 +9,7 @@ import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
 import net.hypixel.util.items.InvUtils;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.inventory.ItemStack;
 
@@ -54,6 +55,11 @@ public class UpgradableShopElement implements ShopElement {
             if(it.isSimilar(event.getItemDrop().getItemStack()))
                 event.setCancelled(true);
         }
+    }
+
+    @EventSubscription
+    private void onStore(InventoryClickEvent event) {
+
     }
 
     public interface Enum {

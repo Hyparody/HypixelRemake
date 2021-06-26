@@ -50,6 +50,10 @@ public abstract class HypixelPlayer {
                 .getOrSetMeta(game, new Meta());
     }
 
+    public String getName() {
+        return player.getName();
+    }
+
     @Override
     public String toString() {
         return "HypixelPlayer{" +

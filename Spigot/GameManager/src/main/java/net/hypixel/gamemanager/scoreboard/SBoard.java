@@ -32,17 +32,17 @@ public class SBoard {
         Player player = Bukkit.getPlayer(sbPlayer.getId());
         if (player == null)
             return;
-        Scoreboard board = sbPlayer.getCurrentScoreboardObject();
-        if (board == null || board.equals(Bukkit.getScoreboardManager().getMainScoreboard())) {
-            board = Bukkit.getScoreboardManager().getNewScoreboard();
-            sbPlayer.setCurrentScoreboardObject(board);
-            player.setScoreboard(board);
-        }
+        Scoreboard board = Bukkit.getScoreboardManager().getMainScoreboard();
+//        if (board == null || board.equals(Bukkit.getScoreboardManager().getMainScoreboard())) {
+//            board = Bukkit.getScoreboardManager().getNewScoreboard();
+//            sbPlayer.setCurrentScoreboardObject(board);
+//            player.setScoreboard(board);
+//        }
 
-        Objective objective = board.getObjective("sidebar");
+        Objective objective = board.getObjective(sbPlayer.getName() + "-sidebar");
         if (objective == null) {
             board.clearSlot(DisplaySlot.SIDEBAR);
-            objective = board.registerNewObjective("sidebar", "dummy");
+            objective = board.registerNewObjective(sbPlayer.getName() + "-sidebar", "dummy");
         }
         if (objective.getDisplaySlot() != DisplaySlot.SIDEBAR) {
             objective.setDisplaySlot(DisplaySlot.SIDEBAR);
@@ -215,6 +215,4 @@ public class SBoard {
         elements.add(element);
         return true;
     }
-
-
 }

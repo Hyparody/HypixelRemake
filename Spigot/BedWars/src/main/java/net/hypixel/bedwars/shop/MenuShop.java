@@ -59,7 +59,7 @@ public class MenuShop extends Menu {
             open(e.getWhoClicked());
         }).build());
 
-        if (currentSection == null) currentSection = quickBuy;
+        if (currentSection == null || currentSection instanceof QuickAccessSection) currentSection = quickBuy;
 
         List<BedwarsShop.Section> sectionList = shop.getSectionList();
         for (int i = 0, sectionListSize = sectionList.size(); i < sectionListSize; i++) {
@@ -123,7 +123,6 @@ public class MenuShop extends Menu {
                         favs[s] = "null";
                         bedwarsPlayer.setFavorites(favs);
                         ((Player) e.getWhoClicked()).playSound(e.getWhoClicked().getLocation(), Sound.BLOCK_NOTE_PLING, 0.8f, 2.0f);
-                        currentSection = null;
                         open(e.getWhoClicked());
                     } else {
                         new MenuEditQuickbuy(game, this, i).open(e.getWhoClicked());

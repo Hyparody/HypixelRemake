@@ -18,6 +18,7 @@ import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.scoreboard.Scoreboard;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -52,9 +53,7 @@ public abstract class Game<T extends HypixelPlayer, M extends MapData> extends J
 
     public void setupAndEnable() {
         cleanup();
-        /**
-         * Create the player manager
-         */
+        // Create the player manager
         playerManager = new PlayerManager<>();
         try {
             TimingManager.startTiming("map.data.deserialize");
