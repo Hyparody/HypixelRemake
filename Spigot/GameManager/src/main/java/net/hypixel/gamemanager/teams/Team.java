@@ -37,7 +37,7 @@ public class Team<P extends TeamPlayer, T extends TeamGame<P, ?, ?>> {
         this.sbTeam.addEntry(player.getName());
     }
 
-    public void removePlater(P player) {
+    public void removePlayer(P player) {
         players.remove(player);
         if (player.getTeam() == this) player.setTeam(null);
         this.sbTeam.removeEntry(player.getName());
