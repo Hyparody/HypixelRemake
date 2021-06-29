@@ -1,4 +1,4 @@
-package net.hypixel.util.collections;
+package net.hypixel.util.collections.pairs;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -6,7 +6,7 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public class Triplet<A, B, C> {
-    private A a;
-    private B b;
-    private C c;
+    private final A a;
+    private final B b;
+    private final C c;
 }

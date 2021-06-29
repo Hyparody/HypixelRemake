@@ -4,7 +4,7 @@ import net.hypixel.bedwars.Bedwars;
 import net.hypixel.bedwars.map.AbstractGeneratorData;
 import net.hypixel.bedwars.map.BedwarsMapData;
 import net.hypixel.gamemanager.teams.TeamColor;
-import net.hypixel.util.collections.Triplet;
+import net.hypixel.util.collections.pairs.Triplet;
 import net.hypixel.util.commands.HypixelCommand;
 import net.ultragrav.asyncworld.AsyncWorld;
 import net.ultragrav.asyncworld.SpigotAsyncWorld;

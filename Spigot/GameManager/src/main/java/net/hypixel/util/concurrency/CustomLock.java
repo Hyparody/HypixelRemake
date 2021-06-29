@@ -15,6 +15,13 @@ public class CustomLock extends ReentrantLock {
         super(fair);
     }
 
+    /**
+     * Perform a function with a return type on this lock
+     *
+     * @param sup Function
+     * @param <T> Return type
+     * @return Value returned by {@code sup}
+     */
     public <T> T perform(Supplier<T> sup) {
         this.lock();
         try {
@@ -24,6 +31,11 @@ public class CustomLock extends ReentrantLock {
         }
     }
 
+    /**
+     * Perform a function on this lock
+     *
+     * @param run Function
+     */
     public void perform(Runnable run) {
         this.lock();
         try {

@@ -48,7 +48,7 @@ public class Generator extends AbstractGenerator<BedwarsMapData.GeneratorData> {
         }
         s = typeStand.get();
         if(s != null) {
-            String type = "&" + getData().getType().getResource().getColorChar() + getData().getType().getResource().getName();
+            String type = "&" + getData().getType().getResource().getColorChar() + "&l" + getData().getType().getResource().getName();
             type = TextUtils.color(type);
             if(!type.equals(s.getCustomName())) {
                 s.setCustomName(type);

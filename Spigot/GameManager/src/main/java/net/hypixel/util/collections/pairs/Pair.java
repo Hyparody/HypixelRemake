@@ -1,4 +1,4 @@
-package net.hypixel.util.collections;
+package net.hypixel.util.collections.pairs;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -6,6 +6,6 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public class Pair<A, B> {
-    private A left;
-    private B right;
+    private final A left;
+    private final B right;
 }
