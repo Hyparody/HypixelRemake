@@ -53,8 +53,9 @@ public class SecuredTCPServer implements AutoCloseable {
                 }
                 Socket finalSocket = socket;
                 service.submit(() -> {
+                    SecuredTCPConnection connection = null;
                     try {
-                        SecuredTCPConnection connection = new SecuredTCPConnection(finalSocket);
+                        connection = new SecuredTCPConnection(finalSocket);
                         connection.next();
 
                         Meta meta = new Meta();
@@ -67,13 +68,22 @@ public class SecuredTCPServer implements AutoCloseable {
 
                         meta = connection.next();
                         String algo = meta.get("encryption_algorithm");
-                        SecretKey key = new SecretKeySpec(meta.get("encoded"), algo);
-                        EncryptionProvider encryptionProvider = new EncryptionProvider(algo, key);
+                        byte[] encoded = meta.get("encoded");
+                        SecretKey key = new SecretKeySpec(encoded, "AES");
+                        byte[] iv = meta.get("iv"); //may be null
+                        EncryptionProvider encryptionProvider = new EncryptionProvider(algo, key, iv);
                         connection.setEncryptionProvider(encryptionProvider);
 
                         handleConnection(connection);
                     } catch (Exception e) {
-                        throw new RuntimeException("Failed to encrypt connection, connection was discarded.", e);
+                        if(connection != null) {
+                            try {
+                                connection.close();
+                            } catch (Exception exception) {
+                                exception.printStackTrace();
+                            }
+                        }
+                        new RuntimeException("Failed to encrypt connection, connection was discarded.", e).printStackTrace();
                     }
                 });
             }

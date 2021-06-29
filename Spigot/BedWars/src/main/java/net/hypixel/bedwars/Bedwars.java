@@ -19,10 +19,7 @@ import net.hypixel.gamemanager.game.GameState;
 import net.hypixel.gamemanager.game.Result;
 import net.hypixel.gamemanager.game.TeamGame;
 import net.hypixel.gamemanager.queue.QueueState;
-import net.hypixel.gamemanager.scoreboard.BoardManager;
-import net.hypixel.gamemanager.scoreboard.SBElement;
-import net.hypixel.gamemanager.scoreboard.SBTextGetter;
-import net.hypixel.gamemanager.scoreboard.SBoard;
+import net.hypixel.gamemanager.scoreboard.*;
 import net.hypixel.gamemanager.teams.TeamManager;
 import net.hypixel.util.TextUtils;
 import net.hypixel.util.tasks.Scheduler;
@@ -123,7 +120,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
     }
 
     public void setScoreboardInfoText(SBTextGetter textGetter) {
-        infoSBElementText.setTextGetter(textGetter);
+        infoSBElementText.setTextProvider(textGetter);
     }
 
     @Override
@@ -240,6 +237,14 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
 
         getGameEventManager().eventQueue.add(new BedwarsGameEventDiamondII());
 
+        //Enable coloured names
+        for (SBPlayer player : boardManager.getPlayers()) {
+            SBoard.validateScoreboard(player);
+            for (BedwarsTeam team : getTeamManager().getTeams()) {
+                team.sbTeam.inject(player.getCurrentScoreboardObject());
+            }
+        }
+
         //Set the game state to GameState.GAME
         this.setGameState(GameState.GAME);
     }
@@ -248,6 +253,14 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
     public void endGame() {
         shopManager.destroyShops();
         generatorManager.destroyGenerators();
+
+        for (SBPlayer player : boardManager.getPlayers()) {
+            SBoard.validateScoreboard(player);
+            for (BedwarsTeam team : getTeamManager().getTeams()) {
+                team.sbTeam.uninject(player.getCurrentScoreboardObject());
+            }
+        }
+
     }
 
     public void broadcast(String message) {
@@ -278,7 +291,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
 
             //Bed status elements
             getTeamManager().getTeams().forEach(team -> {
-                board.addElement(new SBElement("").setTextGetter((player) -> {
+                board.addElement(new SBElement("").setTextProvider((player) -> {
                     BedwarsPlayer bedwarsPlayer = getPlayerManager().getPlayer(player.getUniqueId());
                     int count = (int) team.getPlayers().stream()
                             .filter((bp) -> bp.getState() != BedwarsPlayer.PlayerState.DEAD).count();
@@ -290,11 +303,11 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
 
             //Player stats elements
             board.addElement(new SBElement(""));
-            board.addElement(new SBElement("").setTextGetter((p) -> "Kills:&a " +
+            board.addElement(new SBElement("").setTextProvider((p) -> "Kills:&a " +
                     getPlayerManager().getPlayer(p.getUniqueId()).stats.kills.get()));
-            board.addElement(new SBElement("").setTextGetter((p) -> "Final Kills:&a " +
+            board.addElement(new SBElement("").setTextProvider((p) -> "Final Kills:&a " +
                     getPlayerManager().getPlayer(p.getUniqueId()).stats.finalKills.get()));
-            board.addElement(new SBElement("").setTextGetter((p) -> "Beds Broken:&a " +
+            board.addElement(new SBElement("").setTextProvider((p) -> "Beds Broken:&a " +
                     getPlayerManager().getPlayer(p.getUniqueId()).stats.bedsBroken.get()));
 
             //Website element

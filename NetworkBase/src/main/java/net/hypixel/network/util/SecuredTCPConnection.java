@@ -222,4 +222,20 @@ public class SecuredTCPConnection implements AutoCloseable {
     public boolean isClosed() {
         return socket.isClosed();
     }
+
+    public static void main(String[] args) throws Exception {
+
+        SecuredTCPServer server = new SecuredTCPServer(12344) {
+            @Override
+            public void handleConnection(SecuredTCPConnection connection) {
+                Meta meta = new Meta();
+                meta.set("msg", "hello");
+                connection.send(meta);
+            }
+        };
+        server.start();
+        SecuredTCPConnection conn = new SecuredTCPClient("0.0.0.0", 12344).getConnection();
+        Meta meta = conn.next(true);
+        System.out.println(meta.<String>get("msg"));
+    }
 }

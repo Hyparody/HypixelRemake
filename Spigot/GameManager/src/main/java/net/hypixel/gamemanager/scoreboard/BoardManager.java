@@ -24,6 +24,7 @@ public class BoardManager {
         instance = this;
         this.defaultBoard = defaultBoard;
         EventSubscriptions.instance.subscribe(this);
+        invalidatePlayers();
     }
 
     public void update() {
@@ -31,6 +32,10 @@ public class BoardManager {
             if (player.getCurrentBoard() != null)
                 player.getCurrentBoard().update(player);
         }
+    }
+
+    public List<SBPlayer> getPlayers() {
+        return players;
     }
 
     /**
@@ -43,6 +48,7 @@ public class BoardManager {
             players.add(player);
             if (defaultBoard != null)
                 player.addBoard(defaultBoard);
+            SBoard.validateScoreboard(player);
         });
     }
 

@@ -28,21 +28,32 @@ public class SBoard {
         elements.clear();
     }
 
+    public static Scoreboard validateScoreboard(SBPlayer sbPlayer) {
+        Player player = Bukkit.getPlayer(sbPlayer.getId());
+        if (player == null)
+            return null;
+
+        Scoreboard board = player.getScoreboard();
+        if (board == null || board.equals(Bukkit.getScoreboardManager().getMainScoreboard())) {
+            board = Bukkit.getScoreboardManager().getNewScoreboard();
+            sbPlayer.setCurrentScoreboardObject(board);
+            player.setScoreboard(board);
+        }
+        return board;
+    }
+
     public void update(SBPlayer sbPlayer) {
         Player player = Bukkit.getPlayer(sbPlayer.getId());
         if (player == null)
             return;
-        Scoreboard board = Bukkit.getScoreboardManager().getMainScoreboard();
-//        if (board == null || board.equals(Bukkit.getScoreboardManager().getMainScoreboard())) {
-//            board = Bukkit.getScoreboardManager().getNewScoreboard();
-//            sbPlayer.setCurrentScoreboardObject(board);
-//            player.setScoreboard(board);
-//        }
 
-        Objective objective = board.getObjective(sbPlayer.getName() + "-sidebar");
+        Scoreboard board = validateScoreboard(sbPlayer);
+        assert board != null;
+
+        Objective objective = board.getObjective("sidebar");
         if (objective == null) {
             board.clearSlot(DisplaySlot.SIDEBAR);
-            objective = board.registerNewObjective(sbPlayer.getName() + "-sidebar", "dummy");
+            objective = board.registerNewObjective("sidebar", "dummy");
         }
         if (objective.getDisplaySlot() != DisplaySlot.SIDEBAR) {
             objective.setDisplaySlot(DisplaySlot.SIDEBAR);
@@ -62,93 +73,40 @@ public class SBoard {
         for (SBElement element : elements) {
             String text = ChatColor.translateAlternateColorCodes('&', element.getText(player));
 
-            String prefix;
-            String name = ChatColor.values()[i].toString();
-            String suffix = "";
-
             //Process text
-            if (text.length() > 40)
-                text = text.substring(0, 40);
-            if (text.length() <= 16) {
-                //Is less than or is 16 chars long, only need prefix
-                prefix = text;
-            } else {
-                //More than 16 chars long, need suffix as well
-                if (text.charAt(15) == ChatColor.COLOR_CHAR) {
-                    //If the char at 15 is a color char
-                    int prefEnd = 15;
-                    prefix = text.substring(0, prefEnd); //Include it in the suffix
-                    String lastColors = ChatColor.getLastColors(prefix);
-                    if (text.length() > prefEnd + 16) {
-                        int nameEnd = prefEnd + 16 - 2 - lastColors.length();
-                        if (text.charAt(nameEnd) == ChatColor.COLOR_CHAR)
-                            nameEnd--;
-                        name += lastColors + text.substring(prefEnd, nameEnd);
-                        suffix = text.substring(nameEnd);
-                    } else {
-                        if (text.length() > prefEnd + 16 - lastColors.length()) {
-                            name += lastColors;
-                            suffix = text.substring(prefEnd);
-                        } else {
-                            suffix = lastColors + text.substring(prefEnd);
-                        }
-                    }
-                } else {
-                    //If the char at 15 is not a color char
-                    int prefEnd = 16;
-                    prefix = text.substring(0, prefEnd); //Include it in the suffix
-                    String lastColors = ChatColor.getLastColors(prefix);
-                    if (text.length() > prefEnd + 16) {
-                        int nameEnd = prefEnd + 16 - 2 - lastColors.length();
-                        if (text.charAt(nameEnd) == ChatColor.COLOR_CHAR)
-                            nameEnd--;
-                        name += lastColors + text.substring(prefEnd, nameEnd);
-                        suffix = text.substring(nameEnd);
-                    } else {
-                        if (text.length() > prefEnd + 16 - lastColors.length()) {
-                            name += lastColors;
-                            suffix = text.substring(prefEnd);
-                        } else {
-                            suffix = lastColors + text.substring(prefEnd);
-                        }
-                    }
-                }
-            }
-
-            if (suffix.length() > 16) {
-                suffix = suffix.substring(0, 16);
-            }
+            String[] processedText = processText(text, i);
+            String prefix = processedText[0], name = processedText[1], suffix = processedText[2];
 
             //Get team
-            Team team = element.getName() != null ? board.getTeam(element.getName()) : null;
+            String currName = element.names.get(player.getUniqueId());
+            Team team = currName != null ? board.getTeam(currName) : null;
 
-            boolean l = !name.equals(element.getName()) && team != null;
+            boolean l = !name.equals(currName) && team != null;
 
             if (l) { //If the names don't match up
                 board.resetScores(team.getName()); //Remove team
                 team.unregister();
                 team = null;
             } else {
-                element.setName(name); //Set the element's name (element not team)
                 team = board.getTeam(name);
             }
-
             if (team == null) {
-                element.setName(name);
-                team = board.registerNewTeam(element.getName());
+                team = board.registerNewTeam(name);
             }
+            element.names.put(player.getUniqueId(), name); //Set the element's name (element not team)
+
 
             if (!Objects.equals(team.getPrefix(), prefix))
                 team.setPrefix(prefix);
             if (!Objects.equals(team.getSuffix(), suffix))
                 team.setSuffix(suffix);
 
-            if (!team.hasEntry(element.getName())) {
-                team.addEntry(element.getName());
-                objective.getScore(element.getName()).setScore(i);
+            if (!team.hasEntry(name)) {
+                team.addEntry(name);
+                objective.getScore(name).setScore(i);
             }
 
-            foundValidElements.add(element.getName());
+            foundValidElements.add(name);
 
             i--;
         }
@@ -171,6 +129,67 @@ public class SBoard {
         });
 
         playerSpecificHandlers.forEach(h -> h.accept(player));
+    }
+
+    public String[] processText(String text, int line) {
+        int i = line;
+        String prefix;
+        String name = ChatColor.values()[i].toString();
+        String suffix = "";
+
+        //Process text
+        if (text.length() > 40)
+            text = text.substring(0, 40);
+        if (text.length() <= 16) {
+            //Is less than or is 16 chars long, only need prefix
+            prefix = text;
+        } else {
+            //More than 16 chars long, need suffix as well
+            if (text.charAt(15) == ChatColor.COLOR_CHAR) {
+                //If the char at 15 is a color char
+                int prefEnd = 15;
+                prefix = text.substring(0, prefEnd); //Include it in the suffix
+                String lastColors = ChatColor.getLastColors(prefix);
+                if (text.length() > prefEnd + 16) {
+                    int nameEnd = prefEnd + 16 - 2 - lastColors.length();
+                    if (text.charAt(nameEnd) == ChatColor.COLOR_CHAR)
+                        nameEnd--;
+                    name += lastColors + text.substring(prefEnd, nameEnd);
+                    suffix = text.substring(nameEnd);
+                } else {
+                    if (text.length() > prefEnd + 16 - lastColors.length()) {
+                        name += lastColors;
+                        suffix = text.substring(prefEnd);
+                    } else {
+                        suffix = lastColors + text.substring(prefEnd);
+                    }
+                }
+            } else {
+                //If the char at 15 is not a color char
+                int prefEnd = 16;
+                prefix = text.substring(0, prefEnd); //Include it in the suffix
+                String lastColors = ChatColor.getLastColors(prefix);
+                if (text.length() > prefEnd + 16) {
+                    int nameEnd = prefEnd + 16 - 2 - lastColors.length();
+                    if (text.charAt(nameEnd) == ChatColor.COLOR_CHAR)
+                        nameEnd--;
+                    name += lastColors + text.substring(prefEnd, nameEnd);
+                    suffix = text.substring(nameEnd);
+                } else {
+                    if (text.length() > prefEnd + 16 - lastColors.length()) {
+                        name += lastColors;
+                        suffix = text.substring(prefEnd);
+                    } else {
+                        suffix = lastColors + text.substring(prefEnd);
+                    }
+                }
+            }
+        }
+
+        if (suffix.length() > 16) {
+            suffix = suffix.substring(0, 16);
+        }
+        return new String[]{prefix, name, suffix};
     }
 
     private String name;

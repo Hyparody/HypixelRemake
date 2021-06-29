@@ -2,7 +2,7 @@ package net.hypixel.gamemanager.teams;
 
 import lombok.Getter;
 import net.hypixel.gamemanager.game.TeamGame;
-import org.bukkit.Bukkit;
+import net.hypixel.gamemanager.scoreboard.CustomScoreboardTeam;
 import org.bukkit.ChatColor;
 
 import java.util.ArrayList;
@@ -15,17 +15,15 @@ public class Team<P extends TeamPlayer, T extends TeamGame<P, ?, ?>> {
     private final TeamColor teamColor;
     private final List<P> players = new ArrayList<>();
 
-    private org.bukkit.scoreboard.Team sbTeam;
+    public CustomScoreboardTeam sbTeam;
 
     public Team(T game, int maxSize, TeamColor teamColor) {
         this.game = game;
         this.maxSize = maxSize;
         this.teamColor = teamColor;
 
-        if ((this.sbTeam = Bukkit.getScoreboardManager().getMainScoreboard().getTeam(teamColor.name())) == null) {
-            this.sbTeam = Bukkit.getScoreboardManager().getMainScoreboard().registerNewTeam(teamColor.name());
-        }
-        this.sbTeam.setPrefix("" + teamColor.getChatColor() + ChatColor.BOLD + teamColor.getName().substring(0, 1) + " " + teamColor.getChatColor());
+        sbTeam = CustomScoreboardTeam.get(teamColor.name());
+        sbTeam.setPrefix("" + teamColor.getChatColor() + ChatColor.BOLD + teamColor.getName().charAt(0) + " " + teamColor.getChatColor());
     }
 
     /**
@@ -34,13 +32,13 @@ public class Team<P extends TeamPlayer, T extends TeamGame<P, ?, ?>> {
     public void addPlayer(P player) {
         players.add(player);
         player.setTeam(this);
-        this.sbTeam.addEntry(player.getName());
+        this.sbTeam.addPlayer(player.getName());
     }
 
     public void removePlayer(P player) {
         players.remove(player);
         if (player.getTeam() == this) player.setTeam(null);
-        this.sbTeam.removeEntry(player.getName());
+        this.sbTeam.removePlayer(player.getName());
     }
 
     public int getSize() {

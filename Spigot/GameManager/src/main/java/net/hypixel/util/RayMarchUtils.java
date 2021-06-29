@@ -1,11 +1,8 @@
 package net.hypixel.util;
 
-import com.sun.javafx.scene.traversal.Direction;
 import org.bukkit.Bukkit;
-import org.bukkit.Location;
 import org.bukkit.util.Vector;
 
-import java.nio.file.DirectoryStream;
 import java.util.function.Function;
 
 public class RayMarchUtils {
