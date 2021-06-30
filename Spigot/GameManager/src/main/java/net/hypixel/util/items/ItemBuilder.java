@@ -67,9 +67,9 @@ public class ItemBuilder {
     }
 
     public ItemBuilder setupAsSkull(OfflinePlayer owner) {
-       	this.setType(Material.SKULL_ITEM);
-       	this.setDurability((short) 3);
-       	this.setSkullOwner(owner);
+        this.setType(Material.SKULL_ITEM);
+        this.setDurability((short) 3);
+        this.setSkullOwner(owner);
         /*ArrayList<String> lore = this.getLore();
         String name = this.getName();
         this.item = new ItemStack(Material.SKULL_ITEM, 1, (byte) 3);
@@ -79,12 +79,12 @@ public class ItemBuilder {
         return this;
     }
 
-	private ItemBuilder setType(Material material) {
-    	this.item.setType(material);
-    	return this;
-	}
+    private ItemBuilder setType(Material material) {
+        this.item.setType(material);
+        return this;
+    }
 
-	public ItemBuilder setItemMeta(ItemMeta meta) {
+    public ItemBuilder setItemMeta(ItemMeta meta) {
         this.item.setItemMeta(meta);
         return this;
     }
@@ -241,6 +241,7 @@ public class ItemBuilder {
     }
 
     public ItemBuilder setName(String s) {
+        if (s == null) return this;
         ItemMeta meta = item.getItemMeta();
         meta.setDisplayName(ChatColor.translateAlternateColorCodes('&', s));
         item.setItemMeta(meta);

@@ -13,6 +13,7 @@ import org.bukkit.Material;
 @AllArgsConstructor
 public class TeamColoredShopElement implements ShopElement {
     private String name;
+    private String displayName;
     private final Material material;
     private final int amount;
 
@@ -30,7 +31,7 @@ public class TeamColoredShopElement implements ShopElement {
         return new ShopItemData(player, new ItemBuilder(material, amount).setName(name).build(),
                 description, res, costResource, cost,
                 () -> player.getPlayer().getInventory().addItem(new ItemBuilder(ItemUtils.getStained(material), amount, player.getTeam().getTeamColor().getDyeColor().getWoolData())
-                        .setName("&f" + name)
+                        .setName(displayName)
                         .build()));
     }
 }

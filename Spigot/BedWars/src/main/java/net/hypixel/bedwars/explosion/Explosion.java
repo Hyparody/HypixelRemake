@@ -1,46 +1,59 @@
 package net.hypixel.bedwars.explosion;
 
+import com.google.common.util.concurrent.AtomicDouble;
+import com.sun.org.apache.xpath.internal.operations.Bool;
+import net.hypixel.util.LineUtil;
 import net.ultragrav.asyncworld.AsyncWorld;
 import net.ultragrav.asyncworld.SpigotAsyncWorld;
 import net.ultragrav.utils.CuboidRegion;
-import net.ultragrav.utils.Vector3D;
+import net.ultragrav.utils.IntVector3D;
 import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.block.Block;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.BlockingQueue;
+import java.util.function.Function;
 
 public class Explosion {
-    public static void create(Location location, double power) {
+    private static final int RAYS_CAST = 6;
 
-        Vector3D position = Vector3D.fromBukkitVector(location.toVector());
-        AsyncWorld world = new SpigotAsyncWorld(location.getWorld());
-        world.syncFastRefreshChunksInRegion(new CuboidRegion(null, position.subtract(7, 7,7), position.add(7, 7, 7)),
-                100);
+    public static void create(Location location, double power, Function<Block, Boolean> allowBreak) {
+        IntVector3D origin = IntVector3D.fromBukkitVector(location.toVector());
 
-        for (int i = -6; i <= 6; i++) {
-            for (int j = -6; j <= 6; j++) {
-                for (int k = -6; k <= 6; k++) {
-                    if(!(i == -6 || i == 6 || j == -6 || j == 6 || k == -6 || k == 6))
+        int mult = (int) Math.ceil(power / RAYS_CAST);
+
+        List<Location> toBreak = new ArrayList<>();
+
+        for (int i = -RAYS_CAST; i <= RAYS_CAST; i++) {
+            for (int j = -RAYS_CAST; j <= RAYS_CAST; j++) {
+                for (int k = -RAYS_CAST; k <= RAYS_CAST; k++) {
+                    if (!(i == -RAYS_CAST || i == RAYS_CAST || j == -RAYS_CAST || j == RAYS_CAST || k == -RAYS_CAST || k == RAYS_CAST))
                         continue;
 
-                    double rx = 0, ry = 0, rz = 0;
-                    double dx, dy, dz;
-                    double length = Math.sqrt(i * i + j * j + k * k);
-                    dx = i / length;
-                    dy = j / length;
-                    dz = k / length;
+                    IntVector3D end = origin.add(new IntVector3D(i, j, k).multiply(mult)); // TODO
 
-                    double p = power;
+                    AtomicDouble pow = new AtomicDouble(power);
+                    LineUtil.lineSupercover(origin, end, vec -> {
+                        Block block = vec.toBukkitVector().toLocation(location.getWorld()).getBlock();
+                        if (!allowBreak.apply(block)) return true;
 
-                    while(p > 0) {
+                        Material type = block.getType();
+                        double expRes = 1; // TODO: Get explosion resistance of block
+
+                        double dec = pow.addAndGet(-expRes); // TODO: Randomness?
+                        if (dec < 0) {
+                            return true;
+                        }
 
 
-
-                        //Move 1 block in direction [dx, dy, dz]
-                        rx += dx;
-                        ry += dy;
-                        rz += dz;
-                    }
+                        return false;
+                    });
                 }
             }
         }
+
 
     }
 }
