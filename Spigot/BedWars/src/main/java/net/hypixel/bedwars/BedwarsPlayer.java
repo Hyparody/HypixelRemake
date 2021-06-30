@@ -27,7 +27,6 @@ import java.util.List;
 
 @Getter
 public class BedwarsPlayer extends TeamPlayer {
-
     private Bedwars game;
 
     //Upgradable items

@@ -16,15 +16,24 @@ public class EntityRef<T extends Entity> {
             id = entity.getUniqueId();
     }
 
+    /**
+     * Get the entity
+     *
+     * @return Entity
+     */
     public T get() {
         T e = ref.get();
         return e == null ? update() : e;
     }
 
+    /**
+     * Update the
+     * @return
+     */
     private T update() {
         T e;
         if ((e = ref.get()) == null) {
-            if(id == null)
+            if (id == null)
                 return null;
             Entity entity = Bukkit.getEntity(id);
             if (entity == null) return null;
