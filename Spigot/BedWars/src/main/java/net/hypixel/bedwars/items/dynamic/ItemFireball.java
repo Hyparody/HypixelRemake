@@ -35,7 +35,6 @@ public class ItemFireball extends DynamicItemHandler {
         fireball.setShooter(event.getPlayer());
         fireball.setVelocity(event.getPlayer().getLocation().getDirection());
         fireball.setDirection(event.getPlayer().getLocation().getDirection());
-        fireball.setYield(1);
         fired.add(fireball.getUniqueId());
     }
 
