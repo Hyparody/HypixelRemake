@@ -1,17 +1,19 @@
 package net.hypixel.bedwars.items.dynamic;
 
+import net.hypixel.bedwars.Bedwars;
+import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.bedwars.packet.WrappedPacketPlayOutEntityEquipment;
 import net.hypixel.gamemanager.game.GameState;
 import net.hypixel.util.events.EventSubscription;
 import net.minecraft.server.v1_12_R1.EnumItemSlot;
 import net.minecraft.server.v1_12_R1.PacketPlayOutEntityEquipment;
 import org.bukkit.Material;
+import org.bukkit.Particle;
 import org.bukkit.craftbukkit.v1_12_R1.entity.CraftPlayer;
 import org.bukkit.craftbukkit.v1_12_R1.inventory.CraftItemStack;
 import org.bukkit.entity.Player;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
-import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.PotionMeta;
@@ -59,8 +61,31 @@ public class ItemInvisPot extends DynamicItemHandler {
         this.item = stack;
     }
 
+    @Override
+    protected void onInit(Bedwars game) {
+        game.addUpdateCallback(this::update);
+    }
+
+    int i = 0;
+
+    public void update() {
+        if (i++ % 5 == 0) {
+            for (BedwarsPlayer player : game.getPlayerManager().getPlayers()) {
+                if (!player.isOnline())
+                    continue;
+                Player p = player.getPlayer();
+                if (!p.hasPotionEffect(PotionEffectType.INVISIBILITY) && invisibleEntities.contains(p.getEntityId()))
+                    setInvisible(p, false);
+
+                if(invisibleEntities.contains(p.getEntityId())) {
+                    p.getWorld().spawnParticle(Particle.FOOTSTEP, p.getLocation().add(0, 0.05, 0), 1);
+                }
+            }
+        }
+    }
+
     public void setInvisible(Player player, boolean value) {
-        if(value) { //Make invisible
+        if (value) { //Make invisible
             invisibleEntities.add(player.getEntityId());
 
             List<PacketPlayOutEntityEquipment> packets = new ArrayList<>();
@@ -87,7 +112,7 @@ public class ItemInvisPot extends DynamicItemHandler {
                     continue;
 
                 PacketPlayOutEntityEquipment packet = new PacketPlayOutEntityEquipment(player.getEntityId(), equipmentSlot,
-                        ((CraftPlayer)player).getHandle().getEquipment(equipmentSlot));
+                        ((CraftPlayer) player).getHandle().getEquipment(equipmentSlot));
 
                 packets.add(packet);
             }
@@ -99,7 +124,7 @@ public class ItemInvisPot extends DynamicItemHandler {
 
     @EventSubscription
     private void onDrink(PlayerItemConsumeEvent event) {
-        if(matches(event.getItem()) && game.getGameState() == GameState.GAME) {
+        if (matches(event.getItem()) && game.getGameState() == GameState.GAME) {
             setInvisible(event.getPlayer(), true);
             event.setCancelled(true);
             event.getPlayer().getInventory().setItemInMainHand(null);
@@ -108,32 +133,26 @@ public class ItemInvisPot extends DynamicItemHandler {
     }
 
     @EventSubscription
-    private void onMove(PlayerMoveEvent event) { //TODO move this to something that is called 4-5-10 times a second instead
-        if(!event.getPlayer().hasPotionEffect(PotionEffectType.INVISIBILITY) && invisibleEntities.contains(event.getPlayer().getEntityId()))
-            setInvisible(event.getPlayer(), false);
-    }
-
-    @EventSubscription
     private void onDamage(EntityDamageByEntityEvent event) {
-        if(invisibleEntities.contains(event.getEntity().getEntityId())) {
-            setInvisible((Player)event.getEntity(), false);
+        if (invisibleEntities.contains(event.getEntity().getEntityId())) {
+            setInvisible((Player) event.getEntity(), false);
         }
     }
 
     @EventSubscription
     private void onPacket(WrappedPacketPlayOutEntityEquipment event) {
-        if(game.getGameState() != GameState.GAME)
+        if (game.getGameState() != GameState.GAME)
             return;
         PacketPlayOutEntityEquipment packet = event.packet;
         try {
             int entityId = EID.getInt(packet);
 
-            if(!invisibleEntities.contains(entityId)) //Not invisible
+            if (!invisibleEntities.contains(entityId)) //Not invisible
                 return;
 
             //Invisible
             EnumItemSlot slot = (EnumItemSlot) SLOT.get(packet);
-            if(slot == EnumItemSlot.MAINHAND || slot == EnumItemSlot.OFFHAND)
+            if (slot == EnumItemSlot.MAINHAND || slot == EnumItemSlot.OFFHAND)
                 return;
 
             STACK.set(packet, CraftItemStack.asNMSCopy(null));

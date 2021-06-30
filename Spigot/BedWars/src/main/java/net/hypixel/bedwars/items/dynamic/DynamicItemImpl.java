@@ -1,6 +1,7 @@
 package net.hypixel.bedwars.items.dynamic;
 
 import net.hypixel.bedwars.Bedwars;
+import net.hypixel.util.events.EventSubscriptions;
 import org.bukkit.inventory.ItemStack;
 
 public class DynamicItemImpl<T extends DynamicItemHandler> implements DynamicItem<T> {
@@ -23,6 +24,8 @@ public class DynamicItemImpl<T extends DynamicItemHandler> implements DynamicIte
 
     @Override
     public void init(Bedwars game) {
+        EventSubscriptions.instance.subscribe(handler);
         handler.game = game;
+        handler.onInit(game);
     }
 }

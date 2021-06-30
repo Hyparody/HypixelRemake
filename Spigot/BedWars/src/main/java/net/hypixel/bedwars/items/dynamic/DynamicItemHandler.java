@@ -1,7 +1,6 @@
 package net.hypixel.bedwars.items.dynamic;
 
 import net.hypixel.bedwars.Bedwars;
-import net.hypixel.util.events.EventSubscriptions;
 import org.bukkit.inventory.ItemStack;
 
 public abstract class DynamicItemHandler {
@@ -11,7 +10,6 @@ public abstract class DynamicItemHandler {
 
     public DynamicItemHandler(ItemStack item) {
         this.item = item;
-        EventSubscriptions.instance.subscribe(this);
     }
 
     public ItemStack getItem() {
@@ -23,5 +21,9 @@ public abstract class DynamicItemHandler {
      */
     public boolean matches(ItemStack stack) {
         return item.isSimilar(stack);
+    }
+
+    protected void onInit(Bedwars game) {
+
     }
 }

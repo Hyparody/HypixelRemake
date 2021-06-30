@@ -9,7 +9,9 @@ import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
 import net.hypixel.util.items.InvUtils;
 import org.bukkit.entity.Player;
+import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.inventory.ItemStack;
 
@@ -54,6 +56,44 @@ public class UpgradableShopElement implements ShopElement {
             ItemStack it = item.getValues()[i].getItem();
             if(it.isSimilar(event.getItemDrop().getItemStack()))
                 event.setCancelled(true);
+        }
+    }
+
+    @EventSubscription
+    private void onMove2(InventoryDragEvent event) {
+        for (int i = 0; i < item.getValues().length; i++) {
+            ItemStack stack = item.getValues()[i].getItem();
+            if (stack.isSimilar(event.getOldCursor())) {
+                for (Integer rawSlot : event.getRawSlots()) {
+                    if (rawSlot < event.getView().getTopInventory().getSize()) {
+                        event.setCancelled(true);
+                        return;
+                    }
+                }
+            }
+        }
+    }
+
+    @EventSubscription
+    private void onMove(InventoryClickEvent event) {
+        for (int i = 0; i < item.getValues().length; i++) {
+            ItemStack stack = item.getValues()[i].getItem();
+            if (stack.isSimilar(event.getCursor()) &&
+                    event.getClickedInventory() != null &&
+                    !event.getClickedInventory().equals(event.getWhoClicked().getInventory())) {
+                event.setCancelled(true);
+            }
+            if (event.getAction() == InventoryAction.MOVE_TO_OTHER_INVENTORY && stack.isSimilar(event.getCurrentItem())) {
+                event.setCancelled(true);
+            }
+            if ((event.getAction() == InventoryAction.HOTBAR_SWAP
+                    || event.getAction() == InventoryAction.HOTBAR_MOVE_AND_READD) &&
+                    event.getClickedInventory() != null &&
+                    !event.getClickedInventory().equals(event.getWhoClicked().getInventory())) {
+                if (stack.isSimilar(event.getWhoClicked().getInventory().getItem(event.getHotbarButton()))) {
+                    event.setCancelled(true);
+                }
+            }
         }
     }
 

@@ -47,12 +47,15 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
 
     private SBElement infoSBElementText = new SBElement("");
 
+    private List<Runnable> updaters = new ArrayList<>();
+
     private int updateTicks = 0;
 
     private GameSettings gameSettings;
 
     @Override
     public void enable() {
+        updaters.clear();
         queueState.setStatus(QueueState.Status.WAITING);
         queueState.setWaitTicks(0);
         gameSettings = new GameSettings();
@@ -113,6 +116,8 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
             generatorManager.update();
             gameEventManager.update();
         }
+
+        updaters.forEach(Runnable::run);
     }
 
     public void setScoreboardInfoText(String text) {
@@ -314,5 +319,9 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
             board.addElement(new SBElement(""));
             board.addElement(new SBElement("&ewww.hyparody.net"));
         }
+    }
+
+    public void addUpdateCallback(Runnable updater) {
+        this.updaters.add(updater);
     }
 }
