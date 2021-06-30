@@ -184,6 +184,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
         keepReferencesToThese.add(new NoHungerEvent(this));
         keepReferencesToThese.add(new InteractEvents(this));
         keepReferencesToThese.add(new PickupEvent(this));
+        keepReferencesToThese.add(new InventoryEvents(this));
     }
 
     private void installLobby() {

@@ -1,11 +1,8 @@
 package net.hypixel.bedwars.explosion;
 
 import com.google.common.util.concurrent.AtomicDouble;
-import com.sun.org.apache.xpath.internal.operations.Bool;
 import net.hypixel.util.LineUtil;
-import net.ultragrav.asyncworld.AsyncWorld;
-import net.ultragrav.asyncworld.SpigotAsyncWorld;
-import net.ultragrav.utils.CuboidRegion;
+import net.minecraft.server.v1_12_R1.Entity;
 import net.ultragrav.utils.IntVector3D;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -13,7 +10,6 @@ import org.bukkit.block.Block;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.BlockingQueue;
 import java.util.function.Function;
 
 public class Explosion {
@@ -40,20 +36,28 @@ public class Explosion {
                         if (!allowBreak.apply(block)) return true;
 
                         Material type = block.getType();
-                        double expRes = 1; // TODO: Get explosion resistance of block
 
+                        net.minecraft.server.v1_12_R1.Block b = net.minecraft.server.v1_12_R1.Block.getById(type.getId());
+                        double expRes = 1 + b.a((Entity) null); // TODO: Get explosion resistance of block
+
+                        if (type == Material.AIR) {
+                            expRes = 0.6;
+                        }
                         double dec = pow.addAndGet(-expRes); // TODO: Randomness?
                         if (dec < 0) {
                             return true;
                         }
 
-
+                        if (type != Material.AIR)
+                            toBreak.add(vec.toBukkitVector().toLocation(location.getWorld()));
                         return false;
                     });
                 }
             }
         }
-
-
+        for (Location location1 : toBreak) {
+            location1.getBlock().breakNaturally();
+        }
     }
+
 }

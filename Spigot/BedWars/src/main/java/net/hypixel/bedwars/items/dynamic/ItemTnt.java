@@ -1,12 +1,13 @@
 package net.hypixel.bedwars.items.dynamic;
 
+import net.hypixel.bedwars.explosion.Explosion;
 import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.items.ItemBuilder;
 import org.bukkit.Material;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.TNTPrimed;
 import org.bukkit.event.block.BlockPlaceEvent;
-import org.bukkit.event.entity.EntityExplodeEvent;
+import org.bukkit.event.entity.ExplosionPrimeEvent;
 
 import java.util.*;
 
@@ -29,15 +30,19 @@ public class ItemTnt extends DynamicItemHandler {
     }
 
     @EventSubscription
-    private void onExplode(EntityExplodeEvent e) {
+    private void onExplode(ExplosionPrimeEvent e) {
         if (primed.remove(e.getEntity().getUniqueId())) {
-            List<Material> unbreakable = new ArrayList<>();
+            e.setCancelled(true);
+            Set<Material> unbreakable = new HashSet<>();
             unbreakable.add(Material.BED_BLOCK);
             unbreakable.add(Material.STAINED_GLASS);
-            e.blockList().removeIf(
-                    b -> unbreakable.contains(b.getType())
-                            || !b.hasMetadata("breakable")
-            );
+            Explosion.create(e.getEntity().getLocation().add(0.5, 0.5, 0.5), e.getRadius() * 2,
+                    (b) -> b.hasMetadata("breakable") && !unbreakable.contains(b.getType()) || b.getType() == Material.AIR);
+            e.getEntity().getWorld().createExplosion(
+                    e.getEntity().getLocation().getX(),
+                    e.getEntity().getLocation().getY(),
+                    e.getEntity().getLocation().getZ(),
+                    5f, false, false);
         }
     }
 }
