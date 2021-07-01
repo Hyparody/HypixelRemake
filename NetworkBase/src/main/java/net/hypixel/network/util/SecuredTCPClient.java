@@ -1,5 +1,6 @@
 package net.hypixel.network.util;
 
+import net.ultragrav.serializer.GravSerializer;
 import net.ultragrav.serializer.Meta;
 
 import javax.crypto.KeyGenerator;
@@ -11,9 +12,14 @@ import java.security.spec.InvalidKeySpecException;
 import java.security.spec.X509EncodedKeySpec;
 
 public class SecuredTCPClient implements AutoCloseable {
-    protected SecuredTCPConnection connection;
+    protected SecuredTCPConnection connection = null;
 
-    public SecuredTCPClient(String remote, int remotePort) throws Exception {
+    public SecuredTCPClient() throws Exception {
+    }
+
+    public void connect(String remote, int remotePort) throws Exception {
+        if(connection != null)
+            connection.close();
         connection = new SecuredTCPConnection(new Socket(remote, remotePort));
         initEncryption();
     }
@@ -31,10 +37,12 @@ public class SecuredTCPClient implements AutoCloseable {
         //Send encryption request
         Meta meta = new Meta();
         meta.set("request", "encryption");
-        connection.send(meta);
+        GravSerializer serializer = new GravSerializer();
+        meta.serialize(serializer);
+        connection.send(serializer);
 
         //Receive encryption key
-        meta = connection.next();
+        meta = new Meta(connection.next());
         String algorithm = meta.get("encryption_algorithm");
 
         X509EncodedKeySpec keySpec = new X509EncodedKeySpec(meta.get("encoded"));
@@ -52,7 +60,10 @@ public class SecuredTCPClient implements AutoCloseable {
         meta.set("iv", iv);
 
 
-        connection.send(meta);
+        serializer = new GravSerializer();
+        meta.serialize(serializer);
+
+        connection.send(serializer);
 
         //Set to target encryption
         connection.setEncryptionProvider(target);

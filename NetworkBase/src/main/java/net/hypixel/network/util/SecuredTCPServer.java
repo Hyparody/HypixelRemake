@@ -1,5 +1,6 @@
 package net.hypixel.network.util;
 
+import net.ultragrav.serializer.GravSerializer;
 import net.ultragrav.serializer.Meta;
 
 import javax.crypto.Cipher;
@@ -62,11 +63,14 @@ public class SecuredTCPServer implements AutoCloseable {
                         meta.set("encryption_algorithm", "RSA");
                         meta.set("encoded", keyPair.getPublic().getEncoded());
 
-                        connection.send(meta);
+                        GravSerializer serializer = new GravSerializer();
+                        meta.serialize(serializer);
+
+                        connection.send(serializer);
 
                         connection.setEncryptionProvider(new EncryptionProvider("RSA", keyPair.getPrivate()));
 
-                        meta = connection.next();
+                        meta = new Meta(connection.next());
                         String algo = meta.get("encryption_algorithm");
                         byte[] encoded = meta.get("encoded");
                         SecretKey key = new SecretKeySpec(encoded, "AES");

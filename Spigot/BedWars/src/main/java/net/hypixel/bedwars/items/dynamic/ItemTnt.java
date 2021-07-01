@@ -36,13 +36,14 @@ public class ItemTnt extends DynamicItemHandler {
             Set<Material> unbreakable = new HashSet<>();
             unbreakable.add(Material.BED_BLOCK);
             unbreakable.add(Material.STAINED_GLASS);
-            Explosion.create(e.getEntity().getLocation().add(0.5, 0.5, 0.5), e.getRadius() * 2,
+            Explosion.create(e.getEntity().getLocation(), e.getRadius() * 2.4,
                     (b) -> b.hasMetadata("breakable") && !unbreakable.contains(b.getType()) || b.getType() == Material.AIR);
             e.getEntity().getWorld().createExplosion(
                     e.getEntity().getLocation().getX(),
                     e.getEntity().getLocation().getY(),
                     e.getEntity().getLocation().getZ(),
                     5f, false, false);
+            //TODO knockback
         }
     }
 }

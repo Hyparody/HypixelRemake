@@ -7,6 +7,7 @@ import net.ultragrav.utils.IntVector3D;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
+import org.bukkit.block.BlockState;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,7 +21,9 @@ public class Explosion {
 
         int mult = (int) Math.ceil(power / RAYS_CAST);
 
-        List<Location> toBreak = new ArrayList<>();
+        List<Location> toBreak = new ArrayList<>(3000);
+
+        boolean visualize = false;
 
         for (int i = -RAYS_CAST; i <= RAYS_CAST; i++) {
             for (int j = -RAYS_CAST; j <= RAYS_CAST; j++) {
@@ -28,12 +31,16 @@ public class Explosion {
                     if (!(i == -RAYS_CAST || i == RAYS_CAST || j == -RAYS_CAST || j == RAYS_CAST || k == -RAYS_CAST || k == RAYS_CAST))
                         continue;
 
-                    IntVector3D end = origin.add(new IntVector3D(i, j, k).multiply(mult)); // TODO
+                    IntVector3D end = origin.add(new IntVector3D(i, j, k).multiply(mult));
 
                     AtomicDouble pow = new AtomicDouble(power);
+                    AtomicDouble lastDist = new AtomicDouble(0);
                     LineUtil.lineSupercover(origin, end, vec -> {
                         Block block = vec.toBukkitVector().toLocation(location.getWorld()).getBlock();
                         if (!allowBreak.apply(block)) return true;
+
+                        double dist = origin.distance(vec);
+                        double dDist = dist - lastDist.getAndSet(dist);
 
                         Material type = block.getType();
 
@@ -43,20 +50,31 @@ public class Explosion {
                         if (type == Material.AIR) {
                             expRes = 0.6;
                         }
+
+                        expRes += dDist * 0.65;
+
                         double dec = pow.addAndGet(-expRes); // TODO: Randomness?
                         if (dec < 0) {
                             return true;
                         }
 
-                        if (type != Material.AIR)
+                        if (type != Material.AIR && !visualize)
                             toBreak.add(vec.toBukkitVector().toLocation(location.getWorld()));
                         return false;
                     });
                 }
             }
         }
+
         for (Location location1 : toBreak) {
-            location1.getBlock().breakNaturally();
+            if (!visualize) {
+                location1.getBlock().breakNaturally();
+            } else {
+                BlockState state = location1.getBlock().getState();
+                state.setType(Material.STAINED_GLASS);
+                state.setRawData((byte) 3);
+                state.update(true);
+            }
         }
     }
 

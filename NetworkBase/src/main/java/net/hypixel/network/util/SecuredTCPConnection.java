@@ -155,7 +155,7 @@ public class SecuredTCPConnection implements AutoCloseable {
     /**
      * Get the next message optionally blocking until one is received
      */
-    public Meta next(boolean blocking) {
+    public GravSerializer next(boolean blocking) {
 
         if (blocking) {
             synchronized (blockingNextLock) { //Enforces first come first serve instead of just whoever gets it gets it
@@ -166,7 +166,7 @@ public class SecuredTCPConnection implements AutoCloseable {
                 }
 
                 try {
-                    return new Meta(out);
+                    return out;
                 } catch (IllegalStateException e) {
                     throw new IllegalStateException("Could not deserialize into meta!");
                 }
@@ -175,7 +175,7 @@ public class SecuredTCPConnection implements AutoCloseable {
             GravSerializer m;
             fill(false);
             if ((m = next0()) != null) {
-                return new Meta(m);
+                return m;
             }
             return null;
         }
@@ -184,16 +184,14 @@ public class SecuredTCPConnection implements AutoCloseable {
     /**
      * Gets the next message, or blocks until one is received
      */
-    public Meta next() {
+    public GravSerializer next() {
         return next(true);
     }
 
     /**
      * Send a message
      */
-    public void send(Meta meta) {
-        GravSerializer serializer = new GravSerializer();
-        meta.serialize(serializer);
+    public void send(GravSerializer serializer) {
         byte[] toSend = serializer.toByteArray();
 
         if (encryptionProvider != null) {
@@ -230,12 +228,8 @@ public class SecuredTCPConnection implements AutoCloseable {
             public void handleConnection(SecuredTCPConnection connection) {
                 Meta meta = new Meta();
                 meta.set("msg", "hello");
-                connection.send(meta);
             }
         };
         server.start();
-        SecuredTCPConnection conn = new SecuredTCPClient("0.0.0.0", 12344).getConnection();
-        Meta meta = conn.next(true);
-        System.out.println(meta.<String>get("msg"));
     }
 }

@@ -4,20 +4,47 @@ import net.hypixel.network.util.SecuredTCPClient;
 import net.ultragrav.serializer.GravSerializer;
 import net.ultragrav.serializer.Meta;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.function.Consumer;
+
 public class HyConnClient extends SecuredTCPClient {
 
-    public HyConnClient(String addr, int port) throws Exception {
-        super(addr, port); //Connects and encrypts
+    private String apiKey;
+
+    private Map<Long, Consumer<ConnResponse>> callbackMap = new HashMap<>();
+
+    public HyConnClient(String apiKey) throws Exception {
+        this.apiKey = apiKey;
+    }
+
+    @Override
+    public void connect(String remote, int remotePort) throws Exception {
+        super.connect(remote, remotePort);
+        GravSerializer serializer = new GravSerializer();
+        serializer.writeString("auth");
+        serializer.writeString(apiKey);
+        getConnection().send(serializer);
+        serializer = getConnection().next(true);
+        String response = serializer.readString();
+        if(!response.equals("OK")) {
+            throw new IllegalArgumentException("API Key not accepted!");
+        }
     }
 
     public void update() {
-        Meta m;
-        while((m = getConnection().next(false)) != null) {
-            if(m.get("type").equals("response")) {
-                long reqId = m.get("req_id");
-                GravSerializer data = m.get("data");
-                ConnResponse response = new ConnResponse(reqId, data);
-            } else if(m.get("type").equals("request")) {
+        GravSerializer s;
+        while ((s = getConnection().next(false)) != null) {
+            Meta meta = new Meta();
+            String type = meta.get("type");
+            if(type.equals("response")) {
+                long id = meta.get("id");
+                Consumer<ConnResponse> callback = callbackMap.get(id);
+                if(callback == null)
+                    continue;
+                ConnResponse response = new ConnResponse(id, meta.get("data"));
+                callback.accept(response);
+            } else if(type.equals("request")) {
                 //TODO
             }
         }
