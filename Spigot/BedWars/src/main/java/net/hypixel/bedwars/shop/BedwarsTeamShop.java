@@ -2,16 +2,14 @@ package net.hypixel.bedwars.shop;
 
 import lombok.Getter;
 import net.hypixel.bedwars.Bedwars;
+import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.bedwars.teams.BedwarsTeam;
 import net.hypixel.util.entity.EntityRef;
 import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
-import org.bukkit.entity.ArmorStand;
-import org.bukkit.entity.Entity;
-import org.bukkit.entity.EntityType;
-import org.bukkit.entity.Villager;
+import org.bukkit.entity.*;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 
 public class BedwarsTeamShop {
@@ -72,6 +70,14 @@ public class BedwarsTeamShop {
             return;
         if(!e.getRightClicked().getUniqueId().equals(v.getUniqueId()))
             return;
+
+        Player player = e.getPlayer();
+        BedwarsPlayer bedwarsPlayer = game.getPlayerManager().getPlayer(player);
+        if(bedwarsPlayer == null)
+            return;
+        if(bedwarsPlayer.getState() != BedwarsPlayer.PlayerState.PLAYING)
+            return;
+
         e.setCancelled(true);
 
         //Open Menu

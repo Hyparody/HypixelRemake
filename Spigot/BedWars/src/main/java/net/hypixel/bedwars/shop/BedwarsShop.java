@@ -3,15 +3,13 @@ package net.hypixel.bedwars.shop;
 import lombok.Getter;
 import lombok.Setter;
 import net.hypixel.bedwars.Bedwars;
+import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.util.entity.EntityRef;
 import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;
-import org.bukkit.entity.ArmorStand;
-import org.bukkit.entity.Entity;
-import org.bukkit.entity.EntityType;
-import org.bukkit.entity.Villager;
+import org.bukkit.entity.*;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.inventory.ItemStack;
 
@@ -104,6 +102,12 @@ public class BedwarsShop {
             return;
         if (event.getRightClicked().getUniqueId().equals(v.getUniqueId())) {
             event.setCancelled(true);
+            Player player = event.getPlayer();
+            BedwarsPlayer bedwarsPlayer = game.getPlayerManager().getPlayer(player);
+            if(bedwarsPlayer == null)
+                return;
+            if(bedwarsPlayer.getState() != BedwarsPlayer.PlayerState.PLAYING)
+                return;
             MenuShop menu = new MenuShop(game, this);
             menu.open(event.getPlayer());
         }

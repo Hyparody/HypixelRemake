@@ -18,7 +18,6 @@ import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.bukkit.scoreboard.Scoreboard;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -48,13 +47,22 @@ public abstract class Game<T extends HypixelPlayer, M extends MapData> extends J
 
         //Subscribe to events (for player joins/quits)
         EventSubscriptions.instance.subscribe(this, Game.class);
-        setupAndEnable();
+
+        playerManager = new PlayerManager<>();
+
+        try { //Call the game enable function
+            enable();
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Error during enable of " + getClass().getName());
+        }
+        reset();
     }
 
-    public void setupAndEnable() {
+    public void reset() {
         cleanup();
         // Create the player manager
-        playerManager = new PlayerManager<>();
+        playerManager.clear();
         try {
             TimingManager.startTiming("map.data.deserialize");
             M mapData = MapData.deserialize(new GravSerializer(new FileInputStream(getMapDataFile()), StandardCompressor.instance));
@@ -75,12 +83,10 @@ public abstract class Game<T extends HypixelPlayer, M extends MapData> extends J
                 player.kickPlayer(res.getMessage());
             }
         }
-        try { //Call the game enable function
-            enable();
-        } catch (Exception e) {
-            e.printStackTrace();
-            System.out.println("Error during enable of " + getClass().getName());
-        }
+
+        setGameState(GameState.QUEUE);
+
+        startLobby();
     }
 
     /**
@@ -89,6 +95,9 @@ public abstract class Game<T extends HypixelPlayer, M extends MapData> extends J
     public void cleanup() {
         if (playerManager != null)
             getPlayerManager().clear();
+        if(getMapManager() != null && getMapManager().getWorld() != null) {
+            getMapManager().deleteWorld();
+        }
     }
 
     /**
@@ -121,7 +130,9 @@ public abstract class Game<T extends HypixelPlayer, M extends MapData> extends J
         Player player = e.getPlayer();
         Result res = canJoin(player);
         if (res.isAllowed()) {
-            T pl = createPlayer(player);
+            T pl = getPlayerManager().getPlayer(player.getUniqueId());
+            if(pl == null)
+                pl = createPlayer(player);
             pl.setOnline(true);
             playerManager.addPlayer(pl);
 
@@ -169,6 +180,8 @@ public abstract class Game<T extends HypixelPlayer, M extends MapData> extends J
      * Start the game
      */
     public abstract void startGame();
+
+    public abstract void startLobby();
 
     /**
      * End the game

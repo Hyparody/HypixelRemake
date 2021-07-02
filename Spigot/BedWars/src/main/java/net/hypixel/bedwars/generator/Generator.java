@@ -23,6 +23,9 @@ public class Generator extends AbstractGenerator<BedwarsMapData.GeneratorData> {
     private EntityRef<ArmorStand> typeStand = new EntityRef<>(null);
     private EntityRef<ArmorStand> tierStand = new EntityRef<>(null);
 
+    public static final int[] DELAY_DIAMOND = {30, 23, 12};
+    public static final int[] DELAY_EMERALD = {65, 50, 35};
+
     public int tier = 1;
 
     public Generator(Bedwars game, BedwarsMapData.GeneratorData data) {
@@ -32,6 +35,12 @@ public class Generator extends AbstractGenerator<BedwarsMapData.GeneratorData> {
     @Override
     public void update() {
         ticker++;
+
+        if(this.getData().getType() == BedwarsMapData.GeneratorType.DIAMOND) {
+            this.getData().setSpawnDelay(DELAY_DIAMOND[tier-1] * 20);
+        } else if(this.getData().getType() == BedwarsMapData.GeneratorType.EMERALD) {
+            this.getData().setSpawnDelay(DELAY_EMERALD[tier-1] * 20);
+        }
 
         //Armor stands
         ArmorStand s = timerStand.get();

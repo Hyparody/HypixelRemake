@@ -31,6 +31,7 @@ public class MapManager<T extends MapData> {
     private T loadedMapData;
 
     @Getter
+    @Setter
     private Schematic lobbySchematic;
 
     @Getter
@@ -101,7 +102,6 @@ public class MapManager<T extends MapData> {
 
         TimingManager.startTiming("map.lobby.place");
         try {
-            System.out.println("Pasting Lobby");
             world.pasteSchematic(lobbySchematic, new IntVector3D(
                     0,
                     Game.MAP_HEIGHT + getLoadedMapData().getSchematic().getDimensions().getY() + lobbySchematic.getOrigin().getY(), //Map height + void height
@@ -112,9 +112,7 @@ public class MapManager<T extends MapData> {
             }
         } finally {
             if (sync) {
-                System.out.println("Flushing");
                 world.syncFlush(2000);
-                System.out.println("Done flushing");
                 TimingManager.endTiming("map.lobby.place");
             }
         }
@@ -129,16 +127,13 @@ public class MapManager<T extends MapData> {
             throw new IllegalStateException("World already exists!");
         }
 
+        long ms = System.currentTimeMillis();
+
         TimingManager.startTiming("map.world.create");
         try {
             IntVector3D dimensions = loadedMapData.getSchematic().getDimensions();
             world = new SpigotCustomWorld(GameManager.instance, loadedMapData.getName(), dimensions.getX() / 16 + 1, dimensions.getZ() / 16 + 1);
-            world.create(w -> {
-                long ms = System.currentTimeMillis();
-                w.pasteSchematic(loadedMapData.getSchematic(), new IntVector3D(0, mapHeight, 0), true);
-                ms = System.currentTimeMillis() - ms;
-                System.out.println("TOOK: " + ms + " MAP VOLUME: " + loadedMapData.getSchematic().getDimensions().getArea() + " blocks");
-            });
+            world.create(w -> w.pasteSchematic(loadedMapData.getSchematic(), new IntVector3D(0, mapHeight, 0), true));
         } finally {
             TimingManager.endTiming("map.world.create");
         }
@@ -146,6 +141,9 @@ public class MapManager<T extends MapData> {
         loadedMapData.init(world.getBukkitWorld(), mapHeight);
 
         invalidateLobbySpawnLocation();
+
+        ms = System.currentTimeMillis() - ms;
+        System.out.println("Created map in " + ms + "ms.");
 
         return world.getBukkitWorld();
     }

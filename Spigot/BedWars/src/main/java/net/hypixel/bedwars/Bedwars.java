@@ -45,9 +45,9 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
     private BoardManager boardManager;
     private BedwarsGameEventManager gameEventManager = new BedwarsGameEventManager(this);
 
-    private SBElement infoSBElementText = new SBElement("");
+    private final SBElement infoSBElementText = new SBElement("");
 
-    private List<Runnable> updaters = new ArrayList<>();
+    private final List<Runnable> updaters = new ArrayList<>();
 
     private int updateTicks = 0;
 
@@ -55,43 +55,45 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
 
     @Override
     public void enable() {
-        updaters.clear();
-        queueState.setStatus(QueueState.Status.WAITING);
-        queueState.setWaitTicks(0);
         gameSettings = new GameSettings();
 
         boardManager = new BoardManager(null); // TODO: Generalize to Game
         System.out.println("Starting up!");
 
         registerCommands();
+        Scheduler.scheduleSyncRepeatingTaskT(this::update, 0, 1);
+
+        DynamicItem.register(this);//This will load the class and init things
+        PacketListener.init();
+
         registerEvents();
+    }
+
+    @Override
+    public void startLobby() {
+
+        updaters.clear();
+        queueState.setStatus(QueueState.Status.WAITING);
+        queueState.setWaitTicks(0);
+
 
         //Create the map and place the lobby
         getMapManager().createWorld(Game.MAP_HEIGHT);
         getMapManager().getWorld().getBukkitWorld().setSpawnFlags(false, false);
+        getMapManager().getWorld().getBukkitWorld().setGameRuleValue("doDaylightCycle", "false");
         installLobby();
+
+        getMapManager().getWorld().getBukkitWorld().setTime(0);
 
         //Create the scoreboard
         SBoard board = new SBoard("Bedwars", new SBElement("&e&lBED WARS"));
-        board.addElement(new SBElement("").setTextGetter(() -> {
-            if (getGameState() == GameState.QUEUE) {
-                return "Map:&a default";
-            }
-            return "";
-        }));
-        board.addElement(infoSBElementText);
-        board.addElement(new SBElement(""));
-
         boardManager.setDefaultBoard(board);
 
+        setScoreboard(GameState.QUEUE);
+
         //Schedule the update function for execution once per tick
-        Scheduler.scheduleSyncRepeatingTaskT(this::update, 0, 1);
 
         setScoreboardInfoText((p) -> "Starting in &a" + ((getQueueState().getStartTicks() - getQueueState().getWaitTicks()) / 20) + "s");
-
-        //Register dynamic items
-        DynamicItem.register(this);//This will load the class
-        PacketListener.init();
     }
 
     @Override
@@ -155,6 +157,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
     @Override
     public void joinQueue(BedwarsPlayer player) {
         player.getPlayer().getInventory().clear();
+        player.getPlayer().setHealth(20);
         player.getPlayer().setGameMode(GameMode.ADVENTURE);
         player.getPlayer().teleport(getMapManager().getLobbySpawnLocation());
     }
@@ -171,9 +174,12 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
         new ListTeamsCommand(this).register();
         new ListPlayersCommand(this).register();
         new ForceStartCommand(this).register();
+        new ForceEndCommand(this).register();
         new MapdataCommand(this).register();
         new SendNBTCommand(this).register();
         new DebugCommand(this).register();
+        new Debug2Command(this).register();
+        new TpWorldCommand(this).register();
     }
 
     private void registerEvents() {
@@ -218,7 +224,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
         }
 
         //Destroy the lobby
-        getMapManager().destroyLobby(false);
+        getMapManager().destroyLobby(true);
 
         //Place the beds
         for (BedwarsTeam team : getTeamManager().getTeams()) {
@@ -267,12 +273,20 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
             }
         }
 
+        Bukkit.getOnlinePlayers().forEach(p -> p.kickPlayer("Game ended."));
+        reset();
     }
 
+    /**
+     * Broadcast a message to everyone
+     */
     public void broadcast(String message) {
         Bukkit.broadcastMessage(TextUtils.color(message));
     }
 
+    /**
+     * Setup the scoreboard for a specific game state
+     */
     public void setScoreboard(GameState state) {
         SBoard board = boardManager.getDefaultBoard();
 
@@ -283,8 +297,9 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
         board.addElement(new SBElement("&7" + new SimpleDateFormat("MM/dd/yy").format(new Date(System.currentTimeMillis())) + " &8m1A"));
         board.addElement(new SBElement(""));
 
-        //If the state is becoming GameState.GAME
-        if (state == GameState.GAME) {
+        if (state == GameState.QUEUE) {
+            board.addElement(new SBElement("Map: &a" + getMapManager().getLoadedMapData().getName()));
+        } else if (state == GameState.GAME) { //If the state is becoming GameState.GAME
 
             //Misc element
             board.addElement(infoSBElementText);
@@ -303,7 +318,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
                             .filter((bp) -> bp.getState() != BedwarsPlayer.PlayerState.DEAD).count();
                     return "&" + team.getTeamColor().getColorChar() + "&l" + team.getTeamColor().getName().charAt(0)
                             + " &f" + team.getTeamColor().getName() + " " + (team.getBed().isBroken() ? (count != 0 ? "&a" + count : "&c&l✘") : "&a&l✓") +
-                            (bedwarsPlayer.getTeam().equals(team) ? " &7YOU" : "");
+                            (bedwarsPlayer == null ? "" : (bedwarsPlayer.getTeam().equals(team) ? " &7YOU" : ""));
                 }));
             });
 

@@ -20,6 +20,5 @@ public class BedwarsGameEventDiamondII extends BedwarsGameEvent {
                 }
             }
         });
-        game.broadcast("&dDiamond II&7 was activated!"); //TODO ???
     }
 }

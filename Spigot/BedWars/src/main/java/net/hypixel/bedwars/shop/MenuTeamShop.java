@@ -46,16 +46,24 @@ public class MenuTeamShop extends Menu {
             String[] costStrings = new String[value.getMax()];
             if(value.getMax() > 1) {
                 for (int i = 0; i < value.getMax(); i++) {
+                    String p = TextUtils.capitalizeFirstLetter(value.name()) + " " + NumberUtils.toRoman(i + 1);
+                    if(value.getCostStrings() != null)
+                        p = value.getCostStrings()[i];
                     costStrings[i] = (level > i ? "&a" : "&7") + "Tier " + (i + 1) + ": " +
-                            TextUtils.capitalizeFirstLetter(value.name()) + " " + NumberUtils.toRoman(i + 1) + ", &b" +
+                            p + ", &b" +
                             value.getCosts()[i] + " Diamonds";
                 }
             } else if(value.getMax() == 1){
                 costStrings[0] = "&7Cost: &b" + cost + " Diamonds";
             }
 
+            ItemBuilder icon = new ItemBuilder(value.getIcon());
+            if(value.getNameStrings() != null) {
+                icon.setName(value.getNameStrings()[level-1]);
+            }
+
             elementList.add(new MenuElement(new ItemBuilder(value.getIcon())
-                    .setName((diamonds >= cost ? "&a" : "&c") + new ItemBuilder(value.getIcon()).getName() +
+                    .setName((diamonds >= cost ? "&a" : "&c") + icon.getName() +
                             (value.getMax() <= 1 ? "" : " " + NumberUtils.toRoman(Math.min(value.getMax(), level+1))))
                     .addLore(MenuShop.addToAllIn("&7", value.getDescription().split("\n")))
                     .addLore("")
@@ -89,7 +97,7 @@ public class MenuTeamShop extends Menu {
                             if (player1 != null) {
                                 player1.playSound(player1.getLocation(), Sound.BLOCK_NOTE_PLING, 1f, 2.0f);
                                 player1.sendMessage(ChatColor.GREEN + e.getWhoClicked().getName() + " purchased " +
-                                        ChatColor.GOLD + TextUtils.capitalizeFirstLetter(value.name()) + " " + (level + 1));
+                                        ChatColor.GOLD + TextUtils.capitalizeFirstLetter(value.name()) + " " + NumberUtils.toRoman(level + 1));
                             }
                         });
                         open(e.getWhoClicked());
