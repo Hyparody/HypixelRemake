@@ -5,6 +5,6 @@ import net.ultragrav.serializer.GravSerializer;
 
 @AllArgsConstructor
 public class ConnResponse {
-    private long reqId;
-    private GravSerializer data;
+    public long reqId;
+    public GravSerializer data;
 }

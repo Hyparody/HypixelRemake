@@ -1,6 +1,9 @@
 package net.hypixel.network.base;
 
+import java.util.function.Consumer;
+
 public class ConnRequest {
-    private long reqId;
-    private String command;
+    public long reqId;
+    public String command;
+    public Consumer<ConnResponse> callback;
 }

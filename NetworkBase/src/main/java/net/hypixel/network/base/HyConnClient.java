@@ -35,7 +35,7 @@ public class HyConnClient extends SecuredTCPClient {
     public void update() {
         GravSerializer s;
         while ((s = getConnection().next(false)) != null) {
-            Meta meta = new Meta();
+            Meta meta = new Meta(s);
             String type = meta.get("type");
             if(type.equals("response")) {
                 long id = meta.get("id");
@@ -48,5 +48,34 @@ public class HyConnClient extends SecuredTCPClient {
                 //TODO
             }
         }
+    }
+
+    public void request(ConnRequest request) {
+        Consumer<ConnResponse> callback = request.callback;
+        if(callback != null)
+            this.callbackMap.put(request.reqId, callback);
+        sendRequest(request);
+    }
+
+    private void sendRequest(ConnRequest request) {
+        Meta meta = new Meta();
+        meta.set("type", "request");
+        meta.set("id", request.reqId);
+        meta.set("data", request.command);
+
+        GravSerializer s = new GravSerializer();
+        meta.serialize(s);
+        getConnection().send(s);
+    }
+
+    private void sendResponse(ConnResponse response) {
+        Meta meta = new Meta();
+        meta.set("type", "response");
+        meta.set("id", response.reqId);
+        meta.set("data", response.data);
+
+        GravSerializer s = new GravSerializer();
+        meta.serialize(s);
+        getConnection().send(s);
     }
 }

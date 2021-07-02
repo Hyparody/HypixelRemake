@@ -23,7 +23,7 @@ public class MasterPartyManager extends PartyManager<ManagedParty> {
     }
 
     /**
-     * Add a player to a net.hypixel.network.master.party
+     * Add a player to a party
      */
     public void setPlayerParty(UUID player, ManagedParty party) {
         if (party != null) { //Add
@@ -51,7 +51,7 @@ public class MasterPartyManager extends PartyManager<ManagedParty> {
     }
 
     /**
-     * Create a net.hypixel.network.master.party
+     * Create a party
      */
     public ManagedParty createParty(UUID initialPlayer) {
         ManagedParty party = new ManagedParty(this);
