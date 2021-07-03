@@ -6,6 +6,7 @@ import net.hypixel.gamemanager.HypixelPlayer;
 import net.hypixel.gamemanager.PlayerManager;
 import net.hypixel.gamemanager.map.MapData;
 import net.hypixel.gamemanager.map.MapManager;
+import net.hypixel.network.base.game.GameState;
 import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
 import net.hypixel.util.timings.TimingManager;

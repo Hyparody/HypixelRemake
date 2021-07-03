@@ -4,7 +4,7 @@ import lombok.Getter;
 import lombok.Setter;
 import net.hypixel.util.TextUtils;
 import net.hypixel.util.commands.PermissionLevel;
-import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.JsonMeta;
 import org.bukkit.entity.Player;
 
 import java.util.UUID;
@@ -20,7 +20,7 @@ public abstract class HypixelPlayer {
 
     private PermissionLevel permissionLevel = PermissionLevel.ADMIN; // TODO: Change this before releasing!!!!
 
-    private Meta fullData = new Meta(); // TODO: Make a way to get and store data with mongo
+    private JsonMeta fullData = new JsonMeta(); // TODO: Make a way to get and store data with mongo
 
     public HypixelPlayer(Player player) {
         this.id = player.getUniqueId();
@@ -36,7 +36,7 @@ public abstract class HypixelPlayer {
 
     public void saveData() {
         if (fullData == null) {
-            fullData = new Meta();
+            fullData = new JsonMeta();
         }
         // TODO: Let grav handle mongodb
     }
@@ -45,9 +45,8 @@ public abstract class HypixelPlayer {
         getPlayer().sendMessage(TextUtils.color(str));
     }
 
-    public Meta getStats(String game) {
-        return fullData.getOrSetMeta("stats", new Meta())
-                .getOrSetMeta(game, new Meta());
+    public JsonMeta getStats(String game) {
+        return fullData.getOrSet("stats." + game, new JsonMeta());
     }
 
     public String getName() {

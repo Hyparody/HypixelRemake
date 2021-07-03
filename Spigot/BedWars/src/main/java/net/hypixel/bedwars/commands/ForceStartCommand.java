@@ -4,7 +4,6 @@ import net.hypixel.bedwars.Bedwars;
 import net.hypixel.gamemanager.game.GameState;
 import net.hypixel.util.commands.HypixelCommand;
 import net.hypixel.util.commands.PermissionLevel;
-import org.bukkit.entity.Player;
 
 public class ForceStartCommand extends HypixelCommand<Bedwars> {
     public ForceStartCommand(Bedwars parent) {

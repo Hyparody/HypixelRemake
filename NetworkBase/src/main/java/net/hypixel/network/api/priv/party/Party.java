@@ -1,8 +1,8 @@
 package net.hypixel.network.api.priv.party;
 
-import java.util.HashSet;
-import java.util.Set;
-import java.util.UUID;
+import net.ultragrav.serializer.JsonMeta;
+
+import java.util.*;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
@@ -16,8 +16,13 @@ public abstract class Party {
         return lock;
     }
 
-    public Set<UUID> getPlayers() {
-        return players;
+    public List<UUID> getPlayers() {
+        lock.lock();
+        try {
+            return new ArrayList<>(players);
+        } finally {
+            lock.unlock();
+        }
     }
 
     /**
@@ -28,4 +33,6 @@ public abstract class Party {
      * Remove a player from this net.hypixel.network.master.party.
      */
     public abstract void removePlayer(UUID player);
+
+    public abstract JsonMeta toJsonMeta();
 }
