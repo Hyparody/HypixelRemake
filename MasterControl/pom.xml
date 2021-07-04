@@ -6,7 +6,7 @@
     <dependencies>
         <dependency>
             <groupId>net.hypixel</groupId>
-            <artifactId>NetworkBase</artifactId>
+            <artifactId>Common</artifactId>
             <version>1.0-SNAPSHOT</version>
             <scope>compile</scope>
         </dependency>

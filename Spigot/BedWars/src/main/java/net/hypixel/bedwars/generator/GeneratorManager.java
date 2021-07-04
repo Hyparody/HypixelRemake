@@ -3,7 +3,7 @@ package net.hypixel.bedwars.generator;
 import lombok.Getter;
 import net.hypixel.bedwars.Bedwars;
 import net.hypixel.bedwars.map.BedwarsMapData;
-import net.hypixel.gamemanager.game.GameState;
+import net.hypixel.network.base.game.GameState;
 
 import java.util.ArrayList;
 import java.util.List;

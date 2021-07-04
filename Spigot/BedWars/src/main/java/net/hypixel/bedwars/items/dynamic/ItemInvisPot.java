@@ -3,7 +3,7 @@ package net.hypixel.bedwars.items.dynamic;
 import net.hypixel.bedwars.Bedwars;
 import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.bedwars.packet.WrappedPacketPlayOutEntityEquipment;
-import net.hypixel.gamemanager.game.GameState;
+import net.hypixel.network.base.game.GameState;
 import net.hypixel.util.events.EventSubscription;
 import net.minecraft.server.v1_12_R1.EnumItemSlot;
 import net.minecraft.server.v1_12_R1.PacketPlayOutEntityEquipment;

@@ -2,7 +2,7 @@ package net.hypixel.bedwars.teams.trap;
 
 import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.bedwars.teams.BedwarsTeam;
-import net.hypixel.gamemanager.game.GameState;
+import net.hypixel.network.base.game.GameState;
 import net.hypixel.util.tasks.Scheduler;
 import org.bukkit.Bukkit;
 import org.bukkit.Sound;

@@ -13,7 +13,6 @@ public abstract class Packet {
     static {
         registerPacket("keep_alive", RequestKeepAlive.class);
         registerPacket("match_maker_enter", RequestEnterMatchMaker.class);
-        registerPacket("match_maker_exit_notif", RequestExitMatchMakerNotification.class);
         registerPacket("game_state", RequestUpdateGameState.class);
     }
 

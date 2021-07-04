@@ -4,7 +4,7 @@ import net.hypixel.bedwars.Bedwars;
 import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.bedwars.message.KillMessages;
 import net.hypixel.gamemanager.HypixelPlayer;
-import net.hypixel.gamemanager.game.GameState;
+import net.hypixel.network.base.game.GameState;
 import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
 import org.bukkit.Bukkit;
