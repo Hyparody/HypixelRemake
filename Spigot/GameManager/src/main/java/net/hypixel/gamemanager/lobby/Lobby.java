@@ -4,6 +4,7 @@ import lombok.Getter;
 import lombok.Setter;
 import net.hypixel.gamemanager.HypixelPlayer;
 import net.hypixel.gamemanager.PlayerManager;
+import net.hypixel.gamemanager.game.Result;
 import net.hypixel.gamemanager.map.MapData;
 import net.hypixel.gamemanager.map.MapManager;
 import net.hypixel.network.base.game.GameState;

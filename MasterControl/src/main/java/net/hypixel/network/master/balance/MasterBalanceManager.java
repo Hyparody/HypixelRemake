@@ -1,7 +1,10 @@
 package net.hypixel.network.master.balance;
 
+import net.hypixel.network.base.connection.packet.balance.request.RequestUpdatePlayerCount;
 import net.hypixel.network.master.balance.instance.Instance;
 import net.hypixel.network.master.balance.matchmaker.MasterMatchMaker;
+import net.hypixel.network.master.connection.RequestSubscription;
+import net.hypixel.network.master.connection.RequestSubscriptions;
 
 import java.util.Collection;
 import java.util.Map;
@@ -16,6 +19,7 @@ public class MasterBalanceManager {
     private final MasterMatchMaker matchMaker = new MasterMatchMaker();
 
     public MasterBalanceManager() {
+        RequestSubscriptions.getInstance().subscribe(this);
         matchMaker.initMatchMakers();
     }
 
@@ -39,4 +43,11 @@ public class MasterBalanceManager {
     public Collection<Instance> getInstances() {
         return instances.values();
     }
+
+
+    @RequestSubscription
+    private void onUpdatePlayerCount(Instance instance, RequestUpdatePlayerCount request) {
+        instance.getCapacityManager().setNumPlayers(request.count);
+    }
+
 }

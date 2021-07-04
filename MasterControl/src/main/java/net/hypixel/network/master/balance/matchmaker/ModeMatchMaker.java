@@ -1,7 +1,6 @@
 package net.hypixel.network.master.balance.matchmaker;
 
 import lombok.Getter;
-import net.hypixel.network.base.connection.packet.balance.request.RequestExitMatchMakerNotification;
 import net.hypixel.network.master.balance.group.QueuedGroup;
 import net.hypixel.network.master.balance.instance.Instance;
 import net.hypixel.network.master.balance.instance.InstanceState;
@@ -57,20 +56,11 @@ public class ModeMatchMaker {
             for (Instance modeInstance : modeInstances) {
                 if (modeInstance.getInstanceState() != InstanceState.ONLINE) //This should almost never happen
                     continue;
-                if (modeInstance.getCapacityManager().reservePlayers(groupSize)) {
+                if (modeInstance.getCapacityManager().reserve(groupSize)) {
                      result = modeInstance;
                      break;
                 }
             }
-
-            //If the result has no more vacancies then remove it from this match maker
-            if(result != null) {
-                if(result.getCapacityManager().getVacant() == 0) {
-                    this.modeInstances.remove(result);
-                    result.getConnection().request(new RequestExitMatchMakerNotification("no_vacancies"));
-                }
-            }
-
         } finally {
             lock.unlock();
         }

@@ -2,34 +2,44 @@ package net.hypixel.network.api.priv.party;
 
 import net.ultragrav.serializer.JsonMeta;
 
-import java.util.List;
 import java.util.UUID;
 
 public class ManagedParty extends Party {
     public final PartyManager<ManagedParty> manager;
+
+    private volatile UUID id = UUID.randomUUID();
 
     public ManagedParty(PartyManager<ManagedParty> manager) {
         this.manager = manager;
     }
 
     /**
-     * Add a player to this net.hypixel.network.master.party. Calls manager.setPlayerParty(player, this).
+     * Add a player to this party. Calls manager.setPlayerParty(player, this).
      */
     @Override
-    public void addPlayer(UUID player) {
+    public void addPlayer(PartyMember player) {
         manager.setPlayerParty(player, this);
     }
 
     @Override
-    public void removePlayer(UUID player) {
+    public void removePlayer(PartyMember player) {
         manager.setPlayerParty(player, null);
+    }
+
+    @Override
+    public UUID getId() {
+        return id;
+    }
+
+    public void setId(UUID id) {
+        this.id = id;
     }
 
     @Override
     public JsonMeta toJsonMeta() {
         JsonMeta meta = new JsonMeta();
-        List<UUID> players = getPlayers(); //Makes a copy
-        meta.set("players", players);
+        meta.set("players", serializePlayers());
+        meta.set("id", id);
         return meta;
     }
 

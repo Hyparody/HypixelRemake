@@ -2,6 +2,7 @@ package net.hypixel.network.master.party;
 
 import net.hypixel.network.api.priv.party.ManagedParty;
 import net.hypixel.network.api.priv.party.PartyManager;
+import net.hypixel.network.api.priv.party.PartyMember;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -12,8 +13,9 @@ public class MasterPartyManager extends PartyManager<ManagedParty> {
 
     private final ReentrantLock lock = new ReentrantLock(true);
     private final Map<UUID, ManagedParty> playerToParty = new HashMap<>();
+    private final Map<UUID, ManagedParty> idToParty = new HashMap<>();
 
-    public ManagedParty getParty(UUID player) {
+    public ManagedParty byPlayer(UUID player) {
         lock.lock();
         try {
             return playerToParty.get(player);
@@ -22,16 +24,26 @@ public class MasterPartyManager extends PartyManager<ManagedParty> {
         }
     }
 
+    @Override
+    public ManagedParty byId(UUID party) {
+        lock.lock();
+        try {
+            return idToParty.get(party);
+        } finally {
+            lock.unlock();
+        }
+    }
+
     /**
      * Add a player to a party
      */
-    public void setPlayerParty(UUID player, ManagedParty party) {
+    public void setPlayerParty(PartyMember player, ManagedParty party) {
         if (party != null) { //Add
             party.getLock().lock();
             party.players.add(player);
             party.getLock().unlock();
         } else { //Remove if existing
-            ManagedParty current = getParty(player);
+            ManagedParty current = byPlayer(player.id);
             if(current != null) {
                 current.getLock().lock();
                 current.players.remove(player);
@@ -41,9 +53,10 @@ public class MasterPartyManager extends PartyManager<ManagedParty> {
         lock.lock();
         try {
             if (party != null) {
-                playerToParty.put(player, party);
+                playerToParty.put(player.id, party);
+                idToParty.putIfAbsent(party.getId(), party);
             } else {
-                playerToParty.remove(player);
+                playerToParty.remove(player.id);
             }
         } finally {
             lock.unlock();
@@ -53,9 +66,11 @@ public class MasterPartyManager extends PartyManager<ManagedParty> {
     /**
      * Create a party
      */
-    public ManagedParty createParty(UUID initialPlayer) {
+    public ManagedParty createParty(PartyMember initialPlayer) {
         ManagedParty party = new ManagedParty(this);
         setPlayerParty(initialPlayer, party);
         return party;
     }
+
+    //TODO request handling
 }

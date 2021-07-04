@@ -3,9 +3,20 @@ package net.hypixel.network.master.balance.instance;
 import java.util.concurrent.locks.ReentrantLock;
 
 public class CapacityManager {
-    private ReentrantLock lock = new ReentrantLock(true);
-    private int capacity;
-    private int numPlayers;
+    private final ReentrantLock lock = new ReentrantLock(true);
+    private int capacity = 0;
+    private int numPlayers = 0;
+
+    public boolean reserve(int num) {
+        boolean result = false;
+        lock.lock();
+        if(numPlayers + num <= capacity) {
+            result = true;
+            numPlayers += num;
+        }
+        lock.unlock();
+        return result;
+    }
 
     public void setCapacity(int capacity) {
         lock.lock();
@@ -17,17 +28,6 @@ public class CapacityManager {
         lock.lock();
         this.numPlayers = numPlayers;
         lock.unlock();
-    }
-
-    public boolean reservePlayers(int num) {
-        boolean result = false;
-        lock.lock();
-        if(numPlayers + num <= capacity) {
-            result = true;
-            numPlayers += num;
-        }
-        lock.unlock();
-        return result;
     }
 
     public int getVacant() {

@@ -7,31 +7,43 @@ import java.util.UUID;
 
 public class CachedParty extends Party {
 
+    private volatile UUID id = UUID.randomUUID();
+
     public CachedParty() {};
     public CachedParty(JsonMeta meta) {
-        List<UUID> players = meta.get("players");
+        List<PartyMember> players = deserializePlayers(meta.get("players"));
+        this.id = meta.get("id");
         players.forEach(this::addPlayer);
     }
 
     @Override
-    public void addPlayer(UUID player) {
+    public void addPlayer(PartyMember player) {
         getLock().lock();
         players.add(player);
         getLock().unlock();
     }
 
     @Override
-    public void removePlayer(UUID player) {
+    public void removePlayer(PartyMember player) {
         getLock().lock();
         players.remove(player);
         getLock().unlock();
     }
 
     @Override
+    public UUID getId() {
+        return id;
+    }
+
+    public void setId(UUID id) {
+        this.id = id;
+    }
+
+    @Override
     public JsonMeta toJsonMeta() {
         JsonMeta meta = new JsonMeta();
-        List<UUID> players = getPlayers(); //Makes a copy
-        meta.set("players", players);
+        meta.set("players", serializePlayers());
+        meta.set("id", id);
         return meta;
     }
 }

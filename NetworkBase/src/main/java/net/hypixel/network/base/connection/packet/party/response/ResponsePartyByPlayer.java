@@ -6,7 +6,7 @@ import net.hypixel.network.base.connection.ConnResponse;
 import net.ultragrav.serializer.Meta;
 
 public class ResponsePartyByPlayer extends ConnResponse {
-    private Party party;
+    public Party party;
 
     public ResponsePartyByPlayer(Party party) {
         this.party = party;

@@ -7,7 +7,7 @@ import java.util.UUID;
 
 public class RequestPartyByPlayer extends ConnRequest {
 
-    private UUID player;
+    public UUID player;
 
     public RequestPartyByPlayer(UUID player) {
         this.player = player;
@@ -15,14 +15,6 @@ public class RequestPartyByPlayer extends ConnRequest {
 
     public RequestPartyByPlayer(Meta meta) {
         this.player = meta.get("player");
-    }
-
-    public UUID getPlayer() {
-        return player;
-    }
-
-    public void setPlayer(UUID player) {
-        this.player = player;
     }
 
     @Override

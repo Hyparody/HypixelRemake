@@ -36,7 +36,8 @@ public class HyConnection {
 
                     callback.accept(response); //TODO Pass onto thread pool
                 } else if (type.equals("request")) {
-                    //TODO
+                    ConnRequest request = Packet.deserialize(meta.get("data"));
+                    onRequest(request);
                 }
             } catch (Exception e) {
                 System.out.println("Couldn't handle packet.");
@@ -45,11 +46,18 @@ public class HyConnection {
         }
     }
 
+    public void onRequest(ConnRequest request) {};
+
     public void request(ConnRequest request) {
         Consumer<ConnResponse> callback = request.callback;
         if (callback != null)
             this.callbackMap.put(request.reqId, callback);
         sendRequest(request); //TODO request id
+    }
+
+    public void respond(long reqId, ConnResponse response) {
+        response.reqId = reqId;
+        sendResponse(response);
     }
 
     private void sendRequest(ConnRequest request) {
