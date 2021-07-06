@@ -1,5 +1,6 @@
 package net.hypixel.network.master.party;
 
+
 import net.hypixel.network.api.priv.party.ManagedParty;
 import net.hypixel.network.api.priv.party.PartyManager;
 import net.hypixel.network.api.priv.party.PartyMember;
