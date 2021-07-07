@@ -1,0 +1,65 @@
+package net.hypixel.gamemanager.map.creator;
+
+import lombok.Getter;
+import net.hypixel.gamemanager.map.MapData;
+import net.hypixel.util.collections.pairs.Triplet;
+import net.ultragrav.asyncworld.nbt.TagCompound;
+import net.ultragrav.asyncworld.nbt.TagString;
+import net.ultragrav.asyncworld.schematics.Schematic;
+import net.ultragrav.utils.IntVector3D;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.BiFunction;
+
+@Getter
+public class MapCreator {
+    private IntVector3D origin;
+    private Schematic schem;
+
+    private List<MapDataPoint> dataPoints;
+
+    public MapCreator(Schematic schem) {
+        this.schem = schem;
+        this.dataPoints = new ArrayList<>();
+
+        for (int x = 0; x < schem.getDimensions().getX(); x++) {
+            for (int y = 0; y < schem.getDimensions().getY() - 1; y++) {
+                for (int z = 0; z < schem.getDimensions().getZ(); z++) {
+                    if (schem.getBlockAt(x, y, z) != 19) continue;
+                    int block = schem.getBlockAt(x, y + 1, z);
+                    int id = block & 0xFFF;
+                    int data1 = block >>> 12;
+                    if (id != 63) continue;
+
+                    TagCompound compound = schem.getTiles().get(new IntVector3D(x, y + 1, z));
+                    String[] lines = new String[4];
+                    for (int i = 0; i < 4; i++) {
+                        lines[i] = formatJson(((TagString) compound.getData().get("Text" + (i + 1))).getData());
+                    }
+
+                    schem.setBlockAt(x, y, z, 0);
+                    schem.setBlockAt(x, y + 1, z, 0);
+                    schem.getTiles().remove(new IntVector3D(x, y + 1, z));
+
+                    IntVector3D pos = new IntVector3D(x, y, z);
+                    dataPoints.add(new MapDataPoint(this, pos, data1, lines));
+                    if ("origin".equals(lines[0])) {
+                        this.origin = pos;
+                        schem.setOrigin(pos);
+                    }
+                }
+            }
+        }
+        if (origin == null) throw new IllegalArgumentException("Schematic did not contain origin");
+    }
+
+    public <T extends MapData> T toMapData(BiFunction<Schematic, List<MapDataPoint>, T> converter) {
+        return converter.apply(schem, dataPoints);
+    }
+
+    private static String formatJson(String in) {
+        if (in.equals("{\"text\":\"\"}")) return null;
+        return in.substring(19, in.length() - 14);
+    }
+}

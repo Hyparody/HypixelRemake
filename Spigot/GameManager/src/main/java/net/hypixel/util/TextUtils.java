@@ -69,4 +69,18 @@ public class TextUtils {
         }
         return ret.toString().trim();
     }
+
+    public static String substring(String str, int i) {
+        if (i < 0) {
+            return substring(str, 0, i);
+        } else {
+            return substring(str, i, str.length());
+        }
+    }
+    public static String substring(String str, int start, int end) {
+        if (end < 0) {
+            end += str.length();
+        }
+        return str.substring(start, end);
+    }
 }
