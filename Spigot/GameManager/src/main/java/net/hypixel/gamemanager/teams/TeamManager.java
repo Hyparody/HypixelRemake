@@ -3,14 +3,12 @@ package net.hypixel.gamemanager.teams;
 import lombok.Getter;
 import net.hypixel.gamemanager.game.TeamGame;
 import net.hypixel.util.tasks.Scheduler;
-import org.bukkit.Bukkit;
-import org.bukkit.scoreboard.Scoreboard;
 
 import java.util.ArrayList;
 import java.util.List;
 
 @Getter
-public class TeamManager<G extends TeamGame<?, T, ?>, T extends Team<?, G>> {
+public class TeamManager<G extends TeamGame<?, T, ?, ?>, T extends Team<?, G>> {
     private final TeamProvider<G, T> provider;
     private final List<T> teams;
     private final G game;

@@ -1,8 +1,10 @@
 package net.hypixel.gamemanager;
 
 import lombok.Getter;
+import lombok.Setter;
 import net.hypixel.gamemanager.game.Result;
 import net.hypixel.gamemanager.map.MapData;
+import net.hypixel.gamemanager.map.MapManager;
 import net.hypixel.gamemanager.scoreboard.BoardManager;
 import net.hypixel.gamemanager.scoreboard.SBElement;
 import net.hypixel.gamemanager.scoreboard.SBoard;
@@ -19,10 +21,13 @@ import org.bukkit.plugin.java.JavaPlugin;
 import java.util.UUID;
 
 @Getter
-public abstract class Server<P extends HypixelPlayer, M extends MapData> extends JavaPlugin {
+public abstract class Server<P extends HypixelPlayer, M extends MapData, MM extends MapManager<M>> extends JavaPlugin {
     private PlayerManager<P> playerManager = null;
 
     private BoardManager boardManager;
+
+    @Setter
+    private MM mapManager;
 
     @Override
     public void onEnable() {
@@ -33,6 +38,8 @@ public abstract class Server<P extends HypixelPlayer, M extends MapData> extends
 
         boardManager = new BoardManager(new SBoard("main", new SBElement("&e&lTODO: Game name")));
     }
+
+    public abstract MM createMapManager(M mapData);
 
     @EventSubscription
     public void onLogin(AsyncPlayerPreLoginEvent e) {

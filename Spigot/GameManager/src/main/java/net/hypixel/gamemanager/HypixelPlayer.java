@@ -17,10 +17,12 @@ public abstract class HypixelPlayer {
     private HypixelPlayer lastDamager;
     @Setter
     private boolean online;
+    @Setter
+    private boolean autoSaveQueue = true;
 
     private PermissionLevel permissionLevel = PermissionLevel.ADMIN; // TODO: Change this before releasing!!!!
 
-    private JsonMeta fullData = new JsonMeta(); // TODO: Make a way to get and store data with mongo
+    private volatile JsonMeta fullData = new JsonMeta(); // TODO: Make a way to get and store data with mongo
 
     public HypixelPlayer(Player player) {
         this.id = player.getUniqueId();
@@ -34,11 +36,18 @@ public abstract class HypixelPlayer {
         return player.getName();
     }
 
+    public void updateData(JsonMeta fullData) {
+        JsonMeta old = this.fullData.reduce();
+        fullData.putAll(old);
+        this.fullData.putAll(fullData);
+    }
+
+    public void applyUpdatesToData(JsonMeta updates) {
+        fullData.putAll(updates);
+    }
+
     public void saveData() {
-        if (fullData == null) {
-            fullData = new JsonMeta();
-        }
-        // TODO: Let grav handle mongodb
+        GameManager.instance.savePlayerData(this);
     }
 
     public void sendMessage(String str) {

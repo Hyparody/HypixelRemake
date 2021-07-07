@@ -13,7 +13,7 @@ import java.io.IOException;
 public class GameLoader {
     private LoaderData data;
 
-    private Game<?, ?> loadedPlugin;
+    private Game<?, ?, ?> loadedPlugin;
 
     public GameLoader(GameManager parent) {
         File loaderFile = new File("loader.data");
@@ -32,7 +32,7 @@ public class GameLoader {
     private boolean checkGamePluginLoaded() {
         for (Plugin pl : Bukkit.getPluginManager().getPlugins()) {
             if (pl instanceof Game) {
-                loadedPlugin = (Game<?, ?>) pl;
+                loadedPlugin = (Game<?, ?, ?>) pl;
                 return true;
             }
         }

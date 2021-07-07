@@ -10,7 +10,6 @@ import net.hypixel.gamemanager.scoreboard.SBElement;
 import net.hypixel.network.base.game.GameState;
 import net.hypixel.util.events.EventSubscriptions;
 import net.hypixel.util.timings.TimingManager;
-import net.ultragrav.asyncworld.schematics.Schematic;
 import net.ultragrav.serializer.GravSerializer;
 import net.ultragrav.serializer.compressors.StandardCompressor;
 import org.bukkit.Bukkit;
@@ -29,14 +28,11 @@ import java.util.Date;
  * @param <M> Type of MapData
  */
 @Getter
-public abstract class Game<T extends HypixelPlayer, M extends MapData> extends Server<T, M> {
+public abstract class Game<T extends HypixelPlayer, M extends MapData, MM extends MapManager<M>> extends Server<T, M, MM> {
     public static final int MAP_HEIGHT = 80;
 
     @Setter
     private GameState gameState = GameState.QUEUE;
-
-    @Setter
-    private MapManager<M> mapManager;
 
     public void onEnable() {
         super.onEnable();
@@ -63,7 +59,7 @@ public abstract class Game<T extends HypixelPlayer, M extends MapData> extends S
             M mapData = MapData.deserialize(new GravSerializer(new FileInputStream(getMapDataFile()), StandardCompressor.instance));
             TimingManager.endTiming("map.data.deserialize");
 
-            mapManager = new MapManager<>(mapData, new Schematic(new FileInputStream(getDefaultLobbySchematicFile()), null));
+            setMapManager(createMapManager(mapData));
         } catch (IOException e) {
             e.printStackTrace();
             Bukkit.getLogger().severe("Could not find or load map data!");

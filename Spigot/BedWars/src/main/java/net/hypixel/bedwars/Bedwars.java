@@ -17,6 +17,7 @@ import net.hypixel.bedwars.teams.BedwarsTeam;
 import net.hypixel.gamemanager.game.Game;
 import net.hypixel.gamemanager.game.Result;
 import net.hypixel.gamemanager.game.TeamGame;
+import net.hypixel.gamemanager.map.LobbiedMapManager;
 import net.hypixel.gamemanager.queue.QueueState;
 import net.hypixel.gamemanager.scoreboard.SBElement;
 import net.hypixel.gamemanager.scoreboard.SBPlayer;
@@ -26,18 +27,19 @@ import net.hypixel.gamemanager.teams.TeamManager;
 import net.hypixel.network.base.game.GameState;
 import net.hypixel.util.TextUtils;
 import net.hypixel.util.tasks.Scheduler;
+import net.ultragrav.asyncworld.schematics.Schematic;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 
-import java.text.SimpleDateFormat;
+import java.io.FileInputStream;
+import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 
 @Getter
-public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsMapData> {
+public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsMapData, LobbiedMapManager<BedwarsMapData>> {
 
     public static final int VOID_HEIGHT = 40;
 
@@ -102,6 +104,15 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
     @Override
     public void onDisable() {
         gameSettings.disable();
+    }
+
+    @Override
+    public LobbiedMapManager<BedwarsMapData> createMapManager(BedwarsMapData mapData) {
+        try {
+            return new LobbiedMapManager<>(mapData, new Schematic(new FileInputStream(getDefaultLobbySchematicFile()), null));
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     public void update() {

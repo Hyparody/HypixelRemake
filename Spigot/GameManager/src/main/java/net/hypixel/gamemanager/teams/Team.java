@@ -9,7 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Getter
-public class Team<P extends TeamPlayer<T>, T extends TeamGame<P, ?, ?>> {
+public class Team<P extends TeamPlayer<T>, T extends TeamGame<P, ?, ?, ?>> {
     private final T game;
     private final int maxSize;
     private final TeamColor teamColor;

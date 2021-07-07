@@ -8,7 +8,7 @@ import org.bukkit.entity.Player;
 
 @Getter
 @Setter
-public abstract class TeamPlayer<T extends TeamGame<?, ?, ?>> extends HypixelPlayer {
+public abstract class TeamPlayer<T extends TeamGame<?, ?, ?, ?>> extends HypixelPlayer {
     private Team<?, T> team;
 
     public TeamPlayer(Player player) {
