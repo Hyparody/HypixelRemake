@@ -3,11 +3,11 @@ package net.hypixel.gamemanager.game;
 import lombok.Getter;
 import lombok.Setter;
 import net.hypixel.gamemanager.HypixelPlayer;
-import net.hypixel.gamemanager.PlayerManager;
+import net.hypixel.gamemanager.Server;
 import net.hypixel.gamemanager.map.MapData;
 import net.hypixel.gamemanager.map.MapManager;
+import net.hypixel.gamemanager.scoreboard.SBElement;
 import net.hypixel.network.base.game.GameState;
-import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
 import net.hypixel.util.timings.TimingManager;
 import net.ultragrav.asyncworld.schematics.Schematic;
@@ -15,15 +15,12 @@ import net.ultragrav.serializer.GravSerializer;
 import net.ultragrav.serializer.compressors.StandardCompressor;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
-import org.bukkit.event.player.PlayerJoinEvent;
-import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
-import java.util.UUID;
+import java.text.SimpleDateFormat;
+import java.util.Date;
 
 /**
  * The abstract game class
@@ -32,10 +29,8 @@ import java.util.UUID;
  * @param <M> Type of MapData
  */
 @Getter
-public abstract class Game<T extends HypixelPlayer, M extends MapData> extends JavaPlugin {
+public abstract class Game<T extends HypixelPlayer, M extends MapData> extends Server<T, M> {
     public static final int MAP_HEIGHT = 80;
-
-    private PlayerManager<T> playerManager = null;
 
     @Setter
     private GameState gameState = GameState.QUEUE;
@@ -44,12 +39,11 @@ public abstract class Game<T extends HypixelPlayer, M extends MapData> extends J
     private MapManager<M> mapManager;
 
     public void onEnable() {
+        super.onEnable();
         System.out.println("Enabling Game Plugin");
 
         //Subscribe to events (for player joins/quits)
         EventSubscriptions.instance.subscribe(this, Game.class);
-
-        playerManager = new PlayerManager<>();
 
         try { //Call the game enable function
             enable();
@@ -63,7 +57,7 @@ public abstract class Game<T extends HypixelPlayer, M extends MapData> extends J
     public void reset() {
         cleanup();
         // Create the player manager
-        playerManager.clear();
+        getPlayerManager().clear();
         try {
             TimingManager.startTiming("map.data.deserialize");
             M mapData = MapData.deserialize(new GravSerializer(new FileInputStream(getMapDataFile()), StandardCompressor.instance));
@@ -79,7 +73,7 @@ public abstract class Game<T extends HypixelPlayer, M extends MapData> extends J
         for (Player player : Bukkit.getOnlinePlayers()) {
             Result res = canJoin(player);
             if (res.isAllowed()) {
-                playerManager.addPlayer(createPlayer(player));
+                getPlayerManager().addPlayer(createPlayer(player));
             } else {
                 player.kickPlayer(res.getMessage());
             }
@@ -94,9 +88,9 @@ public abstract class Game<T extends HypixelPlayer, M extends MapData> extends J
      * Clean up
      */
     public void cleanup() {
-        if (playerManager != null)
+        if (getPlayerManager() != null)
             getPlayerManager().clear();
-        if(getMapManager() != null && getMapManager().getWorld() != null) {
+        if (getMapManager() != null && getMapManager().getWorld() != null) {
             getMapManager().deleteWorld();
         }
     }
@@ -118,57 +112,25 @@ public abstract class Game<T extends HypixelPlayer, M extends MapData> extends J
     public void onDisable() {
     }
 
-    @EventSubscription
-    public void onLogin(AsyncPlayerPreLoginEvent e) {
-        Result res = canLogin(e.getUniqueId());
-        if (!res.isAllowed()) {
-            e.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, res.getMessage());
-        }
-    }
-
-    @EventSubscription
-    public void onJoin(PlayerJoinEvent e) {
-        Player player = e.getPlayer();
-        Result res = canJoin(player);
-        if (res.isAllowed()) {
-            T pl = getPlayerManager().getPlayer(player.getUniqueId());
-            if(pl == null)
-                pl = createPlayer(player);
-            pl.setOnline(true);
-            playerManager.addPlayer(pl);
-
-            if (getGameState() == GameState.QUEUE) {
-                e.setJoinMessage("§7" + player.getName() + "§e has joined (§b" + Bukkit.getOnlinePlayers().size() + "§e/§b" + getMaxPlayers() + "§e)!");
-                joinQueue(pl);
-            } else {
-                joinGame(pl);
-            }
+    @Override
+    public void joinServer(T player) {
+        if (getGameState() == GameState.QUEUE) {
+            broadcast("§7" + player.getName() + "§e has joined (§b" + Bukkit.getOnlinePlayers().size() + "§e/§b" + getMaxPlayers() + "§e)!");
+            joinQueue(player);
         } else {
-            player.kickPlayer(res.getMessage());
+            joinGame(player);
         }
     }
 
-    @EventSubscription
-    public void onLeave(PlayerQuitEvent e) {
-        T pl = playerManager.getPlayer(e.getPlayer());
-        pl.setOnline(false);
-        leaveGame(pl);
+    @Override
+    public void leaveServer(T player) {
+        leaveGame(player);
     }
 
     /**
      * Create a game-specific player object
      */
     public abstract T createPlayer(Player player);
-
-    /**
-     * Returns whether or not the player is allowed to login
-     */
-    public abstract Result canLogin(UUID id);
-
-    /**
-     * Not sure what the purpose of having both canLogin and canJoin is??
-     */
-    public abstract Result canJoin(Player player);
 
     public abstract void joinGame(T player); //Another option might be to put this in PlayerManager
 
@@ -199,4 +161,12 @@ public abstract class Game<T extends HypixelPlayer, M extends MapData> extends J
      */
     public abstract int getMaxPlayers();
 
+    @Override
+    protected void setScoreboardText(SBElement... elements) {
+        SBElement[] els = new SBElement[elements.length + 2];
+        els[0] = new SBElement("&7" + new SimpleDateFormat("MM/dd/yy").format(new Date(System.currentTimeMillis())) + " &8m1A");
+        els[1] = new SBElement("");
+        System.arraycopy(elements, 0, els, 1, elements.length);
+        super.setScoreboardText(els);
+    }
 }

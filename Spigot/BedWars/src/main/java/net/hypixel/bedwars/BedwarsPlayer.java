@@ -18,6 +18,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.block.Bed;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -26,7 +27,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Getter
-public class BedwarsPlayer extends TeamPlayer {
+public class BedwarsPlayer extends TeamPlayer<Bedwars> {
     private Bedwars game;
 
     //Upgradable items

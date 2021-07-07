@@ -13,7 +13,6 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
 public class MasterDatabase {
-
     public HypixelDatabase database;
     public ExecutorService service = Executors.newCachedThreadPool();
 

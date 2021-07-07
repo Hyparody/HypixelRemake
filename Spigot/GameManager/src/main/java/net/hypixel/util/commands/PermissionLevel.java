@@ -10,7 +10,7 @@ public enum PermissionLevel {
     MOD('2', "&2[MOD]"),
     HELPER('9', "&9[HELPER]"),
     YOUTUBER('c', "&c[&fYOUTUBE&c]"),
-    MVP_PP('6', "&6[MVP#p#++&6]"),
+    MVP_PP('6', "#m#[MVP#p#++#m#]"),
     MVP_P('b', "&b[MVP#p#+&b]"),
     MVP('b', "&b[MVP]"),
     VIP_P('a', "&a[VIP&6+&a]"),

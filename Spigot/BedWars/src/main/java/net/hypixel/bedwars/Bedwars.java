@@ -18,7 +18,10 @@ import net.hypixel.gamemanager.game.Game;
 import net.hypixel.gamemanager.game.Result;
 import net.hypixel.gamemanager.game.TeamGame;
 import net.hypixel.gamemanager.queue.QueueState;
-import net.hypixel.gamemanager.scoreboard.*;
+import net.hypixel.gamemanager.scoreboard.SBElement;
+import net.hypixel.gamemanager.scoreboard.SBPlayer;
+import net.hypixel.gamemanager.scoreboard.SBTextGetter;
+import net.hypixel.gamemanager.scoreboard.SBoard;
 import net.hypixel.gamemanager.teams.TeamManager;
 import net.hypixel.network.base.game.GameState;
 import net.hypixel.util.TextUtils;
@@ -42,14 +45,11 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
     private List<Object> keepReferencesToThese = new ArrayList<>();
     private ShopManager shopManager = new ShopManager(this);
     private GeneratorManager generatorManager = new GeneratorManager(this);
-    private BoardManager boardManager;
     private BedwarsGameEventManager gameEventManager = new BedwarsGameEventManager(this);
 
     private final SBElement infoSBElementText = new SBElement("");
 
     private final List<Runnable> updaters = new ArrayList<>();
-
-    private int updateTicks = 0;
 
     private GameSettings gameSettings;
 
@@ -57,7 +57,6 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
     public void enable() {
         gameSettings = new GameSettings();
 
-        boardManager = new BoardManager(null); // TODO: Generalize to Game
         System.out.println("Starting up!");
 
         registerCommands();
@@ -87,7 +86,6 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
 
         //Create the scoreboard
         SBoard board = new SBoard("Bedwars", new SBElement("&e&lBED WARS"));
-        boardManager.setDefaultBoard(board);
 
         setScoreboard(GameState.QUEUE);
 
@@ -107,13 +105,12 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
     }
 
     public void update() {
+        super.update();
+
         if (getQueueState().getStatus() == QueueState.Status.COUNTING_DOWN) {
             getQueueState().update();
         }
 
-        updateTicks++;
-        if (boardManager != null && updateTicks % 4 == 0)
-            boardManager.update();
         if (getGameState() == GameState.GAME) {
             generatorManager.update();
             gameEventManager.update();
@@ -250,7 +247,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
         getGameEventManager().eventQueue.add(new BedwarsGameEventDiamondII());
 
         //Enable coloured names
-        for (SBPlayer player : boardManager.getPlayers()) {
+        for (SBPlayer player : getBoardManager().getPlayers()) {
             SBoard.validateScoreboard(player);
             for (BedwarsTeam team : getTeamManager().getTeams()) {
                 team.sbTeam.inject(player.getCurrentScoreboardObject());
@@ -266,7 +263,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
         shopManager.destroyShops();
         generatorManager.destroyGenerators();
 
-        for (SBPlayer player : boardManager.getPlayers()) {
+        for (SBPlayer player : getBoardManager().getPlayers()) {
             SBoard.validateScoreboard(player);
             for (BedwarsTeam team : getTeamManager().getTeams()) {
                 team.sbTeam.uninject(player.getCurrentScoreboardObject());
@@ -288,31 +285,18 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
      * Setup the scoreboard for a specific game state
      */
     public void setScoreboard(GameState state) {
-        SBoard board = boardManager.getDefaultBoard();
-
-        //Clear the current board
-        board.clear();
-
-        //Date
-        board.addElement(new SBElement("&7" + new SimpleDateFormat("MM/dd/yy").format(new Date(System.currentTimeMillis())) + " &8m1A"));
-        board.addElement(new SBElement(""));
-
         if (state == GameState.QUEUE) {
-            board.addElement(new SBElement("Map: &a" + getMapManager().getLoadedMapData().getName()));
+            setScoreboardText(
+                    new SBElement("Map: &a" + getMapManager().getLoadedMapData().getName())
+            );
         } else if (state == GameState.GAME) { //If the state is becoming GameState.GAME
-
-            //Misc element
-            board.addElement(infoSBElementText);
-            board.addElement(new SBElement(""));
-
-            infoSBElementText.setTextGetter(() -> {
-                BedwarsGameEvent event = getGameEventManager().eventQueue.peek();
-                return event != null ? "&f" + event.displayName + " in &a" + TextUtils.formatSeconds(event.countDown / 20) : "&7No events";
-            });
+            List<SBElement> els = new ArrayList<>();
+            els.add(infoSBElementText);
+            els.add(new SBElement(""));
 
             //Bed status elements
             getTeamManager().getTeams().forEach(team -> {
-                board.addElement(new SBElement("").setTextProvider((player) -> {
+                els.add(new SBElement("").setTextProvider((player) -> {
                     BedwarsPlayer bedwarsPlayer = getPlayerManager().getPlayer(player.getUniqueId());
                     int count = (int) team.getPlayers().stream()
                             .filter((bp) -> bp.getState() != BedwarsPlayer.PlayerState.DEAD).count();
@@ -322,18 +306,21 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
                 }));
             });
 
-            //Player stats elements
-            board.addElement(new SBElement(""));
-            board.addElement(new SBElement("").setTextProvider((p) -> "Kills:&a " +
+            //Player stats elements TODO: Verify that these are stats for this game only, not overall
+            els.add(new SBElement(""));
+            els.add(new SBElement("").setTextProvider((p) -> "Kills:&a " +
                     getPlayerManager().getPlayer(p.getUniqueId()).stats.kills.get()));
-            board.addElement(new SBElement("").setTextProvider((p) -> "Final Kills:&a " +
+            els.add(new SBElement("").setTextProvider((p) -> "Final Kills:&a " +
                     getPlayerManager().getPlayer(p.getUniqueId()).stats.finalKills.get()));
-            board.addElement(new SBElement("").setTextProvider((p) -> "Beds Broken:&a " +
+            els.add(new SBElement("").setTextProvider((p) -> "Beds Broken:&a " +
                     getPlayerManager().getPlayer(p.getUniqueId()).stats.bedsBroken.get()));
 
-            //Website element
-            board.addElement(new SBElement(""));
-            board.addElement(new SBElement("&ewww.hyparody.net"));
+            setScoreboardText(els.toArray(new SBElement[0]));
+
+            infoSBElementText.setTextGetter(() -> {
+                BedwarsGameEvent event = getGameEventManager().eventQueue.peek();
+                return event != null ? "&f" + event.displayName + " in &a" + TextUtils.formatSeconds(event.countDown / 20) : "&7No events";
+            });
         }
     }
 

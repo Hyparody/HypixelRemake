@@ -1,0 +1,113 @@
+package net.hypixel.gamemanager;
+
+import lombok.Getter;
+import net.hypixel.gamemanager.game.Result;
+import net.hypixel.gamemanager.map.MapData;
+import net.hypixel.gamemanager.scoreboard.BoardManager;
+import net.hypixel.gamemanager.scoreboard.SBElement;
+import net.hypixel.gamemanager.scoreboard.SBoard;
+import net.hypixel.util.TextUtils;
+import net.hypixel.util.events.EventSubscription;
+import net.hypixel.util.events.EventSubscriptions;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
+import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.plugin.java.JavaPlugin;
+
+import java.util.UUID;
+
+@Getter
+public abstract class Server<P extends HypixelPlayer, M extends MapData> extends JavaPlugin {
+    private PlayerManager<P> playerManager = null;
+
+    private BoardManager boardManager;
+
+    @Override
+    public void onEnable() {
+        //Subscribe to events (for player joins/quits)
+        EventSubscriptions.instance.subscribe(this, Server.class);
+
+        playerManager = new PlayerManager<>();
+
+        boardManager = new BoardManager(new SBoard("main", new SBElement("&e&lTODO: Game name")));
+    }
+
+    @EventSubscription
+    public void onLogin(AsyncPlayerPreLoginEvent e) {
+        Result res = canLogin(e.getUniqueId());
+        if (!res.isAllowed()) {
+            e.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, res.getMessage());
+        }
+    }
+
+    @EventSubscription
+    public void onJoin(PlayerJoinEvent e) {
+        Player player = e.getPlayer();
+        Result res = canJoin(player);
+        if (res.isAllowed()) {
+            P pl = getPlayerManager().getPlayer(player.getUniqueId());
+            if (pl == null)
+                pl = createPlayer(player);
+            pl.setOnline(true);
+            getPlayerManager().addPlayer(pl);
+
+            joinServer(pl);
+
+            e.setJoinMessage(null);
+        } else {
+            player.kickPlayer(res.getMessage());
+        }
+    }
+
+    @EventSubscription
+    public void onLeave(PlayerQuitEvent e) {
+        P pl = getPlayerManager().getPlayer(e.getPlayer());
+        pl.setOnline(false);
+        leaveServer(pl);
+    }
+
+    protected void setScoreboardText(SBElement... elements) {
+        SBoard board = this.boardManager.getDefaultBoard();
+        board.clear();
+        for (SBElement element : elements) {
+            board.addElement(element);
+        }
+        board.addElement(new SBElement("&ewww.hyparody.net"));
+    }
+
+    private int updateTicks = 0;
+    protected void update() {
+        if (boardManager != null && updateTicks % 4 == 0)
+            boardManager.update();
+        updateTicks++;
+    }
+
+    /**
+     * Returns whether or not the player is allowed to login
+     */
+    public abstract Result canLogin(UUID id);
+
+    /**
+     * Not sure what the purpose of having both canLogin and canJoin is??
+     */
+    public abstract Result canJoin(Player player);
+
+    public abstract void joinServer(P player);
+
+    public abstract void leaveServer(P player);
+
+    /**
+     * Create a game-specific player object
+     */
+    public abstract P createPlayer(Player player);
+
+
+    // UTILITY METHODS
+    protected void broadcast(String... messages) {
+        for (String message : messages) {
+            Bukkit.broadcastMessage(TextUtils.color(message));
+        }
+    }
+}
