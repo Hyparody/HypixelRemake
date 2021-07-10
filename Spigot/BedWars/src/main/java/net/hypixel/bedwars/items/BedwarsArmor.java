@@ -5,6 +5,11 @@ import lombok.Getter;
 import net.hypixel.bedwars.Bedwars;
 import org.bukkit.Material;
 
+/**
+ * Armor tiers
+ *
+ * Note: Only Leggins and Boots are needed since helmet and chestplate do not change
+ */
 @Getter
 @AllArgsConstructor
 public enum BedwarsArmor {

@@ -24,39 +24,83 @@ import org.bukkit.util.Vector;
 import java.util.*;
 
 
+/**
+ * Holds all data required for a bedwars map
+ */
 @Getter
 public class BedwarsMapData extends MapData {
+    /**
+     * Contains any data that is team-specific
+     * For example: Beds, shop NPCs
+     */
     private Map<TeamColor, TeamMapData> teamInfos = new HashMap<>();
+    /**
+     * Contains all generators (including team generators)
+     */
     private List<AbstractGeneratorData> generators = new ArrayList<>();
 
+    /**
+     * Version of the Map schema, this allows loading older maps
+     * if there are version differences
+     */
     private static final int SCHEMA_VERSION = 1;
 
+    /**
+     * Create a BedwarsMapData with
+     * only a name and schematic
+     *
+     * @param name      Name of the map
+     * @param schematic Schematic
+     */
     public BedwarsMapData(String name, Schematic schematic) {
         super(name, schematic);
     }
 
+    /**
+     * Create a blank BedwarsMapData
+     */
     public BedwarsMapData() {
     }
 
+    /**
+     * Load a BedwarsMapData from a Meta
+     *
+     * @param meta Meta
+     */
     @Override
     protected void load(Meta meta) {
         generators = meta.get(DataPoint.GENERATOR);
         teamInfos = meta.get(DataPoint.TEAM_INFO_MAP);
     }
 
+    /**
+     * Save a BedwarsMapData to a Meta
+     *
+     * @param meta Meta
+     */
     @Override
     protected void save(Meta meta) {
         meta.set(DataPoint.GENERATOR, generators);
         meta.set(DataPoint.TEAM_INFO_MAP, teamInfos);
     }
 
+    /**
+     * Initialize this mapdata with a world
+     * and mapHeight
+     * This sets the world for all locations
+     *
+     * @param world     World
+     * @param mapHeight Map height
+     */
     @Override
     protected void init(World world, int mapHeight) {
         teamInfos.values().forEach(v -> v.init(world, mapHeight));
         generators.forEach(g -> g.init(world, mapHeight));
     }
 
-
+    /**
+     * Names for different data points
+     */
     private static class DataPoint {
         public static final String
                 TEAM_INFO_MAP = "team.info.map",
@@ -64,6 +108,9 @@ public class BedwarsMapData extends MapData {
                 VOID_HEIGHT = "void.height";
     }
 
+    /**
+     * The type of a generator determines the resource it generates
+     */
     @Getter
     @AllArgsConstructor
     public enum GeneratorType {
@@ -78,9 +125,11 @@ public class BedwarsMapData extends MapData {
         public Material getGenerate() {
             return resource.getMaterial();
         }
-
     }
 
+    /**
+     * Contains MapData about a specific team
+     */
     @Getter
     @Setter
     @NoArgsConstructor
@@ -120,6 +169,10 @@ public class BedwarsMapData extends MapData {
         }
     }
 
+    /**
+     * Generator data for a team
+     * Contains multiple subGens for iron, gold (and emeralds if the diamond upgrade is purchased)
+     */
     @Getter
     @NoArgsConstructor
     public static class TeamGeneratorData extends AbstractGeneratorData {
@@ -157,7 +210,10 @@ public class BedwarsMapData extends MapData {
         }
     }
 
-
+    /**
+     * Generator data
+     * Generates only a single type of resource
+     */
     @Getter
     @NoArgsConstructor
     public static class GeneratorData extends AbstractGeneratorData {
@@ -176,7 +232,7 @@ public class BedwarsMapData extends MapData {
                 throw new IllegalStateException("You must set the world of the location to generate an item at!");
             Item it = loc.getWorld().dropItem(loc.add(0.5, 0, 0.5),
                     new ItemBuilder(getType().getGenerate()).addNBT("gen", UUID.randomUUID().toString()).build());
-            it.setVelocity(new Vector(0,0,0));
+            it.setVelocity(new Vector(0, 0, 0));
         }
 
         @Override
