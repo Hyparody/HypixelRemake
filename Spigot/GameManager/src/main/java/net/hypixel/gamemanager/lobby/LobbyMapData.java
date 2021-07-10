@@ -1,5 +1,7 @@
 package net.hypixel.gamemanager.lobby;
 
+import lombok.Getter;
+import lombok.Setter;
 import net.hypixel.gamemanager.map.MapData;
 import net.hypixel.util.serialization.SerializationUtils;
 import net.ultragrav.serializer.GravSerializer;
@@ -7,18 +9,25 @@ import net.ultragrav.serializer.Meta;
 import org.bukkit.Location;
 import org.bukkit.World;
 
+import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.List;
 
+@Getter
+@Setter
 public class LobbyMapData extends MapData {
-
+    public Location spawn;
     public Location statsNPC;
     public Location deliveryMan;
     public Location questMaster;
-    public List<Location> mysteryBoxes;
+    public List<Location> mysteryBoxes = new ArrayList<>(); // TODO: Facing direction
 
     @Override
     protected void load(Meta meta) {
-        GravSerializer serializer = meta.get("stats");
+        GravSerializer serializer = meta.get("spawn");
+        spawn = SerializationUtils.deserializeLocation(serializer);
+
+        serializer = meta.get("stats");
         statsNPC = SerializationUtils.deserializeLocation(serializer);
 
         serializer = meta.get("delivery_man");
@@ -34,6 +43,10 @@ public class LobbyMapData extends MapData {
     @Override
     protected void save(Meta meta) {
         GravSerializer serializer = new GravSerializer();
+        SerializationUtils.serializeLocation(serializer, spawn);
+        meta.set("spawn", serializer);
+
+        serializer = new GravSerializer();
         SerializationUtils.serializeLocation(serializer, statsNPC);
         meta.set("stats", serializer);
 
