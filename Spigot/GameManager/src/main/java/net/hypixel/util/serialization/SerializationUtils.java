@@ -4,6 +4,9 @@ import net.ultragrav.serializer.GravSerializer;
 import org.bukkit.Location;
 import org.bukkit.World;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class SerializationUtils {
     public static void serializeLocation(GravSerializer serializer, Location location) {
         if (location == null) {
@@ -24,5 +27,20 @@ public class SerializationUtils {
     }
     public static Location deserializeLocation(GravSerializer serializer) {
         return deserializeLocation(serializer, null);
+    }
+
+    public static void serializeLocationList(GravSerializer ser, List<Location> locs) {
+        ser.writeInt(locs.size());
+        for (Location loc : locs) {
+            serializeLocation(ser, loc);
+        }
+    }
+    public static List<Location> deserializeLocationList(GravSerializer ser) {
+        int len = ser.readInt();
+        List<Location> ret = new ArrayList<>(len);
+        for (int i = 0; i < len; i ++) {
+            ret.add(deserializeLocation(ser));
+        }
+        return ret;
     }
 }

@@ -7,12 +7,14 @@ import net.ultragrav.serializer.Meta;
 import org.bukkit.Location;
 import org.bukkit.World;
 
+import java.util.List;
+
 public class LobbyMapData extends MapData {
 
     public Location statsNPC;
     public Location deliveryMan;
     public Location questMaster;
-    public Location mysteryBox;
+    public List<Location> mysteryBoxes;
 
     @Override
     protected void load(Meta meta) {
@@ -25,8 +27,8 @@ public class LobbyMapData extends MapData {
         serializer = meta.get("quest_master");
         questMaster = SerializationUtils.deserializeLocation(serializer);
 
-        serializer = meta.get("mystery_box");
-        mysteryBox = SerializationUtils.deserializeLocation(serializer);
+        serializer = meta.get("mystery_boxes");
+        mysteryBoxes = SerializationUtils.deserializeLocationList(serializer);
     }
 
     @Override
@@ -44,8 +46,8 @@ public class LobbyMapData extends MapData {
         meta.set("quest_master", serializer);
 
         serializer = new GravSerializer();
-        SerializationUtils.serializeLocation(serializer, mysteryBox);
-        meta.set("mystery_box", serializer);
+        SerializationUtils.serializeLocationList(serializer, mysteryBoxes);
+        meta.set("mystery_boxes", serializer);
     }
 
     @Override
@@ -59,7 +61,7 @@ public class LobbyMapData extends MapData {
         questMaster.setWorld(world);
         questMaster.add(0, mapHeight, 0);
 
-        mysteryBox.setWorld(world);
-        mysteryBox.add(0, mapHeight, 0);
+        mysteryBoxes.forEach(loc -> loc.setWorld(world));
+        mysteryBoxes.forEach(loc -> loc.add(0, mapHeight, 0));
     }
 }
