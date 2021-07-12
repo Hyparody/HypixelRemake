@@ -9,8 +9,13 @@ import java.util.concurrent.locks.ReentrantLock;
 
 public class RequestSubscriptions {
 
+    private class MethodHandleWrapper {
+        public MethodHandle methodHandle;
+        public Class<?> leftClass;
+    }
+
     private final Map<Class<?>, Set<Object>> eventToObjects = new HashMap<>(); //Event class -> subscribed objects
-    private final Map<Class<?>, Map<Class<?>, List<MethodHandle>>> mapped = new HashMap<>(); //Parsed class -> {event class -> handles for that event in that class}
+    private final Map<Class<?>, Map<Class<?>, List<MethodHandleWrapper>>> mapped = new HashMap<>(); //Parsed class -> {event class -> handles for that event in that class}
 
     private final ReentrantLock lock = new ReentrantLock(true);
 
@@ -24,22 +29,24 @@ public class RequestSubscriptions {
         instance = this;
     }
 
-    public void call(Object instance, Object request) {
-        Map<Object, List<MethodHandle>> toCall = new HashMap<>();
+    public void call(Object left, Object request) {
+        Map<Object, List<MethodHandleWrapper>> toCall = new HashMap<>();
         lock.lock();
         try {
             Set<Object> objects = eventToObjects.get(request.getClass());
             for (Object object : objects) {
-                List<MethodHandle> handles = mapped.get(object.getClass()).get(request.getClass());
+                List<MethodHandleWrapper> handles = mapped.get(object.getClass()).get(request.getClass());
                 toCall.put(object, handles);
             }
         } finally {
             lock.unlock();
         }
         toCall.forEach((object, handles) -> {
-            for (MethodHandle handle : handles) {
+            for (MethodHandleWrapper handleWrapper : handles) {
                 try {
-                    handle.invoke(object, instance, request);
+                    if(handleWrapper.leftClass.isAssignableFrom(left.getClass())) {
+                        handleWrapper.methodHandle.invoke(object, left, request);
+                    }
                 } catch (Throwable throwable) {
                     throwable.printStackTrace();
                 }
@@ -54,14 +61,14 @@ public class RequestSubscriptions {
             Class<?> clazz = o.getClass();
             if (!mapped.containsKey(clazz)) {
                 try {
-                    Map<Class<?>, List<MethodHandle>> parseResult = parse(clazz);
+                    Map<Class<?>, List<MethodHandleWrapper>> parseResult = parse(clazz);
                     mapped.put(clazz, parseResult);
                 } catch (IllegalAccessException e) {
                     throw new RuntimeException(e);
                 }
             }
 
-            Map<Class<?>, List<MethodHandle>> parsed = this.mapped.get(clazz);
+            Map<Class<?>, List<MethodHandleWrapper>> parsed = this.mapped.get(clazz);
 
             for (Class<?> aClass : parsed.keySet()) {
                 eventToObjects.computeIfAbsent(aClass, k -> new HashSet<>());
@@ -78,7 +85,7 @@ public class RequestSubscriptions {
         try {
             if(!mapped.containsKey(o.getClass()))
                 return;
-            Map<Class<?>, List<MethodHandle>> parsed = this.mapped.get(o.getClass());
+            Map<Class<?>, List<MethodHandleWrapper>> parsed = this.mapped.get(o.getClass());
             for (Class<?> aClass : parsed.keySet()) {
                 Set<Object> set = eventToObjects.get(aClass);
                 if(set != null) set.remove(o);
@@ -88,20 +95,24 @@ public class RequestSubscriptions {
         }
     }
 
-    private Map<Class<?>, List<MethodHandle>> parse(Class<?> clazz) throws IllegalAccessException {
-        Map<Class<?>, List<MethodHandle>> result = new ConcurrentHashMap<>();
+    private Map<Class<?>, List<MethodHandleWrapper>> parse(Class<?> clazz) throws IllegalAccessException {
+        Map<Class<?>, List<MethodHandleWrapper>> result = new ConcurrentHashMap<>();
         for (Method declaredMethod : clazz.getDeclaredMethods()) {
             if (!declaredMethod.isAnnotationPresent(RequestSubscription.class)) {
                 continue;
             }
 
+            MethodHandleWrapper wrapper = new MethodHandleWrapper();
+
             declaredMethod.setAccessible(true);
-            MethodHandle handle = MethodHandles.lookup().unreflect(declaredMethod);
+
+            wrapper.methodHandle = MethodHandles.lookup().unreflect(declaredMethod);
+            wrapper.leftClass = declaredMethod.getParameterTypes()[0];
 
             Class<?> target = declaredMethod.getParameterTypes()[1];
 
-            List<MethodHandle> existing = result.computeIfAbsent(target, k -> new ArrayList<>());
-            existing.add(handle);
+            List<MethodHandleWrapper> existing = result.computeIfAbsent(target, k -> new ArrayList<>());
+            existing.add(wrapper);
         }
         return result;
     }

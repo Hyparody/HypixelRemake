@@ -36,6 +36,9 @@ public class SecuredTCPConnection implements AutoCloseable {
         this(socket, 65536);
     }
 
+    public Socket getSocket() {
+        return socket;
+    }
 
     public void setEncryptionProvider(EncryptionProvider provider) {
         this.encryptionProvider = provider;

@@ -3,7 +3,7 @@ package net.hypixel.network.master.balance.matchmaker;
 import lombok.Getter;
 import net.hypixel.network.master.balance.group.QueuedGroup;
 import net.hypixel.network.master.balance.instance.Instance;
-import net.hypixel.network.master.balance.instance.InstanceState;
+import net.hypixel.network.base.ServerState;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -54,7 +54,7 @@ public class ModeMatchMaker {
         try {
             int groupSize = group.getSize();
             for (Instance modeInstance : modeInstances) {
-                if (modeInstance.getInstanceState() != InstanceState.ONLINE) //This should almost never happen
+                if (modeInstance.getInstanceState() != ServerState.ONLINE) //This should almost never happen
                     continue;
                 if (modeInstance.getCapacityManager().reserve(groupSize)) {
                      result = modeInstance;

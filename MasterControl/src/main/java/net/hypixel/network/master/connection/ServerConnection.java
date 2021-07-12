@@ -1,0 +1,53 @@
+package net.hypixel.network.master.connection;
+
+import net.hypixel.network.base.connection.ConnRequest;
+import net.hypixel.network.base.connection.HyConnection;
+import net.hypixel.network.base.connection.packet.basic.RequestDisconnect;
+import net.hypixel.network.base.connection.packet.basic.RequestKeepAlive;
+import net.hypixel.network.master.MasterControl;
+import net.hypixel.network.util.SecuredTCPConnection;
+
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+
+public class ServerConnection extends HyConnection {
+    public volatile Object parent;
+    public long lastKeepAlive = System.currentTimeMillis();
+
+    public final Map<String, Runnable> onDisconnect = new ConcurrentHashMap<>();
+
+    public ServerConnection(SecuredTCPConnection connection) {
+        this.connection = connection;
+    }
+
+    public void sendKeepAlive() {
+        request(new RequestKeepAlive());
+    }
+
+    @Override
+    public void onRequest(ConnRequest request) {
+        if(request instanceof RequestKeepAlive) {
+            lastKeepAlive = System.currentTimeMillis();
+            return;
+        } else if(request instanceof RequestDisconnect) {
+            disconnect0();
+        }
+        RequestSubscriptions.getInstance().call(parent, request);
+    }
+
+    public void disconnect(String reason) {
+        request(new RequestDisconnect(reason));
+        disconnect0();
+    }
+
+    private void disconnect0() {
+        MasterControl.getInstance().onDisconnect(this);
+        onDisconnect.values().forEach(Runnable::run);
+
+        try {
+            getConnection().close();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}

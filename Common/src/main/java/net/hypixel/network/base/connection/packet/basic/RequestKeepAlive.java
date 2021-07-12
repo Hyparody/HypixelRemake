@@ -1,5 +1,6 @@
-package net.hypixel.network.base.connection;
+package net.hypixel.network.base.connection.packet.basic;
 
+import net.hypixel.network.base.connection.ConnRequest;
 import net.ultragrav.serializer.Meta;
 
 public class RequestKeepAlive extends ConnRequest {

@@ -1,7 +1,7 @@
 package net.hypixel.network.base.connection.packet;
 
 import net.hypixel.network.base.connection.Registry;
-import net.hypixel.network.base.connection.RequestKeepAlive;
+import net.hypixel.network.base.connection.packet.basic.RequestKeepAlive;
 import net.hypixel.network.base.connection.packet.balance.request.RequestEnterMatchMaker;
 import net.hypixel.network.base.connection.packet.balance.request.RequestUpdateGameState;
 import net.ultragrav.serializer.GravSerializer;
