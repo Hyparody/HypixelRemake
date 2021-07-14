@@ -1,6 +1,5 @@
 package net.hypixel.network.master;
 
-import net.hypixel.network.base.connection.HyConnection;
 import net.hypixel.network.master.balance.MasterBalanceManager;
 import net.hypixel.network.master.connection.ServerConnection;
 import net.hypixel.network.master.proxymanager.MasterProxyManager;
@@ -10,6 +9,8 @@ import java.util.List;
 import java.util.concurrent.locks.ReentrantLock;
 
 public class MasterControl {
+
+    //40 ticks a second (25ms delay)
 
     private static MasterControl instance;
 
@@ -28,7 +29,7 @@ public class MasterControl {
         connections.add(connection);
     }
 
-    public List<HyConnection> getConnections() {
+    public List<ServerConnection> getConnections() {
         lock.lock();
         try {
             return new ArrayList<>(connections);
@@ -43,9 +44,22 @@ public class MasterControl {
         lock.unlock();
     }
 
+    public long tick = 0;
+
     public void tick() {
-        for (ServerConnection connection : this.connections) {
+        for (ServerConnection connection : getConnections()) {
             connection.poll();
+
+            if (System.currentTimeMillis() - connection.lastKeepAlive > 15000) {
+                //Disconnect after 15 seconds
+                connection.disconnect("Keep Alive Timeout");
+            }
+
+            if (tick % (40 * 5) == 0) { //Send keep-alive every 5 seconds
+                connection.sendKeepAlive();
+            }
         }
+
+        tick++;
     }
 }

@@ -1,12 +1,15 @@
 package net.hypixel.network.master.balance.matchmaker;
 
 import lombok.Getter;
+import net.hypixel.network.base.ServerState;
+import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.balance.group.QueuedGroup;
 import net.hypixel.network.master.balance.instance.Instance;
-import net.hypixel.network.base.ServerState;
+import net.hypixel.network.master.proxymanager.player.MasterPlayer;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.locks.ReentrantLock;
 
 public class ModeMatchMaker {
@@ -57,16 +60,25 @@ public class ModeMatchMaker {
                 if (modeInstance.getInstanceState() != ServerState.ONLINE) //This should almost never happen
                     continue;
                 if (modeInstance.getCapacityManager().reserve(groupSize)) {
-                     result = modeInstance;
-                     break;
+                    result = modeInstance;
+                    break;
                 }
             }
         } finally {
             lock.unlock();
         }
 
-        if(result != null) {
-            //TODO Send players to result
+        if (result != null) {
+
+            //Send players to the resulting instance
+            for (UUID player : group.getPlayers()) {
+                try {
+                    MasterPlayer masterPlayer = MasterControl.getInstance().proxyManager.playerManager.getPlayer(player);
+                    if (masterPlayer != null) masterPlayer.send(result);
+                } catch (IllegalStateException e) {
+                    e.printStackTrace();
+                }
+            }
         }
 
         return result;

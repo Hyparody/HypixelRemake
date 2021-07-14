@@ -1,18 +1,20 @@
 package net.hypixel.network.base.connection;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.ReentrantLock;
 
 public class Registry<I, T> {
-    private Map<I, T> identifierToObject = new HashMap<>();
-    private Map<Integer, T> idToObject = new HashMap<>();
-    private Map<T, Integer> objectToId = new HashMap<>();
-    private Map<T, I> objectToIdentifier = new HashMap<>();
-    private ReentrantLock lock = new ReentrantLock();
+    private final Map<I, T> identifierToObject = new HashMap<>();
+    private final Map<Integer, T> idToObject = new HashMap<>();
+    private final Map<T, Integer> objectToId = new HashMap<>();
+    private final Map<T, I> objectToIdentifier = new HashMap<>();
+    private final ReentrantLock lock = new ReentrantLock();
 
-    private AtomicInteger idCounter = new AtomicInteger();
+    private final AtomicInteger idCounter = new AtomicInteger();
 
 
     public T register(I identifier, T object, int id) {
@@ -83,6 +85,44 @@ public class Registry<I, T> {
         } finally {
             lock.unlock();
         }
+    }
+
+    public void assumeIds(Map<I, Integer> identifierToId) {
+        lock.lock();
+        try {
+            Map<T, Integer> objectToIdCopy = new HashMap<>(objectToId);
+            List<T> reAdd = new ArrayList<>();
+            for (Map.Entry<I, Integer> entry : identifierToId.entrySet()) {
+                T o = get(entry.getKey());
+                if(o == null) continue;
+                idToObject.remove(objectToIdCopy.get(o));
+                objectToId.put(o, entry.getValue());
+                T prev = idToObject.put(entry.getValue(), o);
+                if(prev != null) {
+                    reAdd.add(prev);
+                }
+            }
+
+            for (T o : reAdd) {
+                int id;
+                while(idToObject.containsKey(id = idCounter.getAndIncrement()));
+                idToObject.put(id, o);
+                objectToId.put(o, id);
+            }
+
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    public void clear() {
+        lock.lock();
+        idCounter.set(0);
+        idToObject.clear();
+        objectToId.clear();
+        identifierToObject.clear();
+        objectToIdentifier.clear();
+        lock.unlock();
     }
 
     public Map<I, T> asMap() {

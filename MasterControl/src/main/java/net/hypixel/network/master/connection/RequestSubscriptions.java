@@ -14,6 +14,7 @@ public class RequestSubscriptions {
         public Class<?> leftClass;
     }
 
+    //TODO use WeakReferences
     private final Map<Class<?>, Set<Object>> eventToObjects = new HashMap<>(); //Event class -> subscribed objects
     private final Map<Class<?>, Map<Class<?>, List<MethodHandleWrapper>>> mapped = new HashMap<>(); //Parsed class -> {event class -> handles for that event in that class}
 

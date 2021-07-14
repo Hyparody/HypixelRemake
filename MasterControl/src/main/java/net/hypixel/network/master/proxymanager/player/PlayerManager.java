@@ -30,6 +30,10 @@ public class PlayerManager {
         players.remove(id);
     }
 
+    public MasterPlayer getPlayer(UUID id) {
+        return players.get(id);
+    }
+
 
     @RequestSubscription
     private void playerJoin(Proxy proxy, RequestPlayerJoin request) {

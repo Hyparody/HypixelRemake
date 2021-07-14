@@ -1,6 +1,7 @@
 package net.hypixel.network.base.connection;
 
 import net.hypixel.network.base.connection.packet.Packet;
+import net.hypixel.network.base.connection.packet.basic.PacketPalette;
 import net.hypixel.network.util.SecuredTCPConnection;
 import net.ultragrav.serializer.GravSerializer;
 import net.ultragrav.serializer.Meta;
@@ -34,16 +35,23 @@ public class HyConnection {
                     ConnResponse response = Packet.deserialize(meta.get("data"));
                     response.reqId = id;
 
-                    callback.accept(response); //TODO Pass onto thread pool
+                    callback.accept(response); //TODO Pass onto thread pool maybe?
                 } else if (type.equals("request")) {
                     ConnRequest request = Packet.deserialize(meta.get("data"));
                     onRequest(request);
+                } else if(type.equals("palette")) {
+                    PacketPalette palette = Packet.deserialize(meta.get("data"));
+                    palette
                 }
             } catch (Exception e) {
                 System.out.println("Couldn't handle packet.");
                 e.printStackTrace();
             }
         }
+    }
+
+    public void onPalette(PacketPalette palette) {
+
     }
 
     public void onRequest(ConnRequest request) {};
