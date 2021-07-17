@@ -153,7 +153,7 @@ public class EventSubscriptions2 implements Listener {
         Class<?> next = c;
         while(next != null) {
             l.add(next);
-            next = c.getSuperclass();
+            next = next.getSuperclass();
         }
         return l.toArray(new Class<?>[0]);
     }
