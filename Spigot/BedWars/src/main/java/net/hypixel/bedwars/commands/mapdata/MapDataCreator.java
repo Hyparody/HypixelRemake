@@ -34,6 +34,6 @@ public class MapDataCreator {
     }
 
     public void finish() {
-        EventSubscriptions.instance.unSubscribe(this);
+        EventSubscriptions.instance.unSubscribeAll(this);
     }
 }
