@@ -19,6 +19,8 @@ public class HyConnection {
         return connection;
     }
 
+    public volatile boolean serializeByPacketName = true;
+
     public void poll() {
         GravSerializer s;
         while ((s = getConnection().next(false)) != null) {
@@ -26,22 +28,26 @@ public class HyConnection {
                 Meta meta = new Meta(s);
                 String type = meta.get("type");
                 long id = meta.get("id");
-                if (type.equals("response")) {
-                    Consumer<ConnResponse> callback = callbackMap.remove(id);
-                    if (callback == null)
-                        continue;
+                switch (type) {
+                    case "response" -> {
+                        Consumer<ConnResponse> callback = callbackMap.remove(id);
+                        if (callback == null)
+                            continue;
 
-                    //Deserialize
-                    ConnResponse response = Packet.deserialize(meta.get("data"));
-                    response.reqId = id;
-
-                    callback.accept(response); //TODO Pass onto thread pool maybe?
-                } else if (type.equals("request")) {
-                    ConnRequest request = Packet.deserialize(meta.get("data"));
-                    onRequest(request);
-                } else if(type.equals("palette")) {
-                    PacketPalette palette = Packet.deserialize(meta.get("data"));
-                    palette
+                        //Deserialize
+                        ConnResponse response = Packet.deserialize(meta.get("data"));
+                        response.reqId = id;
+                        callback.accept(response);
+                    }
+                    case "request" -> {
+                        ConnRequest request = Packet.deserialize(meta.get("data"));
+                        request.reqId = id;
+                        onRequest(request);
+                    }
+                    case "palette" -> {
+                        PacketPalette palette = Packet.deserialize(meta.get("data"));
+                        onPalette(palette);
+                    }
                 }
             } catch (Exception e) {
                 System.out.println("Couldn't handle packet.");
@@ -51,7 +57,8 @@ public class HyConnection {
     }
 
     public void onPalette(PacketPalette palette) {
-
+        Packet.REGISTRY.assumeIds(palette.ids);
+        serializeByPacketName = false;
     }
 
     public void onRequest(ConnRequest request) {};
@@ -68,27 +75,25 @@ public class HyConnection {
         sendResponse(response);
     }
 
+    public void sendPalette(PacketPalette palette) {
+        send0("palette", 0, palette); //Id should be ignored
+    }
+
     private void sendRequest(ConnRequest request) {
-        Meta meta = new Meta();
-        meta.set("type", "request");
-        meta.set("id", request.reqId);
-
-        GravSerializer serializer = new GravSerializer();
-        Packet.serialize(serializer, request);
-        meta.set("data", serializer);
-
-        GravSerializer s = new GravSerializer();
-        meta.serialize(s);
-        getConnection().send(s);
+        send0("request", request.reqId, request);
     }
 
     private void sendResponse(ConnResponse response) {
+        send0("response", response.reqId, response);
+    }
+
+    private void send0(String type, long id, Packet packet) {
         Meta meta = new Meta();
-        meta.set("type", "response");
-        meta.set("id", response.reqId);
+        meta.set("type", type);
+        meta.set("id", id);
 
         GravSerializer serializer = new GravSerializer();
-        Packet.serialize(serializer, response);
+        Packet.serialize(serializer, packet, serializeByPacketName);
         meta.set("data", serializer);
 
         GravSerializer s = new GravSerializer();

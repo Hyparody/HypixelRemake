@@ -12,7 +12,7 @@ public class MasterControl {
 
     //40 ticks a second (25ms delay)
 
-    private static MasterControl instance;
+    private static volatile MasterControl instance;
 
     public static MasterControl getInstance() {
         return instance;
@@ -24,6 +24,10 @@ public class MasterControl {
     //Modules
     public MasterBalanceManager balanceManager = new MasterBalanceManager();
     public MasterProxyManager proxyManager = new MasterProxyManager();
+
+    public MasterControl() {
+        instance = this;
+    }
 
     public void handleConnection(ServerConnection connection) {
         connections.add(connection);

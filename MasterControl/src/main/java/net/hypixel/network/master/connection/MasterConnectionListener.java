@@ -1,10 +1,13 @@
 package net.hypixel.network.master.connection;
 
+import net.hypixel.network.base.connection.packet.Packet;
+import net.hypixel.network.base.connection.packet.basic.PacketPalette;
 import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.util.SecuredTCPConnection;
 import net.hypixel.network.util.SecuredTCPServer;
 import net.ultragrav.serializer.GravSerializer;
 
+import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -62,6 +65,13 @@ public class MasterConnectionListener extends SecuredTCPServer {
                         //Pass to MasterControl
                         ServerConnection connection = new ServerConnection(entry.getKey().connection);
                         connection.parent = connection;
+
+                        //Send palette
+                        Map<String, Integer> palette = new HashMap<>();
+                        Packet.REGISTRY.asMap().forEach((a, b) -> palette.put(a, Packet.REGISTRY.getIdByIdentifier(a)));
+                        connection.sendPalette(new PacketPalette(palette));
+                        connection.serializeByPacketName = false;
+
                         MasterControl.getInstance().handleConnection(connection);
                     }
                     iterator.remove();

@@ -13,7 +13,6 @@ import org.bukkit.event.server.PluginDisableEvent;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.RegisteredListener;
 
-import java.lang.invoke.MethodHandles;
 import java.lang.ref.WeakReference;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -161,10 +160,7 @@ public class EventSubscriptions implements Listener {
      * @param clazz Class of the abstract object
      */
     public <T> void subscribe(T o, Class<? extends T> clazz) {
-//        DuelObjectClass wrapper = new DuelObjectClass<>(o, clazz);
-//        if (!this.abstractObjects.contains(wrapper)) {
-//            this.abstractObjects.add(wrapper);
-//        }
+
         RegisteredSubscription2 subscription = new RegisteredSubscription2(o);
         for (RegisteredSubscription2 subs : subscriptions) {
             if (subscription.equals(subs)) {
