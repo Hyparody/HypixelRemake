@@ -8,8 +8,8 @@ import java.util.UUID;
 public class RequestPartyById extends ConnRequest {
     public UUID id;
 
-    public RequestPartyById(UUID player) {
-        this.id = player;
+    public RequestPartyById(UUID id) {
+        this.id = id;
     }
 
     public RequestPartyById(Meta meta) {

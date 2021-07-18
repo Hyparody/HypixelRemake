@@ -60,6 +60,11 @@ public class MasterDatabase {
         MasterPlayer player = MasterControl.getInstance().proxyManager.playerManager.getPlayer(request.player);
         if(player != null) {
             player.data.putAll(request.reduced, false);
+            player.getServer().thenAccept((i) -> {
+                if(i != instance) {
+                    i.getConnection().request(new RequestUpdatePlayerData(player.id, request.reduced));
+                }
+            });
         } else {
             CompletableFuture<MasterPlayer> future = MasterControl.getInstance().proxyManager.playerManager.getLoadedOrLoadingPlayer(request.player);
             if(future != null) {

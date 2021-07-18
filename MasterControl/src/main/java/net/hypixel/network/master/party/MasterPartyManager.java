@@ -16,6 +16,10 @@ public class MasterPartyManager extends PartyManager<ManagedParty> {
     private final Map<UUID, ManagedParty> playerToParty = new HashMap<>();
     private final Map<UUID, ManagedParty> idToParty = new HashMap<>();
 
+    public ReentrantLock getLock() {
+        return lock;
+    }
+
     public ManagedParty byPlayer(UUID player) {
         lock.lock();
         try {

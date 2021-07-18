@@ -11,6 +11,12 @@ public class RequestGetPlayerServer extends ConnRequest {
 
     public UUID player;
 
+    /**
+     * Instance -> MasterControl
+     * MasterControl -> Proxy
+     * @param player
+     * @param serverConsumer
+     */
     public RequestGetPlayerServer(UUID player, Consumer<String> serverConsumer) {
         this.player = player;
         this.callback = (r) -> {

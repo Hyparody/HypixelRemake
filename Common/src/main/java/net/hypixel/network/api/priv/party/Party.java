@@ -11,7 +11,7 @@ import java.util.concurrent.locks.ReentrantLock;
  */
 public abstract class Party {
     public Set<PartyMember> players = new HashSet<>();
-    private ReentrantLock lock = new ReentrantLock(true);
+    public final ReentrantLock lock = new ReentrantLock(true);
 
     public ReentrantLock getLock() {
         return lock;
@@ -27,7 +27,7 @@ public abstract class Party {
     }
 
     /**
-     * Add a player to this net.hypixel.network.master.party.
+     * Add a player to this party.
      */
     public abstract void addPlayer(PartyMember player);
     /**

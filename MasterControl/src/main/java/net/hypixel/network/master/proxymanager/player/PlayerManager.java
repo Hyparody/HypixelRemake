@@ -57,8 +57,7 @@ public class PlayerManager {
         CompletableFuture<MasterPlayer> future = new CompletableFuture<>();
         loading.put(request.id, future);
         service.submit(() -> {
-            MasterPlayer player = new MasterPlayer(request.id, request.name);
-            player.proxy = proxy;
+            MasterPlayer player = new MasterPlayer(request.id, request.name, proxy);
             player.data = MasterControl.getInstance().database.loadPlayerDataSync(request.id);
 
             lock.lock();

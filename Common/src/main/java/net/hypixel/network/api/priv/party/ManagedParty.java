@@ -2,12 +2,15 @@ package net.hypixel.network.api.priv.party;
 
 import net.ultragrav.serializer.JsonMeta;
 
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class ManagedParty extends Party {
     public final PartyManager<ManagedParty> manager;
 
     private volatile UUID id = UUID.randomUUID();
+    public final Map<UUID, Long> invites = new ConcurrentHashMap<>(); //Player -> Time invited (current time millis)
 
     public ManagedParty(PartyManager<ManagedParty> manager) {
         this.manager = manager;
