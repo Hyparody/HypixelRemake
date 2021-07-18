@@ -2,6 +2,8 @@ package net.hypixel.network.master;
 
 import net.hypixel.network.master.balance.MasterBalanceManager;
 import net.hypixel.network.master.connection.ServerConnection;
+import net.hypixel.network.master.database.MasterDatabase;
+import net.hypixel.network.master.event.MasterEvents;
 import net.hypixel.network.master.proxymanager.MasterProxyManager;
 
 import java.util.ArrayList;
@@ -24,9 +26,11 @@ public class MasterControl {
     //Modules
     public MasterBalanceManager balanceManager = new MasterBalanceManager();
     public MasterProxyManager proxyManager = new MasterProxyManager();
+    public MasterDatabase database = new MasterDatabase();
 
     public MasterControl() {
         instance = this;
+        new MasterEvents();
     }
 
     public void handleConnection(ServerConnection connection) {

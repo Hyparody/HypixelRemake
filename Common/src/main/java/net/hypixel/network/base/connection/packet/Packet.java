@@ -9,11 +9,11 @@ import net.hypixel.network.base.connection.packet.basic.*;
 import net.hypixel.network.base.connection.packet.database.request.RequestPlayerData;
 import net.hypixel.network.base.connection.packet.database.request.RequestUpdatePlayerData;
 import net.hypixel.network.base.connection.packet.database.response.ResponsePlayerData;
-import net.hypixel.network.base.connection.packet.party.request.RequestPartyById;
-import net.hypixel.network.base.connection.packet.party.request.RequestPartyByPlayer;
-import net.hypixel.network.base.connection.packet.proxy.request.RequestGetPlayerServer;
-import net.hypixel.network.base.connection.packet.proxy.request.RequestMovePlayerPlayer;
-import net.hypixel.network.base.connection.packet.proxy.request.RequestMovePlayerServer;
+import net.hypixel.network.base.connection.packet.party.request.*;
+import net.hypixel.network.base.connection.packet.proxy.request.*;
+import net.hypixel.network.base.connection.packet.proxy.response.ResponseGetPlayerServer;
+import net.hypixel.network.base.connection.packet.proxy.response.ResponseMovePlayer;
+import net.hypixel.network.base.connection.packet.proxy.response.ResponsePlayerLogin;
 import net.ultragrav.serializer.GravSerializer;
 import net.ultragrav.serializer.Meta;
 
@@ -25,6 +25,7 @@ public abstract class Packet {
 
         registerPacket("keep_alive", RequestKeepAlive.class);
         registerPacket("disconnect", RequestDisconnect.class);
+        registerPacket("match_maker_enter", RequestEnterMatchMaker.class);
         registerPacket("match_maker_exit", RequestExitMatchMaker.class);
         registerPacket("player_count", RequestUpdatePlayerCount.class);
         registerPacket("player_data_get", RequestPlayerData.class);
@@ -35,10 +36,20 @@ public abstract class Packet {
         registerPacket("party_by_id", RequestPartyById.class);
         registerPacket("party_by_player", RequestPartyByPlayer.class);
         registerPacket("player_server_get", RequestGetPlayerServer.class);
+        registerPacket("player_server_get_response", ResponseGetPlayerServer.class);
         registerPacket("move_ps", RequestMovePlayerServer.class);
         registerPacket("move_pp", RequestMovePlayerPlayer.class);
-        registerPacket("match_maker_enter", RequestEnterMatchMaker.class);
         registerPacket("game_state", RequestUpdateGameState.class);
+        registerPacket("player_join", RequestPlayerJoin.class);
+        registerPacket("player_join_bulk", RequestPlayerJoinBulk.class);
+        registerPacket("player_login", RequestPlayerLogin.class);
+        registerPacket("player_quit", RequestPlayerQuit.class);
+        registerPacket("move_response", ResponseMovePlayer.class);
+        registerPacket("party_create", RequestCreateParty.class);
+        registerPacket("party_by_player_bulk", RequestBulkPartiesByPlayer.class);
+        registerPacket("player_login_response", ResponsePlayerLogin.class);
+        registerPacket("party_chat", RequestPartyChat.class);
+
     }
 
     public static int registerPacket(String name, Class<? extends Packet> c) {
