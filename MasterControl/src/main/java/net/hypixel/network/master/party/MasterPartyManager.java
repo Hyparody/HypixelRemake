@@ -42,40 +42,46 @@ public class MasterPartyManager extends PartyManager<ManagedParty> {
     /**
      * Add a player to a party
      */
-    public void setPlayerParty(PartyMember player, ManagedParty party) {
-        if (party != null) { //Add
-            party.getLock().lock();
-            party.players.add(player);
-            party.getLock().unlock();
-        } else { //Remove if existing
+    public ManagedParty setPlayerParty(PartyMember player, ManagedParty party) {
+        lock.lock(); // This is the this.lock I'm referring to
+        try {
             ManagedParty current = byPlayer(player.id);
-            if(current != null) {
+            if(current != null) { //Remove if existing
                 current.getLock().lock();
                 current.players.remove(player);
                 current.getLock().unlock();
             }
-        }
-        lock.lock();
-        try {
+            if (party != null) { //Add
+                party.getLock().lock();
+                party.players.add(player);
+                party.getLock().unlock();
+            }
+
             if (party != null) {
                 playerToParty.put(player.id, party);
                 idToParty.putIfAbsent(party.getId(), party);
             } else {
                 playerToParty.remove(player.id);
             }
+            return current;
         } finally {
             lock.unlock();
         }
     }
 
     /**
-     * Create a party
+     * Create a new party.
+     * @return The new party, or null if the player is already in a party
      */
     public ManagedParty createParty(PartyMember initialPlayer) {
+        lock.lock();
+        if(playerToParty.containsKey(initialPlayer.id)) {
+            lock.unlock();
+            return null;
+        }
         ManagedParty party = new ManagedParty(this);
         setPlayerParty(initialPlayer, party);
+        lock.unlock();
         return party;
     }
-
-    //TODO request handling
 }

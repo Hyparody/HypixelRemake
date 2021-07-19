@@ -5,6 +5,7 @@ import net.ultragrav.serializer.Meta;
 
 import java.util.UUID;
 
+//Dual use: instance -> master and master -> instance
 public class RequestPartyJoin extends ConnRequest {
 
     public UUID partyId;

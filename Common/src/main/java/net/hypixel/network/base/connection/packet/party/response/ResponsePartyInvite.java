@@ -23,6 +23,6 @@ public class ResponsePartyInvite extends ConnResponse {
     }
 
     public enum PartyInviteResult {
-        SUCCESS, ALREADY_IN_PARTY, FAILURE;
+        SUCCESS, ALREADY_IN_PARTY, ALREADY_INVITED, INVALID_PARTY, INVALID_PLAYER, FAILURE
     }
 }
