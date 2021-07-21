@@ -31,21 +31,22 @@ public class HyConnection {
                 switch (type) {
                     case "response" -> {
                         Consumer<ConnResponse> callback = callbackMap.remove(id);
+                        System.out.println("Received response: " + id);
                         if (callback == null)
                             continue;
 
                         //Deserialize
-                        ConnResponse response = Packet.deserialize(meta.get("data"));
+                        ConnResponse response = Packet.deserialize(new GravSerializer(meta.<byte[]>get("data")));
                         response.reqId = id;
                         callback.accept(response);
                     }
                     case "request" -> {
-                        ConnRequest request = Packet.deserialize(meta.get("data"));
+                        ConnRequest request = Packet.deserialize(new GravSerializer(meta.<byte[]>get("data")));
                         request.reqId = id;
                         onRequest(request);
                     }
                     case "palette" -> {
-                        PacketPalette palette = Packet.deserialize(meta.get("data"));
+                        PacketPalette palette = Packet.deserialize(new GravSerializer(meta.<byte[]>get("data")));
                         onPalette(palette);
                     }
                 }
@@ -67,7 +68,7 @@ public class HyConnection {
         Consumer<ConnResponse> callback = request.callback;
         if (callback != null)
             this.callbackMap.put(request.reqId, callback);
-        sendRequest(request); //TODO request id
+        sendRequest(request);
     }
 
     public void respond(long reqId, ConnResponse response) {
@@ -94,7 +95,7 @@ public class HyConnection {
 
         GravSerializer serializer = new GravSerializer();
         Packet.serialize(serializer, packet, serializeByPacketName);
-        meta.set("data", serializer);
+        meta.set("data", serializer.toByteArray());
 
         GravSerializer s = new GravSerializer();
         meta.serialize(s);

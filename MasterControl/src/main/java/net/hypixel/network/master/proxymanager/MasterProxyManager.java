@@ -39,7 +39,8 @@ public class MasterProxyManager {
     @RequestSubscription
     private void onIdentify(ServerConnection connection, RequestIdentifyProxy request) {
         Proxy proxy = new Proxy(request.name, request.serverState, connection);
-        connection.parent = connection;
+        connection.parent = proxy;
+        System.out.println("New proxy");
         addProxy(proxy);
     }
 }

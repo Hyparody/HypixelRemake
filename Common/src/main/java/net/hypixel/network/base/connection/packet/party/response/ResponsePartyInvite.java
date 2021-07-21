@@ -16,7 +16,7 @@ public class ResponsePartyInvite extends ConnResponse {
     }
 
     @Override
-    public Meta getData() {
+    public Meta serialize() {
         Meta meta = new Meta();
         meta.set("result", result);
         return meta;

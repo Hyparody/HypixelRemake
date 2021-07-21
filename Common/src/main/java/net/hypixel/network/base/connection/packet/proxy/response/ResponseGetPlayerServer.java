@@ -16,7 +16,7 @@ public class ResponseGetPlayerServer extends ConnResponse {
     }
 
     @Override
-    public Meta getData() {
+    public Meta serialize() {
         Meta meta = new Meta();
         meta.set("server", server);
         return meta;

@@ -17,7 +17,7 @@ public class ResponsePartyByPlayer extends ConnResponse {
     }
 
     @Override
-    public Meta getData() {
+    public Meta serialize() {
         Meta meta = new Meta();
         meta.set("party", party.toJsonMeta());
         return meta;

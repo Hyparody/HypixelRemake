@@ -5,7 +5,7 @@ import net.ultragrav.serializer.Meta;
 
 import java.util.UUID;
 
-//Dual use: instance -> master and master -> instance
+//Proxy -> master
 public class RequestPartyLeave extends ConnRequest {
     public UUID player;
     public UUID initiator;
@@ -24,7 +24,7 @@ public class RequestPartyLeave extends ConnRequest {
     }
 
     @Override
-    public Meta getData() {
+    public Meta serialize() {
         Meta meta = new Meta();
         meta.set("player", player);
         meta.set("initiator", initiator);

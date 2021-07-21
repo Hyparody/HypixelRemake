@@ -5,7 +5,7 @@ import net.ultragrav.serializer.Meta;
 
 import java.util.UUID;
 
-//Dual use: instance -> master and master -> instance
+//Proxy -> master
 public class RequestPartyJoin extends ConnRequest {
 
     public UUID partyId;
@@ -15,6 +15,7 @@ public class RequestPartyJoin extends ConnRequest {
     public RequestPartyJoin(UUID partyId, UUID player, boolean force) {
         this.partyId = partyId;
         this.player = player;
+        this.force = force;
     }
 
     public RequestPartyJoin(Meta meta) {
@@ -24,7 +25,7 @@ public class RequestPartyJoin extends ConnRequest {
     }
 
     @Override
-    public Meta getData() {
+    public Meta serialize() {
         Meta meta = new Meta();
         meta.set("party_id", partyId);
         meta.set("player_id", player);

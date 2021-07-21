@@ -1,6 +1,15 @@
 package net.hypixel.network.master;
 
+import net.hypixel.network.base.ServerState;
+import net.hypixel.network.base.connection.ConnRequest;
+import net.hypixel.network.base.connection.HyConnClient;
+import net.hypixel.network.base.connection.packet.basic.RequestIdentifyProxy;
+import net.hypixel.network.base.connection.packet.party.request.RequestCreateParty;
+import net.hypixel.network.base.connection.packet.party.response.ResponseCreateParty;
+import net.hypixel.network.base.connection.packet.proxy.request.RequestPlayerJoin;
 import net.hypixel.network.master.balance.MasterBalanceManager;
+import net.hypixel.network.master.connection.MasterConnectionListener;
+import net.hypixel.network.master.connection.RequestSubscriptions;
 import net.hypixel.network.master.connection.ServerConnection;
 import net.hypixel.network.master.database.MasterDatabase;
 import net.hypixel.network.master.event.MasterEvents;
@@ -9,6 +18,7 @@ import net.hypixel.network.master.proxymanager.MasterProxyManager;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.locks.ReentrantLock;
 
 public class MasterControl {
@@ -25,14 +35,41 @@ public class MasterControl {
     private final List<ServerConnection> connections = new ArrayList<>();
 
     //Modules
-    public MasterBalanceManager balanceManager = new MasterBalanceManager();
-    public MasterProxyManager proxyManager = new MasterProxyManager();
-    public MasterDatabase database = new MasterDatabase();
-    public MasterPartyManager partyManager = new MasterPartyManager();
+    public MasterBalanceManager balanceManager;
+    public MasterProxyManager proxyManager;
+    public MasterDatabase database;
+    public MasterPartyManager partyManager;
 
-    public MasterControl() {
+    public MasterConnectionListener connectionListener = new MasterConnectionListener(1144);
+
+    public MasterControl() throws Exception {
         instance = this;
+        new RequestSubscriptions();
         new MasterEvents();
+        balanceManager = new MasterBalanceManager();
+        proxyManager = new MasterProxyManager();
+        database = new MasterDatabase();
+        partyManager = new MasterPartyManager();
+
+        connectionListener.start();
+
+        loop();
+    }
+
+    private void loop() {
+
+        int delay = 1000 / 40;
+
+        while (true) {
+            long ms = System.currentTimeMillis();
+            tick();
+            ms = System.currentTimeMillis() - ms;
+            try {
+                Thread.sleep(Math.max(0, delay - ms));
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+        }
     }
 
     public void handleConnection(ServerConnection connection) {
@@ -57,6 +94,9 @@ public class MasterControl {
     public long tick = 0;
 
     public void tick() {
+
+        connectionListener.tick();
+
         for (ServerConnection connection : getConnections()) {
             connection.poll();
 
@@ -67,9 +107,43 @@ public class MasterControl {
 
             if (tick % (40 * 5) == 0) { //Send keep-alive every 5 seconds
                 connection.sendKeepAlive();
+                System.out.println("Sent keep alive.");
             }
         }
 
         tick++;
+    }
+
+    //Test
+    public static void main(String[] args) throws Exception {
+        new Thread(() -> {
+            try {
+                new MasterControl();
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        }, "MasterControl").start();
+
+        Thread.sleep(100);
+
+        HyConnClient client = new HyConnClient("") {
+            @Override
+            public void onRequest(ConnRequest request) {
+                System.out.println("Received: " + request.getClass().getSimpleName());
+            }
+        };
+        client.connect("localhost", 1144);
+        client.poll();
+        client.request(new RequestIdentifyProxy("proxy", ServerState.ONLINE));
+        UUID id = UUID.randomUUID();
+        UUID id2 = UUID.randomUUID();
+
+        client.request(new RequestPlayerJoin(id, "Grav"));
+        client.request(new RequestPlayerJoin(id2, "Grav2"));
+        client.request(new RequestCreateParty(id, id2).setCallback((r) -> System.out.println(((ResponseCreateParty)r).result.toString())));
+        while(true) {
+            client.poll();
+            Thread.sleep(10);
+        }
     }
 }

@@ -15,7 +15,7 @@ public class RequestUpdatePlayerCount extends ConnRequest {
     }
 
     @Override
-    public Meta getData() {
+    public Meta serialize() {
         Meta meta = new Meta();
         meta.set("count", count);
         return meta;

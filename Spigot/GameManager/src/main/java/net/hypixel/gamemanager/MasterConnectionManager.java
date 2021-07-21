@@ -9,7 +9,7 @@ public class MasterConnectionManager {
     private int port;
 
     public void init(String remote, int port) throws Exception {
-        client = new HyConnClient("apiKey", 0);
+        client = new HyConnClient("apiKey");
         this.remote = remote;
         this.port = port;
     }

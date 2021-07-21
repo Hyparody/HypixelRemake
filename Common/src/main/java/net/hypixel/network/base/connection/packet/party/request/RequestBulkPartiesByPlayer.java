@@ -9,7 +9,7 @@ import net.ultragrav.serializer.Meta;
  */
 public class RequestBulkPartiesByPlayer extends ConnRequest {
     @Override
-    public Meta getData() {
+    public Meta serialize() {
         return null;
     }
 }

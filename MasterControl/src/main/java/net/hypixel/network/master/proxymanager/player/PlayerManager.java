@@ -2,7 +2,6 @@ package net.hypixel.network.master.proxymanager.player;
 
 import net.hypixel.network.base.connection.packet.proxy.request.RequestPlayerJoin;
 import net.hypixel.network.base.connection.packet.proxy.request.RequestPlayerQuit;
-import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.connection.RequestSubscription;
 import net.hypixel.network.master.connection.RequestSubscriptions;
 import net.hypixel.network.master.proxymanager.Proxy;
@@ -58,7 +57,7 @@ public class PlayerManager {
         loading.put(request.id, future);
         service.submit(() -> {
             MasterPlayer player = new MasterPlayer(request.id, request.name, proxy);
-            player.data = MasterControl.getInstance().database.loadPlayerDataSync(request.id);
+            //player.data = MasterControl.getInstance().database.loadPlayerDataSync(request.id); TODO uncomment
 
             lock.lock();
             if(loading.containsKey(player.id)) { //A

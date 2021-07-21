@@ -8,12 +8,13 @@ import net.hypixel.network.base.connection.packet.proxy.response.ResponseMovePla
 import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.balance.instance.Instance;
 import net.hypixel.network.master.connection.ServerConnection;
+import net.hypixel.network.master.connection.ServerConnectionHolder;
 import net.hypixel.network.master.proxymanager.player.MasterPlayer;
 
 import java.util.function.Consumer;
 
 @Getter
-public class Proxy {
+public class Proxy implements ServerConnectionHolder {
     private String name;
     private ServerConnection connection;
 

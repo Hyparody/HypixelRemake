@@ -5,9 +5,9 @@ import net.ultragrav.serializer.Meta;
 
 public class ResponsePartyJoin extends ConnResponse {
 
-    public boolean result;
+    public PartyJoinResult result;
 
-    public ResponsePartyJoin(boolean result) {
+    public ResponsePartyJoin(PartyJoinResult result) {
         this.result = result;
     }
 
@@ -16,9 +16,13 @@ public class ResponsePartyJoin extends ConnResponse {
     }
 
     @Override
-    public Meta getData() {
+    public Meta serialize() {
         Meta meta = new Meta();
         meta.set("result", result);
         return meta;
+    }
+
+    public enum PartyJoinResult {
+        SUCCESS, NOT_INVITED, ALREADY_IN_PARTY, INVALID_PARTY, FAILURE
     }
 }

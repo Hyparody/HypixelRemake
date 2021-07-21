@@ -23,7 +23,7 @@ public class RequestMovePlayerPlayer extends ConnRequest {
     }
 
     @Override
-    public Meta getData() {
+    public Meta serialize() {
         Meta meta = new Meta();
         meta.set("player", player);
         meta.set("player2", destinationPlayer);

@@ -35,6 +35,9 @@ public class RequestSubscriptions {
         lock.lock();
         try {
             Set<Object> objects = eventToObjects.get(request.getClass());
+            if(objects == null) {
+                return;
+            }
             for (Object object : objects) {
                 List<MethodHandleWrapper> handles = mapped.get(object.getClass()).get(request.getClass());
                 toCall.put(object, handles);

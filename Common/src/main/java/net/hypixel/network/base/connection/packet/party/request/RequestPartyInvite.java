@@ -24,7 +24,7 @@ public class RequestPartyInvite extends ConnRequest {
     }
 
     @Override
-    public Meta getData() {
+    public Meta serialize() {
         Meta meta = new Meta();
         meta.set("party_id", partyId);
         meta.set("player_id", player);

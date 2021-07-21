@@ -17,7 +17,7 @@ public class PacketPalette extends Packet {
     }
 
     @Override
-    public Meta getData() {
+    public Meta serialize() {
         Meta meta = new Meta();
         meta.set("ids", ids);
         return meta;

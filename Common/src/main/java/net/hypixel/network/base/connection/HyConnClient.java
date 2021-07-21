@@ -12,15 +12,12 @@ public class HyConnClient extends HyConnection {
     private String apiKey;
 
     private Map<Long, Consumer<ConnResponse>> callbackMap = new HashMap<>();
-    private int connType;
 
     /**
      * @param apiKey The api key
-     * @param connType The type of connection (0-server, 1-proxy)
      */
-    public HyConnClient(String apiKey, int connType) throws Exception {
+    public HyConnClient(String apiKey) throws Exception {
         this.apiKey = apiKey;
-        this.connType = connType;
     }
 
     public void connect(String remote, int remotePort) throws Exception {
@@ -38,11 +35,5 @@ public class HyConnClient extends HyConnection {
         if (!response.equals("OK")) {
             throw new IllegalArgumentException("API Key not accepted!");
         }
-
-        serializer = new GravSerializer();
-
-        serializer.writeInt(connType);
-
-        getConnection().send(serializer);
     }
 }

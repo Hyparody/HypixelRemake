@@ -27,7 +27,7 @@ public class RequestIdentifyInstance extends ConnRequest {
     }
 
     @Override
-    public Meta getData() {
+    public Meta serialize() {
         Meta meta = new Meta();
         meta.set("name", name);
         meta.set("mode", mode);

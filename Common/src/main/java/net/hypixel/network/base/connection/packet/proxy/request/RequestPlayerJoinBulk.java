@@ -22,7 +22,7 @@ public class RequestPlayerJoinBulk extends ConnRequest {
     }
 
     @Override
-    public Meta getData() {
+    public Meta serialize() {
         Meta meta = new Meta();
         meta.set("players", players);
         return meta;

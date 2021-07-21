@@ -15,7 +15,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class MasterConnectionListener extends SecuredTCPServer {
 
     enum ConnectionState {
-        AUTH, IDENTIFYING, FINISHED
+        AUTH, FINISHED
     }
 
     private class PendingConnection {
@@ -31,6 +31,8 @@ public class MasterConnectionListener extends SecuredTCPServer {
 
     @Override
     public void handleConnection(SecuredTCPConnection connection) {
+
+        System.out.println("New pending connection.");
 
         PendingConnection pending = new PendingConnection();
         pending.connection = connection;
@@ -59,6 +61,7 @@ public class MasterConnectionListener extends SecuredTCPServer {
                     {
                         serializer = new GravSerializer();
                         serializer.writeString("OK");
+                        System.out.println("Auth OK.");
                         entry.getKey().connection.send(serializer);
                         entry.setValue(ConnectionState.FINISHED);
 

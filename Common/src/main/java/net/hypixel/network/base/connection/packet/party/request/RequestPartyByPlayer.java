@@ -18,7 +18,7 @@ public class RequestPartyByPlayer extends ConnRequest {
     }
 
     @Override
-    public Meta getData() {
+    public Meta serialize() {
         Meta meta = new Meta();
         meta.set("player", player);
         return meta;

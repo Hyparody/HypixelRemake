@@ -15,6 +15,7 @@ public class MasterPartyManager extends PartyManager<ManagedParty> {
     private final ReentrantLock lock = new ReentrantLock(true);
     private final Map<UUID, ManagedParty> playerToParty = new HashMap<>();
     private final Map<UUID, ManagedParty> idToParty = new HashMap<>();
+    private final PartyRequestHandler requestHandler = new PartyRequestHandler();
 
     public ReentrantLock getLock() {
         return lock;
@@ -37,6 +38,19 @@ public class MasterPartyManager extends PartyManager<ManagedParty> {
         } finally {
             lock.unlock();
         }
+    }
+
+    public boolean setPlayerPartyWeak(PartyMember player, ManagedParty party) {
+        lock.lock();
+        try {
+            ManagedParty current = byPlayer(player.id);
+            if(current == null)
+                return false;
+            setPlayerParty(player, party);
+        } finally {
+            lock.unlock();
+        }
+        return true;
     }
 
     /**

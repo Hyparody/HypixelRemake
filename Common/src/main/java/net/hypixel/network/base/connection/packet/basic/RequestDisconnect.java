@@ -16,7 +16,7 @@ public class RequestDisconnect extends ConnRequest {
     }
 
     @Override
-    public Meta getData() {
+    public Meta serialize() {
         Meta meta = new Meta();
         meta.set("reason", reason);
         return meta;

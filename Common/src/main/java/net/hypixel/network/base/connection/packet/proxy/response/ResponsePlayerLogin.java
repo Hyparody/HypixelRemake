@@ -18,7 +18,7 @@ public class ResponsePlayerLogin extends ConnResponse {
     }
 
     @Override
-    public Meta getData() {
+    public Meta serialize() {
         Meta meta = new Meta();
         meta.set("result", result);
         meta.set("msg", msg);

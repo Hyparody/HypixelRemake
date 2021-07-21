@@ -25,7 +25,7 @@ public class RequestUpdateGameState extends ConnRequest {
     }
 
     @Override
-    public Meta getData() {
+    public Meta serialize() {
         Meta meta = new Meta();
         meta.set("state", gameState);
         return meta;

@@ -32,6 +32,7 @@ public class ServerConnection extends HyConnection {
         } else if(request instanceof RequestDisconnect) {
             disconnect0();
         }
+        System.out.println("received: " + request.getClass().getSimpleName());
         RequestSubscriptions.getInstance().call(parent, request);
     }
 

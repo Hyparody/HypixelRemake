@@ -11,7 +11,7 @@ public class RequestExitMatchMaker extends ConnRequest {
     public RequestExitMatchMaker(Meta meta) {}
 
     @Override
-    public Meta getData() {
+    public Meta serialize() {
         return new Meta();
     } //TODO
 }

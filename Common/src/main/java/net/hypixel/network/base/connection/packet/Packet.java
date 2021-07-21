@@ -10,14 +10,16 @@ import net.hypixel.network.base.connection.packet.database.request.RequestPlayer
 import net.hypixel.network.base.connection.packet.database.request.RequestUpdatePlayerData;
 import net.hypixel.network.base.connection.packet.database.response.ResponsePlayerData;
 import net.hypixel.network.base.connection.packet.party.request.*;
+import net.hypixel.network.base.connection.packet.party.response.ResponseCreateParty;
 import net.hypixel.network.base.connection.packet.proxy.request.*;
 import net.hypixel.network.base.connection.packet.proxy.response.ResponseGetPlayerServer;
 import net.hypixel.network.base.connection.packet.proxy.response.ResponseMovePlayer;
 import net.hypixel.network.base.connection.packet.proxy.response.ResponsePlayerLogin;
 import net.ultragrav.serializer.GravSerializer;
 import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.MetaSerializable;
 
-public abstract class Packet {
+public abstract class Packet implements MetaSerializable  {
     public static volatile Registry<String, Class<? extends Packet>> REGISTRY = new Registry<>();
 
     static {
@@ -33,8 +35,6 @@ public abstract class Packet {
         registerPacket("identify_instance", RequestIdentifyInstance.class);
         registerPacket("identify_proxy", RequestIdentifyProxy.class);
         registerPacket("player_data_get", ResponsePlayerData.class);
-        registerPacket("party_by_id", RequestPartyById.class);
-        registerPacket("party_by_player", RequestPartyByPlayer.class);
         registerPacket("player_server_get", RequestGetPlayerServer.class);
         registerPacket("player_server_get_response", ResponseGetPlayerServer.class);
         registerPacket("move_ps", RequestMovePlayerServer.class);
@@ -46,6 +46,15 @@ public abstract class Packet {
         registerPacket("player_quit", RequestPlayerQuit.class);
         registerPacket("move_response", ResponseMovePlayer.class);
         registerPacket("party_create", RequestCreateParty.class);
+        registerPacket("party_create_response", ResponseCreateParty.class);
+        registerPacket("party_by_id", RequestPartyById.class);
+        registerPacket("party_by_player", RequestPartyByPlayer.class);
+        registerPacket("party_join", RequestPartyJoin.class);
+        registerPacket("party_leave", RequestPartyLeave.class);
+        registerPacket("party_invite", RequestPartyInvite.class);
+        registerPacket("party_join_notice", RequestPartyJoinNotice.class);
+        registerPacket("party_leave_notice", RequestPartyLeaveNotice.class);
+        registerPacket("party_invite_notice", RequestPartyInviteNotice.class);
         registerPacket("party_by_player_bulk", RequestBulkPartiesByPlayer.class);
         registerPacket("player_login_response", ResponsePlayerLogin.class);
         registerPacket("party_chat", RequestPartyChat.class);
@@ -64,7 +73,7 @@ public abstract class Packet {
         return REGISTRY.getIdentifier(this.getClass());
     }
 
-    public abstract Meta getData();
+    public abstract Meta serialize();
 
     public static void serialize(GravSerializer serializer, Packet packet) {
         serialize(serializer, packet, false);
@@ -77,7 +86,7 @@ public abstract class Packet {
         } else {
             serializer.writeInt(packet.getPacketId());
         }
-        packet.getData().serialize(serializer);
+        packet.serialize().serialize(serializer);
     }
 
     public static <T extends Packet> T deserialize(GravSerializer serializer) {

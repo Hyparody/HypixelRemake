@@ -6,9 +6,10 @@ import net.hypixel.network.base.ServerState;
 import net.hypixel.network.base.game.GameState;
 import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.connection.ServerConnection;
+import net.hypixel.network.master.connection.ServerConnectionHolder;
 
 @Getter
-public class Instance {
+public class Instance implements ServerConnectionHolder {
     private final String name;
     private final String mode; //TODO change to enum
     private final ServerConnection connection;

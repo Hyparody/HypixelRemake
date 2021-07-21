@@ -12,7 +12,7 @@ public class RequestKeepAlive extends ConnRequest {
     }
 
     @Override
-    public Meta getData() {
+    public Meta serialize() {
         return new Meta();
     }
 }

@@ -48,7 +48,7 @@ public class RequestEnterMatchMaker extends ConnRequest  {
     }
 
     @Override
-    public Meta getData() {
+    public Meta serialize() {
         Meta meta = new Meta();
         meta.set("capacity", capacity);
         meta.set("players", currPlayers);
