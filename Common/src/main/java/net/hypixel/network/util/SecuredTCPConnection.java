@@ -2,6 +2,7 @@ package net.hypixel.network.util;
 
 import net.ultragrav.serializer.GravSerializer;
 import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.compressors.StandardCompressor;
 
 import java.io.IOException;
 import java.net.Socket;
@@ -11,14 +12,15 @@ import java.util.concurrent.locks.ReentrantLock;
 
 public class SecuredTCPConnection implements AutoCloseable {
 
-    private Socket socket;
+    private final Socket socket;
     private EncryptionProvider encryptionProvider = null;
 
-    private ReentrantLock fillLock = new ReentrantLock(); //Allows access to fill
+    private final ReentrantLock fillLock = new ReentrantLock(); //Allows access to fill
     private final Object bufferLock = new Object(); //Allows changing bufferPos, and buffer structure
     private final Object blockingNextLock = new Object(); //Allows access to next(blocking=true)
+    public volatile boolean compressionEnabled = false;
 
-    private byte[] buffer;
+    private final byte[] buffer;
     private int bufferPos;
     private final AtomicInteger bufferLength = new AtomicInteger();
 
@@ -54,6 +56,7 @@ public class SecuredTCPConnection implements AutoCloseable {
 
     private GravSerializer next0() {
 
+        byte[] data;
         synchronized (bufferLock) { //Allows modifying bufferPos and the buffer structure (only modifies bufferPos though)
 
             int mark = bufferPos;
@@ -78,7 +81,7 @@ public class SecuredTCPConnection implements AutoCloseable {
             }
 
             //Copy data from buffer
-            byte[] data = new byte[size];
+            data = new byte[size];
             System.arraycopy(buffer, bufferPos, data, 0, size);
 
             bufferPos += size;
@@ -90,9 +93,9 @@ public class SecuredTCPConnection implements AutoCloseable {
 
             if (data == null)
                 throw new IllegalStateException();
-
-            return new GravSerializer(data);
         }
+        if(compressionEnabled) data = StandardCompressor.instance.decompress(data);
+        return new GravSerializer(data);
     }
 
     private void fill(boolean block) {//TODO
@@ -197,13 +200,17 @@ public class SecuredTCPConnection implements AutoCloseable {
     public void send(GravSerializer serializer) {
         byte[] toSend = serializer.toByteArray();
 
+        if(compressionEnabled) toSend = StandardCompressor.instance.compress(toSend);
+
         if (encryptionProvider != null) {
             toSend = encryptionProvider.encrypt(toSend);
         }
 
+        //Append the array size to the beginning
         GravSerializer s = new GravSerializer();
         s.writeByteArray(toSend);
         toSend = s.toByteArray();
+
 
         try {
             synchronized (bufferLock) {
