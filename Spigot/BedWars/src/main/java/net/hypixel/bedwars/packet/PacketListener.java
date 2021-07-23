@@ -72,7 +72,7 @@ public class PacketListener {
         if(WrappedPacket.REGISTRY.get(o.getClass()) == null)
             return;
         WrappedPacket wrapped = WrappedPacket.REGISTRY.get(o.getClass()).apply(o, player);
-        EventSubscriptions.instance.call(wrapped);
+        EventSubscriptions.instance.publish(wrapped);
     }
 
     public static void init() {

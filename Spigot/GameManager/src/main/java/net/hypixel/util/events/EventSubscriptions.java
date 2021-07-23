@@ -23,7 +23,7 @@ public class EventSubscriptions extends ObjectSubscriptions<EventSubscription> i
     private final RegisteredListener registeredListenerMonitor;
 
     public Plugin plugin;
-    public EventSubscriptions instance;
+    public static EventSubscriptions instance;
 
     public EventSubscriptions(Plugin plugin) {
         super(EventSubscription.class);
@@ -40,7 +40,7 @@ public class EventSubscriptions extends ObjectSubscriptions<EventSubscription> i
     }
 
     @Override
-    public void call(Object event) {
+    public void publish(Object event) {
         Map<ObjectSubscriptions<EventSubscription>.MethodWrapper, Object> calls = getCalls(event);
         for (EventPriority value : EventPriority.values()) {
             for (Map.Entry<ObjectSubscriptions<EventSubscription>.MethodWrapper, Object> entry : calls.entrySet()) {

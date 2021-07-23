@@ -1,12 +1,16 @@
 package net.hypixel.network.master.balance;
 
-import net.hypixel.network.base.connection.packet.basic.RequestIdentifyInstance;
 import net.hypixel.network.base.connection.packet.balance.request.RequestUpdatePlayerCount;
+import net.hypixel.network.base.connection.packet.basic.RequestIdentifyInstance;
+import net.hypixel.network.base.connection.packet.proxy.request.RequestGetPlayerServer;
+import net.hypixel.network.base.connection.packet.proxy.response.ResponseGetPlayerServer;
+import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.balance.instance.Instance;
 import net.hypixel.network.master.balance.matchmaker.MasterMatchMaker;
 import net.hypixel.network.master.connection.RequestSubscription;
 import net.hypixel.network.master.connection.RequestSubscriptions;
 import net.hypixel.network.master.connection.ServerConnection;
+import net.hypixel.network.master.proxymanager.player.MasterPlayer;
 
 import java.util.Arrays;
 import java.util.Collection;
@@ -67,7 +71,18 @@ public class MasterBalanceManager {
     }
 
     @RequestSubscription
-    private void onUpdatePlayerCount(Instance instance, RequestUpdatePlayerCount request) {
+    private void onUpdatePlayerCount(Instance instance, RequestUpdatePlayerCount request) { //Should be sent everytime a player joins (while in matchmaker)
         instance.getCapacityManager().setNumPlayers(request.count);
+        request.joins.forEach(instance.getCapacityManager()::release);
+    }
+
+    @RequestSubscription
+    private void onGetServer(Instance instance, RequestGetPlayerServer request) {
+        MasterPlayer player = MasterControl.getInstance().proxyManager.playerManager.getPlayer(request.player);
+        if (player == null) {
+            instance.getConnection().respond(request.reqId, new ResponseGetPlayerServer((String) null));
+            return;
+        }
+        player.getServer().thenAccept((s) -> instance.getConnection().respond(request.reqId, new ResponseGetPlayerServer(s.getName())));
     }
 }

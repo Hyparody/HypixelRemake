@@ -149,7 +149,7 @@ public class MenuShop extends Menu {
                 }
 
                 BedwarsPlayerBuyItemEvent event = new BedwarsPlayerBuyItemEvent(i);
-                EventSubscriptions.instance.call(event);
+                EventSubscriptions.instance.publish(event);
 
                 if (currentData.getBuyCallback() != null) currentData.getBuyCallback().run();
                 ((Player) e.getWhoClicked()).playSound(e.getWhoClicked().getLocation(), Sound.BLOCK_NOTE_PLING, 0.8f, 2.0f);

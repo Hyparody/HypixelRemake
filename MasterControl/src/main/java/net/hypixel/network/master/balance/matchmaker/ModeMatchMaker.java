@@ -8,6 +8,7 @@ import net.hypixel.network.master.balance.instance.Instance;
 import net.hypixel.network.master.proxymanager.player.MasterPlayer;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.locks.ReentrantLock;
@@ -53,13 +54,13 @@ public class ModeMatchMaker {
     public Instance update(QueuedGroup group) {
 
         Instance result = null;
+        List<UUID> players = group.getPlayers();
         lock.lock();
         try {
-            int groupSize = group.getSize();
             for (Instance modeInstance : modeInstances) {
                 if (modeInstance.getInstanceState() != ServerState.ONLINE) //This should almost never happen
                     continue;
-                if (modeInstance.getCapacityManager().reserve(groupSize)) {
+                if (modeInstance.getCapacityManager().reserve(players)) {
                     result = modeInstance;
                     break;
                 }
@@ -71,10 +72,14 @@ public class ModeMatchMaker {
         if (result != null) {
 
             //Send players to the resulting instance
-            for (UUID player : group.getPlayers()) {
+            for (UUID player : players) {
                 try {
                     MasterPlayer masterPlayer = MasterControl.getInstance().proxyManager.playerManager.getPlayer(player);
-                    if (masterPlayer != null) masterPlayer.send(result);
+                    if (masterPlayer != null) {
+                        Instance finalResult = result;
+                        masterPlayer.send(result, (r) -> { if (!r) finalResult.getCapacityManager().release(player); }); //If send fails, release the spot
+                        //If the send is successful the instance should send a player count update and it will be released when that happens
+                    }
                 } catch (IllegalStateException e) {
                     e.printStackTrace();
                 }

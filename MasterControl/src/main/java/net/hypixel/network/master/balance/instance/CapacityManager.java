@@ -1,21 +1,32 @@
 package net.hypixel.network.master.balance.instance;
 
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.locks.ReentrantLock;
 
 public class CapacityManager {
     private final ReentrantLock lock = new ReentrantLock(true);
     private int capacity = 0;
     private int numPlayers = 0;
+    private final Set<UUID> reserved = new HashSet<>();
 
-    public boolean reserve(int num) {
-        boolean result = false;
+    public boolean reserve(Collection<UUID> ids) {
         lock.lock();
-        if(numPlayers + num <= capacity) {
-            result = true;
-            numPlayers += num;
+        if(reserved.size() + numPlayers > capacity) {
+            lock.unlock();
+            return false;
         }
+        reserved.addAll(ids);
         lock.unlock();
-        return result;
+        return true;
+    }
+
+    public void release(UUID id) {
+        lock.lock();
+        reserved.remove(id);
+        lock.unlock();
     }
 
     public void setCapacity(int capacity) {

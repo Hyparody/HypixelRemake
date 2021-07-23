@@ -33,7 +33,7 @@ public class ObjectSubscriptions<A extends Annotation> {
         this.annotation = annotation;
     }
 
-    public void call(Object event) {
+    public void publish(Object event) {
 
         for (Map.Entry<MethodWrapper, Object> entry : getCalls(event).entrySet()) {
             try {

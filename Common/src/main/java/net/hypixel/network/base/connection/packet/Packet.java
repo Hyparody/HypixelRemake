@@ -39,12 +39,15 @@ public abstract class Packet implements MetaSerializable  {
         registerPacket("player_server_get_response", ResponseGetPlayerServer.class);
         registerPacket("move_ps", RequestMovePlayerServer.class);
         registerPacket("move_pp", RequestMovePlayerPlayer.class);
+        registerPacket("move_response", ResponseMovePlayer.class);
         registerPacket("game_state", RequestUpdateGameState.class);
         registerPacket("player_join", RequestPlayerJoin.class);
         registerPacket("player_join_bulk", RequestPlayerJoinBulk.class);
         registerPacket("player_login", RequestPlayerLogin.class);
+        registerPacket("player_login_response", ResponsePlayerLogin.class);
         registerPacket("player_quit", RequestPlayerQuit.class);
-        registerPacket("move_response", ResponseMovePlayer.class);
+
+        //Parties
         registerPacket("party_create", RequestCreateParty.class);
         registerPacket("party_create_response", ResponseCreateParty.class);
         registerPacket("party_by_id", RequestPartyById.class);
@@ -56,7 +59,6 @@ public abstract class Packet implements MetaSerializable  {
         registerPacket("party_leave_notice", RequestPartyLeaveNotice.class);
         registerPacket("party_invite_notice", RequestPartyInviteNotice.class);
         registerPacket("party_by_player_bulk", RequestBulkPartiesByPlayer.class);
-        registerPacket("player_login_response", ResponsePlayerLogin.class);
         registerPacket("party_chat", RequestPartyChat.class);
 
     }

@@ -27,7 +27,7 @@ public class TeamGenerator extends AbstractGenerator<BedwarsMapData.TeamGenerato
                 if(getGenerationLocation().getWorld().getNearbyEntities(getGenerationLocation(), 1, 1, 1).size() < ENTITY_CAP) {
 
                     BedwarsGeneratorSpawnItemEvent event = new BedwarsGeneratorSpawnItemEvent(this);
-                    EventSubscriptions.instance.call(event);
+                    EventSubscriptions.instance.publish(event);
 
                     g.generate(getGenerationLocation());
                 }

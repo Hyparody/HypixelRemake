@@ -69,9 +69,8 @@ public class MasterDatabase {
             CompletableFuture<MasterPlayer> future = MasterControl.getInstance().proxyManager.playerManager.getLoadedOrLoadingPlayer(request.player);
             if(future != null) {
                 future.thenAccept(masterPlayer -> masterPlayer.data.putAll(request.reduced, false));
-            } else {
-                service.submit(() -> database.upsertPlayerData(request.player, request.reduced));
             }
         }
+        service.submit(() -> database.upsertPlayerData(request.player, request.reduced)); //Possibly change to setting data when player logs off (if they're online)
     }
 }

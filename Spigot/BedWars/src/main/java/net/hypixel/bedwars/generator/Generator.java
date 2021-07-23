@@ -67,7 +67,7 @@ public class Generator extends AbstractGenerator<BedwarsMapData.GeneratorData> {
         if (ticker % getData().getSpawnDelay() == 0) {
 
             BedwarsGeneratorSpawnItemEvent event = new BedwarsGeneratorSpawnItemEvent(this);
-            EventSubscriptions.instance.call(event);
+            EventSubscriptions.instance.publish(event);
 
             getData().generate(getGenerationLocation());
         }

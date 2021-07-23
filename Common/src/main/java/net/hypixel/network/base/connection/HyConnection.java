@@ -12,8 +12,18 @@ import java.util.function.Consumer;
 
 public class HyConnection {
 
+    private static class Callback {
+        public Consumer<ConnResponse> callback;
+        public long time = System.currentTimeMillis();
+
+        public Callback(Consumer<ConnResponse> callback) {
+            this.callback = callback;
+        }
+    }
+
     public SecuredTCPConnection connection;
-    private Map<Long, Consumer<ConnResponse>> callbackMap = new ConcurrentHashMap<>();
+    private Map<Long, Callback> callbackMap = new ConcurrentHashMap<>();
+    public boolean doCleaning = true;
 
     public SecuredTCPConnection getConnection() {
         return connection;
@@ -22,6 +32,12 @@ public class HyConnection {
     public volatile boolean serializeByPacketName = true;
 
     public void poll() {
+
+        if(doCleaning) {
+            long time = System.currentTimeMillis();
+            callbackMap.entrySet().removeIf(entry -> time - entry.getValue().time > 10000);
+        }
+
         GravSerializer s;
         while ((s = getConnection().next(false)) != null) {
             try {
@@ -30,7 +46,7 @@ public class HyConnection {
                 long id = meta.get("id");
                 switch (type) {
                     case "response" -> {
-                        Consumer<ConnResponse> callback = callbackMap.remove(id);
+                        Consumer<ConnResponse> callback = callbackMap.remove(id).callback;
                         System.out.println("Received response: " + id);
                         if (callback == null)
                             continue;
@@ -67,7 +83,7 @@ public class HyConnection {
     public void request(ConnRequest request) {
         Consumer<ConnResponse> callback = request.callback;
         if (callback != null)
-            this.callbackMap.put(request.reqId, callback);
+            this.callbackMap.put(request.reqId, new Callback(callback));
         sendRequest(request);
     }
 

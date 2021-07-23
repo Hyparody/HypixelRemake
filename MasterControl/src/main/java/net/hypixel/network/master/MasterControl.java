@@ -111,6 +111,8 @@ public class MasterControl {
             }
         }
 
+        balanceManager.getMatchMaker().update();
+
         tick++;
     }
 

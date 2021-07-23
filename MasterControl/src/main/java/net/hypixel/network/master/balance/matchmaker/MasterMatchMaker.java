@@ -41,6 +41,12 @@ public class MasterMatchMaker {
         }
     }
 
+    public void update() {
+        lock.lock();
+        matchMakers.values().forEach(ModeMatchMaker::update);
+        lock.unlock();
+    }
+
 
     @RequestSubscription
     private void onRequestEnterMatchMaker(Instance instance, RequestEnterMatchMaker request) {
