@@ -79,9 +79,7 @@ public class EventSubscriptions extends ObjectSubscriptions<EventSubscription> i
 
     @Override
     protected void onMap(Class<?> paramClass) {
-
         if (Event.class.isAssignableFrom(paramClass)) {
-
             processedEventsLock.lock();
             try {
                 if(!processedEvents.add(paramClass))

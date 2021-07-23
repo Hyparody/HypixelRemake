@@ -10,6 +10,9 @@ import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 
+/**
+ * Contains all tiers of pickaxes, used for the shop
+ */
 @Getter
 @AllArgsConstructor
 public enum BedwarsPickaxe implements UpgradableShopElement.Enum {

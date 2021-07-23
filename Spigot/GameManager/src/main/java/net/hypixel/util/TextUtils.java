@@ -3,7 +3,9 @@ package net.hypixel.util;
 import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.stream.Collectors;
 
 public class TextUtils {
@@ -31,6 +33,7 @@ public class TextUtils {
     public static String replacePlaceholder(String str, String plac, String n) {
         return str.replaceAll("\\{" + plac + "}", n);
     }
+
     public static List<String> replacePlaceholder(List<String> strs, String plac, String n) {
         return strs.stream()
                 .map(str -> replacePlaceholder(str, plac, n))
@@ -77,10 +80,44 @@ public class TextUtils {
             return substring(str, i, str.length());
         }
     }
+
     public static String substring(String str, int start, int end) {
         if (end < 0) {
             end += str.length();
         }
         return str.substring(start, end);
+    }
+
+    public static String progressBar(int length, double tot, double curr, char onColor, char offColor, char ch) {
+        return progressBar(length, tot, curr, "§" + onColor, "§" + offColor, ch, ch);
+    }
+
+    /**
+     * Create a progress bar
+     * <p>
+     * Example (onChar = n, offChar = f):
+     * {startStart}nnnn{startEnd}ffffff
+     *
+     * @param length     Bar length
+     * @param tot        Total quantity
+     * @param curr       Current quantity
+     * @param startStart String before start
+     * @param startEnd   String before end
+     * @param onChar     Character while on
+     * @param offChar    Character while off
+     * @return Progress bar
+     */
+    public static String progressBar(int length, double tot, double curr, String startStart, String startEnd, char onChar, char offChar) {
+        int bef = (int) Math.round(curr / tot * length);
+        StringBuilder builder = new StringBuilder(startStart);
+        int i = 0;
+        for (; i < bef; i++) {
+            builder.append(onChar);
+        }
+        builder.append(startEnd);
+        for (; i < length; i++) {
+            builder.append(offChar);
+        }
+        return builder.toString();
     }
 }

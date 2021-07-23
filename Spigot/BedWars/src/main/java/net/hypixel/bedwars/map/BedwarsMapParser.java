@@ -7,15 +7,24 @@ import net.hypixel.gamemanager.teams.TeamColor;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Parses a bedwars map from a schematic
+ */
 public class BedwarsMapParser extends MapParser<BedwarsMapData> {
     private List<BedwarsMapData.GeneratorData> teamSubGens = new ArrayList<>();
 
+    /**
+     * Create a BedwarsMapParser
+     */
     public BedwarsMapParser() {
         super(new BedwarsMapData());
     }
 
     @Override
     public void preHandle(MapDataPoint dataPoint) {
+        // Team sub gens to be used for this map
+        // These must be loaded first in order for team gens
+        // to be correctly loaded.
         if ("teamsubgen".equals(dataPoint.getLines()[0])) {
             BedwarsMapData.GeneratorType type = BedwarsMapData.GeneratorType.valueOf(dataPoint.getLines()[1]);
             int spawnDelay = Integer.parseInt(dataPoint.getLines()[2]);

@@ -97,5 +97,8 @@ public interface ShopElement {
     ShopElement IRON_ARMOR = REGISTRY.register("iron_boots", new ArmorShopElement(BedwarsArmor.IRON));
     ShopElement DIAMOND_ARMOR = REGISTRY.register("diamond_boots", new ArmorShopElement(BedwarsArmor.DIAMOND));
 
+    ShopElement DREAM_DEFENDER = REGISTRY.register("dream_defender", new StaticShopElement(
+            DynamicItem.DREAM_DEFENDER.getItem(), "Iron Golem to help defend your\nbase. Lasts 4 minutes.", BedwarsResource.IRON, 120));
+
     ShopItemData getData(BedwarsPlayer player);
 }

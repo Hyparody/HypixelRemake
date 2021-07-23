@@ -75,6 +75,11 @@ public class ObjectSubscriptions<A extends Annotation> {
         return toCall;
     }
 
+    @Deprecated
+    @SuppressWarnings("unchecked")
+    public <T> void subscribe(T object) {
+        subscribe(object, (Class<T>) object.getClass());
+    }
     public <T> void subscribe(T object, Class<? super T> clazz) {
         lock.lock();
         try {

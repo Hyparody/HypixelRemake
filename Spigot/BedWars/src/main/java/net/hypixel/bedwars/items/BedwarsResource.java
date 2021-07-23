@@ -4,6 +4,9 @@ import lombok.Getter;
 import net.hypixel.util.TextUtils;
 import org.bukkit.Material;
 
+/**
+ * The resources used in the Bed Wars shop
+ */
 public enum BedwarsResource {
     IRON(Material.IRON_INGOT, 'f', true),
     GOLD(Material.GOLD_INGOT, '6', true),
@@ -16,6 +19,7 @@ public enum BedwarsResource {
     char colorChar;
     @Getter
     boolean plural;
+
     BedwarsResource(Material material, char colorChar, boolean plural) {
         this.material = material;
         this.colorChar = colorChar;

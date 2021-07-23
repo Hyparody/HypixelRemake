@@ -28,6 +28,13 @@ public abstract class MapParser<M extends MapData> {
         return handle(new MapCreator(schem));
     }
 
+    /**
+     * Similar to {@link MapParser#handle(Schematic) handle(Schematic)}, but uses a preexisting MapCreator instead
+     * of initializing a new one
+     *
+     * @param creator MapCreator
+     * @return Resulting MapData
+     */
     public M handle(MapCreator creator) {
         return creator.toMapData((schem, points) -> {
             this.mapData.setSchematic(schem);

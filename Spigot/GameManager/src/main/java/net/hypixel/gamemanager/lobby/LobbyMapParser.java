@@ -1,6 +1,5 @@
 package net.hypixel.gamemanager.lobby;
 
-import net.hypixel.gamemanager.map.MapData;
 import net.hypixel.gamemanager.map.creator.MapDataPoint;
 import net.hypixel.gamemanager.map.creator.MapParser;
 
