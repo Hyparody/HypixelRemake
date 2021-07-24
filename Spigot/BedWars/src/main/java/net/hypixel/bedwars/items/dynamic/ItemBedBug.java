@@ -98,7 +98,7 @@ public class ItemBedBug extends DynamicItemHandler {
                     "§8]");
 
             // TODO: Maybe target less often to avoid lag (or make this more efficient)
-            if (silverfish.getTarget() == null) {
+            if (silverfish.getTarget() == null || silverfish.getTarget().getLocation().distanceSquared(silverfish.getLocation()) > 15 * 15) {
                 for (Entity ent : silverfish.getNearbyEntities(5, 5, 5)) {
                     if (!(ent instanceof Player)) continue;
                     BedwarsPlayer bpl = game.getPlayerManager().getPlayer((Player) ent);

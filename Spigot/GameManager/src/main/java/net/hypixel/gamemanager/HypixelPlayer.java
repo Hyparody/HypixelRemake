@@ -22,7 +22,7 @@ public abstract class HypixelPlayer {
 
     private PermissionLevel permissionLevel = PermissionLevel.ADMIN; // TODO: Change this before releasing!!!!
 
-    private volatile JsonMeta fullData = new JsonMeta(); // TODO: Make a way to get and store data with mongo
+    private volatile JsonMeta fullData = new JsonMeta();
 
     public HypixelPlayer(Player player) {
         this.id = player.getUniqueId();
@@ -39,7 +39,7 @@ public abstract class HypixelPlayer {
     public void updateData(JsonMeta fullData) {
         JsonMeta old = this.fullData.reduce();
         fullData.putAll(old);
-        this.fullData.putAll(fullData);
+        this.fullData = fullData;
     }
 
     public void applyUpdatesToData(JsonMeta updates) {

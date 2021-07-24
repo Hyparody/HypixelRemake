@@ -1,7 +1,9 @@
 package net.hypixel.network.master.proxymanager.player;
 
 import net.hypixel.network.base.connection.packet.proxy.request.RequestPlayerJoin;
+import net.hypixel.network.base.connection.packet.proxy.request.RequestPlayerJoinBulk;
 import net.hypixel.network.base.connection.packet.proxy.request.RequestPlayerQuit;
+import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.connection.RequestSubscription;
 import net.hypixel.network.master.connection.RequestSubscriptions;
 import net.hypixel.network.master.proxymanager.Proxy;
@@ -51,23 +53,32 @@ public class PlayerManager {
         return future;
     }
 
-    @RequestSubscription
-    private void playerJoin(Proxy proxy, RequestPlayerJoin request) {
+    public void playerJoin(Proxy proxy, UUID id, String name) {
         CompletableFuture<MasterPlayer> future = new CompletableFuture<>();
-        loading.put(request.id, future);
+        loading.put(id, future);
         service.submit(() -> {
-            MasterPlayer player = new MasterPlayer(request.id, request.name, proxy);
-            //player.data = MasterControl.getInstance().database.loadPlayerDataSync(request.id); TODO uncomment
+            MasterPlayer player = new MasterPlayer(id, name, proxy);
+            player.data = MasterControl.getInstance().database.loadPlayerDataSync(id);
 
             lock.lock();
-            if(loading.containsKey(player.id)) { //A
-                players.putIfAbsent(player.id, player); //B
-                loading.remove(player.id); //C
+            if(loading.containsKey(player.id)) {
+                players.putIfAbsent(player.id, player);
+                loading.remove(player.id);
             } //Don't load if it was removed from loading
             lock.unlock();
 
             future.complete(player);
         });
+    }
+
+    @RequestSubscription
+    private void playerJoin(Proxy proxy, RequestPlayerJoin request) {
+        playerJoin(proxy, request.id, request.name);
+    }
+
+    @RequestSubscription
+    private void playerJoin(Proxy proxy, RequestPlayerJoinBulk request) {
+        request.players.forEach((id, name) -> playerJoin(proxy, id, name));
     }
 
     @RequestSubscription

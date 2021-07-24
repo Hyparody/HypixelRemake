@@ -54,7 +54,12 @@ public class HyConnection {
                         //Deserialize
                         ConnResponse response = Packet.deserialize(new GravSerializer(meta.<byte[]>get("data")));
                         response.reqId = id;
-                        callback.accept(response);
+
+                        try {
+                            callback.accept(response);
+                        } catch (Exception e) {
+                            new RuntimeException("Error in packet callback.", e).printStackTrace();
+                        }
                     }
                     case "request" -> {
                         ConnRequest request = Packet.deserialize(new GravSerializer(meta.<byte[]>get("data")));
@@ -79,6 +84,11 @@ public class HyConnection {
     }
 
     public void onRequest(ConnRequest request) {};
+
+    public void request(ConnRequest request, Consumer<ConnResponse> callback) {
+        request.callback = callback;
+        request(request);
+    }
 
     public void request(ConnRequest request) {
         Consumer<ConnResponse> callback = request.callback;

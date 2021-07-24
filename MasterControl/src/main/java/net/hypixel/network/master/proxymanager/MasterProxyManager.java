@@ -1,9 +1,15 @@
 package net.hypixel.network.master.proxymanager;
 
 import net.hypixel.network.base.connection.packet.basic.RequestIdentifyProxy;
+import net.hypixel.network.base.connection.packet.proxy.request.RequestMovePlayerPlayer;
+import net.hypixel.network.base.connection.packet.proxy.request.RequestMovePlayerServer;
+import net.hypixel.network.base.connection.packet.proxy.response.ResponseMovePlayer;
+import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.connection.RequestSubscription;
 import net.hypixel.network.master.connection.RequestSubscriptions;
 import net.hypixel.network.master.connection.ServerConnection;
+import net.hypixel.network.master.connection.ServerConnectionHolder;
+import net.hypixel.network.master.proxymanager.player.MasterPlayer;
 import net.hypixel.network.master.proxymanager.player.PlayerManager;
 
 import java.util.Collection;
@@ -42,5 +48,30 @@ public class MasterProxyManager {
         connection.parent = proxy;
         System.out.println("New proxy");
         addProxy(proxy);
+    }
+
+    @RequestSubscription
+    private void onSend(ServerConnectionHolder sender, RequestMovePlayerServer request) {
+        MasterPlayer player = MasterControl.getInstance().proxyManager.playerManager.getPlayer(request.player);
+
+        if(player == null) throw new IllegalStateException("player cannot be null. From: " + sender); //possibly change to just return
+
+        player.proxy.getConnection().request(request, (r) -> sender.getConnection().respond(r.reqId, r));
+    }
+
+    @RequestSubscription
+    private void onSend(ServerConnectionHolder sender, RequestMovePlayerPlayer request) {
+        MasterPlayer player = MasterControl.getInstance().proxyManager.playerManager.getPlayer(request.player);
+        MasterPlayer player2 = MasterControl.getInstance().proxyManager.playerManager.getPlayer(request.destinationPlayer);
+
+        if(player == null || player2 == null) throw new IllegalStateException("Player or player2 cannot be null. From: " + sender); //possibly change to just return
+
+        player2.getServer().thenAccept(s -> {
+            if(s == null) {
+                sender.getConnection().respond(request.reqId, new ResponseMovePlayer(false));
+                return;
+            }
+            player.send(s, b -> sender.getConnection().respond(request.reqId, new ResponseMovePlayer(b)));
+        });
     }
 }
