@@ -25,6 +25,25 @@ public class ModeMatchMaker {
         this.mode = mode;
     }
 
+    public void queue(QueuedGroup group) {
+        lock.lock();
+        queue.add(group);
+        lock.unlock();
+    }
+
+    public void dequeue(QueuedGroup group) {
+        lock.lock();
+        queue.remove(group);
+        lock.unlock();
+    }
+
+    public boolean isQueued(QueuedGroup group) {
+        lock.lock();
+        boolean b = queue.contains(group);
+        lock.unlock();
+        return b;
+    }
+
     public void addInstance(Instance instance) {
         modeInstances.add(instance);
     }
@@ -79,6 +98,9 @@ public class ModeMatchMaker {
                         Instance finalResult = result;
                         masterPlayer.send(result, (r) -> { if (!r) finalResult.getCapacityManager().release(player); }); //If send fails, release the spot
                         //If the send is successful the instance should send a player count update and it will be released when that happens
+                    } else {
+                        //Player not online anymore, so release the spot
+                        result.getCapacityManager().release(player);
                     }
                 } catch (IllegalStateException e) {
                     e.printStackTrace();

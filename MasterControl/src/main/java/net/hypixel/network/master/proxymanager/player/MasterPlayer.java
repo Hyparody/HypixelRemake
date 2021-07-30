@@ -2,9 +2,13 @@ package net.hypixel.network.master.proxymanager.player;
 
 import net.hypixel.network.base.connection.packet.proxy.request.RequestGetPlayerServer;
 import net.hypixel.network.master.MasterControl;
+import net.hypixel.network.master.balance.group.IdentifiedQueuedGroup;
+import net.hypixel.network.master.balance.group.QueuedGroup;
 import net.hypixel.network.master.balance.instance.Instance;
+import net.hypixel.network.master.proxymanager.Proxy;
 import net.ultragrav.serializer.JsonMeta;
 
+import java.util.Collections;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
@@ -12,7 +16,7 @@ import java.util.function.Consumer;
 public class MasterPlayer {
     public final UUID id;
     public final String name;
-    public final net.hypixel.network.master.proxymanager.Proxy proxy;
+    public final Proxy proxy;
     public volatile JsonMeta data = null;
 
     public MasterPlayer(UUID id, String name, net.hypixel.network.master.proxymanager.Proxy proxy) {
@@ -25,6 +29,10 @@ public class MasterPlayer {
         CompletableFuture<Instance> future = new CompletableFuture<>();
         proxy.getConnection().request(new RequestGetPlayerServer(id, (s) -> future.complete(MasterControl.getInstance().balanceManager.getInstance(s))));
         return future;
+    }
+
+    public QueuedGroup getSoloQueuedGroup() {
+        return new IdentifiedQueuedGroup(() -> Collections.singletonList(id), id);
     }
 
     public void send(Instance server) {

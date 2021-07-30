@@ -5,5 +5,4 @@ import java.util.UUID;
 
 public interface QueuedGroup {
     List<UUID> getPlayers();
-    int getSize();
 }
