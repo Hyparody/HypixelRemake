@@ -136,7 +136,7 @@ public class MasterControl {
         };
         client.connect("localhost", 1144);
         client.poll();
-        client.request(new RequestIdentifyProxy("proxy", ServerState.ONLINE));
+        client.request(new RequestIdentifyProxy(null, ServerState.ONLINE));
         UUID id = UUID.randomUUID();
         UUID id2 = UUID.randomUUID();
 

@@ -19,7 +19,7 @@ public class MasterPlayer {
     public final Proxy proxy;
     public volatile JsonMeta data = null;
 
-    public MasterPlayer(UUID id, String name, net.hypixel.network.master.proxymanager.Proxy proxy) {
+    public MasterPlayer(UUID id, String name, Proxy proxy) {
         this.id = id;
         this.name = name;
         this.proxy = proxy;

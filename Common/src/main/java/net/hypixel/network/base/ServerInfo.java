@@ -1,0 +1,29 @@
+package net.hypixel.network.base;
+
+import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.MetaSerializable;
+
+public class ServerInfo implements MetaSerializable {
+    public final String name;
+    public final String ip;
+    public final int port;
+
+    public ServerInfo(String name, String ip, int port) {
+        this.name = name;
+        this.ip = ip;
+        this.port = port;
+    }
+
+    @Override
+    public Meta serialize() {
+        Meta meta = new Meta();
+        meta.set("name", name);
+        meta.set("ip", ip);
+        meta.set("port", port);
+        return meta;
+    }
+
+    public ServerInfo deserialize(Meta meta) {
+        return new ServerInfo(meta.get("name"), meta.get("ip"), meta.get("port"));
+    }
+}
