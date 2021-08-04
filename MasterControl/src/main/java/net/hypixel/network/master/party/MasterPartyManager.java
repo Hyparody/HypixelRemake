@@ -83,6 +83,15 @@ public class MasterPartyManager extends PartyManager<ManagedParty> {
         }
     }
 
+    @Override
+    public ManagedParty getOrCreateParty(PartyMember player) {
+        lock.lock();
+        ManagedParty party = byPlayer(player.id);
+        if(party == null) party = createParty(player);
+        lock.unlock();
+        return party;
+    }
+
     /**
      * Create a new party.
      * @return The new party, or null if the player is already in a party

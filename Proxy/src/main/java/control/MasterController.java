@@ -1,0 +1,97 @@
+package control;
+
+import control.action.ControlAction;
+import net.hypixel.network.base.connection.ConnRequest;
+import net.hypixel.network.base.connection.ConnResponse;
+import net.hypixel.network.base.connection.HyConnection;
+import net.hypixel.network.base.connection.packet.Packet;
+import net.hypixel.network.base.connection.packet.balance.request.RequestEnterMatchMaker;
+import net.hypixel.network.base.connection.packet.balance.request.RequestExitMatchMaker;
+import net.hypixel.network.base.connection.packet.balance.request.RequestUpdateGameState;
+import net.hypixel.network.base.connection.packet.balance.request.RequestUpdatePlayerCount;
+import net.hypixel.network.base.connection.packet.database.request.RequestPlayerData;
+import net.hypixel.network.base.connection.packet.database.response.ResponsePlayerData;
+import net.hypixel.network.base.connection.packet.party.request.*;
+import net.hypixel.network.base.connection.packet.party.response.*;
+import net.hypixel.network.base.connection.packet.proxy.request.RequestPlayerJoin;
+import net.hypixel.network.base.connection.packet.proxy.request.RequestPlayerJoinBulk;
+import net.hypixel.network.base.connection.packet.proxy.request.RequestPlayerLogin;
+import net.hypixel.network.base.connection.packet.proxy.response.ResponsePlayerLogin;
+import net.hypixel.network.base.game.GameState;
+
+import javax.swing.*;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+public class MasterController {
+
+    public HyConnection connection;
+
+    //Player
+    public ControlAction<ResponsePlayerLogin> canPlayerLogin(UUID playerId, String name) {
+        return action(new RequestPlayerLogin(playerId, name));
+    }
+    public ControlAction<Void> playerJoin(UUID playerId, String name) {
+        return actionNoResponse(new RequestPlayerJoin(playerId, name));
+    }
+    public ControlAction<Void> playerJoinBulk(Map<UUID, String> players) {
+        return actionNoResponse(new RequestPlayerJoinBulk(players));
+    }
+    public ControlAction<ResponsePlayerData> playerData(UUID player) {
+        return action(new RequestPlayerData(player));
+    }
+
+    //Match making
+    public ControlAction<Void> enterMatchMaker(int capacity, int currPlayers, String mode) {
+        return actionNoResponse(new RequestEnterMatchMaker(capacity, currPlayers, mode));
+    }
+    public ControlAction<Void> exitMatchMaker() {
+        return actionNoResponse(new RequestExitMatchMaker());
+    }
+    public ControlAction<Void> updateGameState(GameState state) {
+        return actionNoResponse(new RequestUpdateGameState(state));
+    }
+    public ControlAction<Void> updatePlayerCount(int playerCount, List<UUID> joins) {
+        return actionNoResponse(new RequestUpdatePlayerCount(playerCount, joins));
+    }
+
+    //Party
+    public ControlAction<ResponsePartyInvite> partyInvite(UUID inviter, UUID player) {
+        return partyInvite(null, inviter, player);
+    }
+    public ControlAction<ResponsePartyInvite> partyInvite(UUID partyId, UUID inviter, UUID player) {
+        return action(new RequestPartyInvite(partyId, inviter, player));
+    }
+    public ControlAction<ResponsePartyInvite> partyInviteOrCreate(UUID inviter, UUID player) {
+        return action(new RequestPartyInvite(null, inviter, player, true));
+    }
+    public ControlAction<ResponseCreateParty> partyCreate(UUID owner, UUID initialInvite) {
+        return action(new RequestCreateParty(owner, initialInvite));
+    }
+    public ControlAction<ResponsePartyJoin> partyJoin(UUID player, UUID partyIdOrPlayerId, boolean force) {
+        return action(new RequestPartyJoin(partyIdOrPlayerId, player, force));
+    }
+    public ControlAction<Void> partyKick(UUID player, UUID initiator) {
+        return partyLeave(player, initiator, true);
+    }
+    public ControlAction<Void> partyLeave(UUID player, UUID initiator, boolean kick) {
+        return actionNoResponse(new RequestPartyLeave(player, initiator, kick));
+    }
+    public ControlAction<ResponsePartyById> partyById(UUID partyId) {
+        return action(new RequestPartyById(partyId));
+    }
+    public ControlAction<ResponsePartyByPlayer> partyByPlayer(UUID playerId) {
+        return action(new RequestPartyByPlayer(playerId));
+    }
+
+    private <T extends ConnResponse> ControlAction<T> action(ConnRequest request) {
+        return (r) -> connection.request(request.setCallback((response) -> r.accept((T) r)));
+    }
+    private ControlAction<Void> actionNoResponse(ConnRequest request) {
+        return (r) -> {
+            connection.request(request);
+            r.accept(null);
+        };
+    }
+}
