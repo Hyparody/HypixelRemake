@@ -7,7 +7,9 @@ import net.hypixel.util.commands.PermissionLevel;
 import net.ultragrav.serializer.JsonMeta;
 import org.bukkit.entity.Player;
 
+import java.util.List;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 @Getter
 public abstract class HypixelPlayer {
@@ -27,6 +29,9 @@ public abstract class HypixelPlayer {
     public HypixelPlayer(Player player) {
         this.id = player.getUniqueId();
         this.player = player;
+        this.fullData.getRecord().listeners.add((s) -> {
+
+        });
     }
 
     public void update() {
@@ -38,8 +43,10 @@ public abstract class HypixelPlayer {
 
     public void updateData(JsonMeta fullData) {
         JsonMeta old = this.fullData.reduce();
+        List<Consumer<String>> listeners = this.fullData.getRecord().listeners;
         fullData.putAll(old);
         this.fullData = fullData;
+        this.fullData.getRecord().listeners = listeners;
     }
 
     public void applyUpdatesToData(JsonMeta updates) {
