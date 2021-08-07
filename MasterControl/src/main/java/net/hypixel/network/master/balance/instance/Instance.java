@@ -2,29 +2,32 @@ package net.hypixel.network.master.balance.instance;
 
 import lombok.Getter;
 import lombok.Setter;
+import net.hypixel.network.base.ServerInfo;
 import net.hypixel.network.base.ServerState;
 import net.hypixel.network.base.game.GameState;
 import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.connection.ServerConnection;
-import net.hypixel.network.master.connection.ServerConnectionHolder;
+import net.hypixel.network.master.connection.Server;
 
 @Getter
-public class Instance implements ServerConnectionHolder {
-    private final String name;
-    private final String mode; //TODO change to enum
-    private final ServerConnection connection;
+public class Instance implements Server {
+    public final String name;
+    public final String mode; //TODO change to enum
+    public final ServerConnection connection;
+    public ServerInfo serverInfo;
     @Setter
-    private volatile GameState gameState; //Volatile so multiple threads can change it and there won't be visibility problems, lock not needed
+    public volatile GameState gameState; //Volatile so multiple threads can change it and there won't be visibility problems, lock not needed
     @Setter
-    private volatile ServerState instanceState;
-    private final CapacityManager capacityManager = new CapacityManager();
+    public volatile ServerState serverState;
+    public final CapacityManager capacityManager = new CapacityManager();
 
-    public Instance(String name, String mode, ServerConnection connection, GameState gameState, ServerState instanceState) {
-        this.name = name;
+    public Instance(ServerInfo serverInfo, String mode, ServerConnection connection, GameState gameState, ServerState serverState) {
+        this.name = serverInfo.name;
+        this.serverInfo = serverInfo;
         this.mode = mode;
         this.connection = connection;
         this.gameState = gameState;
-        this.instanceState = instanceState;
+        this.serverState = serverState;
 
         connection.onDisconnect.put("DISC_CALLBACK_INSTANCE", () -> MasterControl.getInstance().balanceManager.removeInstance(name));
     }

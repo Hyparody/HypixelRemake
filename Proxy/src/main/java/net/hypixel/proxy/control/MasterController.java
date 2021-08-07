@@ -1,6 +1,5 @@
-package control;
+package net.hypixel.proxy.control;
 
-import control.action.ControlAction;
 import net.hypixel.network.base.connection.ConnRequest;
 import net.hypixel.network.base.connection.ConnResponse;
 import net.hypixel.network.base.connection.HyConnection;
@@ -13,11 +12,17 @@ import net.hypixel.network.base.connection.packet.database.request.RequestPlayer
 import net.hypixel.network.base.connection.packet.database.response.ResponsePlayerData;
 import net.hypixel.network.base.connection.packet.party.request.*;
 import net.hypixel.network.base.connection.packet.party.response.*;
+import net.hypixel.network.base.connection.packet.player.request.RequestPlayerById;
+import net.hypixel.network.base.connection.packet.player.request.RequestPlayerByIdBulk;
+import net.hypixel.network.base.connection.packet.player.request.RequestPlayerByName;
+import net.hypixel.network.base.connection.packet.player.response.ResponsePlayer;
+import net.hypixel.network.base.connection.packet.player.response.ResponsePlayerBulk;
 import net.hypixel.network.base.connection.packet.proxy.request.RequestPlayerJoin;
 import net.hypixel.network.base.connection.packet.proxy.request.RequestPlayerJoinBulk;
 import net.hypixel.network.base.connection.packet.proxy.request.RequestPlayerLogin;
 import net.hypixel.network.base.connection.packet.proxy.response.ResponsePlayerLogin;
 import net.hypixel.network.base.game.GameState;
+import net.hypixel.proxy.control.action.ControlAction;
 
 import javax.swing.*;
 import java.util.List;
@@ -40,6 +45,15 @@ public class MasterController {
     }
     public ControlAction<ResponsePlayerData> playerData(UUID player) {
         return action(new RequestPlayerData(player));
+    }
+    public ControlAction<ResponsePlayer> playerLookup(UUID player, List<String> requestedValues) {
+        return action(new RequestPlayerById(player, requestedValues));
+    }
+    public ControlAction<ResponsePlayer> playerLookup(String playerName, List<String> requestedValues) {
+        return action(new RequestPlayerByName(playerName, requestedValues));
+    }
+    public ControlAction<ResponsePlayerBulk> playerLookupBulk(List<UUID> players, List<String> requestedValues) {
+        return action(new RequestPlayerByIdBulk(players, requestedValues));
     }
 
     //Match making

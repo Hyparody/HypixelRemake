@@ -2,7 +2,7 @@ package net.hypixel.util.commands;
 
 import lombok.Getter;
 import lombok.Setter;
-import net.hypixel.gamemanager.HypixelPlayer;
+import net.hypixel.gamemanager.GamePlayer;
 import net.hypixel.gamemanager.game.Game;
 import net.ultragrav.command.exception.CommandException;
 import net.ultragrav.command.platform.SpigotCommand;
@@ -23,7 +23,7 @@ public abstract class HypixelCommand<G extends Game<?, ?, ?>> extends SpigotComm
         if (!isPlayer()) {
             return;
         }
-        HypixelPlayer pl = getGame().getPlayerManager().getPlayer(getSender().getUniqueId());
+        GamePlayer pl = getGame().getPlayerManager().getPlayer(getSender().getUniqueId());
         if (pl == null) {
             throw new CommandException("&cNull-player, please relog!");
         }

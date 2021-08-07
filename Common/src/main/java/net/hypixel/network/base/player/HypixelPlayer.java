@@ -1,0 +1,59 @@
+package net.hypixel.network.base.player;
+
+import net.ultragrav.serializer.JsonMeta;
+
+import java.util.List;
+import java.util.UUID;
+import java.util.function.Consumer;
+
+public abstract class HypixelPlayer {
+    private final UUID id;
+    private final String name;
+
+    private JsonMeta data;
+    protected HypixelPlayerManager manager = null;
+
+    public HypixelPlayer(UUID id, String name, JsonMeta data) {
+        this.id = id;
+        this.name = name;
+        this.data = data;
+
+        data.getRecord().listeners.add((s) -> {
+            if(manager != null) {
+                manager.queueSave(this);
+            }
+        });
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public JsonMeta getData() {
+        return data;
+    }
+
+    protected JsonMeta getAndClearUpdatedData() {
+        data.getLock().lock();
+        JsonMeta reduced = data.reduce();
+        data.getRecord().clear();
+        data.getLock().unlock();
+        return reduced;
+    }
+
+    public void updateData(JsonMeta fullData) {
+        JsonMeta old = this.data.reduce();
+        List<Consumer<String>> listeners = this.data.getRecord().listeners;
+        fullData.putAll(old);
+        this.data = fullData;
+        this.data.getRecord().listeners = listeners;
+    }
+
+    public void applyUpdatesToData(JsonMeta updates) {
+        data.putAll(updates);
+    }
+}

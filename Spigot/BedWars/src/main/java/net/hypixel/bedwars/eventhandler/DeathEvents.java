@@ -3,7 +3,7 @@ package net.hypixel.bedwars.eventhandler;
 import net.hypixel.bedwars.Bedwars;
 import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.bedwars.message.KillMessages;
-import net.hypixel.gamemanager.HypixelPlayer;
+import net.hypixel.gamemanager.GamePlayer;
 import net.hypixel.network.base.game.GameState;
 import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
@@ -86,7 +86,7 @@ public class DeathEvents implements Listener {
                     }
                 }
                 if (event.getCause() == EntityDamageEvent.DamageCause.FALL) {
-                    HypixelPlayer lastDamager = bpl.getLastDamager();
+                    GamePlayer lastDamager = bpl.getLastDamager();
                     if (lastDamager != null) {
                         bplk = (BedwarsPlayer) lastDamager;
 

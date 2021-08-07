@@ -3,7 +3,6 @@ package net.hypixel.network.master.party;
 
 import net.hypixel.network.api.priv.party.ManagedParty;
 import net.hypixel.network.api.priv.party.PartyManager;
-import net.hypixel.network.api.priv.party.PartyMember;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -40,10 +39,10 @@ public class MasterPartyManager extends PartyManager<ManagedParty> {
         }
     }
 
-    public boolean setPlayerPartyWeak(PartyMember player, ManagedParty party) {
+    public boolean setPlayerPartyWeak(UUID player, ManagedParty party) {
         lock.lock();
         try {
-            ManagedParty current = byPlayer(player.id);
+            ManagedParty current = byPlayer(player);
             if(current == null)
                 return false;
             setPlayerParty(player, party);
@@ -56,10 +55,10 @@ public class MasterPartyManager extends PartyManager<ManagedParty> {
     /**
      * Add a player to a party
      */
-    public ManagedParty setPlayerParty(PartyMember player, ManagedParty party) {
+    public ManagedParty setPlayerParty(UUID player, ManagedParty party) {
         lock.lock(); // This is the this.lock I'm referring to
         try {
-            ManagedParty current = byPlayer(player.id);
+            ManagedParty current = byPlayer(player);
             if(current != null) { //Remove if existing
                 current.getLock().lock();
                 current.players.remove(player);
@@ -72,10 +71,10 @@ public class MasterPartyManager extends PartyManager<ManagedParty> {
             }
 
             if (party != null) {
-                playerToParty.put(player.id, party);
+                playerToParty.put(player, party);
                 idToParty.putIfAbsent(party.getId(), party);
             } else {
-                playerToParty.remove(player.id);
+                playerToParty.remove(player);
             }
             return current;
         } finally {
@@ -84,9 +83,9 @@ public class MasterPartyManager extends PartyManager<ManagedParty> {
     }
 
     @Override
-    public ManagedParty getOrCreateParty(PartyMember player) {
+    public ManagedParty getOrCreateParty(UUID player) {
         lock.lock();
-        ManagedParty party = byPlayer(player.id);
+        ManagedParty party = byPlayer(player);
         if(party == null) party = createParty(player);
         lock.unlock();
         return party;
@@ -96,9 +95,9 @@ public class MasterPartyManager extends PartyManager<ManagedParty> {
      * Create a new party.
      * @return The new party, or null if the player is already in a party
      */
-    public ManagedParty createParty(PartyMember initialPlayer) {
+    public ManagedParty createParty(UUID initialPlayer) {
         lock.lock();
-        if(playerToParty.containsKey(initialPlayer.id)) {
+        if(playerToParty.containsKey(initialPlayer)) {
             lock.unlock();
             return null;
         }

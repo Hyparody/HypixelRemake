@@ -1,0 +1,67 @@
+package net.hypixel.network.base.player;
+
+import net.hypixel.network.base.connection.HyConnClient;
+import net.hypixel.network.base.connection.packet.database.request.RequestUpdatePlayerData;
+import net.ultragrav.serializer.JsonMeta;
+
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.locks.ReentrantLock;
+
+public class HypixelPlayerManager<T extends HypixelPlayer> {
+
+    private final Set<HypixelPlayer> saveQueue = new HashSet<>();
+    private final ReentrantLock lock = new ReentrantLock();
+    private final Map<UUID, T> players = new ConcurrentHashMap<>();
+
+
+    private final HyConnClient client;
+
+    public HypixelPlayerManager(HyConnClient client) {
+        this.client = client;
+    }
+
+    public Collection<T> getPlayers() {
+        return players.values();
+    }
+
+    public void clear() {
+        this.players.clear();
+    }
+
+    public T getPlayer(UUID id) {
+        return players.get(id);
+    }
+
+    public void addPlayer(T player) {
+        if(player == null) return;
+        if (!players.containsKey(player.getId())) {
+            players.put(player.getId(), player);
+        }
+    }
+    public void removePlayer(T player) {
+        players.remove(player.getId());
+    }
+
+    public void queueSave(HypixelPlayer player) {
+        lock.lock();
+        saveQueue.add(player);
+        lock.unlock();
+    }
+
+    public void flushSaveQueue() {
+        lock.lock();
+        Set<HypixelPlayer> copy = new HashSet<>(saveQueue);
+        saveQueue.clear();
+        lock.unlock();
+
+        for (HypixelPlayer player : copy) {
+
+            JsonMeta data = player.getAndClearUpdatedData();
+
+            if (client.getConnection() != null && !client.getConnection().isClosed()) {
+                client.request(new RequestUpdatePlayerData(player.getId(), data));
+            }
+        }
+    }
+}

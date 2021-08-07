@@ -3,7 +3,7 @@ package net.hypixel.bedwars.teams;
 import lombok.Getter;
 import net.hypixel.bedwars.Bedwars;
 import net.hypixel.bedwars.BedwarsPlayer;
-import net.hypixel.gamemanager.HypixelPlayer;
+import net.hypixel.gamemanager.GamePlayer;
 import net.hypixel.gamemanager.teams.Team;
 import net.hypixel.gamemanager.teams.TeamColor;
 import org.bukkit.Location;
@@ -72,7 +72,7 @@ public class BedwarsTeam extends Team<BedwarsPlayer, Bedwars> {
     }
 
     public boolean isEmpty() {
-        return getPlayers().isEmpty() || getPlayers().stream().noneMatch(HypixelPlayer::isOnline);
+        return getPlayers().isEmpty() || getPlayers().stream().noneMatch(GamePlayer::isOnline);
     }
 
     /**

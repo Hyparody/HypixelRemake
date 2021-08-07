@@ -2,21 +2,23 @@ package net.hypixel.network.master.proxymanager;
 
 import lombok.Getter;
 import lombok.Setter;
+import net.hypixel.network.base.ServerInfo;
 import net.hypixel.network.base.ServerState;
 import net.hypixel.network.base.connection.packet.proxy.request.RequestMovePlayerServer;
 import net.hypixel.network.base.connection.packet.proxy.response.ResponseMovePlayer;
 import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.balance.instance.Instance;
 import net.hypixel.network.master.connection.ServerConnection;
-import net.hypixel.network.master.connection.ServerConnectionHolder;
+import net.hypixel.network.master.connection.Server;
 import net.hypixel.network.master.proxymanager.player.MasterPlayer;
 
 import java.util.function.Consumer;
 
 @Getter
-public class Proxy implements ServerConnectionHolder {
-    private String name;
-    private ServerConnection connection;
+public class Proxy implements Server {
+    public String name;
+    public ServerInfo serverInfo;
+    public final ServerConnection connection;
 
     @Setter
     private ServerState serverState;

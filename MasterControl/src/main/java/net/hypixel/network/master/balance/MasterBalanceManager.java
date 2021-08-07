@@ -61,12 +61,12 @@ public class MasterBalanceManager {
 
     @RequestSubscription //On Identify
     private void onIdentify(ServerConnection connection, RequestIdentifyInstance request) {
-        Instance instance = new Instance(request.name, request.mode, connection, request.gameState, request.serverState);
+        Instance instance = new Instance(request.serverInfo, request.mode, connection, request.gameState, request.serverState);
         connection.parent = instance;
         addInstance(instance);
 
         System.out.println("Instance joined (" +
-                String.join(", ", Arrays.asList(request.name, request.mode, request.gameState.toString(), request.serverState.toString()))
+                String.join(", ", Arrays.asList(request.serverInfo.name, request.mode, request.gameState.toString(), request.serverState.toString()))
                 + ")");
     }
 

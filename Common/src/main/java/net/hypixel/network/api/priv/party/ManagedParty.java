@@ -41,7 +41,7 @@ public class ManagedParty extends Party {
     @Override
     public JsonMeta toJsonMeta() {
         JsonMeta meta = new JsonMeta();
-        meta.set("players", serializePlayers());
+        meta.set("players", getPlayers());
         meta.set("id", id);
         return meta;
     }

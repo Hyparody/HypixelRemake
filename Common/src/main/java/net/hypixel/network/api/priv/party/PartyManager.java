@@ -11,18 +11,18 @@ public abstract class PartyManager<P extends ManagedParty> {
      * @param party The party.
      * @return The previous party or null if the player was not in a party.
      */
-    public abstract P setPlayerParty(PartyMember player, P party);
+    public abstract P setPlayerParty(UUID player, P party);
 
     /**
      * Atomically get the party of a player if they are in one, or create one if none exists.
      * @param player The player.
      * @return Created or not, the current party of the player.
      */
-    public abstract P getOrCreateParty(PartyMember player);
+    public abstract P getOrCreateParty(UUID player);
 
     /**
      * @param player The initial player.
      * @return The new party or null if the player is already in a party.
      */
-    public abstract P createParty(PartyMember player);
+    public abstract P createParty(UUID player);
 }

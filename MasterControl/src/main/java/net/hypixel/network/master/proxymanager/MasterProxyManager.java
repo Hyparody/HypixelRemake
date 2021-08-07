@@ -8,7 +8,7 @@ import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.connection.RequestSubscription;
 import net.hypixel.network.master.connection.RequestSubscriptions;
 import net.hypixel.network.master.connection.ServerConnection;
-import net.hypixel.network.master.connection.ServerConnectionHolder;
+import net.hypixel.network.master.connection.Server;
 import net.hypixel.network.master.proxymanager.player.MasterPlayer;
 import net.hypixel.network.master.proxymanager.player.PlayerManager;
 
@@ -44,14 +44,14 @@ public class MasterProxyManager {
 
     @RequestSubscription
     private void onIdentify(ServerConnection connection, RequestIdentifyProxy request) {
-        Proxy proxy = new Proxy(request.name, request.serverState, connection);
+        Proxy proxy = new Proxy(request.serverInfo.name, request.serverState, connection);
         connection.parent = proxy;
         System.out.println("New proxy");
         addProxy(proxy);
     }
 
     @RequestSubscription
-    private void onSend(ServerConnectionHolder sender, RequestMovePlayerServer request) {
+    private void onSend(Server sender, RequestMovePlayerServer request) {
         MasterPlayer player = MasterControl.getInstance().proxyManager.playerManager.getPlayer(request.player);
 
         if(player == null) throw new IllegalStateException("player cannot be null. From: " + sender); //possibly change to just return
@@ -60,7 +60,7 @@ public class MasterProxyManager {
     }
 
     @RequestSubscription
-    private void onSend(ServerConnectionHolder sender, RequestMovePlayerPlayer request) {
+    private void onSend(Server sender, RequestMovePlayerPlayer request) {
         MasterPlayer player = MasterControl.getInstance().proxyManager.playerManager.getPlayer(request.player);
         MasterPlayer player2 = MasterControl.getInstance().proxyManager.playerManager.getPlayer(request.destinationPlayer);
 

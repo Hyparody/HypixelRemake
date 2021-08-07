@@ -7,7 +7,7 @@ import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.balance.instance.Instance;
 import net.hypixel.network.master.connection.RequestSubscription;
 import net.hypixel.network.master.connection.RequestSubscriptions;
-import net.hypixel.network.master.connection.ServerConnectionHolder;
+import net.hypixel.network.master.connection.Server;
 import net.hypixel.network.master.proxymanager.player.MasterPlayer;
 import net.ultragrav.serializer.JsonMeta;
 
@@ -57,7 +57,7 @@ public class MasterDatabase {
     }
 
     @RequestSubscription
-    private void onRequestUpdatePlayerData(ServerConnectionHolder sender, RequestUpdatePlayerData request) {
+    private void onRequestUpdatePlayerData(Server sender, RequestUpdatePlayerData request) {
         MasterPlayer player = MasterControl.getInstance().proxyManager.playerManager.getPlayer(request.player);
         if(player != null) {
             player.data.putAll(request.reduced, false);

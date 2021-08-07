@@ -1,16 +1,22 @@
 package net.hypixel.network.master.proxymanager.player;
 
+import net.hypixel.network.base.connection.packet.player.request.RequestPlayerById;
+import net.hypixel.network.base.connection.packet.player.request.RequestPlayerByIdBulk;
+import net.hypixel.network.base.connection.packet.player.request.RequestPlayerByName;
+import net.hypixel.network.base.connection.packet.player.response.ResponsePlayer;
+import net.hypixel.network.base.connection.packet.player.response.ResponsePlayerBulk;
 import net.hypixel.network.base.connection.packet.proxy.request.RequestPlayerJoin;
 import net.hypixel.network.base.connection.packet.proxy.request.RequestPlayerJoinBulk;
 import net.hypixel.network.base.connection.packet.proxy.request.RequestPlayerQuit;
+import net.hypixel.network.base.player.BasePlayerInfo;
 import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.connection.RequestSubscription;
 import net.hypixel.network.master.connection.RequestSubscriptions;
+import net.hypixel.network.master.connection.Server;
 import net.hypixel.network.master.proxymanager.Proxy;
+import net.ultragrav.serializer.JsonMeta;
 
-import java.util.Collection;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
@@ -20,7 +26,8 @@ import java.util.concurrent.locks.ReentrantLock;
 public class PlayerManager {
 
     private final ReentrantLock lock = new ReentrantLock(); //For atomicity of players map and loading map
-    private final Map<UUID, MasterPlayer> players = new ConcurrentHashMap<>();
+    private final Map<UUID, MasterPlayer> byId = new ConcurrentHashMap<>();
+    private final Map<String, MasterPlayer> byName = new ConcurrentHashMap<>();
     private final Map<UUID, CompletableFuture<MasterPlayer>> loading = new ConcurrentHashMap<>();
     private final ExecutorService service = Executors.newCachedThreadPool();
 
@@ -29,25 +36,31 @@ public class PlayerManager {
     }
 
     public void addPlayer(MasterPlayer player) {
-        players.put(player.id, player);
+        byId.put(player.id, player);
+        byName.put(player.name, player);
     }
 
     public Collection<MasterPlayer> getPlayers() {
-        return players.values();
+        return byId.values();
     }
 
     public void removePlayer(UUID id) {
-        players.remove(id);
+        MasterPlayer player = byId.remove(id);
+        byName.remove(player.name);
     }
 
     public MasterPlayer getPlayer(UUID id) {
-        return players.get(id);
+        return byId.get(id);
+    }
+
+    public MasterPlayer getPlayer(String name) {
+        return byName.get(name);
     }
 
     public CompletableFuture<MasterPlayer> getLoadedOrLoadingPlayer(UUID id) {
         CompletableFuture<MasterPlayer> future = loading.get(id);
         MasterPlayer loaded;
-        if (future == null && (loaded = players.get(id)) != null) {
+        if (future == null && (loaded = byId.get(id)) != null) {
             return CompletableFuture.completedFuture(loaded);
         }
         return future;
@@ -62,7 +75,9 @@ public class PlayerManager {
 
             lock.lock();
             if(loading.containsKey(player.id)) {
-                players.putIfAbsent(player.id, player);
+                if (byId.putIfAbsent(player.id, player) == null) {
+                    byName.put(player.name, player);
+                }
                 loading.remove(player.id);
             } //Don't load if it was removed from loading
             lock.unlock();
@@ -84,9 +99,52 @@ public class PlayerManager {
     @RequestSubscription
     private void playerLeave(Proxy proxy, RequestPlayerQuit request) {
         lock.lock();
-        if(players.remove(request.id) == null) {
+        if(byId.remove(request.id) == null) {
             loading.remove(request.id); //Cancel the loading
         }
+        byName.remove(request.name);
         lock.unlock();
+    }
+
+    @RequestSubscription
+    private void byId(Server server, RequestPlayerById request) {
+        MasterPlayer player = getPlayer(request.id);
+        if(player == null) {
+            server.getConnection().respond(request.reqId, new ResponsePlayer((BasePlayerInfo) null));
+            return;
+        }
+
+        JsonMeta responseData = new JsonMeta();
+        request.requestedData.forEach(r -> responseData.set(r, player.data.get(r), false));
+
+        server.getConnection().respond(request.reqId, new ResponsePlayer(new BasePlayerInfo(player.id, player.name, responseData)));
+    }
+
+    @RequestSubscription
+    private void byName(Server server, RequestPlayerByName request) {
+        MasterPlayer player = getPlayer(request.name);
+        if(player == null) {
+            server.getConnection().respond(request.reqId, new ResponsePlayer((BasePlayerInfo) null));
+            return;
+        }
+
+        JsonMeta responseData = new JsonMeta();
+        request.requestedData.forEach(r -> responseData.set(r, player.data.get(r), false));
+
+        server.getConnection().respond(request.reqId, new ResponsePlayer(new BasePlayerInfo(player.id, player.name, responseData)));
+    }
+
+    @RequestSubscription
+    private void byIdBulk(Server server, RequestPlayerByIdBulk request) {
+        List<BasePlayerInfo> infoList = new ArrayList<>();
+        for (UUID id : request.ids) {
+            MasterPlayer player = getPlayer(id);
+            if(player == null)
+                continue;
+            JsonMeta responseData = new JsonMeta();
+            request.requestedData.forEach(r -> responseData.set(r, player.data.get(r), false));
+            infoList.add(new BasePlayerInfo(player.id, player.name, responseData));
+        }
+        server.getConnection().respond(request.reqId, new ResponsePlayerBulk(infoList));
     }
 }

@@ -2,7 +2,6 @@ package net.hypixel.network.master.party;
 
 import net.hypixel.network.api.priv.party.ManagedParty;
 import net.hypixel.network.api.priv.party.Party;
-import net.hypixel.network.api.priv.party.PartyMember;
 import net.hypixel.network.base.connection.ConnRequest;
 import net.hypixel.network.base.connection.packet.party.request.*;
 import net.hypixel.network.base.connection.packet.party.response.*;
@@ -10,14 +9,11 @@ import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.balance.instance.Instance;
 import net.hypixel.network.master.connection.RequestSubscription;
 import net.hypixel.network.master.connection.RequestSubscriptions;
-import net.hypixel.network.master.connection.ServerConnectionHolder;
+import net.hypixel.network.master.connection.Server;
 import net.hypixel.network.master.proxymanager.Proxy;
 import net.hypixel.network.master.proxymanager.player.MasterPlayer;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.locks.ReentrantLock;
 
 public class PartyRequestHandler {
@@ -43,7 +39,7 @@ public class PartyRequestHandler {
             MasterPartyManager manager = MasterControl.getInstance().partyManager;
 
             //Try to create the party.
-            ManagedParty party = manager.createParty(new PartyMember(owner.id, owner.name));
+            ManagedParty party = manager.createParty(owner.id);
 
             //Check if they were already in a party.
             if (party == null) {
@@ -62,6 +58,8 @@ public class PartyRequestHandler {
                 invite.proxy.getConnection().request(notice);
                 //To owner's instance (Join notice)
                 owner.getServer().thenAccept(s -> { if (s != null) s.getConnection().request(new RequestPartyJoinNotice(party.getId(), owner.id, owner.name, false)); });
+                //To owner's proxy
+                owner.proxy.connection.request(new RequestPartyJoinNotice(party.getId(), owner.id, owner.name, false));
 
                 //Send success as the result.
                 proxy.getConnection().respond(request.reqId, new ResponseCreateParty(ResponseCreateParty.CreatePartyResult.SUCCESS));
@@ -103,7 +101,7 @@ public class PartyRequestHandler {
                 return;
             }
             //Create party otherwise
-            party = MasterControl.getInstance().partyManager.createParty(new PartyMember(inviter.id, inviter.name));
+            party = MasterControl.getInstance().partyManager.createParty(inviter.id);
             if(party == null) {
                 proxy.getConnection().respond(request.reqId, new ResponsePartyInvite(ResponsePartyInvite.PartyInviteResult.FAILURE, false));
                 return;
@@ -136,7 +134,7 @@ public class PartyRequestHandler {
      * Send result.
      */
     @RequestSubscription
-    private void onJoin(ServerConnectionHolder sender, RequestPartyJoin request) {
+    private void onJoin(Server sender, RequestPartyJoin request) {
         ManagedParty party = MasterControl.getInstance().partyManager.byId(request.partyIdentifier);
         if (party == null) {
             sender.getConnection().respond(request.reqId, new ResponsePartyJoin(ResponsePartyJoin.PartyJoinResult.INVALID_PARTY));
@@ -156,7 +154,7 @@ public class PartyRequestHandler {
         }
 
         //Add player to party
-        boolean success = MasterControl.getInstance().partyManager.setPlayerPartyWeak(new PartyMember(player.id, player.name), party);
+        boolean success = MasterControl.getInstance().partyManager.setPlayerPartyWeak(player.id, party);
         if (!success) {
             sender.getConnection().respond(request.reqId, new ResponsePartyJoin(ResponsePartyJoin.PartyJoinResult.ALREADY_IN_PARTY));
             return;
@@ -172,7 +170,7 @@ public class PartyRequestHandler {
     }
 
     @RequestSubscription
-    private void onLeave(ServerConnectionHolder sender, RequestPartyLeave request) {
+    private void onLeave(Server sender, RequestPartyLeave request) {
         MasterPlayer player = MasterControl.getInstance().proxyManager.playerManager.getPlayer(request.player);
         if (player == null)
             return;
@@ -183,7 +181,7 @@ public class PartyRequestHandler {
         if(party == null)
             return;
 
-        party.removePlayer(new PartyMember(player.id, player.name));
+        party.removePlayer(player.id);
 
         //Send notices
         ConnRequest notice = new RequestPartyLeaveNotice(player.id, player.name, request.initiator, initiator != null ? initiator.name : "God", request.kick);
@@ -204,20 +202,20 @@ public class PartyRequestHandler {
     }
 
     @RequestSubscription
-    private void byId(ServerConnectionHolder sender, RequestPartyById request) {
+    private void byId(Server sender, RequestPartyById request) {
         sender.getConnection().respond(request.reqId, new ResponsePartyById(MasterControl.getInstance().partyManager.byId(request.id)));
     }
 
     @RequestSubscription
-    private void byPlayer(ServerConnectionHolder sender, RequestPartyByPlayer request) {
+    private void byPlayer(Server sender, RequestPartyByPlayer request) {
         sender.getConnection().respond(request.reqId, new ResponsePartyByPlayer(MasterControl.getInstance().partyManager.byPlayer(request.player)));
     }
 
     public static void sendToUniqueInstancesInParty(Party party, ConnRequest request) {
-        List<PartyMember> members = party.getPlayers();
+        List<UUID> members = party.getPlayers();
         List<MasterPlayer> players = new ArrayList<>();
         members.forEach(p -> {
-            MasterPlayer mPlayer = MasterControl.getInstance().proxyManager.playerManager.getPlayer(p.id);
+            MasterPlayer mPlayer = MasterControl.getInstance().proxyManager.playerManager.getPlayer(p);
             if (mPlayer != null) players.add(mPlayer);
         });
 
@@ -238,8 +236,8 @@ public class PartyRequestHandler {
 
     public static void sendToUniqueProxiesInParty(Party party, ConnRequest request) {
         Set<Proxy> set = new HashSet<>();
-        for (PartyMember player : party.getPlayers()) {
-            MasterPlayer mPlayer = MasterControl.getInstance().proxyManager.playerManager.getPlayer(player.id);
+        for (UUID player : party.getPlayers()) {
+            MasterPlayer mPlayer = MasterControl.getInstance().proxyManager.playerManager.getPlayer(player);
             if (mPlayer != null && set.add(mPlayer.proxy)) mPlayer.proxy.getConnection().request(request);
         }
     }

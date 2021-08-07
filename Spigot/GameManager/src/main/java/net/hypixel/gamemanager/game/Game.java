@@ -2,7 +2,7 @@ package net.hypixel.gamemanager.game;
 
 import lombok.Getter;
 import lombok.Setter;
-import net.hypixel.gamemanager.HypixelPlayer;
+import net.hypixel.gamemanager.GamePlayer;
 import net.hypixel.gamemanager.Server;
 import net.hypixel.gamemanager.map.MapData;
 import net.hypixel.gamemanager.map.MapManager;
@@ -28,7 +28,7 @@ import java.util.Date;
  * @param <M> Type of MapData
  */
 @Getter
-public abstract class Game<T extends HypixelPlayer, M extends MapData, MM extends MapManager<M>> extends Server<T, M, MM> {
+public abstract class Game<T extends GamePlayer, M extends MapData, MM extends MapManager<M>> extends Server<T, M, MM> {
     public static final int MAP_HEIGHT = 80;
 
     @Setter

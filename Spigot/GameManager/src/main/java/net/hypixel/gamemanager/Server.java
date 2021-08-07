@@ -29,8 +29,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
 @Getter
-public abstract class Server<P extends HypixelPlayer, M extends MapData, MM extends MapManager<M>> extends JavaPlugin {
-    private PlayerManager<P> playerManager = null;
+public abstract class Server<P extends GamePlayer, M extends MapData, MM extends MapManager<M>> extends JavaPlugin {
+    private GamePlayerManager<P> playerManager = null;
 
     private final Map<UUID, JsonMeta> loadedData = new ConcurrentHashMap<>();
 
@@ -44,7 +44,7 @@ public abstract class Server<P extends HypixelPlayer, M extends MapData, MM exte
         //Subscribe to events (for player joins/quits)
         EventSubscriptions.instance.subscribe(this, Server.class);
 
-        playerManager = new PlayerManager<>();
+        playerManager = new GamePlayerManager<>(GameManager.connectionManager.client);
 
         boardManager = new BoardManager(new SBoard("main", new SBElement("&e&lTODO: Game name")));
     }

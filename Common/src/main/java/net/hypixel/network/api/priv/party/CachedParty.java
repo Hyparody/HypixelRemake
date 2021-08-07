@@ -11,20 +11,20 @@ public class CachedParty extends Party {
 
     public CachedParty() {};
     public CachedParty(JsonMeta meta) {
-        List<PartyMember> players = deserializePlayers(meta.get("players"));
+        List<UUID> players = meta.get("players");
         this.id = meta.get("id");
         players.forEach(this::addPlayer);
     }
 
     @Override
-    public void addPlayer(PartyMember player) {
+    public void addPlayer(UUID player) {
         getLock().lock();
         players.add(player);
         getLock().unlock();
     }
 
     @Override
-    public void removePlayer(PartyMember player) {
+    public void removePlayer(UUID player) {
         getLock().lock();
         players.remove(player);
         getLock().unlock();
@@ -42,7 +42,7 @@ public class CachedParty extends Party {
     @Override
     public JsonMeta toJsonMeta() {
         JsonMeta meta = new JsonMeta();
-        meta.set("players", serializePlayers());
+        meta.set("players", getPlayers());
         meta.set("id", id);
         return meta;
     }

@@ -1,4 +1,4 @@
-package control.action;
+package net.hypixel.proxy.control.action;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
