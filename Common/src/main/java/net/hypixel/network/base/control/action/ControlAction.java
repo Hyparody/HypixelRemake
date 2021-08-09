@@ -11,8 +11,10 @@ public interface ControlAction<T> {
         return future.join();
     }
 
-    default void queue() {
-        queue(null);
+    default CompletableFuture<T> queue() {
+        CompletableFuture<T> f = new CompletableFuture<>();
+        queue(f::complete);
+        return f;
     }
 
     void queue(Consumer<? super T> resultHandler);

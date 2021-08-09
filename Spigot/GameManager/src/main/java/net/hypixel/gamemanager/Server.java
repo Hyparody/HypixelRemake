@@ -5,14 +5,19 @@ import lombok.Setter;
 import net.hypixel.gamemanager.game.Result;
 import net.hypixel.gamemanager.map.MapData;
 import net.hypixel.gamemanager.map.MapManager;
+import net.hypixel.gamemanager.party.InstancePartyManager;
 import net.hypixel.gamemanager.scoreboard.BoardManager;
 import net.hypixel.gamemanager.scoreboard.SBElement;
 import net.hypixel.gamemanager.scoreboard.SBoard;
+import net.hypixel.network.api.priv.party.Party;
 import net.hypixel.network.base.ServerInfo;
 import net.hypixel.network.base.ServerState;
 import net.hypixel.network.base.connection.packet.basic.RequestIdentifyInstance;
 import net.hypixel.network.base.connection.packet.database.request.RequestPlayerData;
 import net.hypixel.network.base.connection.packet.database.response.ResponsePlayerData;
+import net.hypixel.network.base.connection.packet.party.response.ResponsePartyById;
+import net.hypixel.network.base.connection.packet.party.response.ResponsePartyByPlayer;
+import net.hypixel.network.base.control.MasterController;
 import net.hypixel.network.base.game.GameState;
 import net.hypixel.network.base.game.GameType;
 import net.hypixel.util.TextUtils;
@@ -39,6 +44,8 @@ public abstract class Server<P extends GamePlayer, M extends MapData, MM extends
     private GamePlayerManager<P> playerManager = null;
 
     public volatile MasterConnectionManager connectionManager;
+    public MasterController masterController;
+    public InstancePartyManager partyManager;
 
     private final Map<UUID, JsonMeta> loadedData = new ConcurrentHashMap<>();
 
@@ -54,13 +61,15 @@ public abstract class Server<P extends GamePlayer, M extends MapData, MM extends
 
         playerManager = new GamePlayerManager<>(connectionManager.client);
 
+        partyManager = new InstancePartyManager();
+
         boardManager = new BoardManager(new SBoard("main", new SBElement("&e&lTODO: Game name")));
     }
 
     public abstract MM createMapManager(M mapData);
 
     @EventSubscription(priority = EventPriority.MONITOR)
-    public void onLogin(AsyncPlayerPreLoginEvent e) {
+    public void onLoginAsync(AsyncPlayerPreLoginEvent e) {
         if (e.getLoginResult() != AsyncPlayerPreLoginEvent.Result.ALLOWED)
             return;
         Result res = canLogin(e.getUniqueId());
@@ -69,10 +78,17 @@ public abstract class Server<P extends GamePlayer, M extends MapData, MM extends
             return;
         }
 
-        //Load player data
-        CompletableFuture<JsonMeta> future = new CompletableFuture<>();
-        connectionManager.client.request(new RequestPlayerData(e.getUniqueId()), (p) -> future.complete(((ResponsePlayerData) p).data));
-        JsonMeta data = future.join();
+        //Load party and player data
+        CompletableFuture<ResponsePartyByPlayer> partyFuture = masterController.
+                partyByPlayer(e.getUniqueId()).queue();
+
+        CompletableFuture<ResponsePlayerData> playerDataFuture = masterController.
+                playerData(e.getUniqueId()).queue();
+
+        Party party = partyFuture.join().party;
+        partyManager.updatePlayerParty(e.getUniqueId(), party.getId());
+
+        JsonMeta data = playerDataFuture.join().data;
         loadedData.put(e.getUniqueId(), data);
     }
 
@@ -80,6 +96,7 @@ public abstract class Server<P extends GamePlayer, M extends MapData, MM extends
     public void onLoginSync(PlayerLoginEvent e) {
         if(e.getResult() != PlayerLoginEvent.Result.ALLOWED) {
             loadedData.remove(e.getPlayer().getUniqueId());
+            partyManager.updatePlayerParty(e.getPlayer().getUniqueId(), null);
         }
     }
 
@@ -87,12 +104,12 @@ public abstract class Server<P extends GamePlayer, M extends MapData, MM extends
     public void onJoin(PlayerJoinEvent e) {
         Player player = e.getPlayer();
         Result res = canJoin(player);
+        JsonMeta data = loadedData.remove(e.getPlayer().getUniqueId());
         if (res.isAllowed()) {
             P pl = getPlayerManager().getPlayer(player.getUniqueId());
             if (pl == null)
                 pl = createPlayer(player);
 
-            JsonMeta data = loadedData.remove(e.getPlayer().getUniqueId());
             if(data == null) throw new IllegalStateException("PROBLEM: No player data was loaded for " + e.getPlayer().getName() + ".");
             pl.updateData(data);
 
@@ -111,6 +128,7 @@ public abstract class Server<P extends GamePlayer, M extends MapData, MM extends
     public void onLeave(PlayerQuitEvent e) {
         P pl = getPlayerManager().getPlayer(e.getPlayer());
         pl.setOnline(false);
+        partyManager.updatePlayerParty(e.getPlayer().getUniqueId(), null);
         leaveServer(pl);
     }
 
@@ -159,6 +177,7 @@ public abstract class Server<P extends GamePlayer, M extends MapData, MM extends
         } catch (Exception e) {
             e.printStackTrace();
         }
+        masterController = new MasterController(connectionManager.client);
     }
 
     public void identifyInstance(String name, GameType gameType, GameState state) {

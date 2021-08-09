@@ -7,12 +7,12 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class ManagedParty extends Party {
-    public final PartyManager<ManagedParty> manager;
+    public final PartyManager<? extends ManagedParty> manager;
 
     private volatile UUID id = UUID.randomUUID();
     public final Map<UUID, Long> invites = new ConcurrentHashMap<>(); //Player -> Time invited (current time millis)
 
-    public ManagedParty(PartyManager<ManagedParty> manager) {
+    public ManagedParty(PartyManager<? extends ManagedParty> manager) {
         this.manager = manager;
     }
 

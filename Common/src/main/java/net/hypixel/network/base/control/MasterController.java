@@ -31,6 +31,10 @@ public class MasterController {
 
     public HyConnection connection;
 
+    public MasterController(HyConnection connection) {
+        this.connection = connection;
+    }
+
     //Player
     public ControlAction<ResponsePlayerLogin> canPlayerLogin(UUID playerId, String name) {
         return action(new RequestPlayerLogin(playerId, name));

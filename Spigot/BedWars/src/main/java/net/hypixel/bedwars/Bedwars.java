@@ -219,7 +219,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
     @Override
     public void startGame() {
 
-        //Divide into teams
+        //Divide into teams TODO make this consider parties (this.partyManager)
         List<BedwarsPlayer> toDistribute = new ArrayList<>(getPlayerManager().getPlayers());
         while (!toDistribute.isEmpty()) {
             for (BedwarsTeam team : getTeamManager().getTeams()) {
