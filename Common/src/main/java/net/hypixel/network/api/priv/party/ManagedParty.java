@@ -20,12 +20,12 @@ public class ManagedParty extends Party {
      * Add a player to this party. Calls manager.setPlayerParty(player, this).
      */
     @Override
-    public void addPlayer(PartyMember player) {
+    public void addPlayer(UUID player) {
         manager.setPlayerParty(player, this);
     }
 
     @Override
-    public void removePlayer(PartyMember player) {
+    public void removePlayer(UUID player) {
         manager.setPlayerParty(player, null);
     }
 
@@ -41,29 +41,8 @@ public class ManagedParty extends Party {
     @Override
     public JsonMeta toJsonMeta() {
         JsonMeta meta = new JsonMeta();
-        meta.set("players", getPlayers());
+        meta.set("players", this.players);
         meta.set("id", id);
         return meta;
-    }
-
-    /**
-     * Send notification to players in party
-     */
-    public void notifyJoin(String playerName) {
-
-    }
-
-    /**
-     * Send notification to players in the party
-     */
-    public void notifyInvite(String playerName) {
-
-    }
-
-    /**
-     * Send notification to players in the party
-     */
-    public void notify(String messages) { //TODO make base components or similar
-
     }
 }

@@ -2,6 +2,7 @@ package net.hypixel.network.master.party;
 
 
 import net.hypixel.network.api.priv.party.ManagedParty;
+import net.hypixel.network.api.priv.party.Party;
 import net.hypixel.network.api.priv.party.PartyManager;
 
 import java.util.HashMap;
@@ -66,7 +67,10 @@ public class MasterPartyManager extends PartyManager<ManagedParty> {
             }
             if (party != null) { //Add
                 party.getLock().lock();
-                party.players.add(player);
+                party.players.put(player, new Party.Member(player));
+                if(party.players.size() == 1) {
+                    party.players.get(player).title = Party.Title.LEADER; //If they're the only one, they are the leader
+                }
                 party.getLock().unlock();
             }
 

@@ -2,7 +2,6 @@ package net.hypixel.network.api.priv.party;
 
 import net.ultragrav.serializer.JsonMeta;
 
-import java.util.List;
 import java.util.UUID;
 
 public class CachedParty extends Party {
@@ -11,25 +10,9 @@ public class CachedParty extends Party {
 
     public CachedParty() {};
     public CachedParty(JsonMeta meta) {
-        List<UUID> players = meta.get("players");
+        this.players.putAll(meta.get("players"));
         this.id = meta.get("id");
-        players.forEach(this::addPlayer);
     }
-
-    @Override
-    public void addPlayer(UUID player) {
-        getLock().lock();
-        players.add(player);
-        getLock().unlock();
-    }
-
-    @Override
-    public void removePlayer(UUID player) {
-        getLock().lock();
-        players.remove(player);
-        getLock().unlock();
-    }
-
     @Override
     public UUID getId() {
         return id;
