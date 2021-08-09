@@ -2,6 +2,7 @@ package net.hypixel.network.master.balance.matchmaker;
 
 import lombok.Getter;
 import net.hypixel.network.base.ServerState;
+import net.hypixel.network.base.game.GameType;
 import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.balance.group.QueuedGroup;
 import net.hypixel.network.master.balance.instance.Instance;
@@ -15,13 +16,13 @@ import java.util.concurrent.locks.ReentrantLock;
 
 public class ModeMatchMaker {
     @Getter
-    private String mode;
+    private GameType mode;
 
     private final ReentrantLock lock = new ReentrantLock(true);
     private final Set<QueuedGroup> queue = new HashSet<>();
     private final Set<Instance> modeInstances = new HashSet<>();
 
-    public ModeMatchMaker(String mode) {
+    public ModeMatchMaker(GameType mode) {
         this.mode = mode;
     }
 

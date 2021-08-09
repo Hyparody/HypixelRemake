@@ -13,6 +13,7 @@ import net.hypixel.network.master.connection.RequestSubscriptions;
 import net.hypixel.network.master.connection.ServerConnection;
 import net.hypixel.network.master.database.MasterDatabase;
 import net.hypixel.network.master.event.MasterEvents;
+import net.hypixel.network.master.lobby.MasterLobbyManager;
 import net.hypixel.network.master.party.MasterPartyManager;
 import net.hypixel.network.master.proxymanager.MasterProxyManager;
 
@@ -39,6 +40,7 @@ public class MasterControl {
     public MasterProxyManager proxyManager;
     public MasterDatabase database;
     public MasterPartyManager partyManager;
+    public MasterLobbyManager lobbyManager;
 
     public MasterConnectionListener connectionListener = new MasterConnectionListener(1144);
 
@@ -50,6 +52,7 @@ public class MasterControl {
         proxyManager = new MasterProxyManager();
         database = new MasterDatabase();
         partyManager = new MasterPartyManager();
+        lobbyManager = new MasterLobbyManager();
 
         connectionListener.start();
 

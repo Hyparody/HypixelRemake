@@ -17,6 +17,8 @@ public abstract class Party {
         return lock;
     }
 
+    public abstract List<UUID> getModerators();
+
     public List<UUID> getPlayers() {
         lock.lock();
         try {

@@ -17,14 +17,15 @@ import java.util.function.Consumer;
 @Getter
 public class Proxy implements Server {
     public String name;
-    public ServerInfo serverInfo;
+    public final ServerInfo serverInfo;
     public final ServerConnection connection;
 
     @Setter
-    private ServerState serverState;
+    private volatile ServerState serverState;
 
-    public Proxy(String name, ServerState serverState, ServerConnection connection) {
-        this.name = name;
+    public Proxy(ServerInfo serverInfo, ServerState serverState, ServerConnection connection) {
+        this.name = serverInfo.name;
+        this.serverInfo = serverInfo;
         this.connection = connection;
         this.serverState = serverState;
 

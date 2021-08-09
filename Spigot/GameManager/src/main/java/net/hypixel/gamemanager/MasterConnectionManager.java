@@ -8,8 +8,8 @@ public class MasterConnectionManager {
     private String remote;
     private int port;
 
-    public void init(String remote, int port) throws Exception {
-        client = new HyConnClient("apiKey");
+    public void init(String remote, int port, String apiKey) throws Exception {
+        client = new HyConnClient(apiKey);
         this.remote = remote;
         this.port = port;
     }

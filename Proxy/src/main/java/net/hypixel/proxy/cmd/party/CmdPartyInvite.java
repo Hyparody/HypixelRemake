@@ -1,4 +1,4 @@
-package net.hypixel.proxy.cmd;
+package net.hypixel.proxy.cmd.party;
 
 import com.google.common.collect.Lists;
 import net.hypixel.network.base.connection.packet.party.response.ResponsePartyInvite;
@@ -22,7 +22,7 @@ public class CmdPartyInvite extends BungeeCommand {
         String playerName = getArgument(0);
         Proxy.getInstance().controller.playerLookup(playerName, Collections.singletonList("rank")).queue((r) -> {
             if (r.playerInfo == null) {
-                tell("No player is online by the name " + playerName);
+                tell(String.format("No player is online by the name %s.", playerName));
                 return;
             }
 

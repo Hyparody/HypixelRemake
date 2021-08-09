@@ -1,6 +1,6 @@
 package net.hypixel.proxy;
 
-import net.hypixel.proxy.control.MasterController;
+import net.hypixel.network.base.control.MasterController;
 import net.md_5.bungee.api.plugin.Plugin;
 
 public class Proxy extends Plugin {

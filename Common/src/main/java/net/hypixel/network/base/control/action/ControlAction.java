@@ -1,9 +1,7 @@
-package net.hypixel.proxy.control.action;
+package net.hypixel.network.base.control.action;
 
-import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
-import java.util.function.Supplier;
 
 public interface ControlAction<T> {
 

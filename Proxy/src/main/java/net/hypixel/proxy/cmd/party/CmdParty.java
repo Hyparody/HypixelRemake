@@ -1,4 +1,4 @@
-package party.cmd;
+package net.hypixel.proxy.cmd.party;
 
 import net.ultragrav.command.platform.BungeeCommand;
 

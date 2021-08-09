@@ -5,6 +5,7 @@ import lombok.Setter;
 import net.hypixel.network.base.ServerInfo;
 import net.hypixel.network.base.ServerState;
 import net.hypixel.network.base.game.GameState;
+import net.hypixel.network.base.game.GameType;
 import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.connection.ServerConnection;
 import net.hypixel.network.master.connection.Server;
@@ -12,7 +13,7 @@ import net.hypixel.network.master.connection.Server;
 @Getter
 public class Instance implements Server {
     public final String name;
-    public final String mode; //TODO change to enum
+    public final GameType mode; //TODO change to enum
     public final ServerConnection connection;
     public ServerInfo serverInfo;
     @Setter
@@ -21,7 +22,7 @@ public class Instance implements Server {
     public volatile ServerState serverState;
     public final CapacityManager capacityManager = new CapacityManager();
 
-    public Instance(ServerInfo serverInfo, String mode, ServerConnection connection, GameState gameState, ServerState serverState) {
+    public Instance(ServerInfo serverInfo, GameType mode, ServerConnection connection, GameState gameState, ServerState serverState) {
         this.name = serverInfo.name;
         this.serverInfo = serverInfo;
         this.mode = mode;

@@ -14,8 +14,8 @@ import org.bukkit.event.player.PlayerInteractEntityEvent;
 
 public class BedwarsTeamShop {
 
-    private EntityRef<Villager> villagerWeakReference = new EntityRef<>(null);
-    private EntityRef<ArmorStand> entity2 = new EntityRef<>(null);
+    private EntityRef<Villager> villagerWeakReference = new EntityRef<>((Villager) null);
+    private EntityRef<ArmorStand> entity2 = new EntityRef<>((ArmorStand) null);
 
 
     private Bedwars game;

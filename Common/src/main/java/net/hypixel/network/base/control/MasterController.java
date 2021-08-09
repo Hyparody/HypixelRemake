@@ -1,9 +1,8 @@
-package net.hypixel.proxy.control;
+package net.hypixel.network.base.control;
 
 import net.hypixel.network.base.connection.ConnRequest;
 import net.hypixel.network.base.connection.ConnResponse;
 import net.hypixel.network.base.connection.HyConnection;
-import net.hypixel.network.base.connection.packet.Packet;
 import net.hypixel.network.base.connection.packet.balance.request.RequestEnterMatchMaker;
 import net.hypixel.network.base.connection.packet.balance.request.RequestExitMatchMaker;
 import net.hypixel.network.base.connection.packet.balance.request.RequestUpdateGameState;
@@ -21,10 +20,9 @@ import net.hypixel.network.base.connection.packet.proxy.request.RequestPlayerJoi
 import net.hypixel.network.base.connection.packet.proxy.request.RequestPlayerJoinBulk;
 import net.hypixel.network.base.connection.packet.proxy.request.RequestPlayerLogin;
 import net.hypixel.network.base.connection.packet.proxy.response.ResponsePlayerLogin;
+import net.hypixel.network.base.control.action.ControlAction;
 import net.hypixel.network.base.game.GameState;
-import net.hypixel.proxy.control.action.ControlAction;
 
-import javax.swing.*;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -57,8 +55,8 @@ public class MasterController {
     }
 
     //Match making
-    public ControlAction<Void> enterMatchMaker(int capacity, int currPlayers, String mode) {
-        return actionNoResponse(new RequestEnterMatchMaker(capacity, currPlayers, mode));
+    public ControlAction<Void> enterMatchMaker(int capacity, int currPlayers) {
+        return actionNoResponse(new RequestEnterMatchMaker(capacity, currPlayers));
     }
     public ControlAction<Void> exitMatchMaker() {
         return actionNoResponse(new RequestExitMatchMaker());

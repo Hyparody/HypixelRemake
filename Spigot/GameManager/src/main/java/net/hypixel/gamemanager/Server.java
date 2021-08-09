@@ -8,8 +8,13 @@ import net.hypixel.gamemanager.map.MapManager;
 import net.hypixel.gamemanager.scoreboard.BoardManager;
 import net.hypixel.gamemanager.scoreboard.SBElement;
 import net.hypixel.gamemanager.scoreboard.SBoard;
+import net.hypixel.network.base.ServerInfo;
+import net.hypixel.network.base.ServerState;
+import net.hypixel.network.base.connection.packet.basic.RequestIdentifyInstance;
 import net.hypixel.network.base.connection.packet.database.request.RequestPlayerData;
 import net.hypixel.network.base.connection.packet.database.response.ResponsePlayerData;
+import net.hypixel.network.base.game.GameState;
+import net.hypixel.network.base.game.GameType;
 import net.hypixel.util.TextUtils;
 import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
@@ -22,6 +27,7 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerLoginEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.junit.runner.Request;
 
 import java.util.Map;
 import java.util.UUID;
@@ -31,6 +37,8 @@ import java.util.concurrent.ConcurrentHashMap;
 @Getter
 public abstract class Server<P extends GamePlayer, M extends MapData, MM extends MapManager<M>> extends JavaPlugin {
     private GamePlayerManager<P> playerManager = null;
+
+    public volatile MasterConnectionManager connectionManager;
 
     private final Map<UUID, JsonMeta> loadedData = new ConcurrentHashMap<>();
 
@@ -44,7 +52,7 @@ public abstract class Server<P extends GamePlayer, M extends MapData, MM extends
         //Subscribe to events (for player joins/quits)
         EventSubscriptions.instance.subscribe(this, Server.class);
 
-        playerManager = new GamePlayerManager<>(GameManager.connectionManager.client);
+        playerManager = new GamePlayerManager<>(connectionManager.client);
 
         boardManager = new BoardManager(new SBoard("main", new SBElement("&e&lTODO: Game name")));
     }
@@ -63,7 +71,7 @@ public abstract class Server<P extends GamePlayer, M extends MapData, MM extends
 
         //Load player data
         CompletableFuture<JsonMeta> future = new CompletableFuture<>();
-        GameManager.connectionManager.client.request(new RequestPlayerData(e.getUniqueId()), (p) -> future.complete(((ResponsePlayerData) p).data));
+        connectionManager.client.request(new RequestPlayerData(e.getUniqueId()), (p) -> future.complete(((ResponsePlayerData) p).data));
         JsonMeta data = future.join();
         loadedData.put(e.getUniqueId(), data);
     }
@@ -142,6 +150,27 @@ public abstract class Server<P extends GamePlayer, M extends MapData, MM extends
      */
     public abstract P createPlayer(Player player);
 
+    //Master control
+    public void connectMaster(String remote, int port, String apiKey) {
+        connectionManager = new MasterConnectionManager();
+        try {
+            connectionManager.init(remote, port, apiKey);
+            connectionManager.connect();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void identifyInstance(String name, GameType gameType, GameState state) {
+        connectionManager.client.request(
+                new RequestIdentifyInstance(
+                        new ServerInfo(name,
+                                Bukkit.getIp(),
+                                Bukkit.getPort()),
+                        gameType,
+                        state,
+                        ServerState.ONLINE));
+    }
 
     // UTILITY METHODS
     protected void broadcast(String... messages) {

@@ -2,6 +2,8 @@ package net.hypixel.network.master.balance.matchmaker;
 
 import net.hypixel.network.base.connection.packet.balance.request.RequestEnterMatchMaker;
 import net.hypixel.network.base.connection.packet.balance.request.RequestExitMatchMaker;
+import net.hypixel.network.base.game.GameType;
+import net.hypixel.network.base.game.GameTypes;
 import net.hypixel.network.master.balance.instance.Instance;
 import net.hypixel.network.master.connection.RequestSubscription;
 import net.hypixel.network.master.connection.RequestSubscriptions;
@@ -12,7 +14,7 @@ import java.util.concurrent.locks.ReentrantLock;
 
 public class MasterMatchMaker {
     private final ReentrantLock lock = new ReentrantLock();
-    private final Map<String, ModeMatchMaker> matchMakers = new HashMap<>();
+    private final Map<GameType, ModeMatchMaker> matchMakers = new HashMap<>();
 
     public MasterMatchMaker() {
         RequestSubscriptions.getInstance().subscribe(this);
@@ -21,7 +23,7 @@ public class MasterMatchMaker {
     /**
      * Get the match maker for the specified game mode
      */
-    public ModeMatchMaker getMatchMaker(String mode) {
+    public ModeMatchMaker getMatchMaker(GameType mode) {
         lock.lock();
         try {
             return matchMakers.get(mode);
@@ -35,7 +37,7 @@ public class MasterMatchMaker {
         matchMakers.clear();
         try {
             //TODO
-            matchMakers.put("bed_wars", new ModeMatchMaker("bed_wars"));
+            matchMakers.put(GameTypes.BED_WARS, new ModeMatchMaker(GameTypes.BED_WARS));
         } finally {
             lock.unlock();
         }
@@ -50,13 +52,13 @@ public class MasterMatchMaker {
 
     @RequestSubscription
     private void onRequestEnterMatchMaker(Instance instance, RequestEnterMatchMaker request) {
-        ModeMatchMaker matchMaker = getMatchMaker(request.getMode());
+        ModeMatchMaker matchMaker = getMatchMaker(instance.mode);
         matchMaker.addInstance(instance);
     }
 
     @RequestSubscription
     private void onRequestExitMatchMaker(Instance instance, RequestExitMatchMaker request) {
-        ModeMatchMaker matchMaker = getMatchMaker(instance.getMode());
+        ModeMatchMaker matchMaker = getMatchMaker(instance.mode);
         matchMaker.removeInstance(instance);
     }
 }

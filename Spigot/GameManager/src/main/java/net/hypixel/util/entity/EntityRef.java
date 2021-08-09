@@ -16,6 +16,11 @@ public class EntityRef<T extends Entity> {
             id = entity.getUniqueId();
     }
 
+    public EntityRef(UUID id) {
+        this.id = id;
+        ref = new WeakReference<>(null);
+    }
+
     /**
      * Get the entity
      *

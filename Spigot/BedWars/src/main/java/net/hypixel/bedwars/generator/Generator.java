@@ -17,11 +17,11 @@ import org.bukkit.inventory.ItemStack;
 public class Generator extends AbstractGenerator<BedwarsMapData.GeneratorData> {
 
     private int ticker = 0;
-    private EntityRef<ArmorStand> stand = new EntityRef<>(null);
+    private EntityRef<ArmorStand> stand = new EntityRef<>((ArmorStand) null);
 
-    private EntityRef<ArmorStand> timerStand = new EntityRef<>(null);
-    private EntityRef<ArmorStand> typeStand = new EntityRef<>(null);
-    private EntityRef<ArmorStand> tierStand = new EntityRef<>(null);
+    private EntityRef<ArmorStand> timerStand = new EntityRef<>((ArmorStand) null);
+    private EntityRef<ArmorStand> typeStand = new EntityRef<>((ArmorStand) null);
+    private EntityRef<ArmorStand> tierStand = new EntityRef<>((ArmorStand) null);
 
     public static final int[] DELAY_DIAMOND = {30, 23, 12};
     public static final int[] DELAY_EMERALD = {65, 50, 35};

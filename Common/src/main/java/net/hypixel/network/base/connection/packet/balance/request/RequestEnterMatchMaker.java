@@ -9,18 +9,15 @@ import net.ultragrav.serializer.Meta;
 public class RequestEnterMatchMaker extends ConnRequest  {
     private int capacity;
     private int currPlayers;
-    private String mode;
 
-    public RequestEnterMatchMaker(int capacity, int currPlayers, String mode) {
+    public RequestEnterMatchMaker(int capacity, int currPlayers) {
         this.capacity = capacity;
         this.currPlayers = currPlayers;
-        this.mode = mode;
     }
 
     public RequestEnterMatchMaker(Meta meta) {
         this.capacity = meta.get("capacity");
         this.currPlayers = meta.get("players");
-        this.mode = meta.get("mode");
     }
 
     public int getCapacity() {
@@ -31,10 +28,6 @@ public class RequestEnterMatchMaker extends ConnRequest  {
         return currPlayers;
     }
 
-    public String getMode() {
-        return mode;
-    }
-
     public void setCapacity(int capacity) {
         this.capacity = capacity;
     }
@@ -43,16 +36,11 @@ public class RequestEnterMatchMaker extends ConnRequest  {
         this.currPlayers = currPlayers;
     }
 
-    public void setMode(String mode) {
-        this.mode = mode;
-    }
-
     @Override
     public Meta serialize() {
         Meta meta = new Meta();
         meta.set("capacity", capacity);
         meta.set("players", currPlayers);
-        meta.set("mode", mode);
         return meta;
     }
 }

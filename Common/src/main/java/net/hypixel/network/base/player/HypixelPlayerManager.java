@@ -21,6 +21,10 @@ public class HypixelPlayerManager<T extends HypixelPlayer> {
         this.client = client;
     }
 
+    public void handle(RequestUpdatePlayerData playerData) {
+        getPlayer(playerData.player).applyUpdatesToData(playerData.reduced);
+    }
+
     public Collection<T> getPlayers() {
         return players.values();
     }
@@ -37,6 +41,7 @@ public class HypixelPlayerManager<T extends HypixelPlayer> {
         if(player == null) return;
         if (!players.containsKey(player.getId())) {
             players.put(player.getId(), player);
+            player.manager = this;
         }
     }
     public void removePlayer(T player) {

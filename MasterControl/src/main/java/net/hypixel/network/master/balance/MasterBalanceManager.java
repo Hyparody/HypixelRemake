@@ -66,7 +66,7 @@ public class MasterBalanceManager {
         addInstance(instance);
 
         System.out.println("Instance joined (" +
-                String.join(", ", Arrays.asList(request.serverInfo.name, request.mode, request.gameState.toString(), request.serverState.toString()))
+                String.join(", ", Arrays.asList(request.serverInfo.name, request.mode.toString(), request.gameState.toString(), request.serverState.toString()))
                 + ")");
     }
 

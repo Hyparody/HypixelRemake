@@ -54,6 +54,6 @@ public abstract class HypixelPlayer {
     }
 
     public void applyUpdatesToData(JsonMeta updates) {
-        data.putAll(updates);
+        data.putAll(updates, false);
     }
 }
