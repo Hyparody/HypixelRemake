@@ -21,6 +21,7 @@
         <module>Spigot</module>
         <module>Common</module>
         <module>Proxy</module>
+        <module>ServerManager</module>
     </modules>
 
     <repositories>

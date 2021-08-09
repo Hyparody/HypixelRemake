@@ -1,0 +1,4 @@
+name: Hyparody-Proxy
+main: net.hypixel.proxy.HyProxy
+version: ${project.version}
+authors: [Gravitinos, UltraDev]

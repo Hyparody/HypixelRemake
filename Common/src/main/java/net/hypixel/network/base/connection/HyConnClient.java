@@ -8,7 +8,6 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 public class HyConnClient extends HyConnection {
-
     private String apiKey;
 
     private Map<Long, Consumer<ConnResponse>> callbackMap = new HashMap<>();
@@ -16,12 +15,11 @@ public class HyConnClient extends HyConnection {
     /**
      * @param apiKey The api key
      */
-    public HyConnClient(String apiKey) throws Exception {
+    public HyConnClient(String apiKey) {
         this.apiKey = apiKey;
     }
 
     public void connect(String remote, int remotePort) throws Exception {
-
         SecuredTCPClient client = new SecuredTCPClient();
         client.connect(remote, remotePort);
 

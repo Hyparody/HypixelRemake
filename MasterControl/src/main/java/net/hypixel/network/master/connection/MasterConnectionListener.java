@@ -31,7 +31,6 @@ public class MasterConnectionListener extends SecuredTCPServer {
 
     @Override
     public void handleConnection(SecuredTCPConnection connection) {
-
         System.out.println("New pending connection.");
 
         PendingConnection pending = new PendingConnection();

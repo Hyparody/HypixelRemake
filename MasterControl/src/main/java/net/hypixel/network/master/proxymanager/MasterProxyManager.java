@@ -56,6 +56,7 @@ public class MasterProxyManager {
 
         if(player == null) throw new IllegalStateException("player cannot be null. From: " + sender); //possibly change to just return
 
+        // Forward the request to the correct proxy
         player.proxy.getConnection().request(request, (r) -> sender.getConnection().respond(r.reqId, r));
     }
 

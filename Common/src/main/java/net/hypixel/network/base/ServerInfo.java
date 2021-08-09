@@ -26,4 +26,13 @@ public class ServerInfo implements MetaSerializable {
     public ServerInfo deserialize(Meta meta) {
         return new ServerInfo(meta.get("name"), meta.get("ip"), meta.get("port"));
     }
+
+    @Override
+    public String toString() {
+        return "ServerInfo{" +
+                "name='" + name + '\'' +
+                ", ip='" + ip + '\'' +
+                ", port=" + port +
+                '}';
+    }
 }

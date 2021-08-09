@@ -16,17 +16,18 @@ public class LeaveLobbyItemEvent implements Listener {
 
     public LeaveLobbyItemEvent(Bedwars parent) {
         this.parent = parent;
-        EventSubscriptions.instance.subscribe(this);
+        EventSubscriptions.instance.subscribe(this, LeaveLobbyItemEvent.class);
     }
+
     @EventSubscription
-    public void onLobbyClick(PlayerInteractEvent event){
+    public void onLobbyClick(PlayerInteractEvent event) {
         Player player = event.getPlayer();
         Action action = event.getAction();
         ItemStack item = event.getItem();
 
-        if(action.equals(Action.RIGHT_CLICK_AIR) || action.equals(Action.RIGHT_CLICK_BLOCK)){
-            if(item != null && item.getType() == Material.BED){
-                if("lobbyleave".equals(NBTUtils.getString(item, "type"))){
+        if (action.equals(Action.RIGHT_CLICK_AIR) || action.equals(Action.RIGHT_CLICK_BLOCK)) {
+            if (item != null && item.getType() == Material.BED) {
+                if ("lobbyleave".equals(NBTUtils.getString(item, "type"))) {
                     player.kickPlayer("§cYou left the lobby!");
                 }
             }

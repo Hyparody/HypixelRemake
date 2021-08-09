@@ -16,20 +16,22 @@ import java.util.function.Consumer;
 
 @Getter
 public class Proxy implements Server {
-    public String name;
-    public final ServerInfo serverInfo;
-    public final ServerConnection connection;
+    private ServerInfo serverInfo;
+    private ServerConnection connection;
 
     @Setter
     private volatile ServerState serverState;
 
     public Proxy(ServerInfo serverInfo, ServerState serverState, ServerConnection connection) {
-        this.name = serverInfo.name;
         this.serverInfo = serverInfo;
         this.connection = connection;
         this.serverState = serverState;
 
-        connection.onDisconnect.put("DISC_CALLBACK_PROXY", () -> MasterControl.getInstance().proxyManager.removeProxy(name));
+        connection.onDisconnect.put("DISC_CALLBACK_PROXY", () -> MasterControl.getInstance().proxyManager.removeProxy(serverInfo.name));
+    }
+
+    public String getName() {
+        return serverInfo.name;
     }
 
     public void disconnect(String reason) {
@@ -43,14 +45,14 @@ public class Proxy implements Server {
     }
 
     public void send(MasterPlayer player, Instance server, Consumer<Boolean> response) {
-        if(connection.connection.isClosed())
+        if (connection.connection.isClosed())
             throw new IllegalStateException("Connection closed!");
 
-        if(player.proxy != this)
+        if (player.proxy != this)
             throw new IllegalStateException("Wrong proxy!");
 
         RequestMovePlayerServer request = new RequestMovePlayerServer(player.id, server.getName());
-        if(response != null) {
+        if (response != null) {
             request.callback = (r) -> {
                 if (r instanceof ResponseMovePlayer) response.accept(((ResponseMovePlayer) r).result);
             };

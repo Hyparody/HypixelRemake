@@ -21,7 +21,7 @@ public class DeathEvents implements Listener {
 
     public DeathEvents(Bedwars parent) {
         this.parent = parent;
-        EventSubscriptions.instance.subscribe(this);
+        EventSubscriptions.instance.subscribe(this, DeathEvents.class);
     }
 
     @EventSubscription
@@ -51,10 +51,10 @@ public class DeathEvents implements Listener {
             return;
         }
         Player player = (Player) event.getEntity();
-        if (player.getHealth() - event.getDamage() < 1) {
+        if (player.getHealth() - event.getFinalDamage() < 1) {
             event.setCancelled(true);
             BedwarsPlayer bpl = parent.getPlayerManager().getPlayer(player);
-            BedwarsPlayer bplk = null;
+            BedwarsPlayer bplk;
             if (bpl != null) {
                 boolean finalKill = bpl.getTeam().getBed().isBroken();
 
@@ -93,7 +93,7 @@ public class DeathEvents implements Listener {
                         message = KillMessages.defaultMessage.getMessage(
                                 KillMessages.KillMessageType.FALL_DAMAGE,
                                 bpl.getDisplayName(),
-                                lastDamager.getDisplayName(),
+                                bplk.getDisplayName(),
                                 finalKill
                         );
                     }

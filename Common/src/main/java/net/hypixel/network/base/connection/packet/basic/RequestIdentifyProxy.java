@@ -6,7 +6,6 @@ import net.hypixel.network.base.connection.ConnRequest;
 import net.ultragrav.serializer.Meta;
 
 public class RequestIdentifyProxy extends ConnRequest {
-
     public ServerInfo serverInfo;
     public ServerState serverState;
 

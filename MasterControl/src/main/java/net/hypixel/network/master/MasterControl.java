@@ -17,9 +17,7 @@ import net.hypixel.network.master.lobby.MasterLobbyManager;
 import net.hypixel.network.master.party.MasterPartyManager;
 import net.hypixel.network.master.proxymanager.MasterProxyManager;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.locks.ReentrantLock;
 
 public class MasterControl {
@@ -27,6 +25,8 @@ public class MasterControl {
     //40 ticks a second (25ms delay)
 
     private static volatile MasterControl instance;
+
+    private final Timer loop = new Timer("MasterControl Loop");
 
     public static MasterControl getInstance() {
         return instance;
@@ -63,16 +63,14 @@ public class MasterControl {
 
         int delay = 1000 / 40;
 
-        while (true) {
-            long ms = System.currentTimeMillis();
-            tick();
-            ms = System.currentTimeMillis() - ms;
-            try {
-                Thread.sleep(Math.max(0, delay - ms));
-            } catch (InterruptedException e) {
-                e.printStackTrace();
+        TimerTask task = new TimerTask() {
+            @Override
+            public void run() {
+                tick();
             }
-        }
+        };
+
+        loop.schedule(task, 0, delay);
     }
 
     public void handleConnection(ServerConnection connection) {
@@ -97,7 +95,6 @@ public class MasterControl {
     public long tick = 0;
 
     public void tick() {
-
         connectionListener.tick();
 
         for (ServerConnection connection : getConnections()) {
@@ -146,9 +143,15 @@ public class MasterControl {
         client.request(new RequestPlayerJoin(id, "Grav"));
         client.request(new RequestPlayerJoin(id2, "Grav2"));
         client.request(new RequestCreateParty(id, id2).setCallback((r) -> System.out.println(((ResponseCreateParty)r).result.toString())));
-        while(true) {
-            client.poll();
-            Thread.sleep(10);
-        }
+
+        Timer clientTimer = new Timer("Client Connection");
+
+        TimerTask task = new TimerTask() {
+            @Override
+            public void run() {
+                client.poll();
+            }
+        };
+        clientTimer.schedule(task, 10, 10);
     }
 }

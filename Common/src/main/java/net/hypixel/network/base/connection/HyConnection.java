@@ -32,8 +32,7 @@ public class HyConnection {
     public volatile boolean serializeByPacketName = true;
 
     public void poll() {
-
-        if(doCleaning) {
+        if (doCleaning) {
             long time = System.currentTimeMillis();
             callbackMap.entrySet().removeIf(entry -> time - entry.getValue().time > 10000);
         }
@@ -83,7 +82,10 @@ public class HyConnection {
         serializeByPacketName = false;
     }
 
-    public void onRequest(ConnRequest request) {};
+    public void onRequest(ConnRequest request) {
+    }
+
+
 
     public void request(ConnRequest request, Consumer<ConnResponse> callback) {
         request.callback = callback;

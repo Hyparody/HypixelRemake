@@ -7,7 +7,7 @@
         <dependency>
             <groupId>net.hypixel</groupId>
             <artifactId>Common</artifactId>
-            <version>LATEST</version>
+            <version>${project.version}</version>
             <scope>compile</scope>
         </dependency>
         <dependency>
