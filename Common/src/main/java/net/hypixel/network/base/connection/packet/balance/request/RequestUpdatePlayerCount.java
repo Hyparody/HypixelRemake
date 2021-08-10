@@ -9,7 +9,7 @@ import java.util.UUID;
 public class RequestUpdatePlayerCount extends ConnRequest {
     public int count;
 
-    public List<UUID> joins;
+    public List<UUID> joins; //May be null or empty ONLY when sent by non-instances
 
     public RequestUpdatePlayerCount(int count, List<UUID> joins) {
         this.count = count;

@@ -1,10 +1,16 @@
 package net.hypixel.network.master.lobby;
 
+import net.hypixel.network.base.ServerInfo;
+import net.hypixel.network.base.connection.packet.balance.request.RequestLobbyAssignment;
+import net.hypixel.network.base.connection.packet.balance.request.RequestUpdatePlayerCount;
+import net.hypixel.network.base.connection.packet.balance.response.ResponseLobbyAssignment;
 import net.hypixel.network.base.connection.packet.basic.RequestIdentifyLobby;
 import net.hypixel.network.base.game.GameMode;
 import net.hypixel.network.base.game.GameType;
+import net.hypixel.network.master.balance.instance.Instance;
 import net.hypixel.network.master.connection.RequestSubscription;
 import net.hypixel.network.master.connection.RequestSubscriptions;
+import net.hypixel.network.master.connection.Server;
 import net.hypixel.network.master.connection.ServerConnection;
 
 import java.util.HashMap;
@@ -55,5 +61,30 @@ public class MasterLobbyManager {
         addLobby(lobby);
 
         System.out.println("Lobby joined - type: " + request.type);
+    }
+
+    @RequestSubscription
+    private void onUpdatePlayerCount(Lobby lobby, RequestUpdatePlayerCount request) {
+        lobby.capacityManager.setNumPlayers(request.count);
+    }
+
+    @RequestSubscription
+    private void onRequestLobbyAssignment(Server server, RequestLobbyAssignment request) {
+        GameType type = request.gameType;
+        if (type == null) {
+            throw new IllegalStateException("Something is fucked up over here. Invalid type was received.");
+        }
+
+        Lobby minLobby = null;
+        int min = Integer.MAX_VALUE;
+
+        for (Lobby lobby : getLobbies(type)) {
+            if (minLobby == null || lobby.capacityManager.getNumPlayers() < min) {
+                minLobby = lobby;
+                min = lobby.capacityManager.getNumPlayers();
+            }
+        }
+
+        server.getConnection().respond(request.reqId, new ResponseLobbyAssignment(minLobby == null ? null : minLobby.serverInfo));
     }
 }

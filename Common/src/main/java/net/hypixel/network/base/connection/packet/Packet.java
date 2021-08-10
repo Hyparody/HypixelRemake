@@ -1,5 +1,6 @@
 package net.hypixel.network.base.connection.packet;
 
+import net.hypixel.network.base.connection.packet.balance.response.ResponseLobbyAssignment;
 import net.hypixel.network.base.connection.packet.balance.response.ResponseQueuePlayer;
 import net.hypixel.network.util.Registry;
 import net.hypixel.network.base.connection.packet.balance.request.*;
@@ -25,6 +26,10 @@ public abstract class Packet implements MetaSerializable  {
 
         registerPacket("keep_alive", RequestKeepAlive.class);
         registerPacket("disconnect", RequestDisconnect.class);
+
+        //Balance
+        registerPacket("lobby_assignment", RequestLobbyAssignment.class);
+        registerPacket("lobby_assignment_response", ResponseLobbyAssignment.class);
 
         //Match maker
         registerPacket("match_maker_enter", RequestEnterMatchMaker.class);

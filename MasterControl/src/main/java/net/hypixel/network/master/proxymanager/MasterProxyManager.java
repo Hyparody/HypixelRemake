@@ -1,5 +1,6 @@
 package net.hypixel.network.master.proxymanager;
 
+import net.hypixel.network.base.connection.packet.balance.request.RequestUpdatePlayerCount;
 import net.hypixel.network.base.connection.packet.basic.RequestIdentifyProxy;
 import net.hypixel.network.base.connection.packet.proxy.request.RequestMovePlayerPlayer;
 import net.hypixel.network.base.connection.packet.proxy.request.RequestMovePlayerServer;
@@ -9,6 +10,7 @@ import net.hypixel.network.master.connection.RequestSubscription;
 import net.hypixel.network.master.connection.RequestSubscriptions;
 import net.hypixel.network.master.connection.ServerConnection;
 import net.hypixel.network.master.connection.Server;
+import net.hypixel.network.master.lobby.Lobby;
 import net.hypixel.network.master.proxymanager.player.MasterPlayer;
 import net.hypixel.network.master.proxymanager.player.PlayerManager;
 
@@ -48,6 +50,11 @@ public class MasterProxyManager {
         connection.parent = proxy;
         System.out.println("New proxy");
         addProxy(proxy);
+    }
+
+    @RequestSubscription
+    private void onUpdatePlayerCount(Proxy proxy, RequestUpdatePlayerCount request) {
+        proxy.capacityManager.setNumPlayers(request.count);
     }
 
     @RequestSubscription
