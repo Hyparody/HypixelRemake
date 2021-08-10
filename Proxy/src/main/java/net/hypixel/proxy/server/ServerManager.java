@@ -7,6 +7,7 @@ import net.md_5.bungee.api.config.ServerInfo;
 import java.net.InetSocketAddress;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
 
 public class ServerManager {
     private HyProxy parent;
@@ -17,11 +18,19 @@ public class ServerManager {
         this.parent = parent;
     }
 
-    public ServerInfo getServer(net.hypixel.network.base.ServerInfo info) {
-        if (loadedServers.containsKey(info.name)) return loadedServers.get(info.name);
+    public CompletableFuture<ServerInfo> getServer(String name) {
+        CompletableFuture<ServerInfo> future = new CompletableFuture<>();
+        if (loadedServers.containsKey(name)) {
+            future.complete(loadedServers.get(name));
+            return future;
+        }
 
-        ServerInfo srv = ProxyServer.getInstance().constructServerInfo(info.name, new InetSocketAddress(info.ip, info.port), "", true);
-        loadedServers.put(info.name, srv);
-        return srv;
+        parent.controller.getServer(name).queue(res -> {
+            net.hypixel.network.base.ServerInfo info = res.info;
+            ServerInfo srv = ProxyServer.getInstance().constructServerInfo(info.name, new InetSocketAddress(info.ip, info.port), "", true);
+            loadedServers.put(info.name, srv);
+            future.complete(srv);
+        });
+        return future;
     }
 }

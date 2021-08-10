@@ -1,16 +1,11 @@
 package net.hypixel.bedwars.commands.mapdata;
 
 import net.hypixel.bedwars.Bedwars;
-import net.hypixel.bedwars.map.AbstractGeneratorData;
 import net.hypixel.bedwars.map.BedwarsMapData;
 import net.hypixel.bedwars.map.BedwarsMapParser;
-import net.hypixel.gamemanager.teams.TeamColor;
-import net.hypixel.util.collections.pairs.Triplet;
 import net.hypixel.util.commands.HypixelCommand;
 import net.ultragrav.asyncworld.AsyncWorld;
 import net.ultragrav.asyncworld.SpigotAsyncWorld;
-import net.ultragrav.asyncworld.nbt.TagCompound;
-import net.ultragrav.asyncworld.nbt.TagString;
 import net.ultragrav.asyncworld.schematics.Schematic;
 import net.ultragrav.command.Parameter;
 import net.ultragrav.command.provider.impl.StringProvider;
@@ -19,13 +14,10 @@ import net.ultragrav.serializer.compressors.StandardCompressor;
 import net.ultragrav.utils.CuboidRegion;
 import net.ultragrav.utils.IntVector3D;
 import org.bukkit.Location;
-import org.bukkit.block.BlockFace;
 
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
 
 public class MapdataCreateCommand extends HypixelCommand<Bedwars> {
     public MapdataCreateCommand(Bedwars bedwars) {

@@ -9,8 +9,9 @@ public abstract class ConnRequest extends Packet {
     public long reqId = ThreadLocalRandom.current().nextLong();
     public Consumer<ConnResponse> callback = null;
 
-    public ConnRequest setCallback(Consumer<ConnResponse> callback) {
-        this.callback = callback;
+    @SuppressWarnings("unchecked")
+    public <T extends ConnResponse> ConnRequest setCallback(Consumer<T> callback) {
+        this.callback = req -> callback.accept((T) req);
         return this;
     }
 

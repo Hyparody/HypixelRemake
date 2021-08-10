@@ -19,7 +19,7 @@ public abstract class HypixelPlayer {
         this.data = data;
 
         data.getRecord().listeners.add((s) -> {
-            if(manager != null) {
+            if (manager != null) {
                 manager.queueSave(this);
             }
         });

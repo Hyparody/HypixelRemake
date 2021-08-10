@@ -1,5 +1,7 @@
 package net.hypixel.network.base.control;
 
+import net.hypixel.network.base.ServerState;
+import net.hypixel.network.base.ServerType;
 import net.hypixel.network.base.connection.ConnRequest;
 import net.hypixel.network.base.connection.ConnResponse;
 import net.hypixel.network.base.connection.HyConnection;
@@ -7,6 +9,10 @@ import net.hypixel.network.base.connection.packet.balance.request.RequestEnterMa
 import net.hypixel.network.base.connection.packet.balance.request.RequestExitMatchMaker;
 import net.hypixel.network.base.connection.packet.balance.request.RequestUpdateGameState;
 import net.hypixel.network.base.connection.packet.balance.request.RequestUpdatePlayerCount;
+import net.hypixel.network.base.connection.packet.basic.request.RequestGetServer;
+import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyServerManager;
+import net.hypixel.network.base.connection.packet.basic.response.ResponseGetServer;
+import net.hypixel.network.base.connection.packet.basic.response.ResponseIdentifyServerManager;
 import net.hypixel.network.base.connection.packet.database.request.RequestPlayerData;
 import net.hypixel.network.base.connection.packet.database.response.ResponsePlayerData;
 import net.hypixel.network.base.connection.packet.party.request.*;
@@ -33,6 +39,15 @@ public class MasterController {
 
     public MasterController(HyConnection connection) {
         this.connection = connection;
+    }
+
+    // Basic
+    public ControlAction<ResponseGetServer> getServer(String name) {
+        return action(new RequestGetServer(name));
+    }
+
+    public ControlAction<ResponseIdentifyServerManager> identifyServerManager(ServerType type, int capacity, ServerState state) {
+        return action(new RequestIdentifyServerManager(type, capacity, state));
     }
 
     //Player
@@ -102,7 +117,7 @@ public class MasterController {
     }
 
     private <T extends ConnResponse> ControlAction<T> action(ConnRequest request) {
-        return (r) -> connection.request(request.setCallback((response) -> r.accept((T) r)));
+        return (r) -> connection.request(request.setCallback((response) -> r.accept((T) response)));
     }
     private ControlAction<Void> actionNoResponse(ConnRequest request) {
         return (r) -> {

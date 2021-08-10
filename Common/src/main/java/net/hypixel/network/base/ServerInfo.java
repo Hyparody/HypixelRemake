@@ -23,7 +23,7 @@ public class ServerInfo implements MetaSerializable {
         return meta;
     }
 
-    public ServerInfo deserialize(Meta meta) {
+    public static ServerInfo deserialize(Meta meta) {
         return new ServerInfo(meta.get("name"), meta.get("ip"), meta.get("port"));
     }
 

@@ -70,7 +70,7 @@ public class PartyRequestHandler {
                 });
 
                 //To owner's proxy
-                owner.proxy.connection.request(new RequestPartyJoinNotice(party.getId(), basePlayerInfo, false));
+                owner.proxy.getConnection().request(new RequestPartyJoinNotice(party.getId(), basePlayerInfo, false));
 
                 //Send success as the result.
                 proxy.getConnection().respond(request.reqId, new ResponseCreateParty(ResponseCreateParty.CreatePartyResult.SUCCESS));

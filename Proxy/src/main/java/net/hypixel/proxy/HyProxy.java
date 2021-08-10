@@ -14,7 +14,6 @@ public class HyProxy extends Plugin {
 
     public MasterController controller;
 
-
     private static HyProxy instance;
     public static HyProxy getInstance() {
         return instance;

@@ -52,13 +52,13 @@ public class MasterMatchMaker {
 
     @RequestSubscription
     private void onRequestEnterMatchMaker(Instance instance, RequestEnterMatchMaker request) {
-        ModeMatchMaker matchMaker = getMatchMaker(instance.mode);
+        ModeMatchMaker matchMaker = getMatchMaker(instance.getMode());
         matchMaker.addInstance(instance);
     }
 
     @RequestSubscription
     private void onRequestExitMatchMaker(Instance instance, RequestExitMatchMaker request) {
-        ModeMatchMaker matchMaker = getMatchMaker(instance.mode);
+        ModeMatchMaker matchMaker = getMatchMaker(instance.getMode());
         matchMaker.removeInstance(instance);
     }
 }

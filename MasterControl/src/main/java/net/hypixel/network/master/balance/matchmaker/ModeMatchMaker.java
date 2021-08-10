@@ -78,7 +78,7 @@ public class ModeMatchMaker {
         lock.lock();
         try {
             for (Instance modeInstance : modeInstances) {
-                if (modeInstance.getServerState() != ServerState.ONLINE) //This should almost never happen
+                if (modeInstance.getInstanceState() != ServerState.ONLINE) //This should almost never happen
                     continue;
                 if (modeInstance.getCapacityManager().reserve(players)) {
                     result = modeInstance;
