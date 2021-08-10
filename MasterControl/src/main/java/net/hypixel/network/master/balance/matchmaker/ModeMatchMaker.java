@@ -2,7 +2,7 @@ package net.hypixel.network.master.balance.matchmaker;
 
 import lombok.Getter;
 import net.hypixel.network.base.ServerState;
-import net.hypixel.network.base.game.GameType;
+import net.hypixel.network.base.game.GameMode;
 import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.balance.group.QueuedGroup;
 import net.hypixel.network.master.balance.instance.Instance;
@@ -16,33 +16,13 @@ import java.util.concurrent.locks.ReentrantLock;
 
 public class ModeMatchMaker {
     @Getter
-    private GameType mode;
+    private final GameMode mode;
 
     private final ReentrantLock lock = new ReentrantLock(true);
-    private final Set<QueuedGroup> queue = new HashSet<>();
     private final Set<Instance> modeInstances = new HashSet<>();
 
-    public ModeMatchMaker(GameType mode) {
+    public ModeMatchMaker(GameMode mode) {
         this.mode = mode;
-    }
-
-    public void queue(QueuedGroup group) {
-        lock.lock();
-        queue.add(group);
-        lock.unlock();
-    }
-
-    public void dequeue(QueuedGroup group) {
-        lock.lock();
-        queue.remove(group);
-        lock.unlock();
-    }
-
-    public boolean isQueued(QueuedGroup group) {
-        lock.lock();
-        boolean b = queue.contains(group);
-        lock.unlock();
-        return b;
     }
 
     public void addInstance(Instance instance) {
@@ -51,24 +31,6 @@ public class ModeMatchMaker {
 
     public void removeInstance(Instance instance) {
         modeInstances.remove(instance);
-    }
-
-    public void update() {
-        lock.lock();
-        try {
-            queue.removeIf(g -> {
-                try {
-                    Instance i = update(g);
-                    return i != null;
-                } catch (Exception e) {
-                    System.out.println("COULD NOT UPDATE QUEUE!");
-                    e.printStackTrace();
-                    return true;
-                }
-            });
-        } finally {
-            lock.unlock();
-        }
     }
 
     public Instance update(QueuedGroup group) {

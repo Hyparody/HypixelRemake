@@ -1,6 +1,8 @@
 package net.hypixel.network.master.lobby;
 
 import net.hypixel.network.base.connection.packet.basic.RequestIdentifyLobby;
+import net.hypixel.network.base.game.GameMode;
+import net.hypixel.network.base.game.GameType;
 import net.hypixel.network.master.connection.RequestSubscription;
 import net.hypixel.network.master.connection.RequestSubscriptions;
 import net.hypixel.network.master.connection.ServerConnection;
@@ -13,7 +15,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.locks.ReentrantLock;
 
 public class MasterLobbyManager {
-    private final Map<String, Set<Lobby>> lobbies = new HashMap<>();
+    private final Map<GameType, Set<Lobby>> lobbies = new HashMap<>();
     private final ReentrantLock lock = new ReentrantLock();
 
     public MasterLobbyManager() {
@@ -34,7 +36,7 @@ public class MasterLobbyManager {
         lock.unlock();
     }
 
-    public Set<Lobby> getLobbies(String type) {
+    public Set<Lobby> getLobbies(GameType type) {
         lock.lock();
         Set<Lobby> set;
         if (lobbies.get(type) == null) {

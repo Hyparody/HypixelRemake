@@ -3,14 +3,15 @@ package net.hypixel.network.base.connection.packet.basic;
 import net.hypixel.network.base.ServerInfo;
 import net.hypixel.network.base.ServerState;
 import net.hypixel.network.base.connection.ConnRequest;
+import net.hypixel.network.base.game.GameType;
 import net.ultragrav.serializer.Meta;
 
 public class RequestIdentifyLobby extends ConnRequest {
     public ServerInfo serverInfo;
-    public String type;
+    public GameType type;
     public ServerState serverState;
 
-    public RequestIdentifyLobby(ServerInfo serverInfo, String type, ServerState serverState) {
+    public RequestIdentifyLobby(ServerInfo serverInfo, GameType type, ServerState serverState) {
         this.serverInfo = serverInfo;
         this.type = type;
         this.serverState = serverState;

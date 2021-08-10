@@ -1,20 +1,36 @@
 package net.hypixel.network.master.balance.matchmaker;
 
+import net.hypixel.network.api.priv.party.ManagedParty;
+import net.hypixel.network.api.priv.party.Party;
+import net.hypixel.network.base.connection.packet.balance.request.RequestDequeuePlayer;
 import net.hypixel.network.base.connection.packet.balance.request.RequestEnterMatchMaker;
 import net.hypixel.network.base.connection.packet.balance.request.RequestExitMatchMaker;
+import net.hypixel.network.base.connection.packet.balance.request.RequestQueuePlayer;
+import net.hypixel.network.base.connection.packet.balance.response.ResponseQueuePlayer;
+import net.hypixel.network.base.game.GameMode;
 import net.hypixel.network.base.game.GameType;
 import net.hypixel.network.base.game.GameTypes;
+import net.hypixel.network.master.MasterControl;
+import net.hypixel.network.master.balance.group.IdentifiedQueuedGroup;
+import net.hypixel.network.master.balance.group.QueuedGroup;
 import net.hypixel.network.master.balance.instance.Instance;
 import net.hypixel.network.master.connection.RequestSubscription;
 import net.hypixel.network.master.connection.RequestSubscriptions;
+import net.hypixel.network.master.connection.Server;
+import net.hypixel.network.master.proxymanager.player.MasterPlayer;
 
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.Map;
+import java.util.Timer;
 import java.util.concurrent.locks.ReentrantLock;
 
 public class MasterMatchMaker {
     private final ReentrantLock lock = new ReentrantLock();
-    private final Map<GameType, ModeMatchMaker> matchMakers = new HashMap<>();
+    private final Map<GameMode, ModeMatchMaker> matchMakers = new HashMap<>();
+
+    //Queue
+    private final Map<QueuedGroup, GameMode> queue = new HashMap<>();
 
     public MasterMatchMaker() {
         RequestSubscriptions.getInstance().subscribe(this);
@@ -23,7 +39,7 @@ public class MasterMatchMaker {
     /**
      * Get the match maker for the specified game mode
      */
-    public ModeMatchMaker getMatchMaker(GameType mode) {
+    public ModeMatchMaker getMatchMaker(GameMode mode) {
         lock.lock();
         try {
             return matchMakers.get(mode);
@@ -36,23 +52,70 @@ public class MasterMatchMaker {
         lock.lock();
         matchMakers.clear();
         try {
-            //TODO
-            matchMakers.put(GameTypes.BED_WARS, new ModeMatchMaker(GameTypes.BED_WARS));
+            //Add match makers for each mode
+            GameTypes.REGISTRY.asMap().forEach((identifier, type) ->
+                    type.modeRegistry.asMap().forEach((modeIdentifier, mode) ->
+                            addMatchMaker(new ModeMatchMaker(mode))));
         } finally {
             lock.unlock();
         }
     }
 
-    public void update() {
+    public void addMatchMaker(ModeMatchMaker matchMaker){
         lock.lock();
-        matchMakers.values().forEach(ModeMatchMaker::update);
+        matchMakers.put(matchMaker.getMode(), matchMaker);
         lock.unlock();
     }
 
+    public void update() {
+        lock.lock();
+        for (Iterator<Map.Entry<QueuedGroup, GameMode>> iterator = queue.entrySet().iterator(); iterator.hasNext(); ) {
+            Map.Entry<QueuedGroup, GameMode> entry = iterator.next();
+
+            ModeMatchMaker matchMaker = getMatchMaker(entry.getValue());
+
+            if(matchMaker == null) {
+                iterator.remove();
+                return;
+            }
+
+            if (matchMaker.update(entry.getKey()) != null) {
+                iterator.remove();
+            }
+        }
+        lock.unlock();
+    }
+
+    public boolean queue(QueuedGroup group, GameMode mode) {
+        if (getMatchMaker(mode) == null)
+            return false;
+
+        lock.lock();
+        queue.put(group, mode);
+        lock.unlock();
+
+        return true;
+    }
+
+    public GameMode dequeue(QueuedGroup group) {
+        lock.lock();
+        GameMode result = queue.remove(group);
+        lock.unlock();
+        return result;
+    }
+
+    public GameMode getQueuedMode(QueuedGroup group) {
+        lock.lock();
+        GameMode mode = queue.get(group);
+        lock.unlock();
+        return mode;
+    }
 
     @RequestSubscription
     private void onRequestEnterMatchMaker(Instance instance, RequestEnterMatchMaker request) {
         ModeMatchMaker matchMaker = getMatchMaker(instance.getMode());
+        instance.getCapacityManager().setCapacity(request.getCapacity());
+        instance.getCapacityManager().setNumPlayers(request.getCurrPlayers());
         matchMaker.addInstance(instance);
     }
 
@@ -60,5 +123,68 @@ public class MasterMatchMaker {
     private void onRequestExitMatchMaker(Instance instance, RequestExitMatchMaker request) {
         ModeMatchMaker matchMaker = getMatchMaker(instance.getMode());
         matchMaker.removeInstance(instance);
+    }
+
+    @RequestSubscription
+    private void onRequestQueuePlayer(Server server, RequestQueuePlayer request) {
+        ModeMatchMaker matchMaker = getMatchMaker(request.mode);
+
+        if(matchMaker == null) { //Invalid mode
+            server.getConnection().respond(request.reqId, new ResponseQueuePlayer(ResponseQueuePlayer.Result.INVALID_MODE));
+            return;
+        }
+
+        MasterPlayer player = MasterControl.getInstance().proxyManager.playerManager.getPlayer(request.player);
+        if(player == null) {
+            server.getConnection().respond(request.reqId, new ResponseQueuePlayer(ResponseQueuePlayer.Result.INVALID_PLAYER));
+            return;
+        }
+
+        ManagedParty party = MasterControl.getInstance().partyManager.byPlayer(player.id);
+        if (party == null) {
+
+            //Dequeue player
+            dequeue(player.getSoloQueuedGroup());
+
+            //Queue player
+            queue(player.getSoloQueuedGroup(), request.mode);
+        } else {
+
+            if (party.getAsMember(player.id).title != Party.Title.LEADER) {
+                server.getConnection().respond(request.reqId, new ResponseQueuePlayer(ResponseQueuePlayer.Result.NOT_PARTY_LEADER));
+                return;
+            }
+
+            //Dequeue all PLAYERS in the party
+            party.getPlayers().forEach(pId -> {
+                MasterPlayer pl = MasterControl.getInstance().getPlayer(pId);
+                if(pl != null) {
+                    dequeue(pl.getSoloQueuedGroup());
+                }
+            });
+
+            //Queue the party
+            queue(new IdentifiedQueuedGroup(party::getPlayers, party.getId()), request.mode);
+        }
+
+        server.getConnection().respond(request.reqId, new ResponseQueuePlayer(ResponseQueuePlayer.Result.SUCCESS));
+    }
+
+    @RequestSubscription
+    private void onDequeuePlayer(Server server, RequestDequeuePlayer request) {
+        MasterPlayer player = MasterControl.getInstance().getPlayer(request.player);
+        if (player == null)
+            return;
+
+        Party party = MasterControl.getInstance().partyManager.byPlayer(request.player);
+
+        dequeue(player.getSoloQueuedGroup());
+
+        if (party != null) {
+            if (party.getAsMember(player.id).title != Party.Title.LEADER) {
+                return;
+            }
+            dequeue(new IdentifiedQueuedGroup(party::getPlayers, party.getId()));
+        }
     }
 }

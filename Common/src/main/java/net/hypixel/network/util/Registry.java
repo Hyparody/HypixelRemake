@@ -1,4 +1,4 @@
-package net.hypixel.network.base.connection;
+package net.hypixel.network.util;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -17,7 +17,7 @@ public class Registry<I, T> {
     private final AtomicInteger idCounter = new AtomicInteger();
 
 
-    public T register(I identifier, T object, int id) {
+    public <B extends T> B register(I identifier, B object, int id) {
         lock.lock();
         try {
             identifierToObject.put(identifier, object);
