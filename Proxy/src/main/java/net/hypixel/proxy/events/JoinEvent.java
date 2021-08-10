@@ -9,6 +9,7 @@ public class JoinEvent implements Listener {
     @EventHandler
     public void onJoin(ServerConnectEvent ev) {
         if (ev.getReason() == ServerConnectEvent.Reason.JOIN_PROXY) {
+            ev.setCancelled(true);
             // TODO: Send to default server
             ev.getPlayer().connectToLimbo(null); // Send to limbo for now (basically queue)
         }

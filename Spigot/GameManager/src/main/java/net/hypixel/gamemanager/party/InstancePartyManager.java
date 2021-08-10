@@ -9,7 +9,7 @@ import net.hypixel.util.events.EventSubscriptions;
 
 import java.util.UUID;
 
-public class InstancePartyManager extends PartyManager<ManagedParty> {
+public class InstancePartyManager extends PartyManager {
 
     public InstancePartyManager() {
         EventSubscriptions.instance.subscribe(this, InstancePartyManager.class);

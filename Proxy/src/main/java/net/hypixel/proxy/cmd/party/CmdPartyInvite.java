@@ -1,14 +1,11 @@
 package net.hypixel.proxy.cmd.party;
 
-import com.google.common.collect.Lists;
 import net.hypixel.network.base.connection.packet.party.response.ResponsePartyInvite;
-import net.hypixel.proxy.Proxy;
+import net.hypixel.proxy.HyProxy;
 import net.ultragrav.command.Parameter;
 import net.ultragrav.command.platform.BungeeCommand;
 import net.ultragrav.command.provider.impl.StringProvider;
 
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collections;
 
 public class CmdPartyInvite extends BungeeCommand {
@@ -20,13 +17,13 @@ public class CmdPartyInvite extends BungeeCommand {
     @Override
     protected void perform() {
         String playerName = getArgument(0);
-        Proxy.getInstance().controller.playerLookup(playerName, Collections.singletonList("rank")).queue((r) -> {
+        HyProxy.getInstance().controller.playerLookup(playerName, Collections.singletonList("rank")).queue((r) -> {
             if (r.playerInfo == null) {
                 tell(String.format("No player is online by the name %s.", playerName));
                 return;
             }
 
-            Proxy.getInstance().controller.partyInviteOrCreate(getSender().getUniqueId(), r.playerInfo.id)
+            HyProxy.getInstance().controller.partyInviteOrCreate(getSender().getUniqueId(), r.playerInfo.id)
                     .queue((r1) -> {
                         if (r1.result == ResponsePartyInvite.PartyInviteResult.SUCCESS) {
                             //Success

@@ -9,7 +9,7 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.locks.ReentrantLock;
 
-public class MasterPartyManager extends PartyManager<ManagedParty> {
+public class MasterPartyManager extends PartyManager {
 
     private final PartyRequestHandler requestHandler = new PartyRequestHandler();
 

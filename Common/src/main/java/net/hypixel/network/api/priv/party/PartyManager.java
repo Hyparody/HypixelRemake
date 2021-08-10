@@ -5,17 +5,17 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.locks.ReentrantLock;
 
-public abstract class PartyManager<P extends ManagedParty> {
+public abstract class PartyManager {
 
     private final ReentrantLock lock = new ReentrantLock(true);
-    private final Map<UUID, P> playerToParty = new HashMap<>();
-    private final Map<UUID, P> idToParty = new HashMap<>();
+    private final Map<UUID, ManagedParty> playerToParty = new HashMap<>();
+    private final Map<UUID, ManagedParty> idToParty = new HashMap<>();
 
     public ReentrantLock getLock() {
         return lock;
     }
 
-    public P byPlayer(UUID player) {
+    public ManagedParty byPlayer(UUID player) {
         lock.lock();
         try {
             return playerToParty.get(player);
@@ -24,7 +24,7 @@ public abstract class PartyManager<P extends ManagedParty> {
         }
     }
 
-    public P byId(UUID party) {
+    public ManagedParty byId(UUID party) {
         lock.lock();
         try {
             return idToParty.get(party);
@@ -33,10 +33,10 @@ public abstract class PartyManager<P extends ManagedParty> {
         }
     }
 
-    public boolean setPlayerPartyWeak(UUID player, P party) {
+    public boolean setPlayerPartyWeak(UUID player, ManagedParty party) {
         lock.lock();
         try {
-            P current = byPlayer(player);
+            ManagedParty current = byPlayer(player);
             if (current == null)
                 return false;
             setPlayerParty(player, party);
@@ -51,10 +51,10 @@ public abstract class PartyManager<P extends ManagedParty> {
      *
      * @return The previous party of the player.
      */
-    public P setPlayerParty(UUID player, P party) {
+    public ManagedParty setPlayerParty(UUID player, ManagedParty party) {
         lock.lock(); // This is the this.lock I'm referring to
         try {
-            P current = byPlayer(player);
+            ManagedParty current = byPlayer(player);
 
             if (current == party)
                 return current;
@@ -88,9 +88,9 @@ public abstract class PartyManager<P extends ManagedParty> {
         }
     }
 
-    public P getOrCreateParty(UUID player) {
+    public ManagedParty getOrCreateParty(UUID player) {
         lock.lock();
-        P party = byPlayer(player);
+        ManagedParty party = byPlayer(player);
         if (party == null) party = createParty(player);
         lock.unlock();
         return party;
@@ -101,17 +101,17 @@ public abstract class PartyManager<P extends ManagedParty> {
      *
      * @return The new party, or null if the player is already in a party
      */
-    public P createParty(UUID initialPlayer) {
+    public ManagedParty createParty(UUID initialPlayer) {
         lock.lock();
         if (playerToParty.containsKey(initialPlayer)) {
             lock.unlock();
             return null;
         }
-        P party = getNewParty();
+        ManagedParty party = getNewParty();
         setPlayerParty(initialPlayer, party);
         lock.unlock();
         return party;
     }
 
-    protected abstract P getNewParty();
+    protected abstract ManagedParty getNewParty();
 }
