@@ -71,9 +71,6 @@ public class MasterLobbyManager {
     @RequestSubscription
     private void onRequestLobbyAssignment(Server server, RequestLobbyAssignment request) {
         GameType type = request.gameType;
-        if (type == null) {
-            throw new IllegalStateException("Something is fucked up over here. Invalid type was received.");
-        }
 
         Lobby minLobby = null;
         int min = Integer.MAX_VALUE;
