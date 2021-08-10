@@ -1,17 +1,67 @@
 package net.hypixel.proxy.events;
 
+import net.hypixel.network.api.priv.party.Party;
+import net.hypixel.network.base.connection.packet.database.response.ResponsePlayerData;
+import net.hypixel.network.base.connection.packet.party.response.ResponsePartyByPlayer;
+import net.hypixel.network.base.game.GameType;
+import net.hypixel.network.base.game.GameTypes;
+import net.hypixel.proxy.HyProxy;
+import net.hypixel.proxy.player.ProxyPlayer;
+import net.md_5.bungee.api.config.ServerInfo;
+import net.md_5.bungee.api.event.PlayerDisconnectEvent;
 import net.md_5.bungee.api.event.PlayerHandshakeEvent;
 import net.md_5.bungee.api.event.ServerConnectEvent;
 import net.md_5.bungee.api.plugin.Listener;
 import net.md_5.bungee.event.EventHandler;
+import net.ultragrav.serializer.JsonMeta;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 
 public class JoinEvent implements Listener {
+    private HyProxy parent;
+
+    public JoinEvent(HyProxy parent) {
+        this.parent = parent;
+    }
+
+    private Map<UUID, JsonMeta> loadedData = new HashMap<>();
+
+    @EventHandler
+    public void onLogin(PlayerHandshakeEvent ev) {
+        UUID id = ev.getConnection().getUniqueId();
+
+        CompletableFuture<ResponsePlayerData> playerDataFuture = parent.getController().
+                playerData(id).queue();
+
+        JsonMeta data = playerDataFuture.join().data;
+        loadedData.put(id, data);
+    }
+
+    @EventHandler
+    public void onLeave(PlayerDisconnectEvent ev) {
+        parent.getPlayerManager().removePlayer(parent.getPlayerManager().getPlayer(ev.getPlayer()));
+    }
+
     @EventHandler
     public void onJoin(ServerConnectEvent ev) {
         if (ev.getReason() == ServerConnectEvent.Reason.JOIN_PROXY) {
-            ev.setCancelled(true);
-            // TODO: Send to default server
-            ev.getPlayer().connectToLimbo(null); // Send to limbo for now (basically queue)
+            JsonMeta data = loadedData.get(ev.getPlayer().getUniqueId());
+            if (data == null) {
+                data = parent.getController().playerData(ev.getPlayer().getUniqueId()).queue().join().data;
+            }
+            ProxyPlayer player = new ProxyPlayer(ev.getPlayer(), data);
+            parent.getPlayerManager().addPlayer(player);
+
+            String lastGame = player.getData().get("mostRecentGameType");
+            GameType type = lastGame == null ? null : GameTypes.REGISTRY.get(lastGame);
+            net.hypixel.network.base.ServerInfo info = parent.getController().assignLobby(type).queue().join().serverInfo;
+
+            net.md_5.bungee.api.config.ServerInfo bungeeInfo = parent.getServerManager().getServer(info);
+
+            ev.setTarget(bungeeInfo);
         }
     }
 }

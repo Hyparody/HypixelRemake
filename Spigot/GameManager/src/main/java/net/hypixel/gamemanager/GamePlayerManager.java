@@ -13,8 +13,6 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class GamePlayerManager<T extends GamePlayer> extends HypixelPlayerManager<T> {
-
-
     public GamePlayerManager(HyConnClient client) {
         super(client);
         Scheduler.scheduleSyncRepeatingTaskT(() -> getPlayers().forEach((p) -> {
@@ -25,5 +23,4 @@ public class GamePlayerManager<T extends GamePlayer> extends HypixelPlayerManage
     public T getPlayer(Player player) {
         return getPlayer(player.getUniqueId());
     }
-
 }

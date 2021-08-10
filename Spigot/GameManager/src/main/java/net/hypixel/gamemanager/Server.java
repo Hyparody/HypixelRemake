@@ -13,14 +13,11 @@ import net.hypixel.network.api.priv.party.Party;
 import net.hypixel.network.base.ServerInfo;
 import net.hypixel.network.base.ServerState;
 import net.hypixel.network.base.connection.packet.basic.RequestIdentifyInstance;
-import net.hypixel.network.base.connection.packet.database.request.RequestPlayerData;
 import net.hypixel.network.base.connection.packet.database.response.ResponsePlayerData;
-import net.hypixel.network.base.connection.packet.party.response.ResponsePartyById;
 import net.hypixel.network.base.connection.packet.party.response.ResponsePartyByPlayer;
 import net.hypixel.network.base.control.MasterController;
 import net.hypixel.network.base.game.GameMode;
 import net.hypixel.network.base.game.GameState;
-import net.hypixel.network.base.game.GameType;
 import net.hypixel.util.TextUtils;
 import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
@@ -33,7 +30,6 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerLoginEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.junit.runner.Request;
 
 import java.util.Map;
 import java.util.UUID;
@@ -95,7 +91,7 @@ public abstract class Server<P extends GamePlayer, M extends MapData, MM extends
 
     @EventSubscription(priority = EventPriority.MONITOR)
     public void onLoginSync(PlayerLoginEvent e) {
-        if(e.getResult() != PlayerLoginEvent.Result.ALLOWED) {
+        if (e.getResult() != PlayerLoginEvent.Result.ALLOWED) {
             loadedData.remove(e.getPlayer().getUniqueId());
             partyManager.updatePlayerParty(e.getPlayer().getUniqueId(), null);
         }
@@ -111,7 +107,8 @@ public abstract class Server<P extends GamePlayer, M extends MapData, MM extends
             if (pl == null)
                 pl = createPlayer(player);
 
-            if(data == null) throw new IllegalStateException("PROBLEM: No player data was loaded for " + e.getPlayer().getName() + ".");
+            if (data == null)
+                throw new IllegalStateException("PROBLEM: No player data was loaded for " + e.getPlayer().getName() + ".");
             pl.updateData(data);
 
             pl.setOnline(true);

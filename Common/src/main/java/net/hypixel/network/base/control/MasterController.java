@@ -5,10 +5,8 @@ import net.hypixel.network.base.ServerType;
 import net.hypixel.network.base.connection.ConnRequest;
 import net.hypixel.network.base.connection.ConnResponse;
 import net.hypixel.network.base.connection.HyConnection;
-import net.hypixel.network.base.connection.packet.balance.request.RequestEnterMatchMaker;
-import net.hypixel.network.base.connection.packet.balance.request.RequestExitMatchMaker;
-import net.hypixel.network.base.connection.packet.balance.request.RequestUpdateGameState;
-import net.hypixel.network.base.connection.packet.balance.request.RequestUpdatePlayerCount;
+import net.hypixel.network.base.connection.packet.balance.request.*;
+import net.hypixel.network.base.connection.packet.balance.response.ResponseLobbyAssignment;
 import net.hypixel.network.base.connection.packet.basic.request.RequestGetServer;
 import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyServerManager;
 import net.hypixel.network.base.connection.packet.basic.response.ResponseGetServer;
@@ -28,6 +26,7 @@ import net.hypixel.network.base.connection.packet.proxy.request.RequestPlayerLog
 import net.hypixel.network.base.connection.packet.proxy.response.ResponsePlayerLogin;
 import net.hypixel.network.base.control.action.ControlAction;
 import net.hypixel.network.base.game.GameState;
+import net.hypixel.network.base.game.GameType;
 
 import java.util.List;
 import java.util.Map;
@@ -39,6 +38,11 @@ public class MasterController {
 
     public MasterController(HyConnection connection) {
         this.connection = connection;
+    }
+
+    // Balance
+    public ControlAction<ResponseLobbyAssignment> assignLobby(GameType type) {
+        return action(new RequestLobbyAssignment(type));
     }
 
     // Basic
