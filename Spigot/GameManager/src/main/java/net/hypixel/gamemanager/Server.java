@@ -18,6 +18,7 @@ import net.hypixel.network.base.connection.packet.database.response.ResponsePlay
 import net.hypixel.network.base.connection.packet.party.response.ResponsePartyById;
 import net.hypixel.network.base.connection.packet.party.response.ResponsePartyByPlayer;
 import net.hypixel.network.base.control.MasterController;
+import net.hypixel.network.base.game.GameMode;
 import net.hypixel.network.base.game.GameState;
 import net.hypixel.network.base.game.GameType;
 import net.hypixel.util.TextUtils;
@@ -180,13 +181,13 @@ public abstract class Server<P extends GamePlayer, M extends MapData, MM extends
         masterController = new MasterController(connectionManager.client);
     }
 
-    public void identifyInstance(String name, GameType gameType, GameState state) {
+    public void identifyInstance(String name, GameMode gameMode, GameState state) {
         connectionManager.client.request(
                 new RequestIdentifyInstance(
                         new ServerInfo(name,
                                 Bukkit.getIp(),
                                 Bukkit.getPort()),
-                        gameType,
+                        gameMode,
                         state,
                         ServerState.ONLINE));
     }

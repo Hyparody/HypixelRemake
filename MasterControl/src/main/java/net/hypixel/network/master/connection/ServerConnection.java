@@ -13,6 +13,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class ServerConnection extends HyConnection {
     public volatile Object parent;
     public long lastKeepAlive = System.currentTimeMillis();
+    public String apiKey;
 
     public final Map<String, Runnable> onDisconnect = new ConcurrentHashMap<>();
 

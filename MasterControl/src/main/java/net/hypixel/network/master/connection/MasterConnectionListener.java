@@ -67,6 +67,7 @@ public class MasterConnectionListener extends SecuredTCPServer {
                         //Pass to MasterControl
                         ServerConnection connection = new ServerConnection(entry.getKey().connection);
                         connection.parent = connection;
+                        connection.apiKey = key;
 
                         //Send palette
                         Map<String, Integer> palette = new HashMap<>();

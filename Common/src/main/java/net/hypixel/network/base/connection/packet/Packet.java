@@ -1,10 +1,8 @@
 package net.hypixel.network.base.connection.packet;
 
-import net.hypixel.network.base.connection.Registry;
-import net.hypixel.network.base.connection.packet.balance.request.RequestEnterMatchMaker;
-import net.hypixel.network.base.connection.packet.balance.request.RequestExitMatchMaker;
-import net.hypixel.network.base.connection.packet.balance.request.RequestUpdateGameState;
-import net.hypixel.network.base.connection.packet.balance.request.RequestUpdatePlayerCount;
+import net.hypixel.network.base.connection.packet.balance.response.ResponseQueuePlayer;
+import net.hypixel.network.util.Registry;
+import net.hypixel.network.base.connection.packet.balance.request.*;
 import net.hypixel.network.base.connection.packet.basic.*;
 import net.hypixel.network.base.connection.packet.database.request.RequestPlayerData;
 import net.hypixel.network.base.connection.packet.database.request.RequestUpdatePlayerData;
@@ -27,13 +25,20 @@ public abstract class Packet implements MetaSerializable  {
 
         registerPacket("keep_alive", RequestKeepAlive.class);
         registerPacket("disconnect", RequestDisconnect.class);
+
+        //Match maker
         registerPacket("match_maker_enter", RequestEnterMatchMaker.class);
         registerPacket("match_maker_exit", RequestExitMatchMaker.class);
         registerPacket("player_count", RequestUpdatePlayerCount.class);
+        registerPacket("queue_player", RequestQueuePlayer.class);
+        registerPacket("queue_player_response", ResponseQueuePlayer.class);
+        registerPacket("dequeue_player", RequestDequeuePlayer.class);
+
         registerPacket("player_data_get", RequestPlayerData.class);
         registerPacket("player_data_update", RequestUpdatePlayerData.class);
         registerPacket("identify_instance", RequestIdentifyInstance.class);
         registerPacket("identify_proxy", RequestIdentifyProxy.class);
+        registerPacket("identify_lobby", RequestIdentifyLobby.class);
         registerPacket("player_data_get", ResponsePlayerData.class);
         registerPacket("player_server_get", RequestGetPlayerServer.class);
         registerPacket("player_server_get_response", ResponseGetPlayerServer.class);

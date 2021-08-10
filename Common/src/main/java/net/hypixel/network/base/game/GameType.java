@@ -1,29 +1,39 @@
 package net.hypixel.network.base.game;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
+import net.hypixel.network.util.Registry;
 import net.ultragrav.serializer.Meta;
 import net.ultragrav.serializer.MetaSerializable;
 
-@Getter
-@AllArgsConstructor
 public class GameType implements MetaSerializable {
-    private int id;
-    private String dbName;
-    private String cleanName;
 
-    public GameType(Meta meta) {
-        this.id = meta.get("id");
-        this.dbName = meta.get("db_name");
-        this.cleanName = meta.get("clean_name");
+    public final String cleanName;
+    public final Registry<String, GameMode> modeRegistry = new Registry<>();
+
+    public GameType(String cleanName, GameMode... modes) {
+        this.cleanName = cleanName;
+        for (GameMode mode : modes) {
+            mode.parent = this;
+            modeRegistry.register(mode.dbName, mode);
+        }
+    }
+
+    public int getId() {
+        return GameTypes.REGISTRY.getId(this);
+    }
+
+    public String getDbName() {
+        return GameTypes.REGISTRY.getIdentifier(this);
     }
 
     @Override
     public Meta serialize() {
         Meta meta = new Meta();
-        meta.set("id", id);
-        meta.set("db_name", dbName);
-        meta.set("clean_name", cleanName);
+        meta.set("db_name", getDbName());
         return meta;
+    }
+
+    public static GameType deserialize(Meta meta) {
+        String dbName = meta.get("db_name");
+        return GameTypes.REGISTRY.get(dbName);
     }
 }

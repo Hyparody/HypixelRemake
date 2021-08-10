@@ -3,6 +3,7 @@ package net.hypixel.network.base.connection.packet.basic;
 import net.hypixel.network.base.ServerInfo;
 import net.hypixel.network.base.ServerState;
 import net.hypixel.network.base.connection.ConnRequest;
+import net.hypixel.network.base.game.GameMode;
 import net.hypixel.network.base.game.GameState;
 import net.hypixel.network.base.game.GameType;
 import net.ultragrav.serializer.Meta;
@@ -10,11 +11,11 @@ import net.ultragrav.serializer.Meta;
 public class RequestIdentifyInstance extends ConnRequest {
 
     public ServerInfo serverInfo;
-    public GameType mode;
+    public GameMode mode;
     public GameState gameState;
     public ServerState serverState;
 
-    public RequestIdentifyInstance(ServerInfo info, GameType mode, GameState gameState, ServerState serverState) {
+    public RequestIdentifyInstance(ServerInfo info, GameMode mode, GameState gameState, ServerState serverState) {
         this.serverInfo = info;
         this.mode = mode;
         this.gameState = gameState;

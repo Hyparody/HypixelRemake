@@ -16,6 +16,7 @@ import net.hypixel.network.master.event.MasterEvents;
 import net.hypixel.network.master.lobby.MasterLobbyManager;
 import net.hypixel.network.master.party.MasterPartyManager;
 import net.hypixel.network.master.proxymanager.MasterProxyManager;
+import net.hypixel.network.master.proxymanager.player.MasterPlayer;
 
 import java.util.*;
 import java.util.concurrent.locks.ReentrantLock;
@@ -153,5 +154,9 @@ public class MasterControl {
             }
         };
         clientTimer.schedule(task, 10, 10);
+    }
+
+    public MasterPlayer getPlayer(UUID id) {
+        return proxyManager.playerManager.getPlayer(id);
     }
 }
