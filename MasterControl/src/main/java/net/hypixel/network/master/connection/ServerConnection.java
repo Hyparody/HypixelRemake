@@ -2,9 +2,11 @@ package net.hypixel.network.master.connection;
 
 import net.hypixel.network.base.connection.ConnRequest;
 import net.hypixel.network.base.connection.HyConnection;
-import net.hypixel.network.base.connection.packet.basic.RequestDisconnect;
-import net.hypixel.network.base.connection.packet.basic.RequestKeepAlive;
+import net.hypixel.network.base.connection.packet.basic.request.RequestDisconnect;
+import net.hypixel.network.base.connection.packet.basic.request.RequestKeepAlive;
 import net.hypixel.network.master.MasterControl;
+import net.hypixel.network.master.event.MasterEvents;
+import net.hypixel.network.master.event.ServerDisconnectEvent;
 import net.hypixel.network.util.SecuredTCPConnection;
 
 import java.util.Map;
@@ -33,8 +35,7 @@ public class ServerConnection extends HyConnection {
         } else if(request instanceof RequestDisconnect) {
             disconnect0();
         }
-        System.out.println("received: " + request.getClass().getSimpleName());
-        RequestSubscriptions.getInstance().call(parent, request);
+        RequestSubscriptions.getInstance().publish(parent, request);
     }
 
     public void disconnect(String reason) {
@@ -45,6 +46,10 @@ public class ServerConnection extends HyConnection {
     private void disconnect0() {
         MasterControl.getInstance().onDisconnect(this);
         onDisconnect.values().forEach(Runnable::run);
+
+        if (parent instanceof Server) {
+            MasterEvents.getInstance().publish(new ServerDisconnectEvent((Server) parent));
+        }
 
         try {
             getConnection().close();

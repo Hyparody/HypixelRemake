@@ -3,19 +3,23 @@ package net.hypixel.network.master;
 import net.hypixel.network.base.ServerState;
 import net.hypixel.network.base.connection.ConnRequest;
 import net.hypixel.network.base.connection.HyConnClient;
-import net.hypixel.network.base.connection.packet.basic.RequestIdentifyProxy;
+import net.hypixel.network.base.connection.packet.basic.request.RequestGetServer;
+import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyProxy;
+import net.hypixel.network.base.connection.packet.basic.request.RequestUpdateServerState;
+import net.hypixel.network.base.connection.packet.basic.response.ResponseGetServer;
 import net.hypixel.network.base.connection.packet.party.request.RequestCreateParty;
 import net.hypixel.network.base.connection.packet.party.response.ResponseCreateParty;
 import net.hypixel.network.base.connection.packet.proxy.request.RequestPlayerJoin;
 import net.hypixel.network.master.balance.MasterBalanceManager;
-import net.hypixel.network.master.connection.MasterConnectionListener;
-import net.hypixel.network.master.connection.RequestSubscriptions;
-import net.hypixel.network.master.connection.ServerConnection;
+import net.hypixel.network.master.balance.instance.Instance;
+import net.hypixel.network.master.connection.*;
 import net.hypixel.network.master.database.MasterDatabase;
 import net.hypixel.network.master.event.MasterEvents;
+import net.hypixel.network.master.lobby.Lobby;
 import net.hypixel.network.master.lobby.MasterLobbyManager;
 import net.hypixel.network.master.party.MasterPartyManager;
 import net.hypixel.network.master.proxymanager.MasterProxyManager;
+import net.hypixel.network.master.proxymanager.Proxy;
 import net.hypixel.network.master.proxymanager.player.MasterPlayer;
 
 import java.util.*;
@@ -54,6 +58,9 @@ public class MasterControl {
         database = new MasterDatabase();
         partyManager = new MasterPartyManager();
         lobbyManager = new MasterLobbyManager();
+
+        RequestSubscriptions.getInstance().subscribe(this);
+        MasterEvents.getInstance().subscribe(this, MasterControl.class);
 
         connectionListener.start();
 
@@ -158,5 +165,28 @@ public class MasterControl {
 
     public MasterPlayer getPlayer(UUID id) {
         return proxyManager.playerManager.getPlayer(id);
+    }
+
+    @RequestSubscription
+    private void onChangeServerState(Server server, RequestUpdateServerState request) {
+        server.setServerState(request.state);
+    }
+
+    @RequestSubscription
+    private void onGetServer(Server server, RequestGetServer request) {
+        Lobby lobby = lobbyManager.getLobby(request.name);
+        if (lobby != null) {
+            server.connection.respond(request.reqId, new ResponseGetServer(lobby.serverInfo));
+            return;
+        }
+        Instance instance = balanceManager.getInstance(request.name);
+        if (instance != null) {
+            server.connection.respond(request.reqId, new ResponseGetServer(instance.serverInfo));
+            return;
+        }
+        Proxy proxy = proxyManager.getProxy(request.name);
+        if (proxy != null) {
+            server.connection.respond(request.reqId, new ResponseGetServer(proxy.serverInfo));
+        }
     }
 }

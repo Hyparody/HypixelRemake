@@ -10,6 +10,3 @@ ITEMS (MAIN LOBBY):
 	- EMPTY
 	- Players Hidden/Visable
 	- Lobby Selector
-
-TODO:
-    - RequestChangeServerState

@@ -1,8 +1,30 @@
 package net.hypixel.network.master.connection;
 
 import net.hypixel.network.base.ServerInfo;
+import net.hypixel.network.base.ServerState;
 
-public interface Server {
-    ServerConnection getConnection();
-    ServerInfo getServerInfo();
+public abstract class Server {
+
+    public final ServerConnection connection;
+    public final ServerInfo serverInfo;
+    public volatile ServerState serverState;
+
+    public Server(ServerConnection connection, ServerInfo serverInfo, ServerState serverState) {
+        this.connection = connection;
+        this.serverInfo = serverInfo;
+        this.serverState = serverState;
+    }
+
+    public ServerConnection getConnection() {
+        return connection;
+    }
+    public ServerInfo getServerInfo() {
+        return serverInfo;
+    }
+    public ServerState getServerState() {
+        return serverState;
+    }
+    public void setServerState(ServerState serverState) {
+        this.serverState = serverState;
+    }
 }

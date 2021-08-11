@@ -1,7 +1,7 @@
 package net.hypixel.network.base.connection;
 
 import net.hypixel.network.base.connection.packet.Packet;
-import net.hypixel.network.base.connection.packet.basic.PacketPalette;
+import net.hypixel.network.base.connection.packet.basic.request.PacketPalette;
 import net.hypixel.network.util.SecuredTCPConnection;
 import net.ultragrav.serializer.GravSerializer;
 import net.ultragrav.serializer.Meta;

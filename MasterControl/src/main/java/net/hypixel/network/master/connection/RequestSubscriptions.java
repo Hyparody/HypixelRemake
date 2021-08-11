@@ -30,7 +30,7 @@ public class RequestSubscriptions {
         instance = this;
     }
 
-    public void call(Object left, Object request) {
+    public void publish(Object left, Object request) {
         Map<Object, List<MethodHandleWrapper>> toCall = new HashMap<>();
         lock.lock();
         try {

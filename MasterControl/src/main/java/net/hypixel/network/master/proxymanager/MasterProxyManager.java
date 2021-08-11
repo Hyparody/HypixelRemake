@@ -1,16 +1,19 @@
 package net.hypixel.network.master.proxymanager;
 
 import net.hypixel.network.base.connection.packet.balance.request.RequestUpdatePlayerCount;
-import net.hypixel.network.base.connection.packet.basic.RequestIdentifyProxy;
+import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyProxy;
 import net.hypixel.network.base.connection.packet.proxy.request.RequestMovePlayerPlayer;
 import net.hypixel.network.base.connection.packet.proxy.request.RequestMovePlayerServer;
 import net.hypixel.network.base.connection.packet.proxy.response.ResponseMovePlayer;
 import net.hypixel.network.master.MasterControl;
+import net.hypixel.network.master.balance.instance.Instance;
 import net.hypixel.network.master.connection.RequestSubscription;
 import net.hypixel.network.master.connection.RequestSubscriptions;
 import net.hypixel.network.master.connection.ServerConnection;
 import net.hypixel.network.master.connection.Server;
-import net.hypixel.network.master.lobby.Lobby;
+import net.hypixel.network.master.event.MasterEventHandler;
+import net.hypixel.network.master.event.MasterEvents;
+import net.hypixel.network.master.event.ServerDisconnectEvent;
 import net.hypixel.network.master.proxymanager.player.MasterPlayer;
 import net.hypixel.network.master.proxymanager.player.PlayerManager;
 
@@ -26,6 +29,7 @@ public class MasterProxyManager {
 
     public MasterProxyManager() {
         RequestSubscriptions.getInstance().subscribe(this);
+        MasterEvents.getInstance().subscribe(this, MasterProxyManager.class);
     }
 
     public Proxy getProxy(String name) {
@@ -81,5 +85,12 @@ public class MasterProxyManager {
             }
             player.send(s, b -> sender.getConnection().respond(request.reqId, new ResponseMovePlayer(b)));
         });
+    }
+
+    @MasterEventHandler
+    private void onDisconnect(ServerDisconnectEvent event) {
+        if (event.server instanceof Proxy) {
+            removeProxy(event.server.serverInfo.name);
+        }
     }
 }

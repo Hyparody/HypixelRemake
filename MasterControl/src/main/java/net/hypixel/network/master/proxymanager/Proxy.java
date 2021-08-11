@@ -16,20 +16,11 @@ import net.hypixel.network.master.proxymanager.player.MasterPlayer;
 import java.util.function.Consumer;
 
 @Getter
-public class Proxy implements Server {
-    private ServerInfo serverInfo;
-    private ServerConnection connection;
+public class Proxy extends Server {
     public final CapacityManager capacityManager = new CapacityManager();
 
-    @Setter
-    private volatile ServerState serverState;
-
     public Proxy(ServerInfo serverInfo, ServerState serverState, ServerConnection connection) {
-        this.serverInfo = serverInfo;
-        this.connection = connection;
-        this.serverState = serverState;
-
-        connection.onDisconnect.put("DISC_CALLBACK_PROXY", () -> MasterControl.getInstance().proxyManager.removeProxy(serverInfo.name));
+        super(connection, serverInfo, serverState);
     }
 
     public String getName() {

@@ -2,9 +2,9 @@ package net.hypixel.network.base.connection.packet;
 
 import net.hypixel.network.base.connection.packet.balance.response.ResponseLobbyAssignment;
 import net.hypixel.network.base.connection.packet.balance.response.ResponseQueuePlayer;
+import net.hypixel.network.base.connection.packet.basic.request.*;
 import net.hypixel.network.util.Registry;
 import net.hypixel.network.base.connection.packet.balance.request.*;
-import net.hypixel.network.base.connection.packet.basic.*;
 import net.hypixel.network.base.connection.packet.database.request.RequestPlayerData;
 import net.hypixel.network.base.connection.packet.database.request.RequestUpdatePlayerData;
 import net.hypixel.network.base.connection.packet.database.response.ResponsePlayerData;
@@ -26,6 +26,8 @@ public abstract class Packet implements MetaSerializable  {
 
         registerPacket("keep_alive", RequestKeepAlive.class);
         registerPacket("disconnect", RequestDisconnect.class);
+
+        registerPacket("get_server", RequestGetServer.class);
 
         //Balance
         registerPacket("lobby_assignment", RequestLobbyAssignment.class);

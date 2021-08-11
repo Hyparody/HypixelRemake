@@ -1,7 +1,7 @@
 package net.hypixel.network.master.balance;
 
 import net.hypixel.network.base.connection.packet.balance.request.RequestUpdatePlayerCount;
-import net.hypixel.network.base.connection.packet.basic.RequestIdentifyInstance;
+import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyInstance;
 import net.hypixel.network.base.connection.packet.proxy.request.RequestGetPlayerServer;
 import net.hypixel.network.base.connection.packet.proxy.response.ResponseGetPlayerServer;
 import net.hypixel.network.master.MasterControl;
@@ -10,6 +10,9 @@ import net.hypixel.network.master.balance.matchmaker.MasterMatchMaker;
 import net.hypixel.network.master.connection.RequestSubscription;
 import net.hypixel.network.master.connection.RequestSubscriptions;
 import net.hypixel.network.master.connection.ServerConnection;
+import net.hypixel.network.master.event.MasterEventHandler;
+import net.hypixel.network.master.event.MasterEvents;
+import net.hypixel.network.master.event.ServerDisconnectEvent;
 import net.hypixel.network.master.proxymanager.player.MasterPlayer;
 
 import java.util.Arrays;
@@ -27,6 +30,7 @@ public class MasterBalanceManager {
 
     public MasterBalanceManager() {
         RequestSubscriptions.getInstance().subscribe(this);
+        MasterEvents.getInstance().subscribe(this, MasterBalanceManager.class);
         matchMaker.initMatchMakers();
     }
 
@@ -84,5 +88,12 @@ public class MasterBalanceManager {
             return;
         }
         player.getServer().thenAccept((s) -> instance.getConnection().respond(request.reqId, new ResponseGetPlayerServer(s.getName())));
+    }
+
+    @MasterEventHandler
+    private void onDisconnect(ServerDisconnectEvent event) {
+        if (event.server instanceof Instance) {
+            removeInstance(event.server.serverInfo.name);
+        }
     }
 }
