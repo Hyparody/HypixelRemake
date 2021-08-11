@@ -13,7 +13,6 @@ import net.hypixel.network.api.priv.party.Party;
 import net.hypixel.network.base.ServerInfo;
 import net.hypixel.network.base.ServerState;
 import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyInstance;
-import net.hypixel.network.base.connection.packet.basic.RequestIdentifyInstance;
 import net.hypixel.network.base.connection.packet.database.response.ResponsePlayerData;
 import net.hypixel.network.base.connection.packet.party.response.ResponsePartyById;
 import net.hypixel.network.base.connection.packet.party.response.ResponsePartyByPlayer;

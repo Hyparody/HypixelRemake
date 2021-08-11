@@ -56,8 +56,9 @@ public class MasterConnectionListener extends SecuredTCPServer {
 
                 if(entry.getValue() == ConnectionState.AUTH) {
                     String key = serializer.readString();
-                    //TODO check key
-                    {
+
+                    //Check key
+                    if (MasterControl.getInstance().keyManager.use(key)) {
                         serializer = new GravSerializer();
                         serializer.writeString("OK");
                         System.out.println("Auth OK.");
@@ -76,6 +77,12 @@ public class MasterConnectionListener extends SecuredTCPServer {
                         connection.serializeByPacketName = false;
 
                         MasterControl.getInstance().handleConnection(connection);
+                    } else {
+                        serializer = new GravSerializer();
+                        serializer.writeString("KEY_REJECTED");
+                        System.out.println("Key rejected: " + key);
+                        entry.getKey().connection.send(serializer);
+                        entry.getKey().connection.close();
                     }
                     iterator.remove();
                 }
@@ -89,7 +96,11 @@ public class MasterConnectionListener extends SecuredTCPServer {
                     System.out.println("Could not close connection");
                     exception.printStackTrace();
                 }
-                iterator.remove(); //Remove
+                try {
+                    iterator.remove(); //Remove
+                } catch (IllegalStateException exception) {
+                    exception.printStackTrace();
+                }
             }
         }
     }

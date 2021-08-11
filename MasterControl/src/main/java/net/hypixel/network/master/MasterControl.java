@@ -15,6 +15,7 @@ import net.hypixel.network.master.balance.instance.Instance;
 import net.hypixel.network.master.connection.*;
 import net.hypixel.network.master.database.MasterDatabase;
 import net.hypixel.network.master.event.MasterEvents;
+import net.hypixel.network.master.key.KeyManager;
 import net.hypixel.network.master.lobby.Lobby;
 import net.hypixel.network.master.lobby.MasterLobbyManager;
 import net.hypixel.network.master.party.MasterPartyManager;
@@ -46,6 +47,7 @@ public class MasterControl {
     public MasterDatabase database;
     public MasterPartyManager partyManager;
     public MasterLobbyManager lobbyManager;
+    public KeyManager keyManager;
 
     public MasterConnectionListener connectionListener = new MasterConnectionListener(1144);
 
@@ -58,6 +60,7 @@ public class MasterControl {
         database = new MasterDatabase();
         partyManager = new MasterPartyManager();
         lobbyManager = new MasterLobbyManager();
+        keyManager = new KeyManager();
 
         RequestSubscriptions.getInstance().subscribe(this);
         MasterEvents.getInstance().subscribe(this, MasterControl.class);
