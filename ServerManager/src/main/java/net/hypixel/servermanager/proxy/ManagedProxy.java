@@ -1,6 +1,80 @@
 package net.hypixel.servermanager.proxy;
 
+import net.hypixel.config.server.ProxyConfig;
+import net.hypixel.network.base.ServerType;
 import net.hypixel.servermanager.ManagedServer;
+import net.hypixel.servermanager.ServerManager;
+import net.hypixel.util.FileUtil;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
 
 public class ManagedProxy extends ManagedServer {
+    public ManagedProxy(ServerManager parent) {
+        super(parent);
+    }
+
+    @Override
+    public ServerType getType() {
+        return ServerType.PROXY;
+    }
+
+    @Override
+    public String getName() {
+        return "proxy-" + parent.getNiceName(this);
+    }
+
+    @Override
+    public boolean setup() {
+        // Make sure jar was downloaded successfully
+        if (!super.setup()) return false;
+
+        // Download proxy plugin
+        byte[] proxyPlugin = parent.jarManager.getProxyPlugin();
+        try (FileOutputStream os = new FileOutputStream(new File(serverDirectory, "plugins/Proxy.jar"))) {
+            os.write(proxyPlugin);
+            os.flush();
+        } catch (IOException e) {
+            e.printStackTrace();
+            return false;
+        }
+
+        // Create proxy plugin config
+        ProxyConfig config = new ProxyConfig(
+                parent.config.masterControlIp, parent.config.masterControlPort, parent.config.masterControlKey,
+                "TODO", parent.config.ip, port
+        );
+        try {
+            FileUtil.saveObjectJson(new File(serverDirectory, "config.json"), config);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+
+        // Create proxy config
+        try {
+            FileUtil.writeString(new File(serverDirectory, "config.yml"), createBungeeConfig());
+        } catch (Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+
+        return true;
+    }
+
+    private String createBungeeConfig() {
+        return "log_commands: false\n" +
+                "online_mode: true\n" +
+                "servers:\n" +
+                "listeners:\n" +
+                "- query_port: 25577\n" +
+                "  query_enabled: false\n" +
+                "  proxy_protocol: false\n" +
+                "  bind_local_address: true\n" +
+                "  host: " + parent.config.ip + ":" + port + "\n" +
+                "  max_players: 1\n" +
+                "prevent_proxy_connections: true\n" +
+                "log_pings: false\n";
+    }
 }

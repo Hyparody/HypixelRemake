@@ -1,23 +1,21 @@
 package net.hypixel.proxy;
 
 import lombok.Getter;
-import net.hypixel.network.base.ServerInfo;
-import net.hypixel.network.base.ServerState;
-import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyProxy;
-import net.hypixel.network.base.control.MasterController;
+import net.hypixel.config.server.ProxyConfig;
 import net.hypixel.proxy.events.JoinEvent;
 import net.hypixel.proxy.server.ServerManager;
-import net.md_5.bungee.api.ProxyServer;
 import net.md_5.bungee.api.plugin.Plugin;
+
+import java.io.File;
 
 @Getter
 public class HyProxy extends Plugin {
+    private ProxyConfig config;
+
     private ProxyPlayerManager playerManager;
     private ServerManager serverManager;
 
-    private MasterConnectionManager connectionManager;
-
-    public MasterController controller;
+    public MasterConnectionManager connection;
 
     private static HyProxy instance;
     public static HyProxy getInstance() {
@@ -28,21 +26,23 @@ public class HyProxy extends Plugin {
     public void onEnable() {
         instance = this;
 
-        this.connectionManager = new MasterConnectionManager();
+        this.config = ProxyConfig.fromFile(new File("config.json"));
 
-        ProxyServer.getInstance().getPluginManager().registerListener(this, new JoinEvent(this));
+        // Initialize the connection
+        this.connection = new MasterConnectionManager();
 
         try {
-            this.connectionManager.init("TODO", 1234);
-            this.connectionManager.connect();
-
-            this.connectionManager.request(new RequestIdentifyProxy(new ServerInfo("test_proxy", "localhost", 2000), ServerState.ONLINE)); // TODO: Change name to proxy's id
-            controller = new MasterController(this.connectionManager.client);
-
-            this.playerManager = new ProxyPlayerManager(this.connectionManager.client);
-            this.serverManager = new ServerManager(this);
+            this.connection.init(config);
+            this.connection.connect();
         } catch(Exception e) {
             e.printStackTrace();
+            System.out.println("Could not establish MasterControl connection, this proxy will not work as expected!");
+            return; // Avoid attempting to load players from the failed connection
         }
+
+        this.playerManager = new ProxyPlayerManager(this.connection);
+        this.serverManager = new ServerManager(this);
+
+        getProxy().getPluginManager().registerListener(this, new JoinEvent(this));
     }
 }

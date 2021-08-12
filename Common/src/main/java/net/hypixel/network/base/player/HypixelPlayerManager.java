@@ -1,5 +1,6 @@
 package net.hypixel.network.base.player;
 
+import net.hypixel.network.ServerMasterConnectionManager;
 import net.hypixel.network.base.connection.HyConnClient;
 import net.hypixel.network.base.connection.packet.database.request.RequestUpdatePlayerData;
 import net.ultragrav.serializer.JsonMeta;
@@ -9,15 +10,13 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.locks.ReentrantLock;
 
 public class HypixelPlayerManager<T extends HypixelPlayer> {
-
     private final Set<HypixelPlayer> saveQueue = new HashSet<>();
     private final ReentrantLock lock = new ReentrantLock();
     private final Map<UUID, T> players = new ConcurrentHashMap<>();
 
+    private final ServerMasterConnectionManager<?> client;
 
-    private final HyConnClient client;
-
-    public HypixelPlayerManager(HyConnClient client) {
+    public HypixelPlayerManager(ServerMasterConnectionManager<?> client) {
         this.client = client;
     }
 
@@ -64,7 +63,7 @@ public class HypixelPlayerManager<T extends HypixelPlayer> {
 
             JsonMeta data = player.getAndClearUpdatedData();
 
-            if (client.getConnection() != null && !client.getConnection().isClosed()) {
+            if (client.isOpen()) {
                 client.request(new RequestUpdatePlayerData(player.getId(), data));
             }
         }

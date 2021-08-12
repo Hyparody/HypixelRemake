@@ -9,7 +9,6 @@ import java.util.*;
 import java.util.concurrent.locks.ReentrantLock;
 
 public class KeyManager {
-
     private final Map<String, MasterKey> keys = new HashMap<>();
     private final ReentrantLock lock = new ReentrantLock();
     private final File file = new File("api-keys.json");

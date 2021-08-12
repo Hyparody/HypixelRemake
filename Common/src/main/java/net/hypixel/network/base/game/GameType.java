@@ -5,7 +5,6 @@ import net.ultragrav.serializer.Meta;
 import net.ultragrav.serializer.MetaSerializable;
 
 public class GameType implements MetaSerializable {
-
     public final String dbName;
     public final String cleanName;
     public final Registry<String, GameMode> modeRegistry = new Registry<>();

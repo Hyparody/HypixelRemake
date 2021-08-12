@@ -1,13 +1,10 @@
 package net.hypixel.proxy.events;
 
-import net.hypixel.network.api.priv.party.Party;
 import net.hypixel.network.base.connection.packet.database.response.ResponsePlayerData;
-import net.hypixel.network.base.connection.packet.party.response.ResponsePartyByPlayer;
 import net.hypixel.network.base.game.GameType;
 import net.hypixel.network.base.game.GameTypes;
 import net.hypixel.proxy.HyProxy;
 import net.hypixel.proxy.player.ProxyPlayer;
-import net.md_5.bungee.api.config.ServerInfo;
 import net.md_5.bungee.api.event.PlayerDisconnectEvent;
 import net.md_5.bungee.api.event.PlayerHandshakeEvent;
 import net.md_5.bungee.api.event.ServerConnectEvent;
@@ -33,7 +30,7 @@ public class JoinEvent implements Listener {
     public void onLogin(PlayerHandshakeEvent ev) {
         UUID id = ev.getConnection().getUniqueId();
 
-        CompletableFuture<ResponsePlayerData> playerDataFuture = parent.getController().
+        CompletableFuture<ResponsePlayerData> playerDataFuture = parent.connection.controller.
                 playerData(id).queue();
 
         JsonMeta data = playerDataFuture.join().data;
@@ -50,14 +47,20 @@ public class JoinEvent implements Listener {
         if (ev.getReason() == ServerConnectEvent.Reason.JOIN_PROXY) {
             JsonMeta data = loadedData.get(ev.getPlayer().getUniqueId());
             if (data == null) {
-                data = parent.getController().playerData(ev.getPlayer().getUniqueId()).queue().join().data;
+                data = parent.connection.controller.playerData(ev.getPlayer().getUniqueId()).queue().join().data;
             }
             ProxyPlayer player = new ProxyPlayer(ev.getPlayer(), data);
             parent.getPlayerManager().addPlayer(player);
 
             String lastGame = player.getData().get("mostRecentGameType");
             GameType type = lastGame == null ? null : GameTypes.REGISTRY.get(lastGame);
-            net.hypixel.network.base.ServerInfo info = parent.getController().assignLobby(type).queue().join().serverInfo;
+            net.hypixel.network.base.ServerInfo info = parent.connection.controller.assignLobby(type).queue().join().serverInfo;
+
+            if (info == null) { // No server was found, TODO: Queue and send to lobby
+                ev.setCancelled(true);
+                ev.getPlayer().connectToLimbo(null);
+                return;
+            }
 
             net.md_5.bungee.api.config.ServerInfo bungeeInfo = parent.getServerManager().getServer(info);
 

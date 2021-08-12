@@ -2,6 +2,7 @@ package net.hypixel.gamemanager;
 
 import lombok.Getter;
 import lombok.Setter;
+import net.hypixel.config.server.InstanceConfig;
 import net.hypixel.gamemanager.game.Result;
 import net.hypixel.gamemanager.map.MapData;
 import net.hypixel.gamemanager.map.MapManager;
@@ -34,32 +35,47 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.junit.runner.Request;
 
+import java.io.File;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
-@Getter
 public abstract class Server<P extends GamePlayer, M extends MapData, MM extends MapManager<M>> extends JavaPlugin {
+    public InstanceConfig config;
+
+    @Getter
     private GamePlayerManager<P> playerManager = null;
 
     public volatile MasterConnectionManager connectionManager;
-    public MasterController masterController;
     public InstancePartyManager partyManager;
 
+    @Getter
     private final Map<UUID, JsonMeta> loadedData = new ConcurrentHashMap<>();
 
+    @Getter
     private BoardManager boardManager;
 
+    @Getter
     @Setter
     private MM mapManager;
 
     @Override
     public void onEnable() {
+        this.config = InstanceConfig.fromFile(new File("config.json"));
+
         //Subscribe to events (for player joins/quits)
         EventSubscriptions.instance.subscribe(this, Server.class);
 
-        playerManager = new GamePlayerManager<>(connectionManager.client);
+        connectionManager = new MasterConnectionManager();
+        try {
+            connectionManager.init(config);
+            connectionManager.connect();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
+        playerManager = new GamePlayerManager<>(connectionManager);
 
         partyManager = new InstancePartyManager();
 
@@ -79,10 +95,10 @@ public abstract class Server<P extends GamePlayer, M extends MapData, MM extends
         }
 
         //Load party and player data
-        CompletableFuture<ResponsePartyByPlayer> partyFuture = masterController.
+        CompletableFuture<ResponsePartyByPlayer> partyFuture = connectionManager.controller.
                 partyByPlayer(e.getUniqueId()).queue();
 
-        CompletableFuture<ResponsePlayerData> playerDataFuture = masterController.
+        CompletableFuture<ResponsePlayerData> playerDataFuture = connectionManager.controller.
                 playerData(e.getUniqueId()).queue();
 
         Party party = partyFuture.join().party;
@@ -167,18 +183,6 @@ public abstract class Server<P extends GamePlayer, M extends MapData, MM extends
      * Create a game-specific player object
      */
     public abstract P createPlayer(Player player);
-
-    //Master control
-    public void connectMaster(String remote, int port, String apiKey) {
-        connectionManager = new MasterConnectionManager();
-        try {
-            connectionManager.init(remote, port, apiKey);
-            connectionManager.connect();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        masterController = new MasterController(connectionManager.client);
-    }
 
     public void identifyInstance(String name, GameMode gameMode, GameState state) {
         connectionManager.client.request(

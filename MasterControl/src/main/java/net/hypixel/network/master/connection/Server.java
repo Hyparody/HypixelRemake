@@ -4,7 +4,6 @@ import net.hypixel.network.base.ServerInfo;
 import net.hypixel.network.base.ServerState;
 
 public abstract class Server {
-
     public final ServerConnection connection;
     public final ServerInfo serverInfo;
     public volatile ServerState serverState;

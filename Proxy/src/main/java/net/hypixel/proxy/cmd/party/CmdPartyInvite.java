@@ -17,13 +17,13 @@ public class CmdPartyInvite extends BungeeCommand {
     @Override
     protected void perform() {
         String playerName = getArgument(0);
-        HyProxy.getInstance().controller.playerLookup(playerName, Collections.singletonList("rank")).queue((r) -> {
+        HyProxy.getInstance().connection.controller.playerLookup(playerName, Collections.singletonList("rank")).queue((r) -> {
             if (r.playerInfo == null) {
                 tell(String.format("No player is online by the name %s.", playerName));
                 return;
             }
 
-            HyProxy.getInstance().controller.partyInviteOrCreate(getSender().getUniqueId(), r.playerInfo.id)
+            HyProxy.getInstance().connection.controller.partyInviteOrCreate(getSender().getUniqueId(), r.playerInfo.id)
                     .queue((r1) -> {
                         if (r1.result == ResponsePartyInvite.PartyInviteResult.SUCCESS) {
                             //Success

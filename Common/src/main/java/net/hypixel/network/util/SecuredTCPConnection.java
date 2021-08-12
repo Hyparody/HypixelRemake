@@ -11,7 +11,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.ReentrantLock;
 
 public class SecuredTCPConnection implements AutoCloseable {
-
     private final Socket socket;
     private EncryptionProvider encryptionProvider = null;
 
@@ -232,7 +231,6 @@ public class SecuredTCPConnection implements AutoCloseable {
     }
 
     public static void main(String[] args) throws Exception {
-
         SecuredTCPServer server = new SecuredTCPServer(12344) {
             @Override
             public void handleConnection(SecuredTCPConnection connection) {

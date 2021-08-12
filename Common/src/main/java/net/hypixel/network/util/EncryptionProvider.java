@@ -45,7 +45,7 @@ public class EncryptionProvider {
 
     public synchronized byte[] encrypt(byte[] data) {
         try {
-            if(full) {
+            if (full) {
                 return encrypt.doFinal(data);
             } else {
                 byte[] out = new byte[encrypt.getOutputSize(data.length)];
@@ -61,7 +61,7 @@ public class EncryptionProvider {
 
     public byte[] decrypt(byte[] data) {
         try {
-            if(full) {
+            if (full) {
                 return decrypt.doFinal(data);
             } else {
                 byte[] out = new byte[decrypt.getOutputSize(data.length)];

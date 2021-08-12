@@ -21,9 +21,8 @@ public abstract class TeamGame<P extends TeamPlayer<? extends TeamGame<P, T, M, 
     public void teamBalance(Collection<P> players) {
         Set<P> playerSet = new HashSet<>(players);
 
-        InstancePartyManager partyManager = getPartyManager();
         for (P player : players) {
-            Party party = partyManager.byPlayer(player.getId());
+            Party party = this.partyManager.byPlayer(player.getId());
             T team = getTeamManager().getSmallestTeam();
             if (party == null) {
                 team.addPlayer(player);

@@ -128,7 +128,7 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
         if (getGameState() == GameState.QUEUE) {
 
             //Notify master control
-            masterController.updatePlayerCount(getPlayerManager().getPlayers().size(), Collections.singletonList(player.getId()));
+            connectionManager.controller.updatePlayerCount(getPlayerManager().getPlayers().size(), Collections.singletonList(player.getId()));
 
             broadcast("§7" + player.getName() + "§e has joined (§b" + Bukkit.getOnlinePlayers().size() + "§e/§b" + getMaxPlayers() + "§e)!");
             joinQueue(player);
@@ -141,14 +141,14 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
      * Add this instance to the match maker
      */
     private void matchMakerEnter() {
-        masterController.enterMatchMaker(getMaxPlayers(), getPlayerManager().getPlayers().size());
+        connectionManager.controller.enterMatchMaker(getMaxPlayers(), getPlayerManager().getPlayers().size());
     }
 
     /**
      * Remove this instance from the match maker
      */
     private void matchMakerExit() {
-        masterController.exitMatchMaker().queue();
+        connectionManager.controller.exitMatchMaker().queue();
     }
 
     private void update0() {

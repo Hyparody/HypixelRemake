@@ -13,8 +13,8 @@ public class CmdPartyList extends BungeeCommand {
 
     @Override
     protected void perform() {
-        HyProxy.getInstance().controller.partyByPlayer(getSender().getUniqueId()).queue((r) -> {
-            HyProxy.getInstance().controller.playerLookupBulk(r.party.getPlayers(), Collections.singletonList("rank"))
+        HyProxy.getInstance().connection.controller.partyByPlayer(getSender().getUniqueId()).queue((r) -> {
+            HyProxy.getInstance().connection.controller.playerLookupBulk(r.party.getPlayers(), Collections.singletonList("rank"))
                     .queue((r1) -> {
                         for (BasePlayerInfo basePlayerInfo : r1.playerInfoList) {
                             tell(String.format(" - %s %s", basePlayerInfo.data.get("rank"), basePlayerInfo.name)); //TODO rank

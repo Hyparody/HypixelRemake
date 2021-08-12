@@ -13,7 +13,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class GamePlayerManager<T extends GamePlayer> extends HypixelPlayerManager<T> {
-    public GamePlayerManager(HyConnClient client) {
+    public GamePlayerManager(MasterConnectionManager client) {
         super(client);
         Scheduler.scheduleSyncRepeatingTaskT(() -> getPlayers().forEach((p) -> {
             if (p.isOnline()) p.update();

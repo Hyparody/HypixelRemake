@@ -25,7 +25,7 @@ public class ServerManager {
             return future;
         }
 
-        parent.controller.getServer(name).queue(res -> future.complete(getServer(res.info)));
+        parent.connection.controller.getServer(name).queue(res -> future.complete(getServer(res.info)));
         return future;
     }
 

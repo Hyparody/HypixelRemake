@@ -1,23 +1,28 @@
 package net.hypixel.servermanager;
 
+import net.hypixel.config.ServerManagerConfig;
+import net.hypixel.network.base.ServerType;
 import net.hypixel.network.base.connection.ConnRequest;
+import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyServerManager;
 
-public class MasterConnectionManager {
-    public ServerManagerConnClient client = null;
-    private String remote;
-    private int port;
+import java.util.function.Function;
 
-    public void init(String remote, int port) {
-        client = new ServerManagerConnClient("apiKey");
-        this.remote = remote;
-        this.port = port;
+public class MasterConnectionManager extends net.hypixel.network.MasterConnectionManager<ServerManagerConnClient> {
+    private ServerType serverType;
+    private int serverCount;
+
+    public MasterConnectionManager(ServerManager serverManager) {
+        super(str -> new ServerManagerConnClient(serverManager, str));
     }
 
-    public void connect() throws Exception {
-        this.client.connect(remote, port);
+    public void init(ServerManagerConfig config) {
+        super.init(config);
+
+        this.serverType = config.serverType;
+        this.serverCount = config.serverCount;
     }
 
-    public void request(ConnRequest request) {
-        client.request(request);
+    @Override
+    public void onConnect() {
     }
 }

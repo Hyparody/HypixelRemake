@@ -24,6 +24,10 @@ import net.hypixel.network.base.connection.packet.proxy.request.RequestPlayerJoi
 import net.hypixel.network.base.connection.packet.proxy.request.RequestPlayerJoinBulk;
 import net.hypixel.network.base.connection.packet.proxy.request.RequestPlayerLogin;
 import net.hypixel.network.base.connection.packet.proxy.response.ResponsePlayerLogin;
+import net.hypixel.network.base.connection.packet.servermanager.request.RequestGetJar;
+import net.hypixel.network.base.connection.packet.servermanager.request.RequestVerifyJar;
+import net.hypixel.network.base.connection.packet.servermanager.response.ResponseGetJar;
+import net.hypixel.network.base.connection.packet.servermanager.response.ResponseVerifyJar;
 import net.hypixel.network.base.control.action.ControlAction;
 import net.hypixel.network.base.game.GameState;
 import net.hypixel.network.base.game.GameType;
@@ -119,6 +123,15 @@ public class MasterController {
     public ControlAction<ResponsePartyByPlayer> partyByPlayer(UUID playerId) {
         return action(new RequestPartyByPlayer(playerId));
     }
+
+    // ServerManager
+    public ControlAction<ResponseVerifyJar> verifyExecutable(String path, int hashCode) {
+        return action(new RequestVerifyJar(path, hashCode));
+    }
+    public ControlAction<ResponseGetJar> getExecutable(String path) {
+        return action(new RequestGetJar(path));
+    }
+
 
     private <T extends ConnResponse> ControlAction<T> action(ConnRequest request) {
         return (r) -> connection.request(request.setCallback((response) -> r.accept((T) response)));

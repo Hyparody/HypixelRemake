@@ -9,7 +9,6 @@ import net.hypixel.network.base.game.GameType;
 import net.ultragrav.serializer.Meta;
 
 public class RequestIdentifyInstance extends ConnRequest {
-
     public ServerInfo serverInfo;
     public GameMode mode;
     public GameState gameState;
