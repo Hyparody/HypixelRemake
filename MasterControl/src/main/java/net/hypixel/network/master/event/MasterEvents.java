@@ -7,6 +7,8 @@ public class MasterEvents extends ObjectSubscriptions<MasterEventHandler> {
     private static MasterEvents instance;
 
     public static MasterEvents getInstance() {
+        if (instance == null)
+            instance = new MasterEvents();
         return instance;
     }
 

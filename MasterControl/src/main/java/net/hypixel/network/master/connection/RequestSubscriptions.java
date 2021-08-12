@@ -23,6 +23,8 @@ public class RequestSubscriptions {
     private static RequestSubscriptions instance;
 
     public static RequestSubscriptions getInstance() {
+        if (instance == null)
+            instance = new RequestSubscriptions();
         return instance;
     }
 

@@ -3,6 +3,7 @@ package net.hypixel.bedwars.shop;
 import lombok.Getter;
 import net.hypixel.bedwars.Bedwars;
 import net.hypixel.bedwars.teams.BedwarsTeam;
+import net.hypixel.gamemanager.game.GameModule;
 import net.hypixel.gamemanager.teams.TeamManager;
 import org.bukkit.Location;
 
@@ -10,7 +11,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 @Getter
-public class ShopManager {
+public class ShopManager extends GameModule {
     private Map<BedwarsTeam, BedwarsShop> itemShops = new HashMap<>();
     private Map<BedwarsTeam, BedwarsTeamShop> teamShops = new HashMap<>();
     private Bedwars game;
@@ -19,7 +20,8 @@ public class ShopManager {
         this.game = game;
     }
 
-    public void createShops(TeamManager<?, BedwarsTeam> teamManager) {
+    public void createShops() {
+        TeamManager<?, BedwarsTeam> teamManager = game.getTeamManager();
         destroyShops();
         teamManager.getTeams().forEach(t -> {
             itemShops.put(t, new BedwarsShop(game));
@@ -50,5 +52,15 @@ public class ShopManager {
 
     public void update() {
 
+    }
+
+    @Override
+    public void enable() {
+        createShops();
+    }
+
+    @Override
+    public void disable() {
+        destroyShops();
     }
 }

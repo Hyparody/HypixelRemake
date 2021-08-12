@@ -32,7 +32,7 @@ public class MasterControl {
 
     private static volatile MasterControl instance;
 
-    private final Timer loop = new Timer("MasterControl Loop");
+    private final Timer loop = new Timer("MasterControl Main Thread");
 
     public static MasterControl getInstance() {
         return instance;
@@ -118,7 +118,6 @@ public class MasterControl {
 
             if (tick % (40 * 5) == 0) { //Send keep-alive every 5 seconds
                 connection.sendKeepAlive();
-                System.out.println("Sent keep alive.");
             }
         }
 
@@ -129,41 +128,7 @@ public class MasterControl {
 
     //Test
     public static void main(String[] args) throws Exception {
-        new Thread(() -> {
-            try {
-                new MasterControl();
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
-        }, "MasterControl").start();
-
-        Thread.sleep(100);
-
-        HyConnClient client = new HyConnClient("") {
-            @Override
-            public void onRequest(ConnRequest request) {
-                System.out.println("Received: " + request.getClass().getSimpleName());
-            }
-        };
-        client.connect("localhost", 1144);
-        client.poll();
-        client.request(new RequestIdentifyProxy(null, ServerState.ONLINE));
-        UUID id = UUID.randomUUID();
-        UUID id2 = UUID.randomUUID();
-
-        client.request(new RequestPlayerJoin(id, "Grav"));
-        client.request(new RequestPlayerJoin(id2, "Grav2"));
-        client.request(new RequestCreateParty(id, id2).setCallback((r) -> System.out.println(((ResponseCreateParty)r).result.toString())));
-
-        Timer clientTimer = new Timer("Client Connection");
-
-        TimerTask task = new TimerTask() {
-            @Override
-            public void run() {
-                client.poll();
-            }
-        };
-        clientTimer.schedule(task, 10, 10);
+        new MasterControl();
     }
 
     public MasterPlayer getPlayer(UUID id) {

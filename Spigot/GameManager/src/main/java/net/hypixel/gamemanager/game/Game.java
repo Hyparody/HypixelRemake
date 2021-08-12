@@ -6,9 +6,11 @@ import net.hypixel.gamemanager.GamePlayer;
 import net.hypixel.gamemanager.Server;
 import net.hypixel.gamemanager.map.MapData;
 import net.hypixel.gamemanager.map.MapManager;
+import net.hypixel.gamemanager.queue.QueueState;
 import net.hypixel.gamemanager.scoreboard.SBElement;
 import net.hypixel.network.base.game.GameState;
 import net.hypixel.util.events.EventSubscriptions;
+import net.hypixel.util.tasks.Scheduler;
 import net.hypixel.util.timings.TimingManager;
 import net.ultragrav.serializer.GravSerializer;
 import net.ultragrav.serializer.compressors.StandardCompressor;
@@ -19,6 +21,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
+import java.util.Collections;
 import java.util.Date;
 
 /**
@@ -34,15 +37,21 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
     @Setter
     private GameState gameState = GameState.QUEUE;
 
+    private final QueueState queueState = new QueueState(20 * 20, () -> {
+        matchMakerExit();
+        startGame();
+    });
+
     public void onEnable() {
         super.onEnable();
         System.out.println("Enabling Game Plugin");
 
-        //Subscribe to events (for player joins/quits)
         EventSubscriptions.instance.subscribe(this, Game.class);
 
+        Scheduler.scheduleSyncRepeatingTaskT(this::update, 0, 1);
+
         try { //Call the game enable function
-            enable();
+            setup();
         } catch (Exception e) {
             e.printStackTrace();
             System.out.println("Error during enable of " + getClass().getName());
@@ -52,6 +61,8 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
 
     public void reset() {
         cleanup();
+
+        disable();
         // Create the player manager
         getPlayerManager().clear();
         try {
@@ -75,7 +86,14 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
             }
         }
 
+        enable();
+
         setGameState(GameState.QUEUE);
+
+        queueState.setStatus(QueueState.Status.WAITING);
+        queueState.setWaitTicks(0);
+
+        matchMakerEnter(); //Start match making
 
         startLobby();
     }
@@ -105,17 +123,43 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
         return new File(getDataFolder(), "map.map");
     }
 
-    public void onDisable() {
-    }
-
     @Override
     public void joinServer(T player) {
         if (getGameState() == GameState.QUEUE) {
+
+            //Notify master control
+            masterController.updatePlayerCount(getPlayerManager().getPlayers().size(), Collections.singletonList(player.getId()));
+
             broadcast("§7" + player.getName() + "§e has joined (§b" + Bukkit.getOnlinePlayers().size() + "§e/§b" + getMaxPlayers() + "§e)!");
             joinQueue(player);
         } else {
             joinGame(player);
         }
+    }
+
+    /**
+     * Add this instance to the match maker
+     */
+    private void matchMakerEnter() {
+        masterController.enterMatchMaker(getMaxPlayers(), getPlayerManager().getPlayers().size());
+    }
+
+    /**
+     * Remove this instance from the match maker
+     */
+    private void matchMakerExit() {
+        masterController.exitMatchMaker().queue();
+    }
+
+    private void update0() {
+        if(queueState.getStatus() == QueueState.Status.COUNTING_DOWN) {
+            queueState.update();
+        }
+
+        update();
+    }
+
+    public void onDisable() {
     }
 
     @Override
@@ -128,11 +172,19 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
      */
     public abstract T createPlayer(Player player);
 
-    public abstract void joinGame(T player); //Another option might be to put this in PlayerManager
+    /**
+     * Called when a player joins the game.
+     */
+    public abstract void joinGame(T player);
 
+    /**
+     * Called when a player joins the queue.
+     */
     public abstract void joinQueue(T player);
 
-    //and make PlayerManager either abstract or take a callback parameter
+    /**
+     * Called when a player leaves the game.
+     */
     public abstract void leaveGame(T player);
 
     /**
@@ -150,7 +202,17 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
     /**
      * Enable the game
      */
-    public abstract void enable();
+    public void enable() {}
+
+    /**
+     * Disable the game
+     */
+    public void disable() {}
+
+    /**
+     * Setup registries and essentials for the game
+     */
+    public abstract void setup();
 
     /**
      * Get the max amount of players allowed to play this game

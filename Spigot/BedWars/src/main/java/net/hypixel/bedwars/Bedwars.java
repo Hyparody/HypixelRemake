@@ -43,11 +43,10 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
 
     public static final int VOID_HEIGHT = 40;
 
-    private QueueState queueState = new QueueState(20 * 20, this::startGame);
-    private List<Object> keepReferencesToThese = new ArrayList<>();
-    private ShopManager shopManager = new ShopManager(this);
-    private GeneratorManager generatorManager = new GeneratorManager(this);
-    private BedwarsGameEventManager gameEventManager = new BedwarsGameEventManager(this);
+    private final List<Object> keepReferencesToThese = new ArrayList<>();
+    private final ShopManager shopManager = new ShopManager(this);
+    private final GeneratorManager generatorManager = new GeneratorManager(this);
+    private final BedwarsGameEventManager gameEventManager = new BedwarsGameEventManager(this);
 
     private final SBElement infoSBElementText = new SBElement("");
 
@@ -56,13 +55,12 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
     private GameSettings gameSettings;
 
     @Override
-    public void enable() {
+    public void setup() {
         gameSettings = new GameSettings();
 
         System.out.println("Starting up!");
 
         registerCommands();
-        Scheduler.scheduleSyncRepeatingTaskT(this::update, 0, 1);
 
         DynamicItem.register(this);//This will load the class and init things
         PacketListener.init();
@@ -71,12 +69,13 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
     }
 
     @Override
+    public void enable() {
+    }
+
+    @Override
     public void startLobby() {
 
         updaters.clear();
-        queueState.setStatus(QueueState.Status.WAITING);
-        queueState.setWaitTicks(0);
-
 
         //Create the map and place the lobby
         getMapManager().createWorld(Game.MAP_HEIGHT);
@@ -85,9 +84,6 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
         installLobby();
 
         getMapManager().getWorld().getBukkitWorld().setTime(0);
-
-        //Create the scoreboard
-        SBoard board = new SBoard("Bedwars", new SBElement("&e&lBED WARS"));
 
         setScoreboard(GameState.QUEUE);
 
@@ -219,17 +215,8 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
     @Override
     public void startGame() {
 
-        //Divide into teams TODO make this consider parties (this.partyManager)
-        List<BedwarsPlayer> toDistribute = new ArrayList<>(getPlayerManager().getPlayers());
-        while (!toDistribute.isEmpty()) {
-            for (BedwarsTeam team : getTeamManager().getTeams()) {
-                if (toDistribute.size() == 0) {
-                    break;
-                }
-                BedwarsPlayer player = toDistribute.remove(0);
-                team.addPlayer(player);
-            }
-        }
+        //Divide into teams
+        teamBalance(getPlayerManager().getPlayers());
 
         //Destroy the lobby
         getMapManager().destroyLobby(true);
@@ -246,9 +233,8 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
         setScoreboard(GameState.GAME);
 
         //Create shops, and generators
-        shopManager.createShops(getTeamManager());
-        generatorManager.initGenerators(getMapManager().getLoadedMapData());
-        generatorManager.spawnGenerators();
+        shopManager.enable();
+        generatorManager.enable();
 
         for (BedwarsPlayer player : getPlayerManager().getPlayers()) {
             player.getPlayer().sendTitle("§aThe game has started!", "", 0, 20 * 3, 0);

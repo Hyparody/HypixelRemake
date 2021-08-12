@@ -30,6 +30,18 @@ public abstract class ManagedServer {
     }
 
     public void delete() {
-        if (!this.serverDirectory.delete()) throw new IllegalStateException("Server directory could not be deleted!");
+        if (!recursiveDelete(serverDirectory)) throw new IllegalStateException("Server directory could not be deleted!");
+    }
+
+    private static boolean recursiveDelete(File file) {
+        if (file.isDirectory()) {
+            for (File next : file.listFiles()) {
+                if (!recursiveDelete(next))
+                    return false;
+            }
+        } else {
+            return file.delete();
+        }
+        return true;
     }
 }

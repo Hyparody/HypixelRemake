@@ -2,29 +2,74 @@ package net.hypixel.network.master.key;
 
 import net.hypixel.network.master.connection.RequestSubscriptions;
 import net.hypixel.network.master.event.MasterEvents;
+import net.ultragrav.serializer.JsonMeta;
 
-import java.io.File;
-import java.security.SecureRandom;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Set;
-import java.util.UUID;
+import java.io.*;
+import java.util.*;
 import java.util.concurrent.locks.ReentrantLock;
 
 public class KeyManager {
 
     private final Map<String, MasterKey> keys = new HashMap<>();
     private final ReentrantLock lock = new ReentrantLock();
-
-    //TODO make masterKey store SHA256 hash of the actual key
+    private final File file = new File("api-keys.json");
 
     public KeyManager() {
         RequestSubscriptions.getInstance().subscribe(this);
         MasterEvents.getInstance().subscribe(this, KeyManager.class);
     }
 
+    public void loadKeys() {
+        try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
+
+            StringBuilder stringBuilder = new StringBuilder();
+            reader.lines().forEach(stringBuilder::append);
+            JsonMeta meta = JsonMeta.fromJson(stringBuilder.toString());
+
+            List<MasterKey> readKeys = new ArrayList<>();
+
+            for (String key : meta.getKeys()) {
+                JsonMeta keyMeta = meta.get(key);
+                MasterKey masterKey = new MasterKey(keyMeta);
+                readKeys.add(masterKey);
+            }
+
+            lock.lock();
+            for (MasterKey readKey : readKeys) {
+                keys.put(readKey.name, readKey);
+            }
+            lock.unlock();
+
+        } catch (FileNotFoundException e) {
+            throw new RuntimeException(e);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
+    public void saveKeys() {
+        try (FileWriter fileWriter = new FileWriter(file)) {
+
+            JsonMeta meta = new JsonMeta();
+            lock.lock();
+            for (Map.Entry<String, MasterKey> entry : keys.entrySet()) {
+                meta.set(entry.getKey(), entry.getValue().serialize());
+            }
+            lock.unlock();
+
+            fileWriter.write(meta.toJson());
+            fileWriter.flush();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+    }
+
     public MasterKey generate(String name, int uses) {
-        return new MasterKey(name, generateKey(), uses);
+        MasterKey key = new MasterKey(name, generateKey(), uses);
+        lock.lock();
+        keys.put(name, key);
+        lock.unlock();
+        return key;
     }
 
     private String generateKey() {
@@ -48,7 +93,7 @@ public class KeyManager {
         if (masterKey == null) return false;
 
         int curr;
-        while ((curr = masterKey.uses.get()) > 0 && !masterKey.uses.compareAndSet(curr, curr - 1));
+        while ((curr = masterKey.uses.get()) > 0 && !masterKey.uses.compareAndSet(curr, curr - 1)) ;
 
         if (curr == 0) return false; //It was 0 or was very recently changed to 0, disallow.
 

@@ -3,9 +3,13 @@ package net.hypixel.bedwars.items.dynamic;
 import net.hypixel.bedwars.Bedwars;
 import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.gamemanager.teams.TeamColor;
+import net.hypixel.util.RayMarchUtils;
 import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.items.ItemBuilder;
 import net.hypixel.util.tasks.Scheduler;
+import net.ultragrav.asyncworld.AsyncWorld;
+import net.ultragrav.asyncworld.SpigotAsyncWorld;
+import net.ultragrav.utils.IntVector3D;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Egg;
@@ -13,6 +17,8 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.metadata.FixedMetadataValue;
+import org.bukkit.util.BlockVector;
+import org.bukkit.util.Vector;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -50,6 +56,7 @@ public class ItemBridgeEgg extends DynamicItemHandler {
         Location loc = event.getPlayer().getLocation();
         Egg spawn = loc.getWorld().spawn(loc, Egg.class);
         spawn.setMetadata("team", new FixedMetadataValue(game, pl.getTeam().getTeamColor()));
+        spawn.setMetadata("lastLocation", new FixedMetadataValue(game, loc.toVector()));
         spawned.add(spawn);
 
         ItemStack stack = event.getPlayer().getInventory().getItemInMainHand();
@@ -66,11 +73,20 @@ public class ItemBridgeEgg extends DynamicItemHandler {
 
 
     public void update() {
-        for (Egg snowball : spawned) {
-            TeamColor color = (TeamColor) snowball.getMetadata("team").get(0).value();
-            // TODO: Place blocks WHERE?
+        for (Egg egg : spawned) {
+            TeamColor color = (TeamColor) egg.getMetadata("team").get(0).value();
+            Vector vector = (Vector) egg.getMetadata("lastLocation").get(0).value();
+            BlockVector blockVector = egg.getLocation().toVector().toBlockVector();
+
+            RayMarchUtils.preciseRayMarch(
+                    vector,
+                    egg.getLocation().toVector().subtract(vector),
+                    10,
+                    (v) -> {
+                        egg.getWorld().getBlockAt(v.getBlockX(), v.getBlockY(), v.getBlockZ())
+                                .setTypeIdAndData(Material.WOOL.getId(), color.getDyeColor().getWoolData(), true);
+                        return v.toBlockVector().equals(blockVector);
+                    });
         }
     }
-
-    // 234.1s &8[&{tc}■■■■■■■■■■&8]
 }

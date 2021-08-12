@@ -1,11 +1,12 @@
 package net.hypixel.network.master.key;
 
+import net.ultragrav.serializer.JsonMeta;
 import net.ultragrav.serializer.Meta;
 import net.ultragrav.serializer.MetaSerializable;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
-public class MasterKey implements MetaSerializable {
+public class MasterKey {
     public final String name;
     public final String key;
     public final AtomicInteger uses = new AtomicInteger(-1);
@@ -21,15 +22,14 @@ public class MasterKey implements MetaSerializable {
         this.key = key;
     }
 
-    public MasterKey(Meta meta) {
+    public MasterKey(JsonMeta meta) {
         this.name = meta.get("name");
         this.key = meta.get("key");
         this.uses.set(meta.get("uses"));
     }
 
-    @Override
-    public Meta serialize() {
-        Meta meta = new Meta();
+    public JsonMeta serialize() {
+        JsonMeta meta = new JsonMeta();
         meta.set("name", name);
         meta.set("key", key);
         meta.set("uses", uses.get());
