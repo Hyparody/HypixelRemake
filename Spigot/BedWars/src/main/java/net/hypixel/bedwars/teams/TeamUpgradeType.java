@@ -4,6 +4,7 @@ import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import net.hypixel.bedwars.BedwarsPlayer;
+import net.hypixel.bedwars.generator.TeamGenerator;
 import net.hypixel.util.items.InvUtils;
 import net.hypixel.util.items.ItemBuilder;
 import org.bukkit.Material;
@@ -20,23 +21,36 @@ import java.util.function.BiConsumer;
 public enum TeamUpgradeType {
     SHARPNESS(1, new int[]{4}, new ItemBuilder(Material.IRON_SWORD).setName("Sharpened Swords").addItemFlags(ItemFlag.HIDE_ATTRIBUTES).build(),
             "Your team permanently gains\nSharpness I on all swords and axes!",
-            (p, lvl) -> InvUtils.enchantPossible(p.getPlayer(), Enchantment.DAMAGE_ALL, lvl)),
+            (team, lvl) -> {
+                team.getPlayers().stream().filter(BedwarsPlayer::isOnline).forEach(p ->
+                        InvUtils.enchantPossible(p.getPlayer(), Enchantment.DAMAGE_ALL, lvl));
+            }),
 
     PROTECTION(4, new int[]{4, 8, 12, 16}, new ItemBuilder(Material.IRON_CHESTPLATE).setName("Hardened Armor").addItemFlags(ItemFlag.HIDE_ATTRIBUTES).build(),
             "Your team permanently gains\nProtection on all armor pieces!",
-            (p, lvl) -> InvUtils.enchantPossible(p.getPlayer(), Enchantment.PROTECTION_ENVIRONMENTAL, lvl)),
+            (team, lvl) -> {
+                team.getPlayers().stream().filter(BedwarsPlayer::isOnline).forEach(p ->
+                        InvUtils.enchantPossible(p.getPlayer(), Enchantment.PROTECTION_ENVIRONMENTAL, lvl));
+            }),
 
     HASTE(2, new int[]{4, 8}, new ItemBuilder(Material.GOLD_PICKAXE).setName("Maniac Miner").addItemFlags(ItemFlag.HIDE_ATTRIBUTES).build(),
             "All players on your team\npermanently gain Haste.",
-            (p, lvl) -> {
-                p.getPlayer().removePotionEffect(PotionEffectType.FAST_DIGGING);
-                p.getPlayer().addPotionEffect(new PotionEffect(PotionEffectType.FAST_DIGGING, 20 * 3, lvl - 1, false, false));
+            (team, lvl) -> {
+                team.getPlayers().stream().filter(BedwarsPlayer::isOnline).forEach(p -> {
+                    p.getPlayer().removePotionEffect(PotionEffectType.FAST_DIGGING);
+                    p.getPlayer().addPotionEffect(new PotionEffect(PotionEffectType.FAST_DIGGING, 20 * 3, lvl - 1, false, false));
+                });
             }),
 
     FORGE(4, new int[]{4, 8, 12, 16}, new ItemBuilder(Material.IRON_PICKAXE).addItemFlags(ItemFlag.HIDE_ATTRIBUTES).build(),
             "Upgrade resource spawning on\nyour island.",
-            (p, lvl) -> {
-        //TODO
+            (team, lvl) -> {
+                if (lvl == 1) {
+                    team.getGame().getGeneratorManager().getGenerators().stream()
+                            .filter(g -> g instanceof TeamGenerator && ((TeamGenerator) g).getData().getTeam() == team.getTeamColor())
+                            .forEach(g -> ((TeamGenerator) g).getData().getSubGens().forEach(sg ->
+                                    sg.setSpawnDelay((int) (sg.getSpawnDelay() / 1.5))));
+                }
             }, new String[]{"+50% Resources", "+100% Resources", "Spawn emeralds", "+200% Resources"},
             new String[]{"Iron Forge", "Iron Forge", "Iron Forge", "Iron Forge"});
 
@@ -45,11 +59,11 @@ public enum TeamUpgradeType {
     private int[] costs;
     private ItemStack icon;
     private String description;
-    private BiConsumer<BedwarsPlayer, Integer> applier;
+    private BiConsumer<BedwarsTeam, Integer> applier;
     private String[] costStrings = null;
     private String[] nameStrings = null;
 
-    TeamUpgradeType(int max, int[] costs, ItemStack icon, String description, BiConsumer<BedwarsPlayer, Integer> applier) {
+    TeamUpgradeType(int max, int[] costs, ItemStack icon, String description, BiConsumer<BedwarsTeam, Integer> applier) {
         this.max = max;
         this.costs = costs;
         this.icon = icon;

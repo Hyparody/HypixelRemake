@@ -83,6 +83,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
         getMapManager().getWorld().getBukkitWorld().setGameRuleValue("doDaylightCycle", "false");
         installLobby();
 
+        setTeamManager(new TeamManager<>(this, BedwarsTeam::new, 4, 4));
         getMapManager().getWorld().getBukkitWorld().setTime(0);
 
         setScoreboard(GameState.QUEUE);
@@ -174,6 +175,9 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
         }
     }
 
+    /**
+     * Register the commands.
+     */ //TODO move to game manager?
     private void registerCommands() {
         new ListTeamsCommand(this).register();
         new ListPlayersCommand(this).register();
@@ -186,6 +190,9 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
         new TpWorldCommand(this).register();
     }
 
+    /**
+     * Register a bunch of events.
+     */
     private void registerEvents() {
         keepReferencesToThese.clear();
         keepReferencesToThese.add(new BlockEvents(this));
@@ -197,9 +204,10 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
         keepReferencesToThese.add(new InventoryEvents(this));
     }
 
+    /**
+     * Setup the lobby.
+     */
     private void installLobby() {
-        setTeamManager(new TeamManager<>(this, BedwarsTeam::new, 4, 4));
-
         for (Player player : Bukkit.getServer().getOnlinePlayers()) {
             player.getInventory().clear();
             player.getInventory().setItem(8, LeaveLobbyItem.create());

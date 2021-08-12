@@ -32,11 +32,7 @@ public class BedwarsTeam extends Team<BedwarsPlayer, Bedwars> {
             for (Map.Entry<TeamUpgradeType, Integer> entry : teamUpgrades.entrySet()) {
                 TeamUpgradeType upgrade = entry.getKey();
                 int level = entry.getValue();
-                for (BedwarsPlayer player : getPlayers()) {
-                    if (player.isOnline()) {
-                        upgrade.getApplier().accept(player, level);
-                    }
-                }
+                upgrade.getApplier().accept(this, level);
             }
         }
     }
