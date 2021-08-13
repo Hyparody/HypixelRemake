@@ -8,7 +8,10 @@ public abstract class ServerConfig extends BaseConfig {
     public final String ip;
     public final int port;
 
-    public ServerConfig(String masterControlIp, int masterControlPort, String masterControlKey, String name, String ip, int port) {
+    public ServerConfig(
+            String masterControlIp, int masterControlPort, String masterControlKey, // BaseConfig
+            String name, String ip, int port // Server Config
+    ) {
         super(masterControlIp, masterControlPort, masterControlKey);
 
         this.name = name;

@@ -1,5 +1,6 @@
 package net.hypixel.servermanager;
 
+import lombok.extern.slf4j.Slf4j;
 import net.hypixel.network.base.connection.ConnRequest;
 import net.hypixel.network.base.connection.HyConnClient;
 import net.hypixel.network.base.connection.packet.servermanager.request.RequestCreateServer;
@@ -26,7 +27,7 @@ public class ServerManagerConnClient extends HyConnClient {
         }
         if (request instanceof RequestCreateServer) {
             RequestCreateServer requestCreateServer = (RequestCreateServer) request;
-            if (requestCreateServer.getServerType() != parent.config.serverType) {
+            if (requestCreateServer.serverType != parent.config.serverType) {
                 respond(request.reqId, new ResponseCreateServer(false, parent.getServerCount(), null)); // TODO: Error handling in response
                 return;
             }

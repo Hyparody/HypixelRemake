@@ -1,21 +1,25 @@
 package net.hypixel.servermanager;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import net.hypixel.config.ServerManagerConfig;
 import net.hypixel.network.base.ServerState;
 import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyServerManager;
 import net.hypixel.network.base.connection.packet.basic.response.ResponseIdentifyServerManager;
 import net.hypixel.network.base.game.GameMode;
 import net.hypixel.network.base.game.GameType;
-import net.hypixel.servermanager.proxy.ManagedProxy;
+import net.hypixel.servermanager.servers.ManagedLobby;
+import net.hypixel.servermanager.servers.ManagedMini;
+import net.hypixel.servermanager.servers.ManagedProxy;
 import net.hypixel.util.lists.NonCollapsingList;
-
-import java.util.ArrayList;
-import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @RequiredArgsConstructor
 public class ServerManager {
     private static final char[] ids = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".toCharArray();
+
+    public Logger logger = LoggerFactory.getLogger("ServerManager");
 
     public int identifier = -1;
     public final ServerManagerConfig config;
@@ -27,21 +31,26 @@ public class ServerManager {
     private NonCollapsingList<ManagedServer> managedServers = new NonCollapsingList<>();
 
     public void init() {
+        logger.info("Starting up...");
+        logger.debug("Creating MasterConnectionManager");
         this.connection = new MasterConnectionManager(this);
         try {
+            logger.debug("Initializing connection...");
             this.connection.init(config);
+            logger.debug("Connecting to MasterControl...");
             this.connection.connect();
+            logger.debug("Connection established!");
         } catch (Exception e) {
             e.printStackTrace();
-            System.out.println("Connection to MasterControl failed, aborting!");
+            logger.error("Connection to MasterControl failed, aborting!");
             return;
         }
 
-        System.out.println("Identifying ServerManager...");
+        logger.info("Identifying ServerManager...");
         this.connection.request(new RequestIdentifyServerManager(config.serverType, config.serverCount, ServerState.ONLINE, config.ip).<ResponseIdentifyServerManager>setCallback(res -> {
             this.identifier = res.identifier;
             config.ip = res.ip;
-            System.out.println("Identified as " + this.identifier + " (" + config.ip + ")");
+            logger.info("Identified as " + this.identifier + " (" + config.ip + ")");
         }));
 
         this.jarManager = new JarManager(this);
@@ -58,8 +67,8 @@ public class ServerManager {
         ManagedServer server;
         switch (config.serverType) {
             case PROXY -> server = new ManagedProxy(this);
-            case LOBBY -> server = null; // TODO
-            case MINI -> server = null; // TODO
+            case LOBBY -> server = new ManagedLobby(this, gameType);
+            case MINI -> server = new ManagedMini(this, gameType, gameMode);
             default -> throw new IllegalStateException("Invalid server type");
         }
 
@@ -69,11 +78,18 @@ public class ServerManager {
             boolean success = server.setup();
 
             if (!success) {
-                // TODO: Handle error
+                logger.error("Fatal error while creating server!");
+                return;
             }
+
+            server.start();
         }).start();
 
         return server;
+    }
+
+    public boolean deleteServer(ManagedServer server) {
+        return managedServers.remove(server);
     }
 
     public int getServerCount() {

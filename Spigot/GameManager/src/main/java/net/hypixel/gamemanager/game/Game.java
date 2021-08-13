@@ -2,6 +2,7 @@ package net.hypixel.gamemanager.game;
 
 import lombok.Getter;
 import lombok.Setter;
+import net.hypixel.config.server.InstanceConfig;
 import net.hypixel.gamemanager.GamePlayer;
 import net.hypixel.gamemanager.Server;
 import net.hypixel.gamemanager.map.MapData;
@@ -21,6 +22,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
+import java.time.Instant;
 import java.util.Collections;
 import java.util.Date;
 
@@ -32,6 +34,11 @@ import java.util.Date;
  */
 @Getter
 public abstract class Game<T extends GamePlayer, M extends MapData, MM extends MapManager<M>> extends Server<T, M, MM> {
+    public InstanceConfig config;
+    public InstanceConfig config() {
+        return config;
+    }
+
     public static final int MAP_HEIGHT = 80;
 
     @Setter
@@ -43,6 +50,9 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
     });
 
     public void onEnable() {
+        // Load the config before calling super.onEnable, since it is required
+        this.config = InstanceConfig.fromFile(new File("config.json"));
+
         super.onEnable();
         System.out.println("Enabling Game Plugin");
 

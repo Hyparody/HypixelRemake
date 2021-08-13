@@ -6,7 +6,7 @@ import net.hypixel.network.base.connection.HyConnClient;
 
 import java.util.function.Function;
 
-public abstract class ServerMasterConnectionManager<T extends HyConnClient> extends MasterConnectionManager<T> {
+public abstract class ServerMasterConnectionManager<T extends HyConnClient> extends AbstractMasterConnectionManager<T> {
     protected String name;
     protected String server_ip;
     protected int server_port;

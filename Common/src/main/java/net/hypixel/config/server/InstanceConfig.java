@@ -11,8 +11,15 @@ public class InstanceConfig extends ServerConfig {
     private GameType gameType;
     private GameMode gameMode;
 
-    public InstanceConfig(String masterControlIp, int masterControlPort, String masterControlKey, String name, String ip, int port) {
+    public InstanceConfig(
+            String masterControlIp, int masterControlPort, String masterControlKey, // Config
+            String name, String ip, int port, // ServerConfig
+            GameType gameType, GameMode gameMode // InstanceConfig
+    ) {
         super(masterControlIp, masterControlPort, masterControlKey, name, ip, port);
+
+        this.gameType = gameType;
+        this.gameMode = gameMode;
     }
 
     public InstanceConfig(JsonMeta meta) {

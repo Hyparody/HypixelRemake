@@ -3,6 +3,7 @@ package net.hypixel.gamemanager;
 import lombok.Getter;
 import lombok.Setter;
 import net.hypixel.config.server.InstanceConfig;
+import net.hypixel.config.server.ServerConfig;
 import net.hypixel.gamemanager.game.Result;
 import net.hypixel.gamemanager.map.MapData;
 import net.hypixel.gamemanager.map.MapManager;
@@ -42,8 +43,6 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
 public abstract class Server<P extends GamePlayer, M extends MapData, MM extends MapManager<M>> extends JavaPlugin {
-    public InstanceConfig config;
-
     @Getter
     private GamePlayerManager<P> playerManager = null;
 
@@ -62,14 +61,12 @@ public abstract class Server<P extends GamePlayer, M extends MapData, MM extends
 
     @Override
     public void onEnable() {
-        this.config = InstanceConfig.fromFile(new File("config.json"));
-
         //Subscribe to events (for player joins/quits)
         EventSubscriptions.instance.subscribe(this, Server.class);
 
         connectionManager = new MasterConnectionManager();
         try {
-            connectionManager.init(config);
+            connectionManager.init(config());
             connectionManager.connect();
         } catch (Exception e) {
             e.printStackTrace();
@@ -164,6 +161,8 @@ public abstract class Server<P extends GamePlayer, M extends MapData, MM extends
             boardManager.update();
         updateTicks++;
     }
+
+    public abstract ServerConfig config();
 
     /**
      * Returns whether or not the player is allowed to login

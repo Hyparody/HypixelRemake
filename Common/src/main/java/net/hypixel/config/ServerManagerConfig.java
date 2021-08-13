@@ -1,10 +1,8 @@
 package net.hypixel.config;
 
-import net.hypixel.config.server.ProxyConfig;
 import net.hypixel.network.base.ServerType;
 import net.hypixel.util.FileUtil;
 import net.ultragrav.serializer.JsonMeta;
-import net.ultragrav.serializer.Meta;
 
 import java.io.File;
 
@@ -17,14 +15,18 @@ public class ServerManagerConfig extends BaseConfig {
     public ServerType serverType;
     public int serverCount;
 
+    public String serverMemory;
+
     public ServerManagerConfig(
-            String masterControlIp, int masterControlPort, String masterControlKey,
-            String ip, ServerType serverType, int serverCount) {
+            String masterControlIp, int masterControlPort, String masterControlKey, // BaseConfig
+            String ip, ServerType serverType, int serverCount, String serverMemory // ServerManagerCpnfig
+    ) {
         super(masterControlIp, masterControlPort, masterControlKey);
 
         this.ip = ip;
         this.serverType = serverType;
         this.serverCount = serverCount;
+        this.serverMemory = serverMemory;
     }
 
     public ServerManagerConfig(JsonMeta meta) {
@@ -33,6 +35,7 @@ public class ServerManagerConfig extends BaseConfig {
         this.ip = meta.get("ip");
         this.serverType = ServerType.valueOf(meta.get("serverType"));
         this.serverCount = meta.get("serverCount");
+        this.serverMemory = meta.get("serverMemory");
     }
 
     @Override
@@ -42,6 +45,7 @@ public class ServerManagerConfig extends BaseConfig {
         if (ip != null) meta.set("ip", ip);
         meta.set("serverType", this.serverType.name());
         meta.set("serverCount", this.serverCount);
+        meta.set("serverMemory", this.serverMemory);
 
         return meta;
     }

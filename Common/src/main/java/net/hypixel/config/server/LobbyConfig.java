@@ -9,9 +9,10 @@ import java.io.File;
 public class LobbyConfig extends ServerConfig {
     private GameType gameType;
 
-    public LobbyConfig(String masterControlIp, int masterControlPort, String masterControlKey,
-                       String name, String ip, int port,
-                       GameType gameType
+    public LobbyConfig(
+            String masterControlIp, int masterControlPort, String masterControlKey, // BaseConfig
+            String name, String ip, int port, // ServerConfig
+            GameType gameType // LobbyConfig
     ) {
         super(masterControlIp, masterControlPort, masterControlKey, name, ip, port);
 

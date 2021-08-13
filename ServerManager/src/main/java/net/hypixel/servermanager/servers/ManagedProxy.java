@@ -1,4 +1,4 @@
-package net.hypixel.servermanager.proxy;
+package net.hypixel.servermanager.servers;
 
 import net.hypixel.config.server.ProxyConfig;
 import net.hypixel.network.base.ServerType;
@@ -43,7 +43,7 @@ public class ManagedProxy extends ManagedServer {
         // Create proxy plugin config
         ProxyConfig config = new ProxyConfig(
                 parent.config.masterControlIp, parent.config.masterControlPort, parent.config.masterControlKey,
-                "TODO", parent.config.ip, port
+                getName(), parent.config.ip, port
         );
         try {
             FileUtil.saveObjectJson(new File(serverDirectory, "config.json"), config);

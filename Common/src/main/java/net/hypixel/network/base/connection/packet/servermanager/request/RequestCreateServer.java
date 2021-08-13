@@ -7,19 +7,36 @@ import net.hypixel.network.base.game.GameMode;
 import net.hypixel.network.base.game.GameType;
 import net.ultragrav.serializer.Meta;
 
-import java.sql.PreparedStatement;
-
 @AllArgsConstructor
 public class RequestCreateServer extends ConnRequest {
+    public ServerType serverType;
     public GameType gameType;
     public GameMode gameMode;
 
+    /**
+     * Defaults to Proxy
+     */
     public RequestCreateServer() {
-        this(null, null);
+        this(ServerType.PROXY, null, null);
     }
 
+    /**
+     * Defaults to lobby
+     *
+     * @param gameType Type
+     */
     public RequestCreateServer(GameType gameType) {
-        this(gameType, null);
+        this(ServerType.LOBBY, gameType, null);
+    }
+
+    /**
+     * Defaults to Mini
+     *
+     * @param gameType Type
+     * @param gameMode Mode
+     */
+    public RequestCreateServer(GameType gameType, GameMode gameMode) {
+        this(ServerType.MINI, gameType, gameMode);
     }
 
     public RequestCreateServer(Meta meta) {
@@ -35,11 +52,5 @@ public class RequestCreateServer extends ConnRequest {
         if (gameMode != null) meta.set("gameMode", null);
 
         return meta;
-    }
-
-    public ServerType getServerType() {
-        if (gameType == null) return ServerType.PROXY;
-        if (gameMode == null) return ServerType.LOBBY;
-        return ServerType.MINI;
     }
 }

@@ -4,6 +4,8 @@ import net.hypixel.network.base.ServerInfo;
 import net.hypixel.network.base.ServerType;
 import net.hypixel.servermanager.util.AvailablePortFinder;
 import net.hypixel.util.FileUtil;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -12,6 +14,8 @@ import java.io.OutputStream;
 import java.util.UUID;
 
 public abstract class ManagedServer {
+    private Logger logger;
+
     protected ServerManager parent;
 
     private UUID id = UUID.randomUUID();
@@ -42,6 +46,10 @@ public abstract class ManagedServer {
      * Set up the server jar and config, return false if setup was unsuccessful
      */
     public boolean setup() {
+        logger = LoggerFactory.getLogger(getName());
+
+        logger.info("Setting up server of type: " + getType());
+
         File exec = new File(serverDirectory, "Server.jar");
 
         byte[] data = parent.jarManager.getExecutable(getType());
@@ -57,13 +65,15 @@ public abstract class ManagedServer {
     }
 
     public void start() {
-        ProcessBuilder builder = new ProcessBuilder("java", "-jar", "Server.jar")
+        ProcessBuilder builder = new ProcessBuilder("java", "-jar", "-Xmx" + parent.config.serverMemory, "Server.jar")
                 .directory(serverDirectory);
+        // TODO: Redirect output into logger.debug and error into logger.error
 
         try {
             this.runningProcess = builder.start();
             this.runningProcess.onExit().thenAccept(process -> {
-
+                parent.deleteServer(this);
+                delete();
             });
         } catch(IOException e) {
             e.printStackTrace();

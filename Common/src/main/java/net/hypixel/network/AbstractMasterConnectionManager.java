@@ -7,7 +7,7 @@ import net.hypixel.network.base.control.MasterController;
 
 import java.util.function.Function;
 
-public abstract class MasterConnectionManager<T extends HyConnClient> {
+public abstract class AbstractMasterConnectionManager<T extends HyConnClient> {
     private Function<String, T> clientCreator;
 
     public T client;
@@ -16,7 +16,7 @@ public abstract class MasterConnectionManager<T extends HyConnClient> {
 
     public MasterController controller;
 
-    public MasterConnectionManager(Function<String, T> clientCreator) {
+    public AbstractMasterConnectionManager(Function<String, T> clientCreator) {
         this.clientCreator = clientCreator;
     }
 
