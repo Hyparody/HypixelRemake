@@ -19,7 +19,6 @@ import java.io.File;
  * @param <T> Type of Player
  * @param <M> Type of MapData
  */
-@Getter
 public abstract class Lobby<T extends GamePlayer, M extends MapData, MM extends MapManager<M>> extends Server<T, M, MM> {
     public LobbyConfig config;
     public LobbyConfig config() {
@@ -28,9 +27,11 @@ public abstract class Lobby<T extends GamePlayer, M extends MapData, MM extends 
 
     public static final int MAP_HEIGHT = 80;
 
+    @Getter
     @Setter
     private GameState gameState = GameState.QUEUE;
 
+    @Getter
     @Setter
     private MM mapManager;
 

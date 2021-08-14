@@ -32,7 +32,6 @@ import java.util.Date;
  * @param <T> Type of Player
  * @param <M> Type of MapData
  */
-@Getter
 public abstract class Game<T extends GamePlayer, M extends MapData, MM extends MapManager<M>> extends Server<T, M, MM> {
     public InstanceConfig config;
     public InstanceConfig config() {
@@ -41,9 +40,11 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
 
     public static final int MAP_HEIGHT = 80;
 
+    @Getter
     @Setter
     private GameState gameState = GameState.QUEUE;
 
+    @Getter
     private final QueueState queueState = new QueueState(20 * 20, () -> {
         matchMakerExit();
         startGame();
