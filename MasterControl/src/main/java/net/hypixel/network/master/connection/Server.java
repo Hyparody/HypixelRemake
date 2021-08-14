@@ -26,4 +26,8 @@ public abstract class Server {
     public void setServerState(ServerState serverState) {
         this.serverState = serverState;
     }
+
+    public int hashCode() {
+        return serverInfo.hashCode();
+    }
 }

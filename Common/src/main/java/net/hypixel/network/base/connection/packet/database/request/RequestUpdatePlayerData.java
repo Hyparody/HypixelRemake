@@ -7,7 +7,6 @@ import net.ultragrav.serializer.Meta;
 import java.util.UUID;
 
 public class RequestUpdatePlayerData extends ConnRequest {
-
     public UUID player;
     public JsonMeta reduced;
 

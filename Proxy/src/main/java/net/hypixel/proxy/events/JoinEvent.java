@@ -29,9 +29,10 @@ public class JoinEvent implements Listener {
     @EventHandler
     public void onLogin(PlayerHandshakeEvent ev) {
         UUID id = ev.getConnection().getUniqueId();
+        String name = ev.getConnection().getName();
 
         CompletableFuture<ResponsePlayerData> playerDataFuture = parent.connection.controller.
-                playerData(id).queue();
+                playerJoin(id, name).queue();
 
         JsonMeta data = playerDataFuture.join().data;
         loadedData.put(id, data);
@@ -47,7 +48,7 @@ public class JoinEvent implements Listener {
         if (ev.getReason() == ServerConnectEvent.Reason.JOIN_PROXY) {
             JsonMeta data = loadedData.get(ev.getPlayer().getUniqueId());
             if (data == null) {
-                data = parent.connection.controller.playerData(ev.getPlayer().getUniqueId()).queue().join().data;
+                data = parent.connection.controller.playerData(ev.getPlayer().getUniqueId(), true).queue().join().data;
             }
             ProxyPlayer player = new ProxyPlayer(ev.getPlayer(), data);
             parent.getPlayerManager().addPlayer(player);

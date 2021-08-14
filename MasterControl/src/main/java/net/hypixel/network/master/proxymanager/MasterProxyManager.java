@@ -22,7 +22,6 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class MasterProxyManager {
-
     public final PlayerManager playerManager = new PlayerManager();
 
     private final Map<String, Proxy> proxies = new ConcurrentHashMap<>();

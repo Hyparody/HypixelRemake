@@ -12,7 +12,10 @@ import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyS
 import net.hypixel.network.base.connection.packet.basic.response.ResponseGetServer;
 import net.hypixel.network.base.connection.packet.basic.response.ResponseIdentifyServerManager;
 import net.hypixel.network.base.connection.packet.database.request.RequestPlayerData;
+import net.hypixel.network.base.connection.packet.database.request.RequestTrackPlayerData;
+import net.hypixel.network.base.connection.packet.database.request.RequestUntrackPlayerData;
 import net.hypixel.network.base.connection.packet.database.response.ResponsePlayerData;
+import net.hypixel.network.base.connection.packet.database.response.ResponseTrackPlayerData;
 import net.hypixel.network.base.connection.packet.party.request.*;
 import net.hypixel.network.base.connection.packet.party.response.*;
 import net.hypixel.network.base.connection.packet.player.request.RequestPlayerById;
@@ -62,15 +65,22 @@ public class MasterController {
     public ControlAction<ResponsePlayerLogin> canPlayerLogin(UUID playerId, String name) {
         return action(new RequestPlayerLogin(playerId, name));
     }
-    public ControlAction<Void> playerJoin(UUID playerId, String name) {
-        return actionNoResponse(new RequestPlayerJoin(playerId, name));
+    public ControlAction<ResponsePlayerData> playerJoin(UUID playerId, String name) {
+        return action(new RequestPlayerJoin(playerId, name));
     }
     public ControlAction<Void> playerJoinBulk(Map<UUID, String> players) {
         return actionNoResponse(new RequestPlayerJoinBulk(players));
     }
-    public ControlAction<ResponsePlayerData> playerData(UUID player) {
-        return action(new RequestPlayerData(player));
+    public ControlAction<ResponsePlayerData> playerData(UUID player, boolean track) {
+        return action(new RequestPlayerData(player, track));
     }
+    public ControlAction<ResponseTrackPlayerData> trackPlayerData(UUID player) {
+        return action(new RequestTrackPlayerData(player));
+    }
+    public ControlAction<ResponseTrackPlayerData> untrackPlayerData(UUID player) {
+        return action(new RequestUntrackPlayerData(player));
+    }
+
     public ControlAction<ResponsePlayer> playerLookup(UUID player, List<String> requestedValues) {
         return action(new RequestPlayerById(player, requestedValues));
     }

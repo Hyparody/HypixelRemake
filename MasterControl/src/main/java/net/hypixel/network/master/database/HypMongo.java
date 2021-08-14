@@ -7,6 +7,7 @@ import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.Filters;
+import com.mongodb.client.model.Updates;
 import net.ultragrav.serializer.JsonMeta;
 import org.bson.Document;
 import org.bson.types.ObjectId;
@@ -21,7 +22,9 @@ public class HypMongo extends HypixelDatabase {
     @Override
     public void init(String remote, int port) {
         MongoClientSettings settings = MongoClientSettings.builder()
-                .applyConnectionString(new ConnectionString("")).credential(MongoCredential.createCredential(null, null, null)).build();
+                .applyConnectionString(new ConnectionString(""))
+                .credential(MongoCredential.createCredential(null, null, null))
+                .build();
         mongoClient = MongoClients.create(settings);
         playerData = mongoClient.getDatabase("hyparody").getCollection("player_data");
     }
@@ -37,17 +40,18 @@ public class HypMongo extends HypixelDatabase {
     }
 
     private Document jsonMetaToDocument(JsonMeta meta) {
-        return new Document();
+        return new Document(meta.asMap());
     }
 
     private Document jsonMetaToDocumentUpdate(JsonMeta meta) {
+        return new Document(meta.reduce().asMap()); // Would this work?
         //TODO
         //Find updated paths, then use Updates.set(path, value) and Updates.combine(updates)
-        return new Document();
+//        return new Document();
     }
 
     private JsonMeta docToJsonMeta(Document doc) {
-        return new JsonMeta(); //TODO
+        return new JsonMeta(doc);
     }
 
     @Override

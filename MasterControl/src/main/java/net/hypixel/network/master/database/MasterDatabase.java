@@ -1,13 +1,17 @@
 package net.hypixel.network.master.database;
 
 import net.hypixel.network.base.connection.packet.database.request.RequestPlayerData;
+import net.hypixel.network.base.connection.packet.database.request.RequestTrackPlayerData;
+import net.hypixel.network.base.connection.packet.database.request.RequestUntrackPlayerData;
 import net.hypixel.network.base.connection.packet.database.request.RequestUpdatePlayerData;
 import net.hypixel.network.base.connection.packet.database.response.ResponsePlayerData;
+import net.hypixel.network.base.connection.packet.database.response.ResponseTrackPlayerData;
 import net.hypixel.network.master.MasterControl;
-import net.hypixel.network.master.balance.instance.Instance;
 import net.hypixel.network.master.connection.RequestSubscription;
 import net.hypixel.network.master.connection.RequestSubscriptions;
 import net.hypixel.network.master.connection.Server;
+import net.hypixel.network.master.event.MasterEventHandler;
+import net.hypixel.network.master.event.ServerDisconnectEvent;
 import net.hypixel.network.master.proxymanager.player.MasterPlayer;
 import net.ultragrav.serializer.JsonMeta;
 
@@ -35,7 +39,7 @@ public class MasterDatabase {
 
     public JsonMeta loadPlayerDataSync(UUID player) {
         JsonMeta meta = database.getPlayerData(player);
-        if(meta == null) { //TODO create new one then upsert
+        if (meta == null) { //TODO create new one then upsert
             meta = new JsonMeta();
             database.upsertPlayerData(player, meta);
         }
@@ -43,42 +47,69 @@ public class MasterDatabase {
     }
 
     @RequestSubscription
-    private void onRequestPlayerData(Instance instance, RequestPlayerData request) {
+    private void onRequestPlayerData(Server server, RequestPlayerData request) {
         MasterPlayer player = MasterControl.getInstance().proxyManager.playerManager.getPlayer(request.player);
-        if(player != null) {
+        if (player != null) {
             ResponsePlayerData response = new ResponsePlayerData(player.data);
-            instance.getConnection().respond(request.reqId, response);
+            server.getConnection().respond(request.reqId, response);
+
+            if (request.track) {
+                player.trackingUpdates.add(server);
+            }
         } else {
             loadPlayerData(request.player).thenAccept((data) -> {
                 ResponsePlayerData response = new ResponsePlayerData(data);
-                instance.getConnection().respond(request.reqId, response);
+                server.getConnection().respond(request.reqId, response);
             });
         }
     }
 
     @RequestSubscription
+    private void onTrackPlayerData(Server server, RequestTrackPlayerData request) {
+        MasterPlayer player = MasterControl.getInstance().proxyManager.playerManager.getPlayer(request.player);
+        if (player != null) {
+            player.trackingUpdates.add(server);
+        }
+        // If the player was null, we cannot track their data, so return false
+        server.connection.respond(request.reqId, new ResponseTrackPlayerData(request.player, player != null));
+    }
+
+    @RequestSubscription
+    private void onUntrackPlayerData(Server server, RequestUntrackPlayerData request) {
+        MasterPlayer player = MasterControl.getInstance().proxyManager.playerManager.getPlayer(request.player);
+        if (player != null) {
+            player.trackingUpdates.remove(server);
+        }
+        // If the player was null, we cannot track their data, so return false
+        server.connection.respond(request.reqId, new ResponseTrackPlayerData(request.player, false));
+    }
+
+    @RequestSubscription
     private void onRequestUpdatePlayerData(Server sender, RequestUpdatePlayerData request) {
         MasterPlayer player = MasterControl.getInstance().proxyManager.playerManager.getPlayer(request.player);
-        if(player != null) {
+        if (player != null) {
             player.data.putAll(request.reduced, false);
-            player.getServer().thenAccept((i) -> {
-                if(i != sender) {
-                    i.getConnection().request(new RequestUpdatePlayerData(player.id, request.reduced));
-                }
+
+            player.trackingUpdates.forEach(server -> {
+                server.connection.request(request);
             });
         } else {
             CompletableFuture<MasterPlayer> future = MasterControl.getInstance().proxyManager.playerManager.getLoadedOrLoadingPlayer(request.player);
-            if(future != null) {
+            if (future != null) {
                 future.thenAccept(masterPlayer -> {
                     masterPlayer.data.putAll(request.reduced, false);
-                    masterPlayer.getServer().thenAccept((i) -> {
-                        if(i != sender) {
-                            i.getConnection().request(new RequestUpdatePlayerData(masterPlayer.id, request.reduced));
-                        }
-                    });
+                    // Don't forward updates since the MasterPlayer class does not exist
                 });
             }
         }
         service.submit(() -> database.upsertPlayerData(request.player, request.reduced)); //Possibly change to setting data when player logs off (if they're online)
+    }
+
+    @MasterEventHandler
+    public void onDisconnect(ServerDisconnectEvent ev) {
+        // When a server disconnects it can no longer track updates
+        for (MasterPlayer player : MasterControl.getInstance().proxyManager.playerManager.getPlayers()) {
+            player.trackingUpdates.remove(ev.server);
+        }
     }
 }

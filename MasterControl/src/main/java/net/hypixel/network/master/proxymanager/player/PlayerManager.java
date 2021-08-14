@@ -1,5 +1,6 @@
 package net.hypixel.network.master.proxymanager.player;
 
+import net.hypixel.network.base.connection.packet.database.response.ResponsePlayerData;
 import net.hypixel.network.base.connection.packet.player.request.RequestPlayerById;
 import net.hypixel.network.base.connection.packet.player.request.RequestPlayerByIdBulk;
 import net.hypixel.network.base.connection.packet.player.request.RequestPlayerByName;
@@ -24,7 +25,6 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.locks.ReentrantLock;
 
 public class PlayerManager {
-
     private final ReentrantLock lock = new ReentrantLock(); //For atomicity of players map and loading map
     private final Map<UUID, MasterPlayer> byId = new ConcurrentHashMap<>();
     private final Map<String, MasterPlayer> byName = new ConcurrentHashMap<>();
@@ -74,7 +74,7 @@ public class PlayerManager {
             player.data = MasterControl.getInstance().database.loadPlayerDataSync(id);
 
             lock.lock();
-            if(loading.containsKey(player.id)) {
+            if (loading.containsKey(player.id)) {
                 if (byId.putIfAbsent(player.id, player) == null) {
                     byName.put(player.name, player);
                 }
@@ -89,6 +89,13 @@ public class PlayerManager {
     @RequestSubscription
     private void playerJoin(Proxy proxy, RequestPlayerJoin request) {
         playerJoin(proxy, request.id, request.name);
+        loading.get(request.id).thenAccept(pl -> {
+            // Return PlayerData
+            proxy.connection.respond(request.reqId, new ResponsePlayerData(pl.data));
+
+            // Proxy tracks updates
+            pl.trackingUpdates.add(proxy);
+        });
     }
 
     @RequestSubscription
@@ -99,7 +106,7 @@ public class PlayerManager {
     @RequestSubscription
     private void playerLeave(Proxy proxy, RequestPlayerQuit request) {
         lock.lock();
-        if(byId.remove(request.id) == null) {
+        if (byId.remove(request.id) == null) {
             loading.remove(request.id); //Cancel the loading
         }
         byName.remove(request.name);
@@ -109,7 +116,7 @@ public class PlayerManager {
     @RequestSubscription
     private void byId(Server server, RequestPlayerById request) {
         MasterPlayer player = getPlayer(request.id);
-        if(player == null) {
+        if (player == null) {
             server.getConnection().respond(request.reqId, new ResponsePlayer((BasePlayerInfo) null));
             return;
         }
@@ -123,7 +130,7 @@ public class PlayerManager {
     @RequestSubscription
     private void byName(Server server, RequestPlayerByName request) {
         MasterPlayer player = getPlayer(request.name);
-        if(player == null) {
+        if (player == null) {
             server.getConnection().respond(request.reqId, new ResponsePlayer((BasePlayerInfo) null));
             return;
         }
@@ -139,7 +146,7 @@ public class PlayerManager {
         List<BasePlayerInfo> infoList = new ArrayList<>();
         for (UUID id : request.ids) {
             MasterPlayer player = getPlayer(id);
-            if(player == null)
+            if (player == null)
                 continue;
             JsonMeta responseData = new JsonMeta();
             request.requestedData.forEach(r -> responseData.set(r, player.data.get(r), false));

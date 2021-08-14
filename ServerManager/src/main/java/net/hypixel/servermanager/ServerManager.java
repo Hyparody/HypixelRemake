@@ -64,13 +64,11 @@ public class ServerManager {
      */
     public ManagedServer createServer(GameType gameType, GameMode gameMode) {
         if (getServerCount() >= config.serverCount) return null; // Don't go above capacity
-        ManagedServer server;
-        switch (config.serverType) {
-            case PROXY -> server = new ManagedProxy(this);
-            case LOBBY -> server = new ManagedLobby(this, gameType);
-            case MINI -> server = new ManagedMini(this, gameType, gameMode);
-            default -> throw new IllegalStateException("Invalid server type");
-        }
+        ManagedServer server = switch (config.serverType) {
+            case PROXY -> new ManagedProxy(this);
+            case LOBBY -> new ManagedLobby(this, gameType);
+            case MINI -> new ManagedMini(this, gameType, gameMode);
+        };
 
         managedServers.addElement(server);
 

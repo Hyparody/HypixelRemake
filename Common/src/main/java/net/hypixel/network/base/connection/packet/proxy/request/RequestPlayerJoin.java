@@ -7,7 +7,6 @@ import java.util.UUID;
 
 //Notification
 public class RequestPlayerJoin extends ConnRequest {
-
     public UUID id;
     public String name;
 

@@ -5,7 +5,6 @@ import net.ultragrav.serializer.JsonMeta;
 import net.ultragrav.serializer.Meta;
 
 public class ResponsePlayerData extends ConnResponse {
-
     public JsonMeta data;
 
     public ResponsePlayerData(JsonMeta data) {

@@ -1,7 +1,6 @@
 package net.hypixel.network.base.player;
 
 import net.hypixel.network.ServerMasterConnectionManager;
-import net.hypixel.network.base.connection.HyConnClient;
 import net.hypixel.network.base.connection.packet.database.request.RequestUpdatePlayerData;
 import net.ultragrav.serializer.JsonMeta;
 
@@ -37,14 +36,17 @@ public class HypixelPlayerManager<T extends HypixelPlayer> {
     }
 
     public void addPlayer(T player) {
-        if(player == null) return;
+        if (player == null) return;
         if (!players.containsKey(player.getId())) {
             players.put(player.getId(), player);
             player.manager = this;
         }
     }
+
     public void removePlayer(T player) {
+        if (player == null) return;
         players.remove(player.getId());
+        client.controller.untrackPlayerData(player.getId());
     }
 
     public void queueSave(HypixelPlayer player) {
