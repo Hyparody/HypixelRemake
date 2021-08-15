@@ -1,5 +1,6 @@
 package net.hypixel.servermanager;
 
+import net.hypixel.network.base.server.ServerCreationSettings;
 import net.hypixel.network.base.server.ServerInfo;
 import net.hypixel.network.base.server.ServerType;
 import net.hypixel.servermanager.util.AvailablePortFinder;
@@ -22,17 +23,19 @@ public abstract class ManagedServer {
 
     protected File serverDirectory;
 
+    protected ServerCreationSettings settings;
     protected int port;
 
     private Process runningProcess;
 
-    public ManagedServer(ServerManager parent) {
+    public ManagedServer(ServerManager parent, ServerCreationSettings settings) {
         this.parent = parent;
+        this.settings = settings;
 
         this.serverDirectory = new File("servers/" + id.toString());
         this.serverDirectory.mkdirs();
 
-        this.port = AvailablePortFinder.getNextAvailable(30000);
+        this.port = parent.getAvailablePort();
     }
 
     public abstract ServerType getType();

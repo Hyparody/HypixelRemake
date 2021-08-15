@@ -1,6 +1,7 @@
 package net.hypixel.servermanager.servers;
 
 import net.hypixel.config.server.LobbyConfig;
+import net.hypixel.network.base.server.ServerCreationSettings;
 import net.hypixel.servermanager.ManagedServer;
 import net.hypixel.servermanager.ServerManager;
 import net.hypixel.util.FileUtil;
@@ -11,8 +12,8 @@ import java.io.IOException;
 import java.util.Properties;
 
 public abstract class ManagedSpigot extends ManagedServer {
-    public ManagedSpigot(ServerManager parent) {
-        super(parent);
+    public ManagedSpigot(ServerManager parent, ServerCreationSettings settings) {
+        super(parent, settings);
     }
 
     @Override

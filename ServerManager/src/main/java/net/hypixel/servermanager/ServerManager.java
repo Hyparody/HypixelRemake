@@ -2,6 +2,7 @@ package net.hypixel.servermanager;
 
 import lombok.RequiredArgsConstructor;
 import net.hypixel.config.ServerManagerConfig;
+import net.hypixel.network.base.server.ServerCreationSettings;
 import net.hypixel.network.base.server.ServerState;
 import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyServerManager;
 import net.hypixel.network.base.connection.packet.basic.response.ResponseIdentifyServerManager;
@@ -10,7 +11,9 @@ import net.hypixel.network.base.game.GameType;
 import net.hypixel.servermanager.servers.ManagedLobby;
 import net.hypixel.servermanager.servers.ManagedMini;
 import net.hypixel.servermanager.servers.ManagedProxy;
+import net.hypixel.servermanager.util.AvailablePortFinder;
 import net.hypixel.util.lists.NonCollapsingList;
+import net.ultragrav.utils.lists.LockingList;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -28,6 +31,8 @@ public class ServerManager {
     public MasterConnectionManager connection;
 
     private NonCollapsingList<ManagedServer> managedServers = new NonCollapsingList<>();
+
+    private LockingList<Integer> availablePorts = new LockingList<>();
 
     public void init() {
         logger.info("Starting up...");
@@ -53,20 +58,45 @@ public class ServerManager {
         }));
 
         this.jarManager = new JarManager(this);
+
+        new Thread(() -> {
+            for (int i = 30000; i < 35000; i++) {
+                if (availablePorts.contains(i)) continue;
+                if (AvailablePortFinder.available(i)) {
+                    availablePorts.add(i);
+                }
+            }
+        }, "Port Scanner");
+    }
+
+    public int getAvailablePort() {
+        if (availablePorts.isEmpty()) {
+            for (int i = 30000; i < 35000; i++) {
+                if (AvailablePortFinder.available(i))
+                    return i;
+            }
+        } else {
+            while (!availablePorts.isEmpty()) {
+                int port = availablePorts.remove(0);
+                if (AvailablePortFinder.available(port))
+                    return port;
+            }
+        }
+        return -1;
     }
 
     /**
      * Create a server
-     * @param gameType Null for proxy
-     * @param gameMode Null for lobby/proxy
+     *
+     * @param settings Server creation settings
      * @return ManagedServer
      */
-    public ManagedServer createServer(GameType gameType, GameMode gameMode) {
+    public ManagedServer createServer(ServerCreationSettings settings) {
         if (getServerCount() >= config.serverCount) return null; // Don't go above capacity
         ManagedServer server = switch (config.serverType) {
-            case PROXY -> new ManagedProxy(this);
-            case LOBBY -> new ManagedLobby(this, gameType);
-            case MINI -> new ManagedMini(this, gameType, gameMode);
+            case PROXY -> new ManagedProxy(this, settings);
+            case LOBBY -> new ManagedLobby(this, settings);
+            case MINI -> new ManagedMini(this, settings);
         };
 
         managedServers.addElement(server);
@@ -86,6 +116,8 @@ public class ServerManager {
     }
 
     public boolean deleteServer(ManagedServer server) {
+        if (!availablePorts.contains(server.port))
+            availablePorts.add(server.port);
         return managedServers.remove(server);
     }
 

@@ -2,6 +2,7 @@ package net.hypixel.proxy;
 
 import lombok.Getter;
 import net.hypixel.config.server.ProxyConfig;
+import net.hypixel.config.server.ServerConfig;
 import net.hypixel.proxy.events.JoinEvent;
 import net.hypixel.proxy.server.ServerManager;
 import net.md_5.bungee.api.plugin.Plugin;
@@ -26,7 +27,7 @@ public class HyProxy extends Plugin {
     public void onEnable() {
         instance = this;
 
-        this.config = ProxyConfig.fromFile(new File("config.json"));
+        this.config = ProxyConfig.fromFile(new File("proxy.json"));
 
         // Initialize the connection
         this.connection = new MasterConnectionManager();

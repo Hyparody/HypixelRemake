@@ -23,74 +23,22 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.file.*;
-import java.util.Arrays;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class MasterServerManager {
-    private final Map<String, byte[]> loadedJars = new ConcurrentHashMap<>();
+    private MasterJarManager jarManager;
 
     private final NonCollapsingList<ServerManager> serverManagers = new NonCollapsingList<>();
 
-    private WatchService watcher;
+    private List<AwaitingServer> queuedServers = new ArrayList<>();
 
     public MasterServerManager() {
         RequestSubscriptions.getInstance().subscribe(this);
         MasterEvents.getInstance().subscribe(this, MasterServerManager.class);
 
-        try {
-            this.watcher = FileSystems.getDefault().newWatchService();
-
-            File dir = new File("servermanager");
-            if (!dir.exists()) dir.mkdirs();
-
-            Path dirPath = dir.toPath();
-
-            dirPath.register(watcher,
-                    StandardWatchEventKinds.ENTRY_CREATE,
-                    StandardWatchEventKinds.ENTRY_MODIFY,
-                    StandardWatchEventKinds.ENTRY_MODIFY
-            );
-
-            new Thread(() -> {
-                while (true) {
-                    WatchKey key;
-                    try {
-                        key = watcher.take();
-                    } catch (InterruptedException ex) {
-                        return;
-                    }
-
-                    for (WatchEvent<?> event : key.pollEvents()) {
-                        WatchEvent.Kind<?> kind = event.kind();
-
-                        if (kind == StandardWatchEventKinds.OVERFLOW) {
-                            continue;
-                        }
-
-                        @SuppressWarnings("unchecked")
-                        WatchEvent<Path> ev = (WatchEvent<Path>) event;
-
-                        Path fileName = ev.context();
-                        System.out.println(fileName.toString());
-
-                        Path child = dirPath.resolve(fileName);
-
-                        File file = child.toFile();
-                        if (file.isDirectory()) continue; // I think watcher is deep already
-
-                        if (file.getName().endsWith(".jar")) {
-                            // TODO: get path and then update jar
-                        }
-                    }
-                }
-            }).start();
-        } catch (IOException e) {
-            e.printStackTrace();
-            System.out.println("Could not create WatchService, file changes will not be pushed out.");
-        }
+        this.jarManager = new MasterJarManager();
     }
 
     private ServerManager findFirstAvailable(ServerType type) {
@@ -109,28 +57,14 @@ public class MasterServerManager {
      *
      * @return CompletableFuture that gives the ServerInfo of the proxy when it is created
      */
-    public CompletableFuture<ServerInfo> createProxy() {
-        CompletableFuture<ServerInfo> future = new CompletableFuture<>();
-
-        ServerManager manager = findFirstAvailable(ServerType.PROXY);
+    public CompletableFuture<ServerInfo> createServer(ServerCreationSettings settings) {
+        ServerManager manager = findFirstAvailable(settings.getServerType());
         if (manager == null) {
-            future.complete(null);
+            CompletableFuture<ServerInfo> future = new CompletableFuture<>();
+            queuedServers.add(new AwaitingServer(settings, future));
             return future;
         }
-        manager.connection.request(
-                new RequestCreateServer(
-                        ServerCreationSettings.builder(MasterControl.getInstance()
-                                .keyManager
-                                .generate(UUID.randomUUID().toString(), 1).key).build()), res -> {
-                    ResponseCreateServer response = (ResponseCreateServer) res;
-                    manager.servers = response.serverCount;
-                    if (!response.success) {
-                        createProxy().thenAccept(future::complete);
-                        return;
-                    }
-                    future.complete(response.info);
-                });
-        return future;
+        return manager.createServer(settings);
     }
 
     private int addServerManager(ServerManager serverManager) {
@@ -147,17 +81,27 @@ public class MasterServerManager {
                 ((InetSocketAddress) connection.connection.getSocket().getRemoteSocketAddress()).getAddress().getHostAddress() :
                 request.ip;
 
-        // TODO: Should I assume that a ServerManager has 0 servers after identifying? Grav: Yes. Or add numServers to above request
         ServerManager serverManager = new ServerManager(connection, request.type, request.capacity, request.serverState, ip, 0);
         int id = addServerManager(serverManager);
         connection.parent = serverManager;
         connection.respond(request.reqId, new ResponseIdentifyServerManager(id, ip));
+
+        if (!queuedServers.isEmpty()) {
+            for (AwaitingServer server : queuedServers) {
+                if (server.settings.getServerType() == request.type) {
+                    if (serverManager.servers >= serverManager.capacity) break;
+
+                    serverManager.createServer(server.settings)
+                            .thenAccept(server.future::complete);
+                }
+            }
+        }
     }
 
     @RequestSubscription
     public void onVerifyExecutable(ServerManager server, RequestVerifyJar request) {
         new Thread(() -> {
-            byte[] bytes = getJar(request.path);
+            byte[] bytes = jarManager.getJar(request.path);
             if (bytes == null) {
                 server.connection.respond(request.reqId, new ResponseVerifyJar(false)); // A non-existant jar is never valid
                 return;
@@ -170,32 +114,8 @@ public class MasterServerManager {
     @RequestSubscription
     public void onGetExecutable(ServerManager server, RequestGetJar request) {
         new Thread(() -> {
-            byte[] bytes = getJar(request.path);
+            byte[] bytes = jarManager.getJar(request.path);
             server.connection.respond(request.reqId, new ResponseGetJar(bytes));
         }).start();
-    }
-
-    private byte[] getJar(String path) {
-        if (loadedJars.containsKey(path)) return loadedJars.get(path);
-
-        File file = new File("servermanager/" + path + ".jar");
-        if (!file.exists())
-            throw new IllegalStateException("Could not find jar at: " + path);
-
-        reloadJar(path);
-        return loadedJars.get(path);
-    }
-
-    private void reloadJar(String path) {
-        File file = new File("servermanager/" + path + ".jar");
-        if (!file.exists())
-            throw new IllegalStateException("Could not find jar at: " + path);
-
-        try (FileInputStream is = new FileInputStream(file)) {
-            byte[] bytes = is.readAllBytes();
-            loadedJars.put(path, bytes);
-        } catch (IOException ex) {
-            ex.printStackTrace();
-        }
     }
 }

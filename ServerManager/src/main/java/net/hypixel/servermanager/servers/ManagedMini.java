@@ -1,6 +1,7 @@
 package net.hypixel.servermanager.servers;
 
 import net.hypixel.config.server.InstanceConfig;
+import net.hypixel.network.base.server.ServerCreationSettings;
 import net.hypixel.network.base.server.ServerType;
 import net.hypixel.network.base.game.GameMode;
 import net.hypixel.network.base.game.GameType;
@@ -12,14 +13,8 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 
 public class ManagedMini extends ManagedSpigot {
-    private GameType gameType;
-    private GameMode gameMode;
-
-    public ManagedMini(ServerManager parent, GameType gameType, GameMode gameMode) {
-        super(parent);
-
-        this.gameType = gameType;
-        this.gameMode = gameMode;
+    public ManagedMini(ServerManager parent, ServerCreationSettings settings) {
+        super(parent, settings);
     }
 
     @Override
@@ -38,8 +33,8 @@ public class ManagedMini extends ManagedSpigot {
         if (!super.setup()) return false;
 
         // Download Game plugin
-        byte[] game = parent.jarManager.getGamePlugin(gameType);
-        try (FileOutputStream os = new FileOutputStream(new File(serverDirectory, "plugins/" + gameType.dbName + ".jar"))) {
+        byte[] game = parent.jarManager.getGamePlugin(settings.getGameType());
+        try (FileOutputStream os = new FileOutputStream(new File(serverDirectory, "plugins/" + settings.getGameType().dbName + ".jar"))) {
             os.write(game);
             os.flush();
         } catch (IOException e) {
@@ -49,12 +44,12 @@ public class ManagedMini extends ManagedSpigot {
 
         // Create instance plugin config
         InstanceConfig config = new InstanceConfig(
-                parent.config.masterControlIp, parent.config.masterControlPort, parent.config.masterControlKey,
+                parent.config.masterControlIp, parent.config.masterControlPort, settings.getApiKey(),
                 getName(), parent.config.ip, port,
-                gameType, gameMode
+                settings.getGameType(), settings.getGameMode() // TODO: Map
         );
         try {
-            FileUtil.saveObjectJson(new File(serverDirectory, "config.json"), config);
+            FileUtil.saveObjectJson(new File(serverDirectory, "instance.json"), config);
         } catch (Exception e) {
             e.printStackTrace();
             return false;

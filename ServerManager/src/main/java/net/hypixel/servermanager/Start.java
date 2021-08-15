@@ -13,10 +13,4 @@ public class Start {
 
         new ServerManager(config).init();
     }
-
-    private static int defaultCount(ServerType type) {
-        if (type == ServerType.MINI) return 15;
-        if (type == ServerType.LOBBY) return 3;
-        return 1;
-    }
 }

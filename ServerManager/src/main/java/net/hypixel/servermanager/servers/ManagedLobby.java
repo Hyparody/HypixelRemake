@@ -1,6 +1,7 @@
 package net.hypixel.servermanager.servers;
 
 import net.hypixel.config.server.LobbyConfig;
+import net.hypixel.network.base.server.ServerCreationSettings;
 import net.hypixel.network.base.server.ServerType;
 import net.hypixel.network.base.game.GameType;
 import net.hypixel.servermanager.ServerManager;
@@ -9,12 +10,8 @@ import net.hypixel.util.FileUtil;
 import java.io.File;
 
 public class ManagedLobby extends ManagedSpigot {
-    private GameType gameType;
-
-    public ManagedLobby(ServerManager parent, GameType gameType) {
-        super(parent);
-
-        this.gameType = gameType;
+    public ManagedLobby(ServerManager parent, ServerCreationSettings settings) {
+        super(parent, settings);
     }
 
     @Override
@@ -24,7 +21,8 @@ public class ManagedLobby extends ManagedSpigot {
 
     @Override
     public String getName() {
-        return (gameType == null ? "" : gameType.dbName.toLowerCase()) + "lobby" + parent.getNiceName(this);
+        return (settings.getGameType() == null ? "" : settings.getGameType().dbName.toLowerCase())
+                + "lobby" + parent.getNiceName(this);
     }
 
     @Override
@@ -34,12 +32,12 @@ public class ManagedLobby extends ManagedSpigot {
 
         // Create instance plugin config
         LobbyConfig config = new LobbyConfig(
-                parent.config.masterControlIp, parent.config.masterControlPort, parent.config.masterControlKey,
+                parent.config.masterControlIp, parent.config.masterControlPort, settings.getApiKey(),
                 getName(), parent.config.ip, port,
-                gameType
+                settings.getGameType()
         );
         try {
-            FileUtil.saveObjectJson(new File(serverDirectory, "config.json"), config);
+            FileUtil.saveObjectJson(new File(serverDirectory, "lobby.json"), config);
         } catch (Exception e) {
             e.printStackTrace();
             return false;

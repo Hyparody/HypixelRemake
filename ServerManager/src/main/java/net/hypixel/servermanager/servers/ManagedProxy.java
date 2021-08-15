@@ -1,6 +1,7 @@
 package net.hypixel.servermanager.servers;
 
 import net.hypixel.config.server.ProxyConfig;
+import net.hypixel.network.base.server.ServerCreationSettings;
 import net.hypixel.network.base.server.ServerType;
 import net.hypixel.servermanager.ManagedServer;
 import net.hypixel.servermanager.ServerManager;
@@ -11,8 +12,8 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 
 public class ManagedProxy extends ManagedServer {
-    public ManagedProxy(ServerManager parent) {
-        super(parent);
+    public ManagedProxy(ServerManager parent, ServerCreationSettings settings) {
+        super(parent, settings);
     }
 
     @Override
@@ -42,11 +43,11 @@ public class ManagedProxy extends ManagedServer {
 
         // Create proxy plugin config
         ProxyConfig config = new ProxyConfig(
-                parent.config.masterControlIp, parent.config.masterControlPort, parent.config.masterControlKey,
+                parent.config.masterControlIp, parent.config.masterControlPort, settings.getApiKey(),
                 getName(), parent.config.ip, port
         );
         try {
-            FileUtil.saveObjectJson(new File(serverDirectory, "config.json"), config);
+            FileUtil.saveObjectJson(new File(serverDirectory, "proxy.json"), config);
         } catch (Exception e) {
             e.printStackTrace();
             return false;

@@ -3,6 +3,8 @@ package net.hypixel.network.master;
 import net.hypixel.network.base.connection.packet.basic.request.RequestGetServer;
 import net.hypixel.network.base.connection.packet.basic.request.RequestUpdateServerState;
 import net.hypixel.network.base.connection.packet.basic.response.ResponseGetServer;
+import net.hypixel.network.base.game.GameTypes;
+import net.hypixel.network.base.server.ServerCreationSettings;
 import net.hypixel.network.master.balance.MasterBalanceManager;
 import net.hypixel.network.master.balance.instance.Instance;
 import net.hypixel.network.master.connection.*;
@@ -16,12 +18,14 @@ import net.hypixel.network.master.proxymanager.MasterProxyManager;
 import net.hypixel.network.master.proxymanager.Proxy;
 import net.hypixel.network.master.proxymanager.player.MasterPlayer;
 import net.hypixel.network.master.servermanager.MasterServerManager;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.*;
 import java.util.concurrent.locks.ReentrantLock;
 
 public class MasterControl {
-
+    public Logger logger = LoggerFactory.getLogger("MasterControl");
     //40 ticks a second (25ms delay)
 
     private static volatile MasterControl instance;
@@ -48,6 +52,7 @@ public class MasterControl {
     public MasterConnectionListener connectionListener = new MasterConnectionListener(1144);
 
     public MasterControl() throws Exception {
+        logger.info("Starting MasterControl...");
         instance = this;
 
         //These two classes are for handling events, one is for requests from servers
@@ -65,6 +70,16 @@ public class MasterControl {
         lobbyManager = new MasterLobbyManager();
         serverManager = new MasterServerManager();
         keyManager = new KeyManager();
+
+        // Test servers
+        serverManager.createServer(ServerCreationSettings.builder(keyManager.generate("proxytest", 1).key).build());
+        serverManager.createServer(ServerCreationSettings.builder(keyManager.generate("lobbytest", 1).key)
+                .gameType(null)
+                .build()); // Main lobby
+        serverManager.createServer(ServerCreationSettings.builder(keyManager.generate("minitest", 1).key)
+                .gameType(GameTypes.BED_WARS)
+                .gameMode(GameTypes.BED_WARS.modeRegistry.get("bed_wars_four_four"))
+                .build());
 
         //Sign up for events
         RequestSubscriptions.getInstance().subscribe(this);
