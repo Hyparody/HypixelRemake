@@ -22,7 +22,7 @@ import java.io.File;
  * @param <T> Type of Player
  * @param <M> Type of MapData
  */
-public abstract class Lobby<T extends GamePlayer, M extends MapData, MM extends MapManager<M>> {
+public abstract class Lobby<T extends GamePlayer, M extends MapData> {
     public LobbyConfig config;
     public LobbyConfig config() {
         return config;
@@ -34,7 +34,7 @@ public abstract class Lobby<T extends GamePlayer, M extends MapData, MM extends 
 
     @Getter
     @Setter
-    private MM mapManager;
+    private MapManager<M> mapManager;
     private BoardManager boardManager;
 
 
@@ -46,6 +46,9 @@ public abstract class Lobby<T extends GamePlayer, M extends MapData, MM extends 
 
         boardManager = new BoardManager(new SBoard("main", new SBElement("&e&lTODO: Game name")));
 
+        M mapData = MapData.deserialize()
+
+        mapManager = new MapManager<>();
 
 
         try { //Call the game enable function
