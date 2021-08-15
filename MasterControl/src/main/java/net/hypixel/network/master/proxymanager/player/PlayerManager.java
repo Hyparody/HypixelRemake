@@ -25,11 +25,19 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.locks.ReentrantLock;
 
 public class PlayerManager {
-    private final ReentrantLock lock = new ReentrantLock(); //For atomicity of players map and loading map
+
+    //Player lookup maps.Z
     private final Map<UUID, MasterPlayer> byId = new ConcurrentHashMap<>();
     private final Map<String, MasterPlayer> byName = new ConcurrentHashMap<>();
+
+    //Player currently being loaded.
     private final Map<UUID, CompletableFuture<MasterPlayer>> loading = new ConcurrentHashMap<>();
     private final ExecutorService service = Executors.newCachedThreadPool();
+
+    //Controls atomicity between lookup maps and loading map.
+    private final ReentrantLock playerLoadingLock = new ReentrantLock();
+
+    //
 
     public PlayerManager() {
         RequestSubscriptions.getInstance().subscribe(this);
@@ -66,21 +74,34 @@ public class PlayerManager {
         return future;
     }
 
+    /**
+     * When a player joins, call this method to load it.
+     */
     public void playerJoin(Proxy proxy, UUID id, String name) {
         CompletableFuture<MasterPlayer> future = new CompletableFuture<>();
         loading.put(id, future);
+
+        //Submit a task to load their player data.
         service.submit(() -> {
             MasterPlayer player = new MasterPlayer(id, name, proxy);
+
+            //Ask the database to load it for us.
             player.data = MasterControl.getInstance().database.loadPlayerDataSync(id);
 
-            lock.lock();
+            //Ensure atomicity between this operation and player leave events.
+            playerLoadingLock.lock();
             if (loading.containsKey(player.id)) {
+
+                //Add to lookup maps BEFORE removing it from loading, as the player must be
+                //findable somewhere at all times.
                 if (byId.putIfAbsent(player.id, player) == null) {
                     byName.put(player.name, player);
                 }
+
+                //Remove from loading.
                 loading.remove(player.id);
             } //Don't load if it was removed from loading
-            lock.unlock();
+            playerLoadingLock.unlock();
 
             future.complete(player);
         });
@@ -88,6 +109,10 @@ public class PlayerManager {
 
     @RequestSubscription
     private void playerJoin(Proxy proxy, RequestPlayerJoin request) {
+
+        //Ensure that the player cannot be removed from loading before we add this callback.
+        playerLoadingLock.lock();
+
         playerJoin(proxy, request.id, request.name);
         loading.get(request.id).thenAccept(pl -> {
             // Return PlayerData
@@ -96,7 +121,13 @@ public class PlayerManager {
             // Proxy tracks updates
             pl.trackingUpdates.add(proxy);
         });
+
+        playerLoadingLock.unlock();
     }
+
+    //
+    // Events
+    //
 
     @RequestSubscription
     private void playerJoin(Proxy proxy, RequestPlayerJoinBulk request) {
@@ -105,12 +136,12 @@ public class PlayerManager {
 
     @RequestSubscription
     private void playerLeave(Proxy proxy, RequestPlayerQuit request) {
-        lock.lock();
+        playerLoadingLock.lock();
         if (byId.remove(request.id) == null) {
             loading.remove(request.id); //Cancel the loading
         }
         byName.remove(request.name);
-        lock.unlock();
+        playerLoadingLock.unlock();
     }
 
     @RequestSubscription

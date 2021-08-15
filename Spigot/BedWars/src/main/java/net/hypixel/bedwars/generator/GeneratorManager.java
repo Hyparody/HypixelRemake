@@ -14,7 +14,7 @@ public class GeneratorManager extends GameModule {
     public final Bedwars game;
 
     @Getter
-    private List<AbstractGenerator<?>> generators = new ArrayList<>();
+    private final List<AbstractGenerator<?>> generators = new ArrayList<>();
 
     public GeneratorManager(Bedwars game) {
         this.game = game;

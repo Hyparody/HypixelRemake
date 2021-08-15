@@ -22,6 +22,7 @@ import net.hypixel.network.master.party.MasterPartyManager;
 import net.hypixel.network.master.proxymanager.MasterProxyManager;
 import net.hypixel.network.master.proxymanager.Proxy;
 import net.hypixel.network.master.proxymanager.player.MasterPlayer;
+import net.hypixel.network.master.servermanager.MasterServerManager;
 
 import java.util.*;
 import java.util.concurrent.locks.ReentrantLock;
@@ -47,27 +48,44 @@ public class MasterControl {
     public MasterDatabase database;
     public MasterPartyManager partyManager;
     public MasterLobbyManager lobbyManager;
+    public MasterServerManager serverManager;
     public KeyManager keyManager;
 
+    //Connection listener listens for connections for proxies, servers, lobbies, etc.
     public MasterConnectionListener connectionListener = new MasterConnectionListener(1144);
 
     public MasterControl() throws Exception {
         instance = this;
+
+        //These two classes are for handling events, one is for requests from servers
+        //and the other is for master-control specific events.
         new RequestSubscriptions();
         new MasterEvents();
+
+        /**
+         * Instantiate modules
+         */
         balanceManager = new MasterBalanceManager();
         proxyManager = new MasterProxyManager();
         database = new MasterDatabase();
         partyManager = new MasterPartyManager();
         lobbyManager = new MasterLobbyManager();
+        serverManager = new MasterServerManager();
         keyManager = new KeyManager();
 
+        //Sign up for events
         RequestSubscriptions.getInstance().subscribe(this);
         MasterEvents.getInstance().subscribe(this, MasterControl.class);
 
+        //Start listening for connections
         connectionListener.start();
 
         loop();
+    }
+
+    private void disable() {
+        loop.cancel();
+        keyManager.saveKeys();
     }
 
     private void loop() {
@@ -111,12 +129,13 @@ public class MasterControl {
         for (ServerConnection connection : getConnections()) {
             connection.poll();
 
+            //Disconnect after 15 seconds
             if (System.currentTimeMillis() - connection.lastKeepAlive > 15000) {
-                //Disconnect after 15 seconds
                 connection.disconnect("Keep Alive Timeout");
             }
 
-            if (tick % (40 * 5) == 0) { //Send keep-alive every 5 seconds
+            //Send keep-alive every 5 seconds
+            if (tick % (40 * 5) == 0) {
                 connection.sendKeepAlive();
             }
         }
@@ -134,6 +153,10 @@ public class MasterControl {
     public MasterPlayer getPlayer(UUID id) {
         return proxyManager.playerManager.getPlayer(id);
     }
+
+    //
+    // Events
+    //
 
     @RequestSubscription
     private void onChangeServerState(Server server, RequestUpdateServerState request) {

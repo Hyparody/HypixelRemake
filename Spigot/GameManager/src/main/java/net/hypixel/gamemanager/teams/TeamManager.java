@@ -32,6 +32,13 @@ public class TeamManager<G extends TeamGame<?, T, ?, ?>, T extends Team<?, G>> {
         }
     }
 
+    public T byColor(TeamColor color) {
+        for (T team : teams)
+            if (team.getTeamColor() == color)
+                return team;
+        return null;
+    }
+
     public T getSmallestTeam() {
         T smallest = teams.get(0);
         for (T team : teams) {

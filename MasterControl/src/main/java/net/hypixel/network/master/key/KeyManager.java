@@ -1,5 +1,6 @@
 package net.hypixel.network.master.key;
 
+import net.hypixel.network.master.connection.RequestSubscription;
 import net.hypixel.network.master.connection.RequestSubscriptions;
 import net.hypixel.network.master.event.MasterEvents;
 import net.ultragrav.serializer.JsonMeta;
@@ -18,6 +19,9 @@ public class KeyManager {
         MasterEvents.getInstance().subscribe(this, KeyManager.class);
     }
 
+    /**
+     * Load keys from json file.
+     */
     public void loadKeys() {
         try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
 
@@ -46,6 +50,9 @@ public class KeyManager {
         }
     }
 
+    /**
+     * Save the keys to a json file.
+     */
     public void saveKeys() {
         try (FileWriter fileWriter = new FileWriter(file)) {
 

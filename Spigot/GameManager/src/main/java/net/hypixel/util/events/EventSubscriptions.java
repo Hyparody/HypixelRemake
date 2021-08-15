@@ -41,13 +41,15 @@ public class EventSubscriptions extends ObjectSubscriptions<EventSubscription> i
 
     @Override
     public void publish(Object event) {
-        Map<ObjectSubscriptions<EventSubscription>.MethodWrapper, Object> calls = getCalls(event);
+        Map<Object, List<MethodWrapper>> calls = getCalls(event);
         for (EventPriority value : EventPriority.values()) {
-            for (Map.Entry<ObjectSubscriptions<EventSubscription>.MethodWrapper, Object> entry : calls.entrySet()) {
-                if (entry.getKey().annotation.priority() == value) {
+            for (Map.Entry<Object, List<MethodWrapper>> entry : calls.entrySet()) {
+                for (MethodWrapper methodWrapper : entry.getValue()) {
                     try {
-                        entry.getKey().method.setAccessible(true);
-                        entry.getKey().method.invoke(entry.getValue(), event);
+                        if (methodWrapper.annotation.priority() == value) {
+                            methodWrapper.method.setAccessible(true);
+                            methodWrapper.method.invoke(entry.getKey(), event);
+                        }
                     } catch (IllegalAccessException | InvocationTargetException e) {
                         new RuntimeException("Error while handling event " + event.getClass().getSimpleName() + "!", e).printStackTrace();
                     }
@@ -57,11 +59,13 @@ public class EventSubscriptions extends ObjectSubscriptions<EventSubscription> i
     }
 
     public void callMethods(Object event, EventPriority priority) {
-        for (Map.Entry<ObjectSubscriptions<EventSubscription>.MethodWrapper, Object> entry : getCalls(event).entrySet()) {
-            if (entry.getKey().annotation.priority() == priority) {
+        for (Map.Entry<Object, List<MethodWrapper>> entry : getCalls(event).entrySet()) {
+            for (MethodWrapper methodWrapper : entry.getValue()) {
                 try {
-                    entry.getKey().method.setAccessible(true);
-                    entry.getKey().method.invoke(entry.getValue(), event);
+                    if (methodWrapper.annotation.priority() == priority) {
+                        methodWrapper.method.setAccessible(true);
+                        methodWrapper.method.invoke(entry.getKey(), event);
+                    }
                 } catch (IllegalAccessException | InvocationTargetException e) {
                     new RuntimeException("Error while handling event " + event.getClass().getSimpleName() + "!", e).printStackTrace();
                 }
@@ -82,7 +86,7 @@ public class EventSubscriptions extends ObjectSubscriptions<EventSubscription> i
         if (Event.class.isAssignableFrom(paramClass)) {
             processedEventsLock.lock();
             try {
-                if(!processedEvents.add(paramClass))
+                if (!processedEvents.add(paramClass))
                     return;
             } finally {
                 processedEventsLock.unlock();

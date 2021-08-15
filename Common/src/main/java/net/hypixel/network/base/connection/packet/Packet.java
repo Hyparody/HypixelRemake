@@ -6,6 +6,14 @@ import net.hypixel.network.base.connection.packet.basic.request.*;
 import net.hypixel.network.base.connection.packet.database.request.RequestTrackPlayerData;
 import net.hypixel.network.base.connection.packet.database.request.RequestUntrackPlayerData;
 import net.hypixel.network.base.connection.packet.database.response.ResponseTrackPlayerData;
+import net.hypixel.network.base.connection.packet.servermanager.request.RequestCreateServer;
+import net.hypixel.network.base.connection.packet.servermanager.request.RequestGetCapacity;
+import net.hypixel.network.base.connection.packet.servermanager.request.RequestGetJar;
+import net.hypixel.network.base.connection.packet.servermanager.request.RequestVerifyJar;
+import net.hypixel.network.base.connection.packet.servermanager.response.ResponseCreateServer;
+import net.hypixel.network.base.connection.packet.servermanager.response.ResponseGetCapacity;
+import net.hypixel.network.base.connection.packet.servermanager.response.ResponseGetJar;
+import net.hypixel.network.base.connection.packet.servermanager.response.ResponseVerifyJar;
 import net.hypixel.network.util.Registry;
 import net.hypixel.network.base.connection.packet.balance.request.*;
 import net.hypixel.network.base.connection.packet.database.request.RequestPlayerData;
@@ -43,6 +51,16 @@ public abstract class Packet implements MetaSerializable  {
         registerPacket("queue_player", RequestQueuePlayer.class);
         registerPacket("queue_player_response", ResponseQueuePlayer.class);
         registerPacket("dequeue_player", RequestDequeuePlayer.class);
+
+        //Server Manager
+        registerPacket("create_server", RequestCreateServer.class);
+        registerPacket("create_server_response", ResponseCreateServer.class);
+        registerPacket("get_server_capacity", RequestGetCapacity.class);
+        registerPacket("server_capacity_response", ResponseGetCapacity.class);
+        registerPacket("get_jar", RequestGetJar.class);
+        registerPacket("get_jar_response", ResponseGetJar.class);
+        registerPacket("verify_jar", RequestVerifyJar.class);
+        registerPacket("verify_jar_response", ResponseVerifyJar.class);
 
         registerPacket("player_data_get", RequestPlayerData.class);
         registerPacket("player_data_update", RequestUpdatePlayerData.class);

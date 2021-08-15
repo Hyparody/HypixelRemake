@@ -47,6 +47,10 @@ public class MasterProxyManager {
         return proxies.values();
     }
 
+    //
+    // Events
+    //
+
     @RequestSubscription
     private void onIdentify(ServerConnection connection, RequestIdentifyProxy request) {
         Proxy proxy = new Proxy(request.serverInfo, request.serverState, connection);

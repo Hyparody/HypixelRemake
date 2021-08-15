@@ -104,8 +104,7 @@ public class BedwarsMapData extends MapData {
     private static class DataPoint {
         public static final String
                 TEAM_INFO_MAP = "team.info.map",
-                GENERATOR = "gen",
-                VOID_HEIGHT = "void.height";
+                GENERATOR = "gen";
     }
 
     /**

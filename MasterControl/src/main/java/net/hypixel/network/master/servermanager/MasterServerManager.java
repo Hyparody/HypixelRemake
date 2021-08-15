@@ -10,6 +10,7 @@ import net.hypixel.network.base.connection.packet.servermanager.request.RequestV
 import net.hypixel.network.base.connection.packet.servermanager.response.ResponseCreateServer;
 import net.hypixel.network.base.connection.packet.servermanager.response.ResponseGetJar;
 import net.hypixel.network.base.connection.packet.servermanager.response.ResponseVerifyJar;
+import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.connection.RequestSubscription;
 import net.hypixel.network.master.connection.RequestSubscriptions;
 import net.hypixel.network.master.connection.ServerConnection;
@@ -24,12 +25,14 @@ import java.nio.file.*;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class MasterServerManager {
-    private Map<String, byte[]> loadedJars = new HashMap<>();
+    private final Map<String, byte[]> loadedJars = new ConcurrentHashMap<>();
 
-    private NonCollapsingList<ServerManager> serverManagers = new NonCollapsingList<>();
+    private final NonCollapsingList<ServerManager> serverManagers = new NonCollapsingList<>();
 
     private WatchService watcher;
 
@@ -86,7 +89,7 @@ public class MasterServerManager {
             }).start();
         } catch (IOException e) {
             e.printStackTrace();
-            System.out.println("Could not create WatchService, file changes will not be pushed out");
+            System.out.println("Could not create WatchService, file changes will not be pushed out.");
         }
     }
 
@@ -114,7 +117,11 @@ public class MasterServerManager {
             future.complete(null);
             return future;
         }
-        manager.connection.request(new RequestCreateServer(), res -> {
+        manager.connection.request(
+                new RequestCreateServer(
+                        MasterControl.getInstance()
+                        .keyManager
+                        .generate(UUID.randomUUID().toString(), 1).key), res -> {
             ResponseCreateServer response = (ResponseCreateServer) res;
             manager.servers = response.serverCount;
             if (!response.success) {
@@ -140,7 +147,7 @@ public class MasterServerManager {
                 ((InetSocketAddress) connection.connection.getSocket().getRemoteSocketAddress()).getAddress().getHostAddress() :
                 request.ip;
 
-        // TODO: Should I assume that a ServerManager has 0 servers after identifying?
+        // TODO: Should I assume that a ServerManager has 0 servers after identifying? Grav: Yes. Or add numServers to above request
         ServerManager serverManager = new ServerManager(connection, request.type, request.capacity, request.serverState, ip, 0);
         int id = addServerManager(serverManager);
         connection.parent = serverManager;

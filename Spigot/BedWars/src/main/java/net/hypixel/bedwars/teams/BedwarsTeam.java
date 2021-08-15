@@ -32,7 +32,13 @@ public class BedwarsTeam extends Team<BedwarsPlayer, Bedwars> {
             for (Map.Entry<TeamUpgradeType, Integer> entry : teamUpgrades.entrySet()) {
                 TeamUpgradeType upgrade = entry.getKey();
                 int level = entry.getValue();
-                upgrade.getApplier().accept(this, level);
+
+                //Call the applier of the team upgrade
+                try {
+                    upgrade.getApplier().accept(this, level);
+                } catch (Exception e) {
+                    new RuntimeException("Could not run team upgrade applier.", e).printStackTrace();
+                }
             }
         }
     }

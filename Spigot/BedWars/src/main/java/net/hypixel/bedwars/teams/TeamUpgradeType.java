@@ -4,7 +4,10 @@ import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import net.hypixel.bedwars.BedwarsPlayer;
+import net.hypixel.bedwars.generator.AbstractGenerator;
+import net.hypixel.bedwars.generator.Generator;
 import net.hypixel.bedwars.generator.TeamGenerator;
+import net.hypixel.bedwars.map.BedwarsMapData;
 import net.hypixel.util.items.InvUtils;
 import net.hypixel.util.items.ItemBuilder;
 import org.bukkit.Material;
@@ -14,6 +17,8 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.BiConsumer;
 
 @AllArgsConstructor(access = AccessLevel.PACKAGE)
@@ -45,13 +50,28 @@ public enum TeamUpgradeType {
     FORGE(4, new int[]{4, 8, 12, 16}, new ItemBuilder(Material.IRON_PICKAXE).addItemFlags(ItemFlag.HIDE_ATTRIBUTES).build(),
             "Upgrade resource spawning on\nyour island.",
             (team, lvl) -> {
-                if (lvl == 1) {
-                    team.getGame().getGeneratorManager().getGenerators().stream()
-                            .filter(g -> g instanceof TeamGenerator && ((TeamGenerator) g).getData().getTeam() == team.getTeamColor())
-                            .forEach(g -> ((TeamGenerator) g).getData().getSubGens().forEach(sg ->
-                                    sg.setSpawnDelay((int) (sg.getSpawnDelay() / 1.5))));
+                if (lvl >= 3) {
+
+                    //Get team generator
+                    List<AbstractGenerator<?>> gens = new ArrayList<>(team.getGame().getGeneratorManager().getGenerators());
+                    gens.removeIf(g -> !(g instanceof TeamGenerator) || ((TeamGenerator)g).getData().getTeam() != team.getTeamColor());
+                    TeamGenerator generator = (TeamGenerator) gens.get(0);
+
+                    //Check for emerald generator
+                    List<BedwarsMapData.GeneratorData> genData = generator.getData().getSubGens();
+                    for (BedwarsMapData.GeneratorData genDatum : genData) {
+                        if (genDatum.getType() == BedwarsMapData.GeneratorType.EMERALD) {
+                            return;
+                        }
+                    }
+
+                    //No emerald generator
+                    //Add it
+                    BedwarsMapData.GeneratorData generatorData = new BedwarsMapData.GeneratorData(BedwarsMapData.GeneratorType.EMERALD, 65 * 20);
+                    generator.getData().getSubGens().add(generatorData);
                 }
-            }, new String[]{"+50% Resources", "+100% Resources", "Spawn emeralds", "+200% Resources"},
+            },
+            new String[]{"+50% Resources", "+100% Resources", "Spawn emeralds", "+200% Resources"},
             new String[]{"Iron Forge", "Iron Forge", "Iron Forge", "Iron Forge"});
 
 

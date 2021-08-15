@@ -98,16 +98,9 @@ public class Menu {
         MenuManager.instance.setInfo(p.getUniqueId(), info);
         Synchronizer.synchronize(() -> {
             //To make sure it is set when the inv is opened
-            if (pastInfo != null && pastInfo.getCurrentInv() != null && pastInfo.getCurrentInv().getSize() == inv.getSize() && pastInfo.getCurrentInv().getTitle().equals(inv.getTitle())) {
-                pastInfo.getCurrentInv().setContents(inv.getContents());
-                info.setCurrentInv(pastInfo.getCurrentInv());
-                MenuManager.instance.addMenu(this); //Make sure this menu is added to the list
-                MenuManager.instance.setInfo(p.getUniqueId(), info);
-            } else {
-                p.openInventory(inv);
-                MenuManager.instance.addMenu(this); //Make sure this menu is added to the list
-                MenuManager.instance.setInfo(p.getUniqueId(), info);
-            }
+            p.openInventory(inv);
+            MenuManager.instance.addMenu(this); //Make sure this menu is added to the list
+            MenuManager.instance.setInfo(p.getUniqueId(), info);
         });
     }
 
@@ -197,11 +190,11 @@ public class Menu {
         int endIndex = endRow * 9 + endColumn;
         for (int index = startRow * 9 + startColumn; index <= endIndex; index++) {
             int col = index % 9;
-            if(col > endColumn) { //End of column
+            if (col > endColumn) { //End of column
                 index += 9 - (endColumn - startColumn + 1); //Skip to next row
             }
 
-            if(element >= elementList.size())
+            if (element >= elementList.size())
                 break;
 
             setElement(index, elementList.get(element++));

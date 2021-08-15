@@ -37,6 +37,8 @@ public class MenuManager implements Listener {
             @Override
             public void run() {
                 for (Menu m : menus) {
+                    if (m == null)
+                        continue;
                     Map<Integer, MenuElement> elements = m.getElements();
                     for (int i = 0; i < elements.size(); i++) {
                         MenuElement e = elements.get(i);

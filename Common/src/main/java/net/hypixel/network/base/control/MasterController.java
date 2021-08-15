@@ -7,6 +7,7 @@ import net.hypixel.network.base.connection.ConnResponse;
 import net.hypixel.network.base.connection.HyConnection;
 import net.hypixel.network.base.connection.packet.balance.request.*;
 import net.hypixel.network.base.connection.packet.balance.response.ResponseLobbyAssignment;
+import net.hypixel.network.base.connection.packet.balance.response.ResponseQueuePlayer;
 import net.hypixel.network.base.connection.packet.basic.request.RequestGetServer;
 import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyServerManager;
 import net.hypixel.network.base.connection.packet.basic.response.ResponseGetServer;
@@ -32,6 +33,7 @@ import net.hypixel.network.base.connection.packet.servermanager.request.RequestV
 import net.hypixel.network.base.connection.packet.servermanager.response.ResponseGetJar;
 import net.hypixel.network.base.connection.packet.servermanager.response.ResponseVerifyJar;
 import net.hypixel.network.base.control.action.ControlAction;
+import net.hypixel.network.base.game.GameMode;
 import net.hypixel.network.base.game.GameState;
 import net.hypixel.network.base.game.GameType;
 
@@ -103,6 +105,12 @@ public class MasterController {
     }
     public ControlAction<Void> updatePlayerCount(int playerCount, List<UUID> joins) {
         return actionNoResponse(new RequestUpdatePlayerCount(playerCount, joins));
+    }
+    public ControlAction<ResponseQueuePlayer> queuePlayer(UUID player, GameMode mode) {
+        return action(new RequestQueuePlayer(player, mode));
+    }
+    public ControlAction<Void> dequeuePlayer(UUID player) {
+        return actionNoResponse(new RequestDequeuePlayer(player));
     }
 
     //Party

@@ -35,18 +35,20 @@ public class ObjectSubscriptions<A extends Annotation> {
 
     public void publish(Object event) {
 
-        for (Map.Entry<MethodWrapper, Object> entry : getCalls(event).entrySet()) {
-            try {
-                entry.getKey().method.setAccessible(true);
-                entry.getKey().method.invoke(entry.getValue(), event);
-            } catch (IllegalAccessException | InvocationTargetException e) {
-                new RuntimeException("Error while handling event " + event.getClass().getSimpleName() + "!", e).printStackTrace();
+        for (Map.Entry<Object, List<MethodWrapper>> entry : getCalls(event).entrySet()) {
+            for (MethodWrapper methodWrapper : entry.getValue()) {
+                try {
+                    methodWrapper.method.setAccessible(true);
+                    methodWrapper.method.invoke(entry.getKey(), event);
+                } catch (IllegalAccessException | InvocationTargetException e) {
+                    new RuntimeException("Error while handling event " + event.getClass().getSimpleName() + "!", e).printStackTrace();
+                }
             }
         }
     }
 
-    public Map<MethodWrapper, Object> getCalls(Object event) {
-        Map<MethodWrapper, Object> toCall = new HashMap<>();
+    public Map<Object, List<MethodWrapper>> getCalls(Object event) {
+        Map<Object, List<MethodWrapper>> toCall = new HashMap<>();
 
         lock.lock();
         try {
@@ -61,10 +63,9 @@ public class ObjectSubscriptions<A extends Annotation> {
                     Object o = subscription.reference.get();
                     if (o == null)
                         return true;
+                    List<MethodWrapper> methodWrappers = toCall.computeIfAbsent(o, (key) -> new ArrayList<>());
                     for (Class<?> subscribedClass : subscription.subscribedClasses) {
-                        for (MethodWrapper method : classSchema.get(subscribedClass).methods.get(superClass)) {
-                            toCall.put(method, o);
-                        }
+                        methodWrappers.addAll(classSchema.get(subscribedClass).methods.get(superClass));
                     }
                     return false;
                 });
@@ -152,6 +153,7 @@ public class ObjectSubscriptions<A extends Annotation> {
                 wrapper.method = declaredMethod;
                 wrapper.annotation = declaredMethod.getAnnotation(annotation);
                 schema.methods.computeIfAbsent(param, (k) -> new HashSet<>()).add(wrapper);
+                onMap(param);
             }
         }
         classSchema.put(c, schema);

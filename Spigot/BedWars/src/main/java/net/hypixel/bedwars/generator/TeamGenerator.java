@@ -3,8 +3,12 @@ package net.hypixel.bedwars.generator;
 import net.hypixel.bedwars.Bedwars;
 import net.hypixel.bedwars.event.BedwarsGeneratorSpawnItemEvent;
 import net.hypixel.bedwars.map.BedwarsMapData;
+import net.hypixel.bedwars.teams.BedwarsTeam;
+import net.hypixel.bedwars.teams.TeamUpgradeType;
 import net.hypixel.util.events.EventSubscriptions;
 import net.ultragrav.serializer.GravSerializer;
+
+import java.net.ServerSocket;
 
 public class TeamGenerator extends AbstractGenerator<BedwarsMapData.TeamGeneratorData> {
 
@@ -19,8 +23,22 @@ public class TeamGenerator extends AbstractGenerator<BedwarsMapData.TeamGenerato
     @Override
     public void update() {
         ticker++;
+
+        BedwarsTeam team = getGame().getTeamManager().byColor(getData().getTeam());
+        int forgeLevel = team.getTeamUpgrades().get(TeamUpgradeType.FORGE);
+
         for (BedwarsMapData.GeneratorData g : getData().getSubGens()) {
-            if (ticker % g.getSpawnDelay() == 0) {
+
+            int spawnDelay = g.getSpawnDelay();
+            if (forgeLevel == 1) {
+                spawnDelay /= 1.5;
+            } else if (forgeLevel == 2) {
+                spawnDelay /= 2;
+            } else if (forgeLevel == 4) {
+                spawnDelay /= 3;
+            }
+
+            if (ticker % spawnDelay == 0) {
                 g.setLocation(getData().getLocation());
 
                 //Check if theres a lot of entities on the generator, then spawn if there isn't too many
