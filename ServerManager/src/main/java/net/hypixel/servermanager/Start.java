@@ -1,7 +1,7 @@
 package net.hypixel.servermanager;
 
 import net.hypixel.config.ServerManagerConfig;
-import net.hypixel.network.base.ServerType;
+import net.hypixel.network.base.server.ServerType;
 
 import java.io.File;
 

@@ -29,7 +29,7 @@ public class ServerManager {
         return future;
     }
 
-    public ServerInfo getServer(net.hypixel.network.base.ServerInfo info) {
+    public ServerInfo getServer(net.hypixel.network.base.server.ServerInfo info) {
         if (loadedServers.containsKey(info.name)) return loadedServers.get(info.name);
 
         ServerInfo srv = ProxyServer.getInstance().constructServerInfo(info.name, new InetSocketAddress(info.ip, info.port), "", true);

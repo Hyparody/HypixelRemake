@@ -1,7 +1,7 @@
 package net.hypixel.network.master.balance.matchmaker;
 
 import lombok.Getter;
-import net.hypixel.network.base.ServerState;
+import net.hypixel.network.base.server.ServerState;
 import net.hypixel.network.base.game.GameMode;
 import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.balance.group.QueuedGroup;

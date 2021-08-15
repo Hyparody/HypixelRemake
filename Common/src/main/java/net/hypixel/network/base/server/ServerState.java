@@ -1,4 +1,4 @@
-package net.hypixel.network.base;
+package net.hypixel.network.base.server;
 
 public enum ServerState {
     ONLINE, OFFLINE, RESTARTING;

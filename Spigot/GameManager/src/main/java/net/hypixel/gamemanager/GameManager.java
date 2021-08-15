@@ -4,8 +4,10 @@ import net.hypixel.network.base.connection.packet.database.request.RequestUpdate
 import net.hypixel.util.events.EventSubscriptions;
 import net.ultragrav.asyncworld.GlobalChunkQueue;
 import net.ultragrav.serializer.JsonMeta;
+import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -20,6 +22,11 @@ public class GameManager extends JavaPlugin {
         instance = this;
         new EventSubscriptions(this);
         new GlobalChunkQueue(this);
+
+        File file = new File("lobby.json");
+        if (file.exists()) {
+            //
+        }
     }
 
     @Override

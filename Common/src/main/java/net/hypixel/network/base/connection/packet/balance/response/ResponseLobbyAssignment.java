@@ -1,6 +1,6 @@
 package net.hypixel.network.base.connection.packet.balance.response;
 
-import net.hypixel.network.base.ServerInfo;
+import net.hypixel.network.base.server.ServerInfo;
 import net.hypixel.network.base.connection.ConnResponse;
 import net.ultragrav.serializer.Meta;
 

@@ -1,7 +1,7 @@
 package net.hypixel.network.master.connection;
 
-import net.hypixel.network.base.ServerInfo;
-import net.hypixel.network.base.ServerState;
+import net.hypixel.network.base.server.ServerInfo;
+import net.hypixel.network.base.server.ServerState;
 
 public abstract class Server {
     public final ServerConnection connection;

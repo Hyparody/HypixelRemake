@@ -1,9 +1,7 @@
-package net.hypixel.network.base;
+package net.hypixel.network.base.server;
 
 import net.ultragrav.serializer.Meta;
 import net.ultragrav.serializer.MetaSerializable;
-
-import java.util.Objects;
 
 public class ServerInfo implements MetaSerializable {
     public final String name;

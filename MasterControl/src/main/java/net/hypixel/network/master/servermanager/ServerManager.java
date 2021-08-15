@@ -1,8 +1,8 @@
 package net.hypixel.network.master.servermanager;
 
 import lombok.AllArgsConstructor;
-import net.hypixel.network.base.ServerState;
-import net.hypixel.network.base.ServerType;
+import net.hypixel.network.base.server.ServerState;
+import net.hypixel.network.base.server.ServerType;
 import net.hypixel.network.master.connection.ServerConnection;
 
 @AllArgsConstructor

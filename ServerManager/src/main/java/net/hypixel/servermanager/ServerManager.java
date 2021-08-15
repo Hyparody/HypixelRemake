@@ -1,9 +1,8 @@
 package net.hypixel.servermanager;
 
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import net.hypixel.config.ServerManagerConfig;
-import net.hypixel.network.base.ServerState;
+import net.hypixel.network.base.server.ServerState;
 import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyServerManager;
 import net.hypixel.network.base.connection.packet.basic.response.ResponseIdentifyServerManager;
 import net.hypixel.network.base.game.GameMode;

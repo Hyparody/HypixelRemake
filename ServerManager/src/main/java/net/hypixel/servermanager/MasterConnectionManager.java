@@ -2,7 +2,7 @@ package net.hypixel.servermanager;
 
 import net.hypixel.config.ServerManagerConfig;
 import net.hypixel.network.AbstractMasterConnectionManager;
-import net.hypixel.network.base.ServerType;
+import net.hypixel.network.base.server.ServerType;
 
 public class MasterConnectionManager extends AbstractMasterConnectionManager<ServerManagerConnClient> {
     private ServerType serverType;

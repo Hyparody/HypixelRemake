@@ -1,8 +1,6 @@
 package net.hypixel.network.base.connection.packet.servermanager.request;
 
 import lombok.AllArgsConstructor;
-import lombok.Getter;
-import net.hypixel.network.base.ServerType;
 import net.hypixel.network.base.connection.ConnRequest;
 import net.ultragrav.serializer.Meta;
 

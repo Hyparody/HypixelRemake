@@ -1,7 +1,7 @@
 package net.hypixel.servermanager;
 
 import lombok.RequiredArgsConstructor;
-import net.hypixel.network.base.ServerType;
+import net.hypixel.network.base.server.ServerType;
 import net.hypixel.network.base.game.GameType;
 
 import java.util.Arrays;

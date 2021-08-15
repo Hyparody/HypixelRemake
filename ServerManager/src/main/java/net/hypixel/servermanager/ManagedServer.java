@@ -1,7 +1,7 @@
 package net.hypixel.servermanager;
 
-import net.hypixel.network.base.ServerInfo;
-import net.hypixel.network.base.ServerType;
+import net.hypixel.network.base.server.ServerInfo;
+import net.hypixel.network.base.server.ServerType;
 import net.hypixel.servermanager.util.AvailablePortFinder;
 import net.hypixel.util.FileUtil;
 import org.slf4j.Logger;

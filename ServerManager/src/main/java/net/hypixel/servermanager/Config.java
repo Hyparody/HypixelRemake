@@ -1,6 +1,6 @@
 package net.hypixel.servermanager;
 
-import net.hypixel.network.base.ServerType;
+import net.hypixel.network.base.server.ServerType;
 import net.ultragrav.serializer.JsonMeta;
 import net.ultragrav.serializer.util.JsonUtil;
 

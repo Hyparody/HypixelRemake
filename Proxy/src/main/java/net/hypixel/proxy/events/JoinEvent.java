@@ -3,6 +3,7 @@ package net.hypixel.proxy.events;
 import net.hypixel.network.base.connection.packet.database.response.ResponsePlayerData;
 import net.hypixel.network.base.game.GameType;
 import net.hypixel.network.base.game.GameTypes;
+import net.hypixel.network.base.server.ServerInfo;
 import net.hypixel.proxy.HyProxy;
 import net.hypixel.proxy.player.ProxyPlayer;
 import net.md_5.bungee.api.event.PlayerDisconnectEvent;
@@ -55,7 +56,7 @@ public class JoinEvent implements Listener {
 
             String lastGame = player.getData().get("mostRecentGameType");
             GameType type = lastGame == null ? null : GameTypes.REGISTRY.get(lastGame);
-            net.hypixel.network.base.ServerInfo info = parent.connection.controller.assignLobby(type).queue().join().serverInfo;
+            ServerInfo info = parent.connection.controller.assignLobby(type).queue().join().serverInfo;
 
             if (info == null) { // No server was found, TODO: Queue and send to lobby
                 ev.setCancelled(true);

@@ -1,7 +1,8 @@
 package net.hypixel.network.master.servermanager;
 
-import net.hypixel.network.base.ServerInfo;
-import net.hypixel.network.base.ServerType;
+import net.hypixel.network.base.server.ServerCreationSettings;
+import net.hypixel.network.base.server.ServerInfo;
+import net.hypixel.network.base.server.ServerType;
 import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyServerManager;
 import net.hypixel.network.base.connection.packet.basic.response.ResponseIdentifyServerManager;
 import net.hypixel.network.base.connection.packet.servermanager.request.RequestCreateServer;
@@ -23,7 +24,6 @@ import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.file.*;
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -119,17 +119,17 @@ public class MasterServerManager {
         }
         manager.connection.request(
                 new RequestCreateServer(
-                        MasterControl.getInstance()
-                        .keyManager
-                        .generate(UUID.randomUUID().toString(), 1).key), res -> {
-            ResponseCreateServer response = (ResponseCreateServer) res;
-            manager.servers = response.serverCount;
-            if (!response.success) {
-                createProxy().thenAccept(future::complete);
-                return;
-            }
-            future.complete(response.info);
-        });
+                        ServerCreationSettings.builder(MasterControl.getInstance()
+                                .keyManager
+                                .generate(UUID.randomUUID().toString(), 1).key).build()), res -> {
+                    ResponseCreateServer response = (ResponseCreateServer) res;
+                    manager.servers = response.serverCount;
+                    if (!response.success) {
+                        createProxy().thenAccept(future::complete);
+                        return;
+                    }
+                    future.complete(response.info);
+                });
         return future;
     }
 

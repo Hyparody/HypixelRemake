@@ -27,12 +27,12 @@ public class ServerManagerConnClient extends HyConnClient {
         }
         if (request instanceof RequestCreateServer) {
             RequestCreateServer requestCreateServer = (RequestCreateServer) request;
-            if (requestCreateServer.serverType != parent.config.serverType) {
+            if (requestCreateServer.settings.getServerType() != parent.config.serverType) {
                 respond(request.reqId, new ResponseCreateServer(false, parent.getServerCount(), null)); // TODO: Error handling in response
                 return;
             }
 
-            ManagedServer server = parent.createServer(requestCreateServer.gameType, requestCreateServer.gameMode);
+            ManagedServer server = parent.createServer(requestCreateServer.settings.getGameType(), requestCreateServer.settings.getGameMode());
             if (server == null) { // Usually called when ServerManager is at capacity, can be the result of errors during server creation
                 respond(request.reqId, new ResponseCreateServer(false, parent.getServerCount(), null));
                 return;

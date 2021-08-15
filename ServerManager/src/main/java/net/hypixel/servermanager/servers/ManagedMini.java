@@ -1,7 +1,7 @@
 package net.hypixel.servermanager.servers;
 
 import net.hypixel.config.server.InstanceConfig;
-import net.hypixel.network.base.ServerType;
+import net.hypixel.network.base.server.ServerType;
 import net.hypixel.network.base.game.GameMode;
 import net.hypixel.network.base.game.GameType;
 import net.hypixel.servermanager.ServerManager;

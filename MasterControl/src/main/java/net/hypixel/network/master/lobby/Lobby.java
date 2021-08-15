@@ -1,9 +1,8 @@
 package net.hypixel.network.master.lobby;
 
-import net.hypixel.network.base.ServerInfo;
-import net.hypixel.network.base.ServerState;
+import net.hypixel.network.base.server.ServerInfo;
+import net.hypixel.network.base.server.ServerState;
 import net.hypixel.network.base.game.GameType;
-import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.balance.instance.CapacityManager;
 import net.hypixel.network.master.connection.Server;
 import net.hypixel.network.master.connection.ServerConnection;

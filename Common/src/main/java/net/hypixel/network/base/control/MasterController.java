@@ -1,7 +1,7 @@
 package net.hypixel.network.base.control;
 
-import net.hypixel.network.base.ServerState;
-import net.hypixel.network.base.ServerType;
+import net.hypixel.network.base.server.ServerState;
+import net.hypixel.network.base.server.ServerType;
 import net.hypixel.network.base.connection.ConnRequest;
 import net.hypixel.network.base.connection.ConnResponse;
 import net.hypixel.network.base.connection.HyConnection;

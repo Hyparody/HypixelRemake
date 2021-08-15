@@ -1,7 +1,7 @@
 package net.hypixel.network.base.connection.packet.basic.response;
 
 import lombok.AllArgsConstructor;
-import net.hypixel.network.base.ServerInfo;
+import net.hypixel.network.base.server.ServerInfo;
 import net.hypixel.network.base.connection.ConnResponse;
 import net.ultragrav.serializer.Meta;
 

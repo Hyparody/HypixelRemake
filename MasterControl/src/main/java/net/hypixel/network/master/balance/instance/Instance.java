@@ -2,11 +2,10 @@ package net.hypixel.network.master.balance.instance;
 
 import lombok.Getter;
 import lombok.Setter;
-import net.hypixel.network.base.ServerInfo;
-import net.hypixel.network.base.ServerState;
+import net.hypixel.network.base.server.ServerInfo;
+import net.hypixel.network.base.server.ServerState;
 import net.hypixel.network.base.game.GameMode;
 import net.hypixel.network.base.game.GameState;
-import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.connection.ServerConnection;
 import net.hypixel.network.master.connection.Server;
 

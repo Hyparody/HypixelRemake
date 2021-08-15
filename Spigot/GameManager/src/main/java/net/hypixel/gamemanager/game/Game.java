@@ -52,7 +52,7 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
 
     public void onEnable() {
         // Load the config before calling super.onEnable, since it is required
-        this.config = InstanceConfig.fromFile(new File("config.json"));
+        this.config = InstanceConfig.fromFile(new File("instance.json"));
 
         super.onEnable();
         System.out.println("Enabling Game Plugin");
