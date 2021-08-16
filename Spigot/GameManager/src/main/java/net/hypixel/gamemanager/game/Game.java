@@ -71,22 +71,11 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
     }
 
     public void reset() {
-        cleanup();
 
         disable();
-        // Create the player manager
+
+        // Reset the player manager
         getPlayerManager().clear();
-        try {
-            TimingManager.startTiming("map.data.deserialize");
-            M mapData = MapData.deserialize(new GravSerializer(new FileInputStream(getMapDataFile()), StandardCompressor.instance));
-            TimingManager.endTiming("map.data.deserialize");
-
-            setMapManager(createMapManager(mapData));
-        } catch (IOException e) {
-            e.printStackTrace();
-            Bukkit.getLogger().severe("Could not find or load map data!");
-        }
-
         //For every player, if they're not allowed online, kick them, otherwise, add them to the player manager
         for (Player player : Bukkit.getOnlinePlayers()) {
             Result res = canJoin(player);
@@ -96,6 +85,8 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
                 player.kickPlayer(res.getMessage());
             }
         }
+
+        resetMap();
 
         enable();
 
@@ -112,11 +103,20 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
     /**
      * Clean up
      */
-    public void cleanup() {
-        if (getPlayerManager() != null)
-            getPlayerManager().clear();
+    public void resetMap() {
         if (getMapManager() != null && getMapManager().getWorld() != null) {
             getMapManager().deleteWorld();
+        }
+
+        try {
+            TimingManager.startTiming("map.data.deserialize");
+            M mapData = MapData.deserialize(new GravSerializer(new FileInputStream(getMapDataFile()), StandardCompressor.instance));
+            TimingManager.endTiming("map.data.deserialize");
+
+            setMapManager(createMapManager(mapData));
+        } catch (IOException e) {
+            e.printStackTrace();
+            Bukkit.getLogger().severe("Could not find or load map data!");
         }
     }
 

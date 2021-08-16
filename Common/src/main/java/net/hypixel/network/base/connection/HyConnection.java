@@ -6,20 +6,12 @@ import net.hypixel.network.util.SecuredTCPConnection;
 import net.ultragrav.serializer.GravSerializer;
 import net.ultragrav.serializer.Meta;
 
+import javax.security.auth.callback.Callback;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
 public class HyConnection {
-
-    private static class Callback {
-        public Consumer<ConnResponse> callback;
-        public long time = System.currentTimeMillis();
-
-        public Callback(Consumer<ConnResponse> callback) {
-            this.callback = callback;
-        }
-    }
 
     public SecuredTCPConnection connection;
     private Map<Long, Callback> callbackMap = new ConcurrentHashMap<>();
@@ -128,5 +120,14 @@ public class HyConnection {
         GravSerializer s = new GravSerializer();
         meta.serialize(s);
         getConnection().send(s);
+    }
+
+    private static class Callback {
+        public Consumer<ConnResponse> callback;
+        public long time = System.currentTimeMillis();
+
+        public Callback(Consumer<ConnResponse> callback) {
+            this.callback = callback;
+        }
     }
 }

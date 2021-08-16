@@ -1,8 +1,7 @@
 package net.hypixel.network.base.game;
 
 import lombok.RequiredArgsConstructor;
-import net.ultragrav.serializer.Meta;
-import net.ultragrav.serializer.MetaSerializable;
+import net.ultragrav.serializer.*;
 
 @RequiredArgsConstructor
 public class GameMode implements MetaSerializable {
@@ -11,15 +10,19 @@ public class GameMode implements MetaSerializable {
     public final String cleanName;
 
     public static GameMode deserialize(Meta meta) {
-        GameType type = GameTypes.REGISTRY.get(meta.get("game_type"));
+        GameType type = GameType.deserialize(meta.getMeta("game_type"));
         if (type == null) return null;
         return type.modeRegistry.get(meta.get("game_mode"));
+    }
+
+    public static GameMode deserialize(JsonMeta meta) {
+        return deserialize(meta.toMeta());
     }
 
     @Override
     public Meta serialize() {
         Meta meta = new Meta();
-        meta.set("game_type", parent.getTypeName());
+        meta.set("game_type", parent.serialize());
         meta.set("game_mode", dbName);
         return meta;
     }

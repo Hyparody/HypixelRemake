@@ -12,7 +12,7 @@ import java.util.Map;
 public class JarManager {
     private final ServerManager parent;
 
-    private Map<String, byte[]> jars = new HashMap<>();
+    private final Map<String, byte[]> jars = new HashMap<>();
 
     /**
      * Get the executable jar for a specific ServerType
