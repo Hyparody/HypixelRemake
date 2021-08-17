@@ -51,8 +51,12 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
     });
 
     public void onEnable() {
+        File configFile = new File("instance.config");
+        if (!configFile.exists()) {
+            return; // Map setup mode TODO: Make sure command is registered but game doesn't try to start
+        }
         // Load the config before calling super.onEnable, since it is required
-        this.config = InstanceConfig.fromFile(new File("instance.json"));
+        this.config = InstanceConfig.fromFile(configFile);
 
         super.onEnable();
         System.out.println("Enabling Game Plugin");
