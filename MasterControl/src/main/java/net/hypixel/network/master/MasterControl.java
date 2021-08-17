@@ -13,6 +13,7 @@ import net.hypixel.network.master.event.MasterEvents;
 import net.hypixel.network.master.key.KeyManager;
 import net.hypixel.network.master.lobby.Lobby;
 import net.hypixel.network.master.lobby.MasterLobbyManager;
+import net.hypixel.network.master.map.MasterMapManager;
 import net.hypixel.network.master.party.MasterPartyManager;
 import net.hypixel.network.master.proxymanager.MasterProxyManager;
 import net.hypixel.network.master.proxymanager.Proxy;
@@ -21,6 +22,7 @@ import net.hypixel.network.master.servermanager.MasterServerManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.File;
 import java.util.*;
 import java.util.concurrent.locks.ReentrantLock;
 
@@ -47,6 +49,7 @@ public class MasterControl {
     public MasterLobbyManager lobbyManager;
     public MasterServerManager serverManager;
     public KeyManager keyManager;
+    public MasterMapManager mapManager;
 
     //Connection listener listens for connections for proxies, servers, lobbies, etc.
     public MasterConnectionListener connectionListener = new MasterConnectionListener(1144);
@@ -60,9 +63,8 @@ public class MasterControl {
         new RequestSubscriptions();
         new MasterEvents();
 
-        /**
-         * Instantiate modules
-         */
+        // Instantiate modules
+
         balanceManager = new MasterBalanceManager();
         proxyManager = new MasterProxyManager();
         database = new MasterDatabase();
@@ -70,6 +72,7 @@ public class MasterControl {
         lobbyManager = new MasterLobbyManager();
         serverManager = new MasterServerManager();
         keyManager = new KeyManager();
+        mapManager = new MasterMapManager(new File("maps"));
 
         // Test servers
         serverManager.createServer(ServerCreationSettings.builder(keyManager.generate("proxytest", 1).key).build());

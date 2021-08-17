@@ -6,6 +6,8 @@ import net.hypixel.network.base.connection.packet.basic.request.*;
 import net.hypixel.network.base.connection.packet.database.request.RequestTrackPlayerData;
 import net.hypixel.network.base.connection.packet.database.request.RequestUntrackPlayerData;
 import net.hypixel.network.base.connection.packet.database.response.ResponseTrackPlayerData;
+import net.hypixel.network.base.connection.packet.map.request.RequestMap;
+import net.hypixel.network.base.connection.packet.map.response.ResponseMap;
 import net.hypixel.network.base.connection.packet.servermanager.request.RequestCreateServer;
 import net.hypixel.network.base.connection.packet.servermanager.request.RequestGetCapacity;
 import net.hypixel.network.base.connection.packet.servermanager.request.RequestGetJar;
@@ -51,6 +53,10 @@ public abstract class Packet implements MetaSerializable  {
         registerPacket("queue_player", RequestQueuePlayer.class);
         registerPacket("queue_player_response", ResponseQueuePlayer.class);
         registerPacket("dequeue_player", RequestDequeuePlayer.class);
+
+        //Map
+        registerPacket("get_map", RequestMap.class);
+        registerPacket("map_response", ResponseMap.class);
 
         //Server Manager
         registerPacket("create_server", RequestCreateServer.class);
