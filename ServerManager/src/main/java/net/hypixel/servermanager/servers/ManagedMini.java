@@ -3,8 +3,6 @@ package net.hypixel.servermanager.servers;
 import net.hypixel.config.server.InstanceConfig;
 import net.hypixel.network.base.server.ServerCreationSettings;
 import net.hypixel.network.base.server.ServerType;
-import net.hypixel.network.base.game.GameMode;
-import net.hypixel.network.base.game.GameType;
 import net.hypixel.servermanager.ServerManager;
 import net.hypixel.util.FileUtil;
 
@@ -46,8 +44,8 @@ public class ManagedMini extends ManagedSpigot {
         InstanceConfig config = new InstanceConfig(
                 parent.config.masterControlIp, parent.config.masterControlPort, settings.getApiKey(),
                 getName(), parent.config.ip, port,
-                settings.getGameType(), settings.getGameMode() // TODO: Map
-        );
+                settings.getGameType(), settings.getGameMode(), // TODO: Map
+                map);
         try {
             FileUtil.saveObjectJson(new File(serverDirectory, "instance.json"), config);
         } catch (Exception e) {

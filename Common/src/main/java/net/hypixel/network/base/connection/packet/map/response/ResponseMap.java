@@ -7,7 +7,7 @@ import net.ultragrav.serializer.Meta;
 
 public class ResponseMap extends ConnResponse {
 
-    private final HypixelMap map;
+    public final HypixelMap map;
 
     public ResponseMap(HypixelMap map) {
         this.map = map;

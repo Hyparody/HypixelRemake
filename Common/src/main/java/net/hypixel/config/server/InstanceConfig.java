@@ -8,18 +8,20 @@ import net.ultragrav.serializer.JsonMeta;
 import java.io.File;
 
 public class InstanceConfig extends ServerConfig {
-    private GameType gameType;
-    private GameMode gameMode;
+    public final GameType gameType;
+    public final GameMode gameMode;
+    public final String map;
 
     public InstanceConfig(
             String masterControlIp, int masterControlPort, String masterControlKey, // Config
             String name, String ip, int port, // ServerConfig
-            GameType gameType, GameMode gameMode // InstanceConfig
-    ) {
+            GameType gameType, GameMode gameMode, // InstanceConfig
+            String map) {
         super(masterControlIp, masterControlPort, masterControlKey, name, ip, port);
 
         this.gameType = gameType;
         this.gameMode = gameMode;
+        this.map = map;
     }
 
     public InstanceConfig(JsonMeta meta) {
@@ -27,6 +29,7 @@ public class InstanceConfig extends ServerConfig {
 
         this.gameType = meta.get("gameType");
         this.gameMode = meta.get("gameMode");
+        this.map = meta.get("mapName");
     }
 
     @Override
@@ -35,6 +38,7 @@ public class InstanceConfig extends ServerConfig {
 
         meta.set("gameType", this.gameType);
         meta.set("gameMode", this.gameMode);
+        meta.set("mapName", this.map);
 
         return meta;
     }

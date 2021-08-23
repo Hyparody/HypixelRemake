@@ -9,6 +9,7 @@ import net.hypixel.gamemanager.map.MapData;
 import net.hypixel.gamemanager.map.MapManager;
 import net.hypixel.gamemanager.queue.QueueState;
 import net.hypixel.gamemanager.scoreboard.SBElement;
+import net.hypixel.network.base.connection.packet.map.response.ResponseMap;
 import net.hypixel.network.base.game.GameState;
 import net.hypixel.util.events.EventSubscriptions;
 import net.hypixel.util.tasks.Scheduler;
@@ -19,10 +20,8 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.text.SimpleDateFormat;
-import java.time.Instant;
 import java.util.Collections;
 import java.util.Date;
 
@@ -43,6 +42,8 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
     @Getter
     @Setter
     private GameState gameState = GameState.QUEUE;
+
+    private byte[] mapBytes = null;
 
     @Getter
     private final QueueState queueState = new QueueState(20 * 20, () -> {
@@ -112,16 +113,17 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
             getMapManager().deleteWorld();
         }
 
-        try {
-            TimingManager.startTiming("map.data.deserialize");
-            M mapData = MapData.deserialize(new GravSerializer(new FileInputStream(getMapDataFile()), StandardCompressor.instance));
-            TimingManager.endTiming("map.data.deserialize");
-
-            setMapManager(createMapManager(mapData));
-        } catch (IOException e) {
-            e.printStackTrace();
-            Bukkit.getLogger().severe("Could not find or load map data!");
+        //Check if map bytes have already been received.
+        if (this.mapBytes == null) { //Request map bytes from master control.
+            ResponseMap map = connectionManager.controller.getMap(config.map).complete();
+            this.mapBytes = StandardCompressor.instance.decompress(map.map.map); //lol
         }
+
+        TimingManager.startTiming("map.data.deserialize");
+        M mapData = MapData.deserialize(new GravSerializer(this.mapBytes));
+        TimingManager.endTiming("map.data.deserialize");
+
+        setMapManager(createMapManager(mapData));
     }
 
     /**
@@ -142,7 +144,7 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
     public void joinServer(T player) {
         if (getGameState() == GameState.QUEUE) {
 
-            //Notify master control
+            //Notify master control of the join.
             connectionManager.controller.updatePlayerCount(getPlayerManager().getPlayers().size(), Collections.singletonList(player.getId()));
 
             broadcast("§7" + player.getName() + "§e has joined (§b" + Bukkit.getOnlinePlayers().size() + "§e/§b" + getMaxPlayers() + "§e)!");
@@ -172,9 +174,6 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
         }
 
         update();
-    }
-
-    public void onDisable() {
     }
 
     @Override

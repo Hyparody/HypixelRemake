@@ -3,13 +3,15 @@ package net.hypixel.network.base.map;
 import net.hypixel.network.base.game.GameMode;
 import net.ultragrav.serializer.Meta;
 import net.ultragrav.serializer.MetaSerializable;
+import org.jetbrains.annotations.Nullable;
 
 public class HypixelMap implements MetaSerializable {
     public final byte[] map; //Compressed
     public final String name;
+    @Nullable
     public final GameMode mode;
 
-    public HypixelMap(byte[] map, String name, GameMode mode) {
+    public HypixelMap(byte[] map, String name, @Nullable GameMode mode) {
         this.map = map;
         this.name = name;
         this.mode = mode;

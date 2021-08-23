@@ -37,7 +37,6 @@ public class MasterMapManager {
     public MasterMapManager(File folder) {
         this.folder = folder;
         loadAll();
-        Arrays.binarySearch()
         RequestSubscriptions.getInstance().subscribe(this);
         MasterEvents.getInstance().subscribe(this, MasterMapManager.class);
     }
@@ -68,7 +67,7 @@ public class MasterMapManager {
         String name = meta.get("name");
         byte[] data = meta.get("data");
         boolean compressed = meta.get("data_compressed");
-        if (!compressed) {
+        if (!compressed) { //Compress if not already compressed.
             data = StandardCompressor.instance.compress(data);
         }
         return new HypixelMap(data, name, mode);

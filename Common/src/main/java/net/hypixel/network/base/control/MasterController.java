@@ -1,5 +1,7 @@
 package net.hypixel.network.base.control;
 
+import net.hypixel.network.base.connection.packet.map.request.RequestMap;
+import net.hypixel.network.base.connection.packet.map.response.ResponseMap;
 import net.hypixel.network.base.server.ServerState;
 import net.hypixel.network.base.server.ServerType;
 import net.hypixel.network.base.connection.ConnRequest;
@@ -52,6 +54,11 @@ public class MasterController {
     // Balance
     public ControlAction<ResponseLobbyAssignment> assignLobby(GameType type) {
         return action(new RequestLobbyAssignment(type));
+    }
+
+    //Map data
+    public ControlAction<ResponseMap> getMap(String name) {
+        return action(new RequestMap(name));
     }
 
     // Basic
