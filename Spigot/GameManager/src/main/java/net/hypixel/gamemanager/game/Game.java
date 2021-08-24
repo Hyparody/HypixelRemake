@@ -9,8 +9,11 @@ import net.hypixel.gamemanager.map.MapData;
 import net.hypixel.gamemanager.map.MapManager;
 import net.hypixel.gamemanager.queue.QueueState;
 import net.hypixel.gamemanager.scoreboard.SBElement;
+import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyInstance;
 import net.hypixel.network.base.connection.packet.map.response.ResponseMap;
 import net.hypixel.network.base.game.GameState;
+import net.hypixel.network.base.server.ServerInfo;
+import net.hypixel.network.base.server.ServerState;
 import net.hypixel.util.events.EventSubscriptions;
 import net.hypixel.util.tasks.Scheduler;
 import net.hypixel.util.timings.TimingManager;
@@ -20,7 +23,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import java.io.File;
-import java.io.IOException;
+import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 import java.util.Collections;
 import java.util.Date;
@@ -33,6 +36,7 @@ import java.util.Date;
  */
 public abstract class Game<T extends GamePlayer, M extends MapData, MM extends MapManager<M>> extends Server<T, M, MM> {
     public InstanceConfig config;
+
     public InstanceConfig config() {
         return config;
     }
@@ -54,13 +58,16 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
     public void onEnable() {
         File configFile = new File("instance.config");
         if (!configFile.exists()) {
-            return; // Map setup mode TODO: Make sure command is registered but game doesn't try to start
+            mapSetup();
+            return;
         }
         // Load the config before calling super.onEnable, since it is required
         this.config = InstanceConfig.fromFile(configFile);
 
         super.onEnable();
         System.out.println("Enabling Game Plugin");
+
+        identifyInstance(); // TODO: Move somewhere else?
 
         EventSubscriptions.instance.subscribe(this, Game.class);
 
@@ -169,7 +176,7 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
     }
 
     private void update0() {
-        if(queueState.getStatus() == QueueState.Status.COUNTING_DOWN) {
+        if (queueState.getStatus() == QueueState.Status.COUNTING_DOWN) {
             queueState.update();
         }
 
@@ -216,12 +223,14 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
     /**
      * Enable the game
      */
-    public void enable() {}
+    public void enable() {
+    }
 
     /**
      * Disable the game
      */
-    public void disable() {}
+    public void disable() {
+    }
 
     /**
      * Setup registries and essentials for the game
@@ -229,16 +238,38 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
     public abstract void setup();
 
     /**
+     * Setup as map mode
+     */
+    public abstract void mapSetup();
+
+    /**
      * Get the max amount of players allowed to play this game
      */
     public abstract int getMaxPlayers();
 
+    private static final DateFormat sbDateFormat = new SimpleDateFormat("MM/dd/yy");
     @Override
     protected void setScoreboardText(SBElement... elements) {
         SBElement[] els = new SBElement[elements.length + 2];
-        els[0] = new SBElement("&7" + new SimpleDateFormat("MM/dd/yy").format(new Date(System.currentTimeMillis())) + " &8m1A");
+        els[0] = new SBElement("&7" + sbDateFormat.format(new Date()) + " &8m1A");
         els[1] = new SBElement("");
-        System.arraycopy(elements, 0, els, 1, elements.length);
+        System.arraycopy(elements, 0, els, 2, elements.length);
         super.setScoreboardText(els);
+    }
+
+    public void identifyInstance() {
+        connectionManager.client.request(
+                new RequestIdentifyInstance(
+                        new ServerInfo(
+                                config.name,
+                                config.ip,
+                                config.port
+                        ),
+                        config.gameMode,
+                        config.map,
+                        gameState,
+                        ServerState.ONLINE
+                )
+        );
     }
 }

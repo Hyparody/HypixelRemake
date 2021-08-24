@@ -177,17 +177,6 @@ public abstract class Server<P extends GamePlayer, M extends MapData, MM extends
      */
     public abstract P createPlayer(Player player);
 
-    public void identifyInstance(String name, GameMode gameMode, GameState state) {
-        connectionManager.client.request(
-                new RequestIdentifyInstance(
-                        new ServerInfo(name,
-                                Bukkit.getIp(),
-                                Bukkit.getPort()),
-                        gameMode,
-                        state,
-                        ServerState.ONLINE));
-    }
-
     // UTILITY METHODS
     protected void broadcast(String... messages) {
         for (String message : messages) {

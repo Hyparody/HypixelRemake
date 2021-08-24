@@ -71,10 +71,12 @@ public abstract class ManagedServer {
         logger.info("Starting up server...");
         ProcessBuilder builder = new ProcessBuilder("java", "-jar", "-Xmx" + parent.config.serverMemory, "Server.jar")
                 .directory(serverDirectory);
-        // TODO: Redirect output into logger.debug and error into logger.error
 
         try {
             this.runningProcess = builder.start();
+
+            // TODO: Use runningProcess.getInputStream and runningProcess.getOutputStream
+
             this.runningProcess.onExit().thenAccept(process -> {
                 logger.info("Process ended");
                 parent.deleteServer(this);

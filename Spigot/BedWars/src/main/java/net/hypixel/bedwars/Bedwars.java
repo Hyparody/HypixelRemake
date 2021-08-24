@@ -69,12 +69,18 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
     }
 
     @Override
+    public void mapSetup() {
+        System.out.println("Starting up as map server!");
+
+        new MapdataCommand(this).register();
+    }
+
+    @Override
     public void enable() {
     }
 
     @Override
     public void startLobby() {
-
         updaters.clear();
 
         //Create the map and place the lobby
@@ -183,7 +189,6 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
         new ListPlayersCommand(this).register();
         new ForceStartCommand(this).register();
         new ForceEndCommand(this).register();
-        new MapdataCommand(this).register();
         new SendNBTCommand(this).register();
         new DebugCommand(this).register();
         new Debug2Command(this).register();

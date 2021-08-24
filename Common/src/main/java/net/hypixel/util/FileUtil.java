@@ -117,7 +117,7 @@ public class FileUtil {
                     return false;
             }
         } else {
-            return file.delete();
+            return file.delete(); // TODO: Shouldn't we delete the file even if it is a directory??
         }
         return true;
     }
