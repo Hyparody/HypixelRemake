@@ -10,12 +10,15 @@ public abstract class HypixelPlayer {
     private final UUID id;
     private final String name;
 
-    private JsonMeta data;
-    protected HypixelPlayerManager manager = null;
+    private volatile JsonMeta data;
+    protected HypixelPlayerManager<?> manager = null;
 
     public HypixelPlayer(UUID id, String name, JsonMeta data) {
         this.id = id;
         this.name = name;
+
+        //Use records.
+        data.setMarkDirtyByDefaultRecursive(true);
         this.data = data;
 
         data.getRecord().listeners.add((s) -> {
@@ -49,6 +52,7 @@ public abstract class HypixelPlayer {
         JsonMeta old = this.data.reduce();
         List<Consumer<String>> listeners = this.data.getRecord().listeners;
         fullData.putAll(old);
+        fullData.setMarkDirtyByDefaultRecursive(true);
         this.data = fullData;
         this.data.getRecord().listeners = listeners;
     }

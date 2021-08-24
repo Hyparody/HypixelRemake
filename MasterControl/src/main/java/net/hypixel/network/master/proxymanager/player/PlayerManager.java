@@ -83,10 +83,12 @@ public class PlayerManager {
 
         //Submit a task to load their player data.
         service.submit(() -> {
-            MasterPlayer player = new MasterPlayer(id, name, proxy);
 
             //Ask the database to load it for us.
-            player.data = MasterControl.getInstance().database.loadPlayerDataSync(id);
+            JsonMeta meta = MasterControl.getInstance().database.loadPlayerDataSync(id);
+
+            //Create player.
+            MasterPlayer player = new MasterPlayer(id, name, proxy, meta);
 
             //Ensure atomicity between this operation and player leave events.
             playerLoadingLock.lock();
