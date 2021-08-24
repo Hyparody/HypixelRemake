@@ -20,14 +20,15 @@ public class MasterPlayer {
     public final UUID id;
     public final String name;
     public final Proxy proxy;
-    public volatile JsonMeta data = null;
+    public final JsonMeta data;
 
     public final Set<Server> trackingUpdates = new HashSet<>();
 
-    public MasterPlayer(UUID id, String name, Proxy proxy) {
+    public MasterPlayer(UUID id, String name, Proxy proxy, JsonMeta data) {
         this.id = id;
         this.name = name;
         this.proxy = proxy;
+        this.data = data;
     }
 
     public CompletableFuture<Instance> getServer() {
