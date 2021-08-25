@@ -2,10 +2,9 @@ package net.hypixel.gamemanager.map.creator;
 
 import lombok.Getter;
 import net.hypixel.gamemanager.map.MapData;
-import net.hypixel.util.collections.pairs.Triplet;
-import net.ultragrav.asyncworld.nbt.TagCompound;
-import net.ultragrav.asyncworld.nbt.TagString;
 import net.ultragrav.asyncworld.schematics.Schematic;
+import net.ultragrav.nbt.wrapper.TagCompound;
+import net.ultragrav.nbt.wrapper.TagString;
 import net.ultragrav.utils.IntVector3D;
 
 import java.util.ArrayList;
