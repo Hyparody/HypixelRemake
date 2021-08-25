@@ -5,6 +5,7 @@ import lombok.Setter;
 import net.hypixel.config.server.InstanceConfig;
 import net.hypixel.config.server.LobbyConfig;
 import net.hypixel.gamemanager.GamePlayer;
+import net.hypixel.gamemanager.MasterConnectionManager;
 import net.hypixel.gamemanager.Server;
 import net.hypixel.gamemanager.map.MapData;
 import net.hypixel.gamemanager.map.MapManager;
@@ -12,6 +13,7 @@ import net.hypixel.gamemanager.scoreboard.BoardManager;
 import net.hypixel.gamemanager.scoreboard.SBElement;
 import net.hypixel.gamemanager.scoreboard.SBoard;
 import net.hypixel.network.base.game.GameState;
+import net.ultragrav.serializer.GravSerializer;
 import org.bukkit.Bukkit;
 
 import java.io.File;
@@ -37,18 +39,35 @@ public abstract class Lobby<T extends GamePlayer, M extends MapData> {
     private MapManager<M> mapManager;
     private BoardManager boardManager;
 
+    public MasterConnectionManager connectionManager;
+
 
     public void onEnable() {
         // Load the config before calling super.onEnable, since it is required
-        this.config = LobbyConfig.fromFile(new File("lobby.json"));
+        File configFile = new File("lobby.json");
+        if (configFile.exists()) {
+            this.config = LobbyConfig.fromFile(configFile);
+        } else {
+            mapSetup();
+            return;
+        }
+
+        connectionManager = new MasterConnectionManager();
+        connectionManager.init(config);
+        try {
+            connectionManager.connect();
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
 
         System.out.println("Enabling Lobby Plugin");
 
         boardManager = new BoardManager(new SBoard("main", new SBElement("&e&lTODO: Game name")));
 
-        M mapData = MapData.deserialize()
+        byte[] mapBytes = connectionManager.controller.getMap(config.map).complete().map.map;
+        M mapData = MapData.deserialize(new GravSerializer(mapBytes));
 
-        mapManager = new MapManager<>();
+        mapManager = new MapManager<>(mapData);
 
 
         try { //Call the game enable function
@@ -61,6 +80,8 @@ public abstract class Lobby<T extends GamePlayer, M extends MapData> {
 
     public abstract void enable();
     public abstract void disable();
+
+    public abstract void mapSetup();
 
     protected void setScoreboardText(SBElement... elements) {
         SBElement[] els = new SBElement[elements.length + 1];
