@@ -44,8 +44,8 @@ public class ManagedMini extends ManagedSpigot {
         InstanceConfig config = new InstanceConfig(
                 parent.config.masterControlIp, parent.config.masterControlPort, settings.getApiKey(),
                 getName(), parent.config.ip, port,
-                settings.getGameType(), settings.getGameMode(), // TODO: Map
-                map);
+                settings.getGameType(), settings.getGameMode(),
+                settings.getMap());
         try {
             FileUtil.saveObjectJson(new File(serverDirectory, "instance.json"), config);
         } catch (Exception e) {

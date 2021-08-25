@@ -34,7 +34,7 @@ public class ManagedLobby extends ManagedSpigot {
         LobbyConfig config = new LobbyConfig(
                 parent.config.masterControlIp, parent.config.masterControlPort, settings.getApiKey(),
                 getName(), parent.config.ip, port,
-                settings.getGameType()
+                settings.getGameType(), settings.getMap()
         );
         try {
             FileUtil.saveObjectJson(new File(serverDirectory, "lobby.json"), config);
