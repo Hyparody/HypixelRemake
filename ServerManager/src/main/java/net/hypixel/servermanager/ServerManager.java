@@ -42,7 +42,7 @@ public class ServerManager {
             logger.debug("Initializing connection...");
             this.connection.init(config);
             logger.debug("Connecting to MasterControl...");
-            this.connection.connect();
+            this.connection.connect(50*1024*1024);
             logger.debug("Connection established!");
         } catch (Exception e) {
             e.printStackTrace();
@@ -56,6 +56,9 @@ public class ServerManager {
             config.ip = res.ip;
             logger.info("Identified as " + this.identifier + " (" + config.ip + ")");
         }));
+
+        logger.info("Begin connection polling loop");
+        this.connection.autoPoll();
 
         this.jarManager = new JarManager(this);
 

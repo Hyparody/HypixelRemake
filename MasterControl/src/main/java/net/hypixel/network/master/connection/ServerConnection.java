@@ -7,6 +7,8 @@ import net.hypixel.network.base.connection.packet.basic.request.RequestKeepAlive
 import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.event.MasterEvents;
 import net.hypixel.network.master.event.ServerDisconnectEvent;
+import net.hypixel.network.master.event.ServerManagerDisconnectEvent;
+import net.hypixel.network.master.servermanager.ServerManager;
 import net.hypixel.network.util.SecuredTCPConnection;
 
 import java.util.Map;
@@ -29,17 +31,18 @@ public class ServerConnection extends HyConnection {
 
     @Override
     public void onRequest(ConnRequest request) {
-        if(request instanceof RequestKeepAlive) {
+        if (request instanceof RequestKeepAlive) {
             lastKeepAlive = System.currentTimeMillis();
             return;
-        } else if(request instanceof RequestDisconnect) {
+        } else if (request instanceof RequestDisconnect) {
             disconnect0();
         }
         RequestSubscriptions.getInstance().publish(parent, request);
     }
 
     public void disconnect(String reason) {
-        request(new RequestDisconnect(reason));
+        if (!connection.isClosed())
+            request(new RequestDisconnect(reason));
         disconnect0();
     }
 
@@ -49,6 +52,9 @@ public class ServerConnection extends HyConnection {
 
         if (parent instanceof Server) {
             MasterEvents.getInstance().publish(new ServerDisconnectEvent((Server) parent));
+        }
+        if (parent instanceof ServerManager) {
+            MasterEvents.getInstance().publish(new ServerManagerDisconnectEvent((ServerManager) parent));
         }
 
         try {

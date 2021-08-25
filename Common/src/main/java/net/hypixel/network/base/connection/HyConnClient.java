@@ -20,7 +20,11 @@ public class HyConnClient extends HyConnection {
     }
 
     public void connect(String remote, int remotePort) throws Exception {
-        SecuredTCPClient client = new SecuredTCPClient();
+        connect(remote, remotePort, 65536);
+    }
+
+    public void connect(String remote, int remotePort, int bufferSize) throws Exception {
+        SecuredTCPClient client = new SecuredTCPClient(bufferSize);
         client.connect(remote, remotePort);
 
         this.connection = client.getConnection();

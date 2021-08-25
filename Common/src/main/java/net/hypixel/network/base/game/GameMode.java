@@ -26,4 +26,9 @@ public class GameMode implements MetaSerializable {
         meta.set("game_mode", dbName);
         return meta;
     }
+
+    @Override
+    public String toString() {
+        return cleanName;
+    }
 }

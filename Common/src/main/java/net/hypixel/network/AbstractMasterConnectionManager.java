@@ -36,6 +36,10 @@ public abstract class AbstractMasterConnectionManager<T extends HyConnClient> {
         this.client.connect(remote, port);
         onConnect();
     }
+    public void connect(int bufferSize) throws Exception {
+        this.client.connect(remote, port, bufferSize);
+        onConnect();;
+    }
 
     public void request(ConnRequest request) {
         client.request(request);

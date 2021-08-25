@@ -55,7 +55,9 @@ public abstract class ManagedServer {
 
         File exec = new File(serverDirectory, "Server.jar");
 
+        logger.debug("Getting executable data...");
         byte[] data = parent.jarManager.getExecutable(getType());
+        logger.debug("Found executable!");
         try (OutputStream os = new FileOutputStream(exec)) {
             os.write(data);
             os.flush();
@@ -63,6 +65,7 @@ public abstract class ManagedServer {
             e.printStackTrace();
             return false;
         }
+        logger.debug("Executable created!");
 
         return true;
     }

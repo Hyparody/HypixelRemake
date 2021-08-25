@@ -38,7 +38,7 @@ public class HyConnection {
                 switch (type) {
                     case "response" -> {
                         Consumer<ConnResponse> callback = callbackMap.remove(id).callback;
-                        System.out.println("Received response: " + id);
+//                        System.out.println("Received response: " + id);
                         if (callback == null)
                             continue;
 

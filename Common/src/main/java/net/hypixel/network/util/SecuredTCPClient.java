@@ -12,15 +12,20 @@ import java.security.spec.InvalidKeySpecException;
 import java.security.spec.X509EncodedKeySpec;
 
 public class SecuredTCPClient implements AutoCloseable {
+    private int bufferSize;
     protected SecuredTCPConnection connection = null;
 
-    public SecuredTCPClient() throws Exception {
+    public SecuredTCPClient(int bufferSize) {
+        this.bufferSize = bufferSize;
+    }
+    public SecuredTCPClient() {
+        this(65536);
     }
 
     public void connect(String remote, int remotePort) throws Exception {
         if(connection != null)
             connection.close();
-        connection = new SecuredTCPConnection(new Socket(remote, remotePort));
+        connection = new SecuredTCPConnection(new Socket(remote, remotePort), bufferSize);
         initEncryption();
     }
 

@@ -46,7 +46,9 @@ public class MasterMapManager {
      */
     private void loadAll() {
         lock.lock();
-        for (File file : folder.listFiles()) {
+        File[] files = folder.listFiles();
+        assert files != null;
+        for (File file : files) {
             try {
                 HypixelMap hypixelMap = load(file);
                 byName.put(hypixelMap.name.toLowerCase(), hypixelMap);

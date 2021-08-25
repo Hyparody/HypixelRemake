@@ -3,16 +3,24 @@ package net.hypixel.servermanager;
 import lombok.RequiredArgsConstructor;
 import net.hypixel.network.base.server.ServerType;
 import net.hypixel.network.base.game.GameType;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 
 @RequiredArgsConstructor
 public class JarManager {
+    private Logger logger = LoggerFactory.getLogger("JarManager");
+
     private final ServerManager parent;
 
     private final Map<String, byte[]> jars = new HashMap<>();
+
+    private final Map<String, CompletableFuture<byte[]>> awaitingJars = new ConcurrentHashMap<>();
 
     /**
      * Get the executable jar for a specific ServerType
@@ -59,15 +67,34 @@ public class JarManager {
      * @return bytes of jar, or null if no such jar exists
      */
     private byte[] getJar(String path) {
+        logger.debug("Looking for jar: " + path);
+        if (awaitingJars.containsKey(path)) {
+            return awaitingJars.get(path).join();
+        }
+
+        CompletableFuture<byte[]> future = new CompletableFuture<>();
+        CompletableFuture<byte[]> prevFuture = awaitingJars.putIfAbsent(path, future);
+        if (prevFuture != null) {
+            return prevFuture.join();
+        }
+
         if (jars.containsKey(path)) {
             int hashCode = Arrays.hashCode(jars.get(path));
+            logger.debug("Found cached version, verifying hashcode " + hashCode);
             boolean valid = parent.connection.controller.verifyExecutable(path, hashCode).queue().join().valid;
             if (valid) {
+                logger.debug("Valid.");
+                future.complete(jars.get(path));
+                jars.remove(path);
                 return jars.get(path);
             }
         }
+        logger.debug("Downloading jar...");
         byte[] newData = parent.connection.controller.getExecutable(path).queue().join().data;
+        logger.debug("Download complete");
         jars.put(path, newData);
+        future.complete(newData);
+        jars.remove(path);
         return newData;
     }
 }

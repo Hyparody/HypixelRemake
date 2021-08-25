@@ -25,7 +25,6 @@ public class GameType implements MetaSerializable {
     public String getTypeName() {
         return GameTypes.REGISTRY.getIdentifier(this);
     }
-    public String getDbName() { return dbName; }
 
     @Override
     public Meta serialize() {
@@ -35,7 +34,11 @@ public class GameType implements MetaSerializable {
     }
 
     public static GameType deserialize(Meta meta) {
-        String dbName = meta.get("type_name");
-        return GameTypes.REGISTRY.get(dbName);
+        return GameTypes.REGISTRY.get(meta.get("type_name"));
+    }
+
+    @Override
+    public String toString() {
+        return cleanName;
     }
 }

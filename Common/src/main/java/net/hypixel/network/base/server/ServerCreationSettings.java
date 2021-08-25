@@ -38,6 +38,10 @@ public class ServerCreationSettings implements MetaSerializable {
                 meta.get("apiKey"));
     }
 
+    public String toString() {
+        return serialize().toString();
+    }
+
     public static Builder builder(String apiKey) {
         return new Builder(apiKey);
     }

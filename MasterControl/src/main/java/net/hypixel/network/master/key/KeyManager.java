@@ -4,25 +4,35 @@ import net.hypixel.network.master.connection.RequestSubscription;
 import net.hypixel.network.master.connection.RequestSubscriptions;
 import net.hypixel.network.master.event.MasterEvents;
 import net.ultragrav.serializer.JsonMeta;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.*;
 import java.util.*;
 import java.util.concurrent.locks.ReentrantLock;
 
 public class KeyManager {
+    public Logger logger = LoggerFactory.getLogger("KeyManager");
+
     private final Map<String, MasterKey> keys = new HashMap<>();
     private final ReentrantLock lock = new ReentrantLock();
     private final File file = new File("api-keys.json");
 
     public KeyManager() {
+        logger.info("Initializing KeyManager...");
         RequestSubscriptions.getInstance().subscribe(this);
         MasterEvents.getInstance().subscribe(this, KeyManager.class);
+
+        logger.debug("Loading keys...");
+        loadKeys();
     }
 
     /**
      * Load keys from json file.
      */
     public void loadKeys() {
+        if (!file.exists()) return;
+
         try (BufferedReader reader = new BufferedReader(new FileReader(file))) {
 
             StringBuilder stringBuilder = new StringBuilder();
@@ -34,6 +44,7 @@ public class KeyManager {
             for (String key : meta.getKeys()) {
                 JsonMeta keyMeta = meta.get(key);
                 MasterKey masterKey = new MasterKey(keyMeta);
+                logger.debug("Loaded key: " + masterKey.key);
                 readKeys.add(masterKey);
             }
 
@@ -41,6 +52,7 @@ public class KeyManager {
             for (MasterKey readKey : readKeys) {
                 keys.put(readKey.name, readKey);
             }
+            logger.debug("Loaded " + keys.size() + " keys!");
             lock.unlock();
 
         } catch (FileNotFoundException e) {

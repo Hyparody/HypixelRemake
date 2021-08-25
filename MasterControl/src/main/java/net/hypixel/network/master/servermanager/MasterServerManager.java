@@ -15,8 +15,12 @@ import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.connection.RequestSubscription;
 import net.hypixel.network.master.connection.RequestSubscriptions;
 import net.hypixel.network.master.connection.ServerConnection;
+import net.hypixel.network.master.event.MasterEventHandler;
 import net.hypixel.network.master.event.MasterEvents;
+import net.hypixel.network.master.event.ServerManagerDisconnectEvent;
 import net.hypixel.util.lists.NonCollapsingList;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -28,6 +32,8 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class MasterServerManager {
+    public Logger logger = LoggerFactory.getLogger("ServerManager");
+
     private MasterJarManager jarManager;
 
     private final NonCollapsingList<ServerManager> serverManagers = new NonCollapsingList<>();
@@ -35,9 +41,11 @@ public class MasterServerManager {
     private List<AwaitingServer> queuedServers = new ArrayList<>();
 
     public MasterServerManager() {
+        logger.info("Initializing MasterServerManager...");
         RequestSubscriptions.getInstance().subscribe(this);
         MasterEvents.getInstance().subscribe(this, MasterServerManager.class);
 
+        logger.debug("Creating JarManager");
         this.jarManager = new MasterJarManager();
     }
 
@@ -72,7 +80,10 @@ public class MasterServerManager {
     }
 
     private void removeServerManager(ServerManager serverManager) {
-        serverManagers.remove(serverManager);
+        if (serverManagers.contains(serverManager)) {
+            logger.debug("Removing ServerManager " + serverManagers.indexOf(serverManager));
+            serverManagers.remove(serverManager);
+        }
     }
 
     @RequestSubscription
@@ -81,21 +92,26 @@ public class MasterServerManager {
                 ((InetSocketAddress) connection.connection.getSocket().getRemoteSocketAddress()).getAddress().getHostAddress() :
                 request.ip;
 
+        logger.debug("Received ServerManager identification {type: " + request.type.name() + ", ip: " + ip + ", capacity: " + request.capacity + "}");
         ServerManager serverManager = new ServerManager(connection, request.type, request.capacity, request.serverState, ip, 0);
         int id = addServerManager(serverManager);
         connection.parent = serverManager;
         connection.respond(request.reqId, new ResponseIdentifyServerManager(id, ip));
+        logger.debug("Responded with server id: " + id);
 
+        logger.debug("Checking for queued servers...");
         if (!queuedServers.isEmpty()) {
             for (AwaitingServer server : queuedServers) {
                 if (server.settings.getServerType() == request.type) {
                     if (serverManager.servers >= serverManager.capacity) break;
 
+                    logger.debug("Posting queued server: " + server.settings);
                     serverManager.createServer(server.settings)
                             .thenAccept(server.future::complete);
                 }
             }
         }
+        logger.debug("ServerManager added.");
     }
 
     @RequestSubscription
@@ -113,9 +129,18 @@ public class MasterServerManager {
 
     @RequestSubscription
     public void onGetExecutable(ServerManager server, RequestGetJar request) {
+        logger.debug("Executable requested: " + request.path);
         new Thread(() -> {
+            logger.debug("Loading jar...");
             byte[] bytes = jarManager.getJar(request.path);
+            logger.debug("Jar loaded.");
             server.connection.respond(request.reqId, new ResponseGetJar(bytes));
+            logger.debug("Response sent.");
         }).start();
+    }
+
+    @MasterEventHandler
+    public void onServerManagerDisconnect(ServerManagerDisconnectEvent event) {
+        removeServerManager(event.server);
     }
 }

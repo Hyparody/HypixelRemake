@@ -1,6 +1,8 @@
 package net.hypixel.util.lists;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 
 /**
  * Similar to ArrayList, but does not shift elements back, should be used if the index
@@ -11,6 +13,10 @@ import java.util.ArrayList;
 public class NonCollapsingList<T> extends ArrayList<T> {
     public NonCollapsingList() {
         super();
+    }
+
+    public NonCollapsingList(Collection<T> other) {
+        super(other);
     }
 
     public int addElement(T t) {

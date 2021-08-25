@@ -3,6 +3,7 @@ package net.hypixel.network.base.connection.packet;
 import net.hypixel.network.base.connection.packet.balance.response.ResponseLobbyAssignment;
 import net.hypixel.network.base.connection.packet.balance.response.ResponseQueuePlayer;
 import net.hypixel.network.base.connection.packet.basic.request.*;
+import net.hypixel.network.base.connection.packet.basic.response.ResponseIdentifyServerManager;
 import net.hypixel.network.base.connection.packet.database.request.RequestTrackPlayerData;
 import net.hypixel.network.base.connection.packet.database.request.RequestUntrackPlayerData;
 import net.hypixel.network.base.connection.packet.database.response.ResponseTrackPlayerData;
@@ -59,6 +60,9 @@ public abstract class Packet implements MetaSerializable  {
         registerPacket("map_response", ResponseMap.class);
 
         //Server Manager
+        registerPacket("identify_server_manager", RequestIdentifyServerManager.class);
+        registerPacket("response_identify_server_manager", ResponseIdentifyServerManager.class);
+
         registerPacket("create_server", RequestCreateServer.class);
         registerPacket("create_server_response", ResponseCreateServer.class);
         registerPacket("get_server_capacity", RequestGetCapacity.class);

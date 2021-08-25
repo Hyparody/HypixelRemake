@@ -58,13 +58,14 @@ public class MasterControl {
         logger.info("Starting MasterControl...");
         instance = this;
 
+        logger.debug("Starting up events...");
         //These two classes are for handling events, one is for requests from servers
         //and the other is for master-control specific events.
         new RequestSubscriptions();
         new MasterEvents();
 
         // Instantiate modules
-
+        logger.debug("Initializing modules...");
         balanceManager = new MasterBalanceManager();
         proxyManager = new MasterProxyManager();
         database = new MasterDatabase();
@@ -74,7 +75,10 @@ public class MasterControl {
         keyManager = new KeyManager();
         mapManager = new MasterMapManager(new File("maps"));
 
+        logger.debug("Modules initialized");
+
         // Test servers
+        logger.debug("Creating default servers...");
         serverManager.createServer(ServerCreationSettings.builder(keyManager.generate("proxytest", 1).key).build());
         serverManager.createServer(ServerCreationSettings.builder(keyManager.generate("lobbytest", 1).key)
                 .gameType(null)
@@ -83,13 +87,16 @@ public class MasterControl {
                 .gameType(GameTypes.BED_WARS)
                 .gameMode(GameTypes.BED_WARS.modeRegistry.get("bed_wars_four_four"))
                 .build());
+        logger.debug("Server creations queued!");
 
         //Sign up for events
         RequestSubscriptions.getInstance().subscribe(this);
         MasterEvents.getInstance().subscribe(this, MasterControl.class);
 
+        logger.debug("Start listening for connections...");
         //Start listening for connections
         connectionListener.start();
+        logger.debug("Listening on port 1144!");
 
         loop();
     }
@@ -142,6 +149,7 @@ public class MasterControl {
 
             //Disconnect after 15 seconds
             if (System.currentTimeMillis() - connection.lastKeepAlive > 15000) {
+                logger.debug("Removed server because of Keep Alive Timeout: " + connection.parent);
                 connection.disconnect("Keep Alive Timeout");
             }
 
