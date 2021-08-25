@@ -3,6 +3,7 @@ package net.hypixel.bedwars.commands.mapdata;
 import net.hypixel.bedwars.Bedwars;
 import net.hypixel.bedwars.map.BedwarsMapData;
 import net.hypixel.bedwars.map.BedwarsMapParser;
+import net.hypixel.gamemanager.map.creator.MapDataCreator;
 import net.hypixel.util.commands.HypixelCommand;
 import net.ultragrav.asyncworld.AsyncWorld;
 import net.ultragrav.asyncworld.SpigotAsyncWorld;

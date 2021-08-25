@@ -12,7 +12,6 @@ public class MainLobby extends Lobby<LobbyPlayer<MainLobby>, LobbyMapData> {
 
     @Override
     public void disable() {
-
     }
 
     @Override

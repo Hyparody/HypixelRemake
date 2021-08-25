@@ -1,6 +1,7 @@
 package net.hypixel.bedwars.commands.mapdata;
 
 import net.hypixel.bedwars.Bedwars;
+import net.hypixel.gamemanager.map.creator.MapDataCreator;
 import net.hypixel.util.commands.HypixelCommand;
 import net.hypixel.util.commands.PermissionLevel;
 

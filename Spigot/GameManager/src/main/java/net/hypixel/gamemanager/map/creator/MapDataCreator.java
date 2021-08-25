@@ -1,4 +1,4 @@
-package net.hypixel.bedwars.commands.mapdata;
+package net.hypixel.gamemanager.map.creator;
 
 import lombok.Getter;
 import net.hypixel.util.events.EventSubscription;
