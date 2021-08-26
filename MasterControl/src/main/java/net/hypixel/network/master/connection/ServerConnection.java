@@ -27,6 +27,7 @@ public class ServerConnection extends HyConnection {
 
     public void sendKeepAlive() {
         if (!connection.isClosed()) {
+//            System.out.println("KeepAlive for " + parent);
             request(new RequestKeepAlive());
         } else {
             disconnect("Connection Closed");
@@ -36,6 +37,7 @@ public class ServerConnection extends HyConnection {
     @Override
     public void onRequest(ConnRequest request) {
         if (request instanceof RequestKeepAlive) {
+//            System.out.println("KeepAlive from " + parent);
             lastKeepAlive = System.currentTimeMillis();
             return;
         } else if (request instanceof RequestDisconnect) {

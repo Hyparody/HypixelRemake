@@ -5,6 +5,8 @@ import net.hypixel.network.base.connection.ConnRequest;
 import net.hypixel.network.base.connection.HyConnClient;
 import net.hypixel.network.base.control.MasterController;
 
+import java.util.Timer;
+import java.util.TimerTask;
 import java.util.function.Function;
 
 public abstract class AbstractMasterConnectionManager<T extends HyConnClient> {
@@ -39,6 +41,16 @@ public abstract class AbstractMasterConnectionManager<T extends HyConnClient> {
     public void connect(int bufferSize) throws Exception {
         this.client.connect(remote, port, bufferSize);
         onConnect();;
+    }
+
+    public void autoPoll() {
+        Timer timer = new Timer("Master Connection");
+        timer.schedule(new TimerTask() {
+            @Override
+            public void run() {
+                client.poll();
+            }
+        }, 50, 50);
     }
 
     public void request(ConnRequest request) {

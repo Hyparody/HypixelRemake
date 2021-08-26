@@ -25,14 +25,4 @@ public class MasterConnectionManager extends AbstractMasterConnectionManager<Ser
     @Override
     public void onConnect() {
     }
-
-    public void autoPoll() {
-        Timer timer = new Timer("Master Connection");
-        timer.schedule(new TimerTask() {
-            @Override
-            public void run() {
-                client.poll();
-            }
-        }, 50, 50);
-    }
 }

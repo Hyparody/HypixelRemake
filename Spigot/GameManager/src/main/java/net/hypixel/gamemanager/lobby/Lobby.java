@@ -74,7 +74,7 @@ public abstract class Lobby<T extends GamePlayer, M extends MapData> {
         ));
 
         logger.debug("Starting connection polling loop");
-        Bukkit.getScheduler().scheduleSyncRepeatingTask(GameManager.instance, connectionManager.client::poll, 1, 1);
+        connectionManager.autoPoll();
 
         logger.info("Enabling Lobby Plugin");
 

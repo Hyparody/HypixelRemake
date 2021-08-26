@@ -154,7 +154,6 @@ public class HyConnection {
     }
 
     public void onRequest(ConnRequest request) {
-
     }
 
     public void request(ConnRequest request, Consumer<ConnResponse> callback) {
