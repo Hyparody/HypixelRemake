@@ -72,12 +72,28 @@ public abstract class ManagedServer {
     public void start() {
         logger.info("Starting up server...");
         ProcessBuilder builder = new ProcessBuilder("java", "-jar", "-Xmx" + parent.config.serverMemory, "Server.jar")
+                .redirectErrorStream(true)
                 .directory(serverDirectory);
 
         try {
             this.runningProcess = builder.start();
 
             logger.info("Server started.");
+
+            if (logger.isDebugEnabled()) {
+                new Thread(() -> {
+                    try {
+                        BufferedReader reader = new BufferedReader(new InputStreamReader(this.runningProcess.getInputStream()));
+                        String line;
+                        while ((line = reader.readLine()) != null) {
+                            if (line.isEmpty()) continue;
+                            logger.debug("SERVER > " + line);
+                        }
+                    } catch(Exception e) {
+                        logger.error("Error while logging", e);
+                    }
+                }).start();
+            }
 
             this.runningProcess.onExit().thenAccept(process -> {
                 logger.info("Server shutdown detected, deleting server and freeing up capacity!");
