@@ -8,10 +8,7 @@ import net.hypixel.util.FileUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.OutputStream;
+import java.io.*;
 import java.util.UUID;
 
 public abstract class ManagedServer {
@@ -40,6 +37,8 @@ public abstract class ManagedServer {
 
     public abstract ServerType getType();
     public abstract String getName();
+
+    public abstract String getShutdownCommand();
 
     public ServerInfo createInfo() {
         return new ServerInfo(getName(), parent.config.ip, port);
@@ -78,10 +77,10 @@ public abstract class ManagedServer {
         try {
             this.runningProcess = builder.start();
 
-            // TODO: Use runningProcess.getInputStream and runningProcess.getOutputStream
+            logger.info("Server started.");
 
             this.runningProcess.onExit().thenAccept(process -> {
-                logger.info("Process ended");
+                logger.info("Server shutdown detected, deleting server and freeing up capacity!");
                 parent.deleteServer(this);
                 delete();
             });
@@ -91,7 +90,17 @@ public abstract class ManagedServer {
     }
 
     public void stop() {
+        executeCommand(getShutdownCommand());
+    }
 
+    public void executeCommand(String cmd) {
+        try {
+            this.runningProcess.getOutputStream().write(cmd.getBytes());
+            this.runningProcess.getOutputStream().write('\n');
+            this.runningProcess.getOutputStream().flush();
+        } catch(IOException e) {
+            logger.error("Error while executing command: " + cmd);
+        }
     }
 
     public void delete() {

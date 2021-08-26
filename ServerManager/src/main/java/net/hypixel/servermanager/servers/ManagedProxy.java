@@ -27,6 +27,11 @@ public class ManagedProxy extends ManagedServer {
     }
 
     @Override
+    public String getShutdownCommand() {
+        return "end";
+    }
+
+    @Override
     public boolean setup() {
         // Make sure jar was downloaded successfully
         if (!super.setup()) return false;
