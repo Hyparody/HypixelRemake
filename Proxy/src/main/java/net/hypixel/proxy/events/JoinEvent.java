@@ -6,6 +6,7 @@ import net.hypixel.network.base.game.GameTypes;
 import net.hypixel.network.base.server.ServerInfo;
 import net.hypixel.proxy.HyProxy;
 import net.hypixel.proxy.player.ProxyPlayer;
+import net.md_5.bungee.api.event.LoginEvent;
 import net.md_5.bungee.api.event.PlayerDisconnectEvent;
 import net.md_5.bungee.api.event.PlayerHandshakeEvent;
 import net.md_5.bungee.api.event.ServerConnectEvent;
@@ -28,7 +29,7 @@ public class JoinEvent implements Listener {
     private Map<UUID, JsonMeta> loadedData = new HashMap<>();
 
     @EventHandler
-    public void onLogin(PlayerHandshakeEvent ev) {
+    public void onLogin(LoginEvent ev) {
         UUID id = ev.getConnection().getUniqueId();
         String name = ev.getConnection().getName();
 
