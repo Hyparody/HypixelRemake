@@ -16,6 +16,8 @@ import net.hypixel.network.master.connection.RequestSubscriptions;
 import net.hypixel.network.master.connection.Server;
 import net.hypixel.network.master.proxymanager.Proxy;
 import net.ultragrav.serializer.JsonMeta;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
@@ -25,6 +27,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.locks.ReentrantLock;
 
 public class PlayerManager {
+    private Logger logger = LoggerFactory.getLogger("PlayerManager");
 
     //Player lookup maps.Z
     private final Map<UUID, MasterPlayer> byId = new ConcurrentHashMap<>();
@@ -111,10 +114,10 @@ public class PlayerManager {
 
     @RequestSubscription
     private void playerJoin(Proxy proxy, RequestPlayerJoin request) {
-
         //Ensure that the player cannot be removed from loading before we add this callback.
         playerLoadingLock.lock();
 
+        logger.debug("Received player join from proxy: " + proxy.getName() + ", {id=" + request.id + ", name=" + request.name + "}");
         playerJoin(proxy, request.id, request.name);
         loading.get(request.id).thenAccept(pl -> {
             // Return PlayerData
