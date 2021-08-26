@@ -1,7 +1,6 @@
 package net.hypixel.servermanager;
 
 import net.hypixel.config.ServerManagerConfig;
-import net.hypixel.network.base.server.ServerType;
 
 import java.io.File;
 
@@ -11,6 +10,9 @@ public class Start {
 
         ServerManagerConfig config = ServerManagerConfig.fromFile(cfg);
 
-        new ServerManager(config).init();
+        ServerManager manager = new ServerManager(config);
+        manager.init();
+
+        Runtime.getRuntime().addShutdownHook(new Thread(manager::shutdown));
     }
 }

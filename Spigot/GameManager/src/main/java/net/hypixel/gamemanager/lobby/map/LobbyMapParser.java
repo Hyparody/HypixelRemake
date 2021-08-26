@@ -1,4 +1,4 @@
-package net.hypixel.gamemanager.lobby;
+package net.hypixel.gamemanager.lobby.map;
 
 import net.hypixel.gamemanager.map.creator.MapDataPoint;
 import net.hypixel.gamemanager.map.creator.MapParser;

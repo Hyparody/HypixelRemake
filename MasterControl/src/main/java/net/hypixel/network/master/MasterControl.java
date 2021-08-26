@@ -82,6 +82,7 @@ public class MasterControl {
         serverManager.createServer(ServerCreationSettings.builder(keyManager.generate("proxytest", 1).key).build());
         serverManager.createServer(ServerCreationSettings.builder(keyManager.generate("lobbytest", 1).key)
                 .gameType(null)
+                .map("mainlobby")
                 .build()); // Main lobby
         serverManager.createServer(ServerCreationSettings.builder(keyManager.generate("minitest", 1).key)
                 .gameType(GameTypes.BED_WARS)

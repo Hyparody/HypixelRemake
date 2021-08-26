@@ -1,8 +1,7 @@
 package net.hypixel.gamemanager.lobby.cmd;
 
-import net.hypixel.gamemanager.lobby.LobbyMapData;
-import net.hypixel.gamemanager.lobby.LobbyMapParser;
-import net.hypixel.gamemanager.map.creator.MapCreator;
+import net.hypixel.gamemanager.lobby.map.LobbyMapData;
+import net.hypixel.gamemanager.lobby.map.LobbyMapParser;
 import net.hypixel.gamemanager.map.creator.MapDataCreator;
 import net.ultragrav.asyncworld.AsyncWorld;
 import net.ultragrav.asyncworld.SpigotAsyncWorld;

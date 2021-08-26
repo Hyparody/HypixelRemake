@@ -1,11 +1,11 @@
 package net.hypixel.gamemanager.lobby.cmd;
 
-import net.hypixel.gamemanager.map.creator.MapCreator;
 import net.hypixel.gamemanager.map.creator.MapDataCreator;
 import net.ultragrav.command.platform.SpigotCommand;
 
 public class CmdMapCreator extends SpigotCommand {
     public static MapDataCreator creator;
+
     public CmdMapCreator() {
         addAlias("creator");
     }

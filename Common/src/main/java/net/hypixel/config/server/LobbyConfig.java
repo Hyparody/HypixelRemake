@@ -7,7 +7,7 @@ import net.ultragrav.serializer.JsonMeta;
 import java.io.File;
 
 public class LobbyConfig extends ServerConfig {
-    private GameType gameType;
+    public GameType gameType;
     public String map;
 
     public LobbyConfig(
@@ -26,7 +26,6 @@ public class LobbyConfig extends ServerConfig {
 
         this.gameType = meta.get("gameType");
         this.map = meta.get("map");
-
     }
 
     @Override

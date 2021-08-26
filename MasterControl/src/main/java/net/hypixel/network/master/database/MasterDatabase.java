@@ -48,7 +48,7 @@ public class MasterDatabase {
 
     public JsonMeta loadPlayerDataSync(UUID player) {
         JsonMeta meta = database.getPlayerData(player);
-        if (meta == null) { //TODO create new one then upsert
+        if (meta == null) {
             meta = new JsonMeta();
             database.upsertPlayerData(player, meta);
         }

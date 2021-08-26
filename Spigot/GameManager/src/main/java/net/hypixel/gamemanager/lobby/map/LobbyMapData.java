@@ -1,4 +1,4 @@
-package net.hypixel.gamemanager.lobby;
+package net.hypixel.gamemanager.lobby.map;
 
 import lombok.Getter;
 import lombok.Setter;

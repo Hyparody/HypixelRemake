@@ -87,8 +87,10 @@ public class PlayerManager {
         //Submit a task to load their player data.
         service.submit(() -> {
 
+            logger.debug("Loading playerdata for: " + id);
             //Ask the database to load it for us.
             JsonMeta meta = MasterControl.getInstance().database.loadPlayerDataSync(id);
+            logger.debug("PlayerData obtained: " + meta.toString());
 
             //Create player.
             MasterPlayer player = new MasterPlayer(id, name, proxy, meta);
@@ -108,6 +110,7 @@ public class PlayerManager {
             } //Don't load if it was removed from loading
             playerLoadingLock.unlock();
 
+            logger.debug("Player creation complete!");
             future.complete(player);
         });
     }

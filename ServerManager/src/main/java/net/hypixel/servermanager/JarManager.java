@@ -60,6 +60,10 @@ public class JarManager {
         return getJar("games/" + gameType.dbName);
     }
 
+    public byte[] getAdditional(ServerType type) {
+        return getJar("additional/" + type.name().toLowerCase());
+    }
+
     /**
      * Get a jar from MasterControl, or use the cached version if still valid
      *

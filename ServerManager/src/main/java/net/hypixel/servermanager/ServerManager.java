@@ -137,4 +137,10 @@ public class ServerManager {
         if (index == -1) return null;
         return "" + identifier + ids[index];
     }
+
+    public void shutdown() {
+        for (ManagedServer server : managedServers) {
+            server.stop();
+        }
+    }
 }

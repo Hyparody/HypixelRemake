@@ -3,13 +3,14 @@ package net.hypixel.servermanager;
 import net.hypixel.network.base.server.ServerCreationSettings;
 import net.hypixel.network.base.server.ServerInfo;
 import net.hypixel.network.base.server.ServerType;
-import net.hypixel.servermanager.util.AvailablePortFinder;
 import net.hypixel.util.FileUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.*;
 import java.util.UUID;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
 
 public abstract class ManagedServer {
     private Logger logger;
@@ -36,6 +37,7 @@ public abstract class ManagedServer {
     }
 
     public abstract ServerType getType();
+
     public abstract String getName();
 
     public abstract String getShutdownCommand();
@@ -89,7 +91,7 @@ public abstract class ManagedServer {
                             if (line.isEmpty()) continue;
                             logger.debug("SERVER > " + line);
                         }
-                    } catch(Exception e) {
+                    } catch (Exception e) {
                         logger.error("Error while logging", e);
                     }
                 }).start();
@@ -100,7 +102,7 @@ public abstract class ManagedServer {
                 parent.deleteServer(this);
                 delete();
             });
-        } catch(IOException e) {
+        } catch (IOException e) {
             e.printStackTrace();
         }
     }
@@ -114,13 +116,35 @@ public abstract class ManagedServer {
             this.runningProcess.getOutputStream().write(cmd.getBytes());
             this.runningProcess.getOutputStream().write('\n');
             this.runningProcess.getOutputStream().flush();
-        } catch(IOException e) {
-            logger.error("Error while executing command: " + cmd);
+        } catch (IOException e) {
+            logger.error("Error while executing command: " + cmd, e);
         }
     }
 
     public void delete() {
         if (!FileUtil.recursiveDelete(serverDirectory))
             throw new IllegalStateException("Server directory could not be deleted!");
+    }
+
+    protected void extractAdditional(byte[] bytes) throws Exception {
+        ZipInputStream is = new ZipInputStream(new ByteArrayInputStream(bytes));
+        ZipEntry ent;
+        while ((ent = is.getNextEntry()) != null) {
+            String name = ent.getName();
+            File file = new File(serverDirectory, name);
+            if (name.endsWith("/")) {
+                file.mkdirs();
+                continue;
+            }
+            file.getParentFile().mkdirs();
+            FileOutputStream os = new FileOutputStream(file);
+            byte[] buf = new byte[4096];
+            int i;
+            while ((i = is.read(buf)) != -1) {
+                os.write(buf, 0, i);
+            }
+            os.flush();
+            os.close();
+        }
     }
 }

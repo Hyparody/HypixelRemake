@@ -68,6 +68,14 @@ public class ManagedProxy extends ManagedServer {
             return false;
         }
 
+        // Download additional files
+        try {
+            extractAdditional(parent.jarManager.getAdditional(getType()));
+        } catch(Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+
         return true;
     }
 
