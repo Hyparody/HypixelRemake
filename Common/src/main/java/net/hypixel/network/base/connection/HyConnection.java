@@ -5,17 +5,49 @@ import net.hypixel.network.base.connection.packet.basic.request.PacketPalette;
 import net.hypixel.network.util.SecuredTCPConnection;
 import net.ultragrav.serializer.GravSerializer;
 import net.ultragrav.serializer.Meta;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
-import javax.security.auth.callback.Callback;
+import java.io.ByteArrayInputStream;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
 public class HyConnection {
 
+    private final Logger logger = LoggerFactory.getLogger("HyConnection");
+
+    private static class Callback {
+        public Consumer<ConnResponse> callback;
+        public long time = System.currentTimeMillis();
+        public Callback(Consumer<ConnResponse> callback) {
+            this.callback = callback;
+        }
+    }
+    private static class FragmentCollector {
+        private final GravSerializer collector = new GravSerializer();
+        private long lastCollection = System.currentTimeMillis();
+
+        public long getLastCollection() {
+            return lastCollection;
+        }
+
+        public void collect(byte[] arr) {
+            lastCollection = System.currentTimeMillis();
+            collector.append(arr);
+        }
+        public GravSerializer finish() {
+            return collector;
+        }
+    }
+
     public SecuredTCPConnection connection;
-    private Map<Long, Callback> callbackMap = new ConcurrentHashMap<>();
+
+    private final Map<Long, FragmentCollector> fragments = new ConcurrentHashMap<>();
+    private final Map<Long, Callback> callbackMap = new ConcurrentHashMap<>();
+
     public boolean doCleaning = true;
+    public int fragmentSize = 50000;
 
     public SecuredTCPConnection getConnection() {
         return connection;
@@ -27,6 +59,7 @@ public class HyConnection {
         if (doCleaning) {
             long time = System.currentTimeMillis();
             callbackMap.entrySet().removeIf(entry -> time - entry.getValue().time > 10000);
+            fragments.entrySet().removeIf((entry -> time - entry.getValue().getLastCollection() > 10000));
         }
 
         GravSerializer s;
@@ -35,31 +68,40 @@ public class HyConnection {
                 Meta meta = new Meta(s);
                 String type = meta.get("type");
                 long id = meta.get("id");
+                byte[] data = meta.get("data");
                 switch (type) {
-                    case "response" -> {
-                        Consumer<ConnResponse> callback = callbackMap.remove(id).callback;
-//                        System.out.println("Received response: " + id);
-                        if (callback == null)
-                            continue;
+                    case "response" -> handleResponse(id, new GravSerializer(data));
+                    case "request" -> handleRequest(id, new GravSerializer(data));
+                    case "palette" -> handlePalette(id, new GravSerializer(data));
+                    case "fragment" -> {
+                        boolean end = meta.getOrSet("end", false);
 
-                        //Deserialize
-                        ConnResponse response = Packet.deserialize(new GravSerializer(meta.<byte[]>get("data")));
-                        response.reqId = id;
-
-                        try {
-                            callback.accept(response);
-                        } catch (Exception e) {
-                            new RuntimeException("Error in packet callback.", e).printStackTrace();
+                        Callback callback = callbackMap.get(id);
+                        if (callback != null) {
+                            callback.time = System.currentTimeMillis(); //So it doesn't get cleaned up.
                         }
-                    }
-                    case "request" -> {
-                        ConnRequest request = Packet.deserialize(new GravSerializer(meta.<byte[]>get("data")));
-                        request.reqId = id;
-                        onRequest(request);
-                    }
-                    case "palette" -> {
-                        PacketPalette palette = Packet.deserialize(new GravSerializer(meta.<byte[]>get("data")));
-                        onPalette(palette);
+
+                        //Get fragment collector.
+                        FragmentCollector collector = fragments.computeIfAbsent(id, (k) -> new FragmentCollector());
+                        collector.collect(meta.get("data"));
+                        if (end) {
+                            //Finish collecting.
+                            GravSerializer serializer = collector.finish();
+                            fragments.remove(id);
+
+                            //Create packet
+                            String actualType = meta.get("fragment_type");
+
+                            if (actualType.equals("response")) {
+                                handleResponse(id, serializer);
+                            } else if (actualType.equals("request")){
+                                handleRequest(id, serializer);
+                            } else if (actualType.equals("palette")) {
+                                handlePalette(id, serializer);
+                            } else {
+                                logger.error("Unknown fragment type: " + actualType);
+                            }
+                        }
                     }
                 }
             } catch (Exception e) {
@@ -69,15 +111,51 @@ public class HyConnection {
         }
     }
 
+    /**
+     * Handle a response.
+     */
+    private void handleResponse(long id, GravSerializer data) {
+        Consumer<ConnResponse> callback = callbackMap.remove(id).callback;
+//                        System.out.println("Received response: " + id);
+        if (callback == null)
+            return;
+
+        //Deserialize
+        ConnResponse response = Packet.deserialize(data);
+        response.reqId = id;
+
+        try {
+            callback.accept(response);
+        } catch (Exception e) {
+            logger.error("Error in packet callback", e);
+        }
+    }
+
+    /**
+     * Handle a request.
+     */
+    private void handleRequest(long id, GravSerializer data) {
+        ConnRequest request = Packet.deserialize(data);
+        request.reqId = id;
+        onRequest(request);
+    }
+
+    /**
+     * Handle a palette.
+     */
+    private void handlePalette(long id, GravSerializer data) {
+        PacketPalette palette = Packet.deserialize(data);
+        onPalette(palette);
+    }
+
     public void onPalette(PacketPalette palette) {
         Packet.REGISTRY.assumeIds(palette.ids);
         serializeByPacketName = false;
     }
 
     public void onRequest(ConnRequest request) {
+
     }
-
-
 
     public void request(ConnRequest request, Consumer<ConnResponse> callback) {
         request.callback = callback;
@@ -109,25 +187,54 @@ public class HyConnection {
     }
 
     private void send0(String type, long id, Packet packet) {
-        Meta meta = new Meta();
-        meta.set("type", type);
-        meta.set("id", id);
 
         GravSerializer serializer = new GravSerializer();
         Packet.serialize(serializer, packet, serializeByPacketName);
-        meta.set("data", serializer.toByteArray());
+        byte[] data = serializer.toByteArray();
+
+        if (data.length <= fragmentSize) {
+            //Send
+            Meta meta = new Meta();
+            meta.set("id", id);
+            meta.set("type", type);
+            meta.set("data", data);
+            GravSerializer s = new GravSerializer();
+            meta.serialize(s);
+            getConnection().send(s);
+        } else {
+            //Send in fragments.
+            int length = data.length;
+            int numFragments = length / fragmentSize;
+            int lastFragmentSize = length % fragmentSize;
+
+            //Send fragments
+            for (int i = 0; i < numFragments; i++) {
+                byte[] fragment = new byte[fragmentSize];
+                System.arraycopy(data, i * fragmentSize, fragment, 0, fragmentSize);
+                sendFragment(id, type, fragment, i == numFragments - 1 && lastFragmentSize == 0);
+            }
+
+            //Send last fragment
+            if (lastFragmentSize > 0) {
+                byte[] fragment = new byte[lastFragmentSize];
+                System.arraycopy(data, numFragments * fragmentSize, fragment, 0, lastFragmentSize);
+                sendFragment(id, type, fragment, true);
+            }
+        }
+    }
+
+    //Send fragment.
+    private void sendFragment(long id, String type, byte[] data, boolean end) {
+        Meta meta = new Meta();
+        meta.set("id", id);
+        meta.set("type", "fragment");
+        meta.set("fragment_type", type);
+        meta.set("data", data);
+        if (end) meta.set("end", true);
 
         GravSerializer s = new GravSerializer();
         meta.serialize(s);
         getConnection().send(s);
     }
 
-    private static class Callback {
-        public Consumer<ConnResponse> callback;
-        public long time = System.currentTimeMillis();
-
-        public Callback(Consumer<ConnResponse> callback) {
-            this.callback = callback;
-        }
-    }
 }

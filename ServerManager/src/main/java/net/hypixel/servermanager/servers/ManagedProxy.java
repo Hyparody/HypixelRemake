@@ -33,6 +33,8 @@ public class ManagedProxy extends ManagedServer {
 
         // Download proxy plugin
         byte[] proxyPlugin = parent.jarManager.getProxyPlugin();
+
+        new File(serverDirectory, "plugins").mkdirs();
         try (FileOutputStream os = new FileOutputStream(new File(serverDirectory, "plugins/Proxy.jar"))) {
             os.write(proxyPlugin);
             os.flush();

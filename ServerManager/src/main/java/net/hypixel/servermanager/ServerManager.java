@@ -30,9 +30,9 @@ public class ServerManager {
 
     public MasterConnectionManager connection;
 
-    private NonCollapsingList<ManagedServer> managedServers = new NonCollapsingList<>();
+    private final NonCollapsingList<ManagedServer> managedServers = new NonCollapsingList<>();
 
-    private LockingList<Integer> availablePorts = new LockingList<>();
+    private final LockingList<Integer> availablePorts = new LockingList<>();
 
     public void init() {
         logger.info("Starting up...");
@@ -42,7 +42,7 @@ public class ServerManager {
             logger.debug("Initializing connection...");
             this.connection.init(config);
             logger.debug("Connecting to MasterControl...");
-            this.connection.connect(50*1024*1024);
+            this.connection.connect();
             logger.debug("Connection established!");
         } catch (Exception e) {
             e.printStackTrace();
@@ -69,7 +69,7 @@ public class ServerManager {
                     availablePorts.add(i);
                 }
             }
-        }, "Port Scanner");
+        }, "Port Scanner").start();
     }
 
     public int getAvailablePort() {

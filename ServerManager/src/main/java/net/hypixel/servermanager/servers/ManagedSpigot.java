@@ -23,6 +23,8 @@ public abstract class ManagedSpigot extends ManagedServer {
 
         // Download GameManager plugin
         byte[] gameManager = parent.jarManager.getGameManager();
+
+        new File(serverDirectory, "plugins").mkdirs();
         try (FileOutputStream os = new FileOutputStream(new File(serverDirectory, "plugins/GameManager.jar"))) {
             os.write(gameManager);
             os.flush();

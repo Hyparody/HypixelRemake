@@ -44,13 +44,12 @@ public class KeyManager {
             for (String key : meta.getKeys()) {
                 JsonMeta keyMeta = meta.get(key);
                 MasterKey masterKey = new MasterKey(keyMeta);
-                logger.debug("Loaded key: " + masterKey.key);
                 readKeys.add(masterKey);
             }
 
             lock.lock();
             for (MasterKey readKey : readKeys) {
-                keys.put(readKey.name, readKey);
+                keys.put(readKey.key, readKey);
             }
             logger.debug("Loaded " + keys.size() + " keys!");
             lock.unlock();
@@ -85,7 +84,7 @@ public class KeyManager {
     public MasterKey generate(String name, int uses) {
         MasterKey key = new MasterKey(name, generateKey(), uses);
         lock.lock();
-        keys.put(name, key);
+        keys.put(key.key, key);
         lock.unlock();
         return key;
     }

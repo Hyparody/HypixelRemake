@@ -24,7 +24,6 @@ public class MasterConnectionManager extends AbstractMasterConnectionManager<Ser
 
     @Override
     public void onConnect() {
-        client.doCleaning = false;
     }
 
     public void autoPoll() {

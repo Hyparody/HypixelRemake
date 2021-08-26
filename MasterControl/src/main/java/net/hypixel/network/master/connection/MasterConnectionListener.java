@@ -21,7 +21,7 @@ public class MasterConnectionListener extends SecuredTCPServer {
         AUTH, FINISHED
     }
 
-    private class PendingConnection {
+    private static class PendingConnection {
         public SecuredTCPConnection connection;
         public long lastMsg = System.currentTimeMillis();
     }
@@ -83,7 +83,8 @@ public class MasterConnectionListener extends SecuredTCPServer {
                     } else {
                         serializer = new GravSerializer();
                         serializer.writeString("KEY_REJECTED");
-                        logger.debug("Key rejected: " + key);
+                        logger.debug("Key rejected: " + key + " for " +
+                                entry.getKey().connection.getSocket().getRemoteSocketAddress());
                         entry.getKey().connection.send(serializer);
                         entry.getKey().connection.close();
                     }
