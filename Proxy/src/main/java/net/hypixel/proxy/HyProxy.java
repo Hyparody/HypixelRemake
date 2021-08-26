@@ -46,5 +46,6 @@ public class HyProxy extends Plugin {
         this.serverManager = new ServerManager(this);
 
         getProxy().getPluginManager().registerListener(this, new JoinEvent(this));
+        getProxy().getScheduler().schedule(this, this.connection.client::poll, 50, 50, TimeUnit.MILLISECONDS);
     }
 }
