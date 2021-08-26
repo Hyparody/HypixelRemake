@@ -1,12 +1,12 @@
 package net.hypixel.gamemanager.lobby.lobbies;
 
+import net.hypixel.gamemanager.cmd.CmdMapData;
 import net.hypixel.gamemanager.lobby.Lobby;
 import net.hypixel.gamemanager.lobby.map.LobbyMapData;
 import net.hypixel.gamemanager.lobby.LobbyPlayer;
+import net.hypixel.gamemanager.lobby.map.LobbyMapParser;
 
 public class MainLobby extends Lobby<LobbyPlayer<MainLobby>, LobbyMapData> {
-    private boolean mapMode = false;
-
     @Override
     public void enable() {
     }
@@ -17,6 +17,6 @@ public class MainLobby extends Lobby<LobbyPlayer<MainLobby>, LobbyMapData> {
 
     @Override
     public void mapSetup() {
-        this.mapMode = true;
+        new CmdMapData<>(LobbyMapParser::new).register();
     }
 }

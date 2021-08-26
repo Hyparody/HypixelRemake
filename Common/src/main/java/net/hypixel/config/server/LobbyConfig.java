@@ -9,6 +9,7 @@ import java.io.File;
 public class LobbyConfig extends ServerConfig {
     public GameType gameType;
     public String map;
+    public boolean mapSetup = false;
 
     public LobbyConfig(
             String masterControlIp, int masterControlPort, String masterControlKey, // BaseConfig
@@ -26,6 +27,7 @@ public class LobbyConfig extends ServerConfig {
 
         this.gameType = meta.get("gameType");
         this.map = meta.get("map");
+        this.mapSetup = meta.getOrSet("mapSetup", false);
     }
 
     @Override
@@ -34,6 +36,7 @@ public class LobbyConfig extends ServerConfig {
 
         meta.set("gameType", gameType);
         meta.set("map", map);
+        if (mapSetup) meta.set("mapSetup", true);
 
         return meta;
     }

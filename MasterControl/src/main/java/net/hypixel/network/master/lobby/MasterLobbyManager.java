@@ -13,6 +13,8 @@ import net.hypixel.network.master.connection.ServerConnection;
 import net.hypixel.network.master.event.MasterEventHandler;
 import net.hypixel.network.master.event.MasterEvents;
 import net.hypixel.network.master.event.ServerDisconnectEvent;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -21,6 +23,8 @@ import java.util.Set;
 import java.util.concurrent.locks.ReentrantLock;
 
 public class MasterLobbyManager {
+    public Logger logger = LoggerFactory.getLogger("MasterLobbyManager");
+
     private final Map<GameType, Set<Lobby>> lobbies = new HashMap<>();
     private final Map<String, Lobby> byName = new HashMap<>();
     private final ReentrantLock lock = new ReentrantLock();
@@ -69,15 +73,16 @@ public class MasterLobbyManager {
 
     @RequestSubscription
     private void onIdentify(ServerConnection connection, RequestIdentifyLobby request) {
+        logger.info("Received Lobby identification: " + request.serverInfo + " with type: " + request.type);
+
         Lobby lobby = new Lobby(request.serverInfo, request.type, connection, request.serverState);
         connection.parent = lobby;
         addLobby(lobby);
-
-        System.out.println("Lobby joined - type: " + request.type);
     }
 
     @RequestSubscription
     private void onUpdatePlayerCount(Lobby lobby, RequestUpdatePlayerCount request) {
+        logger.debug("Received player count update for " + lobby.serverInfo.name + ": " + request.count);
         lobby.capacityManager.setNumPlayers(request.count);
     }
 

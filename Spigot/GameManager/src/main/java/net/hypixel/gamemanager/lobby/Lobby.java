@@ -4,6 +4,7 @@ import lombok.Getter;
 import lombok.Setter;
 import net.hypixel.config.server.InstanceConfig;
 import net.hypixel.config.server.LobbyConfig;
+import net.hypixel.gamemanager.GameManager;
 import net.hypixel.gamemanager.GamePlayer;
 import net.hypixel.gamemanager.MasterConnectionManager;
 import net.hypixel.gamemanager.Server;
@@ -12,9 +13,14 @@ import net.hypixel.gamemanager.map.MapManager;
 import net.hypixel.gamemanager.scoreboard.BoardManager;
 import net.hypixel.gamemanager.scoreboard.SBElement;
 import net.hypixel.gamemanager.scoreboard.SBoard;
+import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyLobby;
 import net.hypixel.network.base.game.GameState;
+import net.hypixel.network.base.server.ServerInfo;
+import net.hypixel.network.base.server.ServerState;
 import net.ultragrav.serializer.GravSerializer;
 import org.bukkit.Bukkit;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.File;
 
@@ -25,6 +31,8 @@ import java.io.File;
  * @param <M> Type of MapData
  */
 public abstract class Lobby<T extends GamePlayer, M extends MapData> {
+    public Logger logger = LoggerFactory.getLogger("Lobby");
+
     public LobbyConfig config;
     public LobbyConfig config() {
         return config;
@@ -41,13 +49,13 @@ public abstract class Lobby<T extends GamePlayer, M extends MapData> {
 
     public MasterConnectionManager connectionManager;
 
-
     public void onEnable() {
         // Load the config before calling super.onEnable, since it is required
         File configFile = new File("lobby.json");
-        if (configFile.exists()) {
-            this.config = LobbyConfig.fromFile(configFile);
-        } else {
+        if (!configFile.exists()) throw new IllegalStateException("No lobby.json file found!"); // Unreachable due to GameManager#onEnable
+        this.config = LobbyConfig.fromFile(configFile);
+
+        if (this.config.mapSetup) {
             mapSetup();
             return;
         }
@@ -60,7 +68,15 @@ public abstract class Lobby<T extends GamePlayer, M extends MapData> {
             throw new RuntimeException(e);
         }
 
-        System.out.println("Enabling Lobby Plugin");
+        connectionManager.request(new RequestIdentifyLobby(
+                new ServerInfo(config.name, config.ip, config.port),
+                config.gameType, ServerState.ONLINE
+        ));
+
+        logger.debug("Starting connection polling loop");
+        Bukkit.getScheduler().scheduleSyncRepeatingTask(GameManager.instance, connectionManager.client::poll, 1, 1);
+
+        logger.info("Enabling Lobby Plugin");
 
         boardManager = new BoardManager(new SBoard("main", new SBElement("&e&lTODO: Game name")));
 
@@ -69,13 +85,16 @@ public abstract class Lobby<T extends GamePlayer, M extends MapData> {
 
         mapManager = new MapManager<>(mapData);
 
-
         try { //Call the game enable function
             enable();
         } catch (Exception e) {
             e.printStackTrace();
             System.out.println("Error during enable of " + getClass().getName());
         }
+    }
+
+    public void onDisable() {
+        disable();
     }
 
     public abstract void enable();

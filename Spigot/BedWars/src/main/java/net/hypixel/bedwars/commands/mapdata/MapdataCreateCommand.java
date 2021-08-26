@@ -46,8 +46,7 @@ public class MapdataCreateCommand extends HypixelCommand<Bedwars> {
         Schematic schem = new Schematic(IntVector3D.ZERO, aw, reg);
         tell("&aCopied map! Parsing...");
 
-        BedwarsMapData data = new BedwarsMapParser().handle(schem);
-        data.setName(mapName);
+        BedwarsMapData data = new BedwarsMapParser(mapName).handle(schem);
 
         GravSerializer ser = new GravSerializer();
         data.serialize(ser);

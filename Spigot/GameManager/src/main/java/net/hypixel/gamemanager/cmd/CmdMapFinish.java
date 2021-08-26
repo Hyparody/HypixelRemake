@@ -1,12 +1,13 @@
-package net.hypixel.gamemanager.lobby.cmd;
+package net.hypixel.gamemanager.cmd;
 
-import net.hypixel.gamemanager.lobby.map.LobbyMapData;
-import net.hypixel.gamemanager.lobby.map.LobbyMapParser;
+import net.hypixel.gamemanager.map.MapData;
 import net.hypixel.gamemanager.map.creator.MapDataCreator;
+import net.hypixel.gamemanager.map.creator.MapParser;
 import net.ultragrav.asyncworld.AsyncWorld;
 import net.ultragrav.asyncworld.SpigotAsyncWorld;
 import net.ultragrav.asyncworld.schematics.Schematic;
 import net.ultragrav.command.platform.SpigotCommand;
+import net.ultragrav.command.provider.impl.StringProvider;
 import net.ultragrav.serializer.GravSerializer;
 import net.ultragrav.utils.CuboidRegion;
 import net.ultragrav.utils.IntVector3D;
@@ -15,15 +16,28 @@ import org.bukkit.Location;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.util.function.Function;
 
-public class CmdMapFinish extends SpigotCommand {
-    public CmdMapFinish() {
+public class CmdMapFinish<T extends MapData> extends SpigotCommand {
+    private Function<String, MapParser<T>> parserConstructor;
+
+    public CmdMapFinish(Function<String, MapParser<T>> parserConstructor) {
+        this.parserConstructor = parserConstructor;
+
         addAlias("finish");
+
+        parameterBuilder(StringProvider.getInstance()).name("name").build();
     }
 
     @Override
     protected void perform() {
+        String name = getArgument(0);
+
         MapDataCreator cr = CmdMapCreator.creator;
+        if (cr == null) {
+            tell("&cPlease use &e/mapdata creator&c first!");
+            return;
+        }
         Location pos1 = cr.getPos1();
         Location pos2 = cr.getPos2();
         cr.finish();
@@ -34,8 +48,8 @@ public class CmdMapFinish extends SpigotCommand {
         Schematic schem = new Schematic(IntVector3D.ZERO, aw, reg);
         tell("&aCopied map! Parsing...");
 
-        LobbyMapParser parser = new LobbyMapParser();
-        LobbyMapData data = parser.handle(schem);
+        MapParser<T> parser = parserConstructor.apply(name);
+        T data = parser.handle(schem);
 
         //Tell the use it's done parsing.
         tell("&aParsed map! Saving to map.map ...");

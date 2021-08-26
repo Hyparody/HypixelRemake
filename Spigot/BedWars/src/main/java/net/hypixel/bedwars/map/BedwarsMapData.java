@@ -14,12 +14,14 @@ import net.ultragrav.asyncworld.schematics.Schematic;
 import net.ultragrav.serializer.GravSerializable;
 import net.ultragrav.serializer.GravSerializer;
 import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.MetaSerializable;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.BlockFace;
 import org.bukkit.entity.Item;
 import org.bukkit.util.Vector;
+import org.junit.experimental.theories.DataPoint;
 
 import java.util.*;
 
@@ -46,42 +48,28 @@ public class BedwarsMapData extends MapData {
     private static final int SCHEMA_VERSION = 1;
 
     /**
-     * Create a BedwarsMapData with
-     * only a name and schematic
-     *
-     * @param name      Name of the map
-     * @param schematic Schematic
-     */
-    public BedwarsMapData(String name, Schematic schematic) {
-        super(name, schematic);
-    }
-
-    /**
      * Create a blank BedwarsMapData
      */
-    public BedwarsMapData() {
+    public BedwarsMapData(String name) {
+        super(name, null);
     }
 
-    /**
-     * Load a BedwarsMapData from a Meta
-     *
-     * @param meta Meta
-     */
-    @Override
-    protected void load(Meta meta) {
-        generators = meta.get(DataPoint.GENERATOR);
-        teamInfos = meta.get(DataPoint.TEAM_INFO_MAP);
+    // Create a Meta deserialization constructor.
+    public BedwarsMapData(Meta meta) {
+        super(meta);
+
+        this.teamInfos = meta.get("teamInfos");
+        this.generators = meta.get("generators");
     }
 
-    /**
-     * Save a BedwarsMapData to a Meta
-     *
-     * @param meta Meta
-     */
     @Override
-    protected void save(Meta meta) {
-        meta.set(DataPoint.GENERATOR, generators);
-        meta.set(DataPoint.TEAM_INFO_MAP, teamInfos);
+    public Meta serialize() {
+        Meta meta = super.serialize();
+
+        meta.set("teamInfos", this.teamInfos);
+        meta.set("generators", this.generators);
+
+        return meta;
     }
 
     /**
@@ -96,15 +84,6 @@ public class BedwarsMapData extends MapData {
     protected void init(World world, int mapHeight) {
         teamInfos.values().forEach(v -> v.init(world, mapHeight));
         generators.forEach(g -> g.init(world, mapHeight));
-    }
-
-    /**
-     * Names for different data points
-     */
-    private static class DataPoint {
-        public static final String
-                TEAM_INFO_MAP = "team.info.map",
-                GENERATOR = "gen";
     }
 
     /**
@@ -133,7 +112,7 @@ public class BedwarsMapData extends MapData {
     @Setter
     @NoArgsConstructor
     @AllArgsConstructor
-    public static class TeamMapData implements GravSerializable, MapDataPoint {
+    public static class TeamMapData implements MetaSerializable, MapDataPoint {
         private Location spawnPoint;
         private Location itemShop;
         private Location teamShop;
@@ -141,22 +120,24 @@ public class BedwarsMapData extends MapData {
         private BlockFace bedDirection;
 
         @Override
-        public void serialize(GravSerializer serializer) {
-            SerializationUtils.serializeLocation(serializer, spawnPoint);
-            SerializationUtils.serializeLocation(serializer, itemShop);
-            SerializationUtils.serializeLocation(serializer, teamShop);
-            SerializationUtils.serializeLocation(serializer, bed);
-            serializer.writeObject(bedDirection);
+        public Meta serialize() {
+            Meta meta = new Meta();
+
+            meta.set("spawnPoint", spawnPoint);
+            meta.set("itemShop", itemShop);
+            meta.set("teamShop", teamShop);
+            meta.set("bed", bed);
+            meta.set("bedDirection", bedDirection);
+
+            return meta;
         }
 
-        public static TeamMapData deserialize(GravSerializer serializer) {
-            TeamMapData data = new TeamMapData();
-            data.spawnPoint = SerializationUtils.deserializeLocation(serializer);
-            data.itemShop = SerializationUtils.deserializeLocation(serializer);
-            data.teamShop = SerializationUtils.deserializeLocation(serializer);
-            data.bed = SerializationUtils.deserializeLocation(serializer);
-            data.bedDirection = serializer.readObject();
-            return data;
+        public TeamMapData(Meta meta) {
+            this.spawnPoint = meta.get("spawnPoint");
+            this.itemShop = meta.get("itemShop");
+            this.teamShop = meta.get("teamShop");
+            this.bed = meta.get("bed");
+            this.bedDirection = meta.get("bedDirection");
         }
 
         @Override

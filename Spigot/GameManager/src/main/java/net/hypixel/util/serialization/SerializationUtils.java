@@ -1,6 +1,8 @@
 package net.hypixel.util.serialization;
 
 import net.ultragrav.serializer.GravSerializer;
+import net.ultragrav.serializer.Serializer;
+import net.ultragrav.serializer.Serializers;
 import org.bukkit.Location;
 import org.bukkit.World;
 
@@ -8,6 +10,36 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class SerializationUtils {
+    public static void register() {
+        Serializers.registerSerializer(Location.class, new Serializer<Location>() {
+            @Override
+            public void serialize(GravSerializer serializer, Object o) {
+                Location location = (Location) o;
+
+                if (location == null) {
+                    serializer.writeByte((byte) 0);
+                    return;
+                }
+                serializer.writeByte((byte) 1);
+                serializer.writeDouble(location.getX());
+                serializer.writeDouble(location.getY());
+                serializer.writeDouble(location.getZ());
+                serializer.writeFloat(location.getYaw());
+                serializer.writeFloat(location.getPitch());
+            }
+
+            @Override
+            public Location deserialize(GravSerializer serializer, Object... objects) {
+                if (serializer.readByte() == 0) return null;
+                World world = null;
+                if (objects.length > 0) world = (World) objects[0];
+                return new Location(world, serializer.readDouble(), serializer.readDouble(), serializer.readDouble(), serializer.readFloat(), serializer.readFloat());
+            }
+        });
+    }
+
+
+
     /**
      * Write a location to a serializer
      *

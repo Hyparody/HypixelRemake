@@ -57,6 +57,14 @@ public abstract class ManagedSpigot extends ManagedServer {
             return false;
         }
 
+        // Agree to the EULA
+        try {
+            FileUtil.writeString(new File(serverDirectory, "eula.txt"), "eula=true");
+        } catch(Exception e) {
+            e.printStackTrace();
+            return false;
+        }
+
         return true;
     }
 }

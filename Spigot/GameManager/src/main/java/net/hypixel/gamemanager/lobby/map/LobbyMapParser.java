@@ -4,8 +4,8 @@ import net.hypixel.gamemanager.map.creator.MapDataPoint;
 import net.hypixel.gamemanager.map.creator.MapParser;
 
 public class LobbyMapParser extends MapParser<LobbyMapData> {
-    public LobbyMapParser() {
-        super(new LobbyMapData());
+    public LobbyMapParser(String name) {
+        super(new LobbyMapData(name));
     }
 
     @Override

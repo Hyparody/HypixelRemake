@@ -22,45 +22,30 @@ public class LobbyMapData extends MapData {
     public Location questMaster;
     public List<Location> mysteryBoxes = new ArrayList<>(); // TODO: Facing direction
 
-    @Override
-    protected void load(Meta meta) {
-        GravSerializer serializer = meta.get("spawn");
-        spawn = SerializationUtils.deserializeLocation(serializer);
-
-        serializer = meta.get("stats");
-        statsNPC = SerializationUtils.deserializeLocation(serializer);
-
-        serializer = meta.get("delivery_man");
-        deliveryMan = SerializationUtils.deserializeLocation(serializer);
-
-        serializer = meta.get("quest_master");
-        questMaster = SerializationUtils.deserializeLocation(serializer);
-
-        serializer = meta.get("mystery_boxes");
-        mysteryBoxes = SerializationUtils.deserializeLocationList(serializer);
+    public LobbyMapData(String name) {
+        super(name, null);
     }
 
-    @Override
-    protected void save(Meta meta) {
-        GravSerializer serializer = new GravSerializer();
-        SerializationUtils.serializeLocation(serializer, spawn);
-        meta.set("spawn", serializer);
+    public LobbyMapData(Meta meta) {
+        super(meta);
 
-        serializer = new GravSerializer();
-        SerializationUtils.serializeLocation(serializer, statsNPC);
-        meta.set("stats", serializer);
+        this.spawn = meta.get("spawn");
+        this.statsNPC = meta.get("statsNPC");
+        this.deliveryMan = meta.get("deliveryMan");
+        this.questMaster = meta.get("questMaster");
+        this.mysteryBoxes = meta.get("mysteryBoxes");
+    }
 
-        serializer = new GravSerializer();
-        SerializationUtils.serializeLocation(serializer, deliveryMan);
-        meta.set("delivery_man", serializer);
+    public Meta serialize() {
+        Meta meta = super.serialize();
 
-        serializer = new GravSerializer();
-        SerializationUtils.serializeLocation(serializer, questMaster);
-        meta.set("quest_master", serializer);
+        meta.set("spawn", spawn);
+        meta.set("statsNPC", statsNPC);
+        meta.set("deliveryMan", deliveryMan);
+        meta.set("questMaster", questMaster);
+        meta.set("mysteryBoxes", mysteryBoxes);
 
-        serializer = new GravSerializer();
-        SerializationUtils.serializeLocationList(serializer, mysteryBoxes);
-        meta.set("mystery_boxes", serializer);
+        return meta;
     }
 
     @Override
@@ -74,7 +59,9 @@ public class LobbyMapData extends MapData {
         questMaster.setWorld(world);
         questMaster.add(0, mapHeight, 0);
 
-        mysteryBoxes.forEach(loc -> loc.setWorld(world));
-        mysteryBoxes.forEach(loc -> loc.add(0, mapHeight, 0));
+        mysteryBoxes.forEach(loc -> {
+            loc.setWorld(world);
+            loc.add(0, mapHeight, 0);
+        });
     }
 }

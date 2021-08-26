@@ -56,13 +56,15 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
     });
 
     public void onEnable() {
-        File configFile = new File("instance.config");
-        if (!configFile.exists()) {
+        File configFile = new File("instance.json");
+        if (!configFile.exists()) throw new IllegalStateException("No instance.json found!");
+        // Load the config before calling super.onEnable, since it is required
+        this.config = InstanceConfig.fromFile(configFile);
+
+        if (this.config.mapSetup) {
             mapSetup();
             return;
         }
-        // Load the config before calling super.onEnable, since it is required
-        this.config = InstanceConfig.fromFile(configFile);
 
         super.onEnable();
         System.out.println("Enabling Game Plugin");

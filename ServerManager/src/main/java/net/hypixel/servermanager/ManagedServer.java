@@ -13,7 +13,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 public abstract class ManagedServer {
-    private Logger logger;
+    protected Logger logger;
 
     protected ServerManager parent;
 

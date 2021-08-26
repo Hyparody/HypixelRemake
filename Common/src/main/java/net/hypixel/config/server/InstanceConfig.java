@@ -11,6 +11,7 @@ public class InstanceConfig extends ServerConfig {
     public final GameType gameType;
     public final GameMode gameMode;
     public final String map;
+    public final boolean mapSetup;
 
     public InstanceConfig(
             String masterControlIp, int masterControlPort, String masterControlKey, // Config
@@ -22,6 +23,7 @@ public class InstanceConfig extends ServerConfig {
         this.gameType = gameType;
         this.gameMode = gameMode;
         this.map = map;
+        this.mapSetup = false;
     }
 
     public InstanceConfig(JsonMeta meta) {
@@ -30,6 +32,7 @@ public class InstanceConfig extends ServerConfig {
         this.gameType = meta.get("gameType");
         this.gameMode = meta.get("gameMode");
         this.map = meta.get("mapName");
+        this.mapSetup = meta.getOrSet("mapSetup", false);
     }
 
     @Override
@@ -39,6 +42,7 @@ public class InstanceConfig extends ServerConfig {
         meta.set("gameType", this.gameType);
         meta.set("gameMode", this.gameMode);
         meta.set("mapName", this.map);
+        if (mapSetup) meta.set("mapSetup", true);
 
         return meta;
     }

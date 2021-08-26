@@ -16,8 +16,8 @@ public class BedwarsMapParser extends MapParser<BedwarsMapData> {
     /**
      * Create a BedwarsMapParser
      */
-    public BedwarsMapParser() {
-        super(new BedwarsMapData());
+    public BedwarsMapParser(String name) {
+        super(new BedwarsMapData(name));
     }
 
     @Override
