@@ -6,22 +6,25 @@ import net.hypixel.network.base.connection.packet.proxy.request.RequestMovePlaye
 import net.hypixel.network.base.connection.packet.proxy.request.RequestMovePlayerServer;
 import net.hypixel.network.base.connection.packet.proxy.response.ResponseMovePlayer;
 import net.hypixel.network.master.MasterControl;
-import net.hypixel.network.master.balance.instance.Instance;
 import net.hypixel.network.master.connection.RequestSubscription;
 import net.hypixel.network.master.connection.RequestSubscriptions;
-import net.hypixel.network.master.connection.ServerConnection;
 import net.hypixel.network.master.connection.Server;
+import net.hypixel.network.master.connection.ServerConnection;
 import net.hypixel.network.master.event.MasterEventHandler;
 import net.hypixel.network.master.event.MasterEvents;
 import net.hypixel.network.master.event.ServerDisconnectEvent;
 import net.hypixel.network.master.proxymanager.player.MasterPlayer;
 import net.hypixel.network.master.proxymanager.player.PlayerManager;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.Collection;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class MasterProxyManager {
+    private Logger logger = LoggerFactory.getLogger("MasterProxyManager");
+
     public final PlayerManager playerManager = new PlayerManager();
 
     private final Map<String, Proxy> proxies = new ConcurrentHashMap<>();
@@ -55,7 +58,7 @@ public class MasterProxyManager {
     private void onIdentify(ServerConnection connection, RequestIdentifyProxy request) {
         Proxy proxy = new Proxy(request.serverInfo, request.serverState, connection);
         connection.parent = proxy;
-        System.out.println("New proxy");
+        logger.info("Received Proxy identification: " + request.serverInfo);
         addProxy(proxy);
     }
 
@@ -68,7 +71,8 @@ public class MasterProxyManager {
     private void onSend(Server sender, RequestMovePlayerServer request) {
         MasterPlayer player = MasterControl.getInstance().proxyManager.playerManager.getPlayer(request.player);
 
-        if(player == null) throw new IllegalStateException("player cannot be null. From: " + sender); //possibly change to just return
+        if (player == null)
+            throw new IllegalStateException("player cannot be null. From: " + sender); //possibly change to just return
 
         // Forward the request to the correct proxy
         player.proxy.getConnection().request(request, (r) -> sender.getConnection().respond(r.reqId, r));
@@ -79,10 +83,11 @@ public class MasterProxyManager {
         MasterPlayer player = MasterControl.getInstance().proxyManager.playerManager.getPlayer(request.player);
         MasterPlayer player2 = MasterControl.getInstance().proxyManager.playerManager.getPlayer(request.destinationPlayer);
 
-        if(player == null || player2 == null) throw new IllegalStateException("Player or player2 cannot be null. From: " + sender); //possibly change to just return
+        if (player == null || player2 == null)
+            throw new IllegalStateException("Player or player2 cannot be null. From: " + sender); //possibly change to just return
 
         player2.getServer().thenAccept(s -> {
-            if(s == null) {
+            if (s == null) {
                 sender.getConnection().respond(request.reqId, new ResponseMovePlayer(false));
                 return;
             }
