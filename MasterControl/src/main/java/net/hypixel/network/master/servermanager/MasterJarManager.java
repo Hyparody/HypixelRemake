@@ -4,6 +4,8 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
 import java.nio.file.*;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -24,7 +26,7 @@ public class MasterJarManager {
             dirPath.register(watcher,
                     StandardWatchEventKinds.ENTRY_CREATE,
                     StandardWatchEventKinds.ENTRY_MODIFY,
-                    StandardWatchEventKinds.ENTRY_MODIFY
+                    StandardWatchEventKinds.ENTRY_DELETE
             );
 
             new Thread(() -> {
@@ -37,6 +39,7 @@ public class MasterJarManager {
                     }
 
                     for (WatchEvent<?> event : key.pollEvents()) {
+                        System.out.println("Received event!");
                         WatchEvent.Kind<?> kind = event.kind();
 
                         if (kind == StandardWatchEventKinds.OVERFLOW) {
@@ -52,11 +55,7 @@ public class MasterJarManager {
                         Path child = dirPath.resolve(fileName);
 
                         File file = child.toFile();
-                        if (file.isDirectory()) continue; // I think watcher is deep already
-
-                        if (file.getName().endsWith(".jar")) {
-                            // TODO: get path and then update jar
-                        }
+                        reloadJar(fileName.toString(), file);
                     }
                 }
             }).start();
@@ -87,6 +86,24 @@ public class MasterJarManager {
             loadedJars.put(path, bytes);
         } catch (IOException ex) {
             ex.printStackTrace();
+        }
+    }
+
+    private void reloadJar(String path, File file) {
+        if (file.isDirectory()) {
+            List<String> fileList = new ArrayList<>();
+            File[] files = file.listFiles();
+            assert files != null;
+            for (File f : files) {
+                Path relative = file.toPath().relativize(f.toPath());
+                System.out.println("Relative path: " + relative.toString());
+                reloadJar(path + "/" + relative.toString(), f);
+            }
+        } else if (file.getName().endsWith(".jar")) {
+            if (!file.exists()) {
+                loadedJars.entrySet().removeIf(ent -> ent.getKey().startsWith(path));
+            }
+            System.out.println(path.substring(0, path.length() - 4));
         }
     }
 }
