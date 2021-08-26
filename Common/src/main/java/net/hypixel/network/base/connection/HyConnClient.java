@@ -1,5 +1,6 @@
 package net.hypixel.network.base.connection;
 
+import net.hypixel.network.base.connection.packet.basic.request.RequestKeepAlive;
 import net.hypixel.network.util.SecuredTCPClient;
 import net.ultragrav.serializer.GravSerializer;
 
@@ -36,6 +37,13 @@ public class HyConnClient extends HyConnection {
         String response = serializer.readString();
         if (!response.equals("OK")) {
             throw new IllegalArgumentException("API Key not accepted!");
+        }
+    }
+
+    @Override
+    public void onRequest(ConnRequest request) {
+        if (request instanceof RequestKeepAlive) {
+            request(request);
         }
     }
 }

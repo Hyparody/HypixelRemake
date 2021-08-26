@@ -19,6 +19,7 @@ public class ProxyConnClient extends HyConnClient {
 
     @Override
     public void onRequest(ConnRequest request) {
+        super.onRequest(request);
         if (request instanceof RequestGetPlayerServer) {
             UUID id = ((RequestGetPlayerServer) request).player;
             ProxiedPlayer pl = ProxyServer.getInstance().getPlayer(id);

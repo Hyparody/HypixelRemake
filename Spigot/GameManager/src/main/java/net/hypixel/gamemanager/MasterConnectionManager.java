@@ -10,6 +10,7 @@ public class MasterConnectionManager extends ServerMasterConnectionManager<HyCon
         super(str -> new HyConnClient(str) {
             @Override
             public void onRequest(ConnRequest request) {
+                super.onRequest(request);
                 EventSubscriptions.instance.publish(request);
             }
         });

@@ -1,6 +1,5 @@
 package net.hypixel.servermanager;
 
-import lombok.extern.slf4j.Slf4j;
 import net.hypixel.network.base.connection.ConnRequest;
 import net.hypixel.network.base.connection.HyConnClient;
 import net.hypixel.network.base.connection.packet.servermanager.request.RequestCreateServer;
@@ -22,6 +21,7 @@ public class ServerManagerConnClient extends HyConnClient {
 
     @Override
     public void onRequest(ConnRequest request) {
+        super.onRequest(request);
         if (request instanceof RequestGetCapacity) {
             respond(request.reqId, new ResponseGetCapacity(parent.getServerCount(), parent.config.serverCount));
         }
