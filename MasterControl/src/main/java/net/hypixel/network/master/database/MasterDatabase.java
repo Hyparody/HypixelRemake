@@ -1,5 +1,6 @@
 package net.hypixel.network.master.database;
 
+import com.mongodb.MongoCredential;
 import net.hypixel.network.base.connection.packet.database.request.RequestPlayerData;
 import net.hypixel.network.base.connection.packet.database.request.RequestTrackPlayerData;
 import net.hypixel.network.base.connection.packet.database.request.RequestUntrackPlayerData;
@@ -14,6 +15,8 @@ import net.hypixel.network.master.event.MasterEventHandler;
 import net.hypixel.network.master.event.ServerDisconnectEvent;
 import net.hypixel.network.master.proxymanager.player.MasterPlayer;
 import net.ultragrav.serializer.JsonMeta;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -21,12 +24,18 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class MasterDatabase {
+    private Logger logger = LoggerFactory.getLogger("MasterDatabase");
+
     public HypixelDatabase database;
     public ExecutorService service = Executors.newCachedThreadPool();
 
     public MasterDatabase() {
         RequestSubscriptions.getInstance().subscribe(this);
-        database = new HypMongo(); //TODO credentials/remote
+        logger.debug("Creating HypMongo");
+        database = new HypMongo(MongoCredential.createCredential("hyptest", "hyparody", "hyptestpass".toCharArray())); //TODO credentials/remote
+        logger.debug("Connecting to database...");
+        database.init("127.0.0.1", 27017);
+        logger.info("Connected to database.");
     }
 
     public CompletableFuture<JsonMeta> loadPlayerData(UUID player) {

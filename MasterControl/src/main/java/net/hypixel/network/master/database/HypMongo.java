@@ -15,15 +15,19 @@ import org.bson.types.ObjectId;
 import java.util.UUID;
 
 public class HypMongo extends HypixelDatabase {
-
     MongoClient mongoClient;
     public MongoCollection<Document> playerData;
+    private MongoCredential credential;
+
+    public HypMongo(MongoCredential credential) {
+        this.credential = credential;
+    }
 
     @Override
     public void init(String remote, int port) {
         MongoClientSettings settings = MongoClientSettings.builder()
                 .applyConnectionString(new ConnectionString(""))
-                .credential(MongoCredential.createCredential(null, null, null))
+                .credential(credential)
                 .build();
         mongoClient = MongoClients.create(settings);
         playerData = mongoClient.getDatabase("hyparody").getCollection("player_data");
