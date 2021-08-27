@@ -23,11 +23,11 @@ public class ServerConnection extends HyConnection {
 
     public ServerConnection(SecuredTCPConnection connection) {
         this.connection = connection;
+        setDisconnectCallback(this::disconnect0);
     }
 
     public void sendKeepAlive() {
         if (!connection.isClosed()) {
-//            System.out.println("KeepAlive for " + parent);
             request(new RequestKeepAlive());
         }
     }
@@ -35,7 +35,6 @@ public class ServerConnection extends HyConnection {
     @Override
     public void onRequest(ConnRequest request) {
         if (request instanceof RequestKeepAlive) {
-//            System.out.println("KeepAlive from " + parent);
             lastKeepAlive = System.currentTimeMillis();
             return;
         } else if (request instanceof RequestDisconnect) {
@@ -62,7 +61,9 @@ public class ServerConnection extends HyConnection {
         }
 
         try {
-            getConnection().close();
+            if (!getConnection().isClosed()) {
+                getConnection().close();
+            }
         } catch (Exception e) {
             e.printStackTrace();
         }

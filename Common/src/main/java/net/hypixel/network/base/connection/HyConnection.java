@@ -9,6 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
@@ -20,10 +21,12 @@ public class HyConnection {
     private static class Callback {
         public Consumer<ConnResponse> callback;
         public long time = System.currentTimeMillis();
+
         public Callback(Consumer<ConnResponse> callback) {
             this.callback = callback;
         }
     }
+
     private static class FragmentCollector {
         private final GravSerializer collector = new GravSerializer();
         public int fragmentNum;
@@ -38,6 +41,7 @@ public class HyConnection {
             collector.append(arr);
             fragmentNum++;
         }
+
         public GravSerializer finish() {
             return collector;
         }
@@ -48,7 +52,9 @@ public class HyConnection {
     private final Map<Long, FragmentCollector> fragments = new ConcurrentHashMap<>();
     private final Map<Long, Callback> callbackMap = new ConcurrentHashMap<>();
 
+    //Cleaning, getting rid of unused callbacks.
     public boolean doCleaning = true;
+
     public int fragmentSize = 50000;
 
     public SecuredTCPConnection getConnection() {
@@ -56,6 +62,11 @@ public class HyConnection {
     }
 
     public volatile boolean serializeByPacketName = true;
+
+    //A Method for setting the disconnect callback on the connection. It's a public field in connection.
+    public void setDisconnectCallback(Runnable callback) {
+        connection.setDisconnectCallback(callback);
+    }
 
     public void poll() {
         if (doCleaning) {
@@ -97,7 +108,7 @@ public class HyConnection {
 
                             if (actualType.equals("response")) {
                                 handleResponse(id, serializer);
-                            } else if (actualType.equals("request")){
+                            } else if (actualType.equals("request")) {
                                 handleRequest(id, serializer);
                             } else if (actualType.equals("palette")) {
                                 handlePalette(id, serializer);

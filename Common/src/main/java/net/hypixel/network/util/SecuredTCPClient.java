@@ -6,6 +6,7 @@ import net.ultragrav.serializer.Meta;
 import javax.crypto.KeyGenerator;
 import javax.crypto.NoSuchPaddingException;
 import javax.crypto.SecretKey;
+import java.io.IOException;
 import java.net.Socket;
 import java.security.*;
 import java.security.spec.InvalidKeySpecException;
@@ -29,7 +30,7 @@ public class SecuredTCPClient implements AutoCloseable {
         initEncryption();
     }
 
-    private void initEncryption() throws NoSuchAlgorithmException, NoSuchPaddingException, InvalidKeySpecException, InvalidKeyException {
+    private void initEncryption() throws NoSuchAlgorithmException, NoSuchPaddingException, InvalidKeySpecException, InvalidKeyException, IOException {
 
         //Create desired encryption provider
         String targetAlgorithm = "AES/CFB8/NoPadding";

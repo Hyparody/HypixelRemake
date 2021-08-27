@@ -7,6 +7,7 @@ import net.ultragrav.serializer.compressors.StandardCompressor;
 import java.io.IOException;
 import java.net.Socket;
 import java.net.SocketException;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.ReentrantLock;
 
@@ -18,6 +19,8 @@ public class SecuredTCPConnection implements AutoCloseable {
     private final Object bufferLock = new Object(); //Allows changing bufferPos, and buffer structure
     private final Object blockingNextLock = new Object(); //Allows access to next(blocking=true)
     public volatile boolean compressionEnabled = false;
+
+    private Runnable disconnectCallback = null;
 
     private final byte[] buffer;
     private int bufferPos;
@@ -35,6 +38,10 @@ public class SecuredTCPConnection implements AutoCloseable {
 
     public SecuredTCPConnection(Socket socket) {
         this(socket, 65536);
+    }
+
+    public void setDisconnectCallback(Runnable callback) {
+        this.disconnectCallback = callback;
     }
 
     public Socket getSocket() {
@@ -93,11 +100,11 @@ public class SecuredTCPConnection implements AutoCloseable {
             if (data == null)
                 throw new IllegalStateException();
         }
-        if(compressionEnabled) data = StandardCompressor.instance.decompress(data);
+        if (compressionEnabled) data = StandardCompressor.instance.decompress(data);
         return new GravSerializer(data);
     }
 
-    private void fill(boolean block) {//TODO
+    private void fill(boolean block) throws IOException {
 
         //Behaviour
         //blocking: fill and wait or just wait
@@ -136,22 +143,37 @@ public class SecuredTCPConnection implements AutoCloseable {
             if (n >= 0) {
                 bufferLength.addAndGet(n);
             } else {
-                throw new IllegalStateException("Connection closed.");
+                throw new SocketException("Connection closed.");
             }
-        } catch (IOException e) {
-            e.printStackTrace();
         } finally {
             fillLock.unlock();
         }
     }
 
     public boolean hasNext() {
-        fill(false);
-        synchronized (bufferLock) { //So the mark and buffer pos aren't changed
-            int mark = bufferPos;
-            if (next0() != null) {
-                bufferPos = mark;
-                return true;
+
+        if (socket.isClosed())
+            return false;
+
+        try {
+            fill(false);
+            synchronized (bufferLock) { //So the mark and buffer pos aren't changed
+                int mark = bufferPos;
+                if (next0() != null) {
+                    bufferPos = mark;
+                    return true;
+                }
+                return false;
+            }
+        } catch (IOException e) {
+            //Close socket and call disconnect callback.
+            if (disconnectCallback != null) {
+                disconnectCallback.run();
+            }
+            try {
+                socket.close();
+            } catch (IOException e1) {
+                e1.printStackTrace();
             }
             return false;
         }
@@ -162,25 +184,42 @@ public class SecuredTCPConnection implements AutoCloseable {
      */
     public GravSerializer next(boolean blocking) {
 
-        if (blocking) {
-            synchronized (blockingNextLock) { //Enforces first come first serve instead of just whoever gets it gets it
-                GravSerializer out;
+        if (socket.isClosed())
+            return null;
 
-                while ((out = next0()) == null) {
-                    fill(true); //Fill the buffer
-                }
+        try {
 
-                try {
-                    return out;
-                } catch (IllegalStateException e) {
-                    throw new IllegalStateException("Could not deserialize into meta!");
+            if (blocking) {
+                synchronized (blockingNextLock) { //Enforces first come first serve instead of just whoever gets it gets it
+                    GravSerializer out;
+
+                    while ((out = next0()) == null) {
+                        fill(true); //Fill the buffer
+                    }
+
+                    try {
+                        return out;
+                    } catch (IllegalStateException e) {
+                        throw new IllegalStateException("Could not deserialize into meta!");
+                    }
                 }
+            } else {
+                GravSerializer m;
+                fill(false);
+                if ((m = next0()) != null) {
+                    return m;
+                }
+                return null;
             }
-        } else {
-            GravSerializer m;
-            fill(false);
-            if ((m = next0()) != null) {
-                return m;
+        } catch (IOException e) {
+            //Close socket and call disconnect.
+            if (disconnectCallback != null) {
+                disconnectCallback.run();
+            }
+            try {
+                socket.close();
+            } catch (IOException e1) {
+                e1.printStackTrace();
             }
             return null;
         }
@@ -197,11 +236,16 @@ public class SecuredTCPConnection implements AutoCloseable {
      * Send a message
      */
     public void send(GravSerializer serializer) {
-        byte[] toSend = serializer.toByteArray();
 
-        if(compressionEnabled) toSend = StandardCompressor.instance.compress(toSend);
+        if (socket.isClosed())
+            return;
 
         try {
+            byte[] toSend = serializer.toByteArray();
+
+            if (compressionEnabled) toSend = StandardCompressor.instance.compress(toSend);
+
+
             synchronized (bufferLock) {
                 //This must be synchronized because it's an updated cipher. Things CANNOT be out of order.
                 if (encryptionProvider != null) {
@@ -214,7 +258,16 @@ public class SecuredTCPConnection implements AutoCloseable {
                 socket.getOutputStream().flush();
             }
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            //Disconnect.
+            if (disconnectCallback != null) {
+                disconnectCallback.run();
+            }
+            try {
+                socket.close();
+            } catch (IOException e1) {
+                e1.printStackTrace();
+            }
+
         }
     }
 
@@ -225,16 +278,5 @@ public class SecuredTCPConnection implements AutoCloseable {
 
     public boolean isClosed() {
         return socket.isClosed();
-    }
-
-    public static void main(String[] args) throws Exception {
-        SecuredTCPServer server = new SecuredTCPServer(12344) {
-            @Override
-            public void handleConnection(SecuredTCPConnection connection) {
-                Meta meta = new Meta();
-                meta.set("msg", "hello");
-            }
-        };
-        server.start();
     }
 }
