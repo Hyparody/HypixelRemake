@@ -54,7 +54,6 @@ public class SecuredTCPConnection implements AutoCloseable {
     }
 
     private GravSerializer next0() {
-
         byte[] data;
         synchronized (bufferLock) { //Allows modifying bufferPos and the buffer structure (only modifies bufferPos though)
 

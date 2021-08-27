@@ -1,5 +1,6 @@
 package net.hypixel.network.base.player;
 
+import lombok.Getter;
 import net.ultragrav.serializer.JsonMeta;
 
 import java.util.List;
@@ -9,6 +10,9 @@ import java.util.function.Consumer;
 public abstract class HypixelPlayer {
     private final UUID id;
     private final String name;
+
+    @Getter
+    private PermissionLevel permissionLevel = PermissionLevel.DEFAULT;
 
     private volatile JsonMeta data;
     protected HypixelPlayerManager<?> manager = null;
@@ -55,9 +59,23 @@ public abstract class HypixelPlayer {
         fullData.setMarkDirtyByDefaultRecursive(true);
         this.data = fullData;
         this.data.getRecord().listeners = listeners;
+
+        updateFields(this.data);
     }
 
     public void applyUpdatesToData(JsonMeta updates) {
+        updateFields(updates);
         data.putAll(updates, false);
+    }
+
+    public void updateFields(JsonMeta meta) {
+        if (meta.has("rank")) {
+            this.permissionLevel = PermissionLevel.valueOf(meta.get("rank"));
+        }
+    }
+
+    public void setPermissionLevel(PermissionLevel level) {
+        this.permissionLevel = level;
+        this.data.set("rank", level.name());
     }
 }

@@ -15,9 +15,11 @@ import net.hypixel.gamemanager.scoreboard.SBElement;
 import net.hypixel.gamemanager.scoreboard.SBoard;
 import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyLobby;
 import net.hypixel.network.base.game.GameState;
+import net.hypixel.network.base.map.HypixelMap;
 import net.hypixel.network.base.server.ServerInfo;
 import net.hypixel.network.base.server.ServerState;
 import net.ultragrav.serializer.GravSerializer;
+import net.ultragrav.serializer.compressors.StandardCompressor;
 import org.bukkit.Bukkit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -80,7 +82,8 @@ public abstract class Lobby<T extends GamePlayer, M extends MapData> {
 
         boardManager = new BoardManager(new SBoard("main", new SBElement("&e&lTODO: Game name")));
 
-        byte[] mapBytes = connectionManager.controller.getMap(config.map).complete().map.map;
+        HypixelMap map = connectionManager.controller.getMap(config.map).complete().map;
+        byte[] mapBytes = StandardCompressor.instance.decompress(map.map);
         M mapData = MapData.deserialize(new GravSerializer(mapBytes));
 
         mapManager = new MapManager<>(mapData);

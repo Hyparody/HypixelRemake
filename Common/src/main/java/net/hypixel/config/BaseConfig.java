@@ -1,7 +1,6 @@
 package net.hypixel.config;
 
 import lombok.AllArgsConstructor;
-import lombok.Getter;
 import net.ultragrav.serializer.JsonMeta;
 import net.ultragrav.serializer.JsonMetaSerializable;
 
@@ -17,6 +16,7 @@ public abstract class BaseConfig implements JsonMetaSerializable {
         this.masterControlKey = meta.get("mastercontrol.key");
     }
 
+    @Override
     public JsonMeta serialize() {
         JsonMeta meta = new JsonMeta();
 
