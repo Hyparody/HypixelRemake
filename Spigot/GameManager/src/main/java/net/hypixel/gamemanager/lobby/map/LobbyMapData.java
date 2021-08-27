@@ -50,6 +50,9 @@ public class LobbyMapData extends MapData {
 
     @Override
     protected void init(World world, int mapHeight) {
+        spawn.setWorld(world);
+        spawn.add(0, mapHeight, 0);
+
         statsNPC.setWorld(world);
         statsNPC.add(0, mapHeight, 0);
 

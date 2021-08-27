@@ -16,7 +16,7 @@ public class Scheduler {
      * @return The Task ID for the task created
      */
     public static int scheduleSyncDelayedTask(Runnable run, int delay) {
-        return Bukkit.getScheduler().scheduleSyncDelayedTask(GameManager.instance, run, delay * 20);
+        return Bukkit.getScheduler().scheduleSyncDelayedTask(GameManager.instance, run, delay * 20L);
     }
 
     /**
@@ -28,7 +28,7 @@ public class Scheduler {
      * @return The Task ID for the task created
      */
     public static int scheduleSyncRepeatingTask(Runnable run, int delay, int repeat) {
-        return Bukkit.getScheduler().scheduleSyncRepeatingTask(GameManager.instance, run, delay * 20, repeat * 20);
+        return Bukkit.getScheduler().scheduleSyncRepeatingTask(GameManager.instance, run, delay * 20L, repeat * 20L);
     }
 
     /**

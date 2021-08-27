@@ -23,6 +23,6 @@ public class MainLobby extends Lobby<LobbyPlayer<MainLobby>, LobbyMapData> {
 
     @Override
     public LobbyPlayer<MainLobby> createPlayer(Player player) {
-        return new LobbyPlayer<>(player);
+        return new LobbyPlayer<>(player, this);
     }
 }

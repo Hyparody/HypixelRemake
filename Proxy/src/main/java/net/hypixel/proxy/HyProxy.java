@@ -3,6 +3,7 @@ package net.hypixel.proxy;
 import lombok.Getter;
 import net.hypixel.config.server.ProxyConfig;
 import net.hypixel.config.server.ServerConfig;
+import net.hypixel.proxy.cmd.CmdLobby;
 import net.hypixel.proxy.events.JoinEvent;
 import net.hypixel.proxy.server.ServerManager;
 import net.md_5.bungee.api.plugin.Plugin;
@@ -47,5 +48,11 @@ public class HyProxy extends Plugin {
 
         getProxy().getPluginManager().registerListener(this, new JoinEvent(this));
         getProxy().getScheduler().schedule(this, this.connection.client::poll, 50, 50, TimeUnit.MILLISECONDS);
+
+        registerCommands();
+    }
+
+    private void registerCommands() {
+        new CmdLobby(this).register();
     }
 }

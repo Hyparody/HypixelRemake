@@ -52,7 +52,7 @@ public class JoinEvent implements Listener {
             if (data == null) {
                 data = parent.connection.controller.playerData(ev.getPlayer().getUniqueId(), true).queue().join().data;
             }
-            ProxyPlayer player = new ProxyPlayer(ev.getPlayer(), data);
+            ProxyPlayer player = new ProxyPlayer(parent, ev.getPlayer(), data);
             parent.getPlayerManager().addPlayer(player);
 
             String lastGame = player.getData().get("mostRecentGameType");
