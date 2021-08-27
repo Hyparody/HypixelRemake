@@ -29,8 +29,6 @@ public class ServerConnection extends HyConnection {
         if (!connection.isClosed()) {
 //            System.out.println("KeepAlive for " + parent);
             request(new RequestKeepAlive());
-        } else {
-            disconnect("Connection Closed");
         }
     }
 

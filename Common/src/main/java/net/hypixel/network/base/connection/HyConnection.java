@@ -26,6 +26,7 @@ public class HyConnection {
     }
     private static class FragmentCollector {
         private final GravSerializer collector = new GravSerializer();
+        public int fragmentNum;
         private long lastCollection = System.currentTimeMillis();
 
         public long getLastCollection() {
@@ -35,6 +36,7 @@ public class HyConnection {
         public void collect(byte[] arr) {
             lastCollection = System.currentTimeMillis();
             collector.append(arr);
+            fragmentNum++;
         }
         public GravSerializer finish() {
             return collector;
@@ -84,6 +86,7 @@ public class HyConnection {
                         //Get fragment collector.
                         FragmentCollector collector = fragments.computeIfAbsent(id, (k) -> new FragmentCollector());
                         collector.collect(meta.get("data"));
+
                         if (end) {
                             //Finish collecting.
                             GravSerializer serializer = collector.finish();
@@ -105,7 +108,8 @@ public class HyConnection {
                     }
                 }
             } catch (Exception e) {
-                System.out.println("Couldn't handle packet.");
+                logger.error("Couldn't handle packet.");
+                logger.error("packet size: " + s.toByteArray().length);
                 e.printStackTrace();
             }
         }
@@ -162,6 +166,8 @@ public class HyConnection {
     }
 
     public void request(ConnRequest request) {
+        if (connection.isClosed())
+            return;
         Consumer<ConnResponse> callback = request.callback;
         if (callback != null)
             this.callbackMap.put(request.reqId, new Callback(callback));
@@ -187,6 +193,9 @@ public class HyConnection {
 
     private void send0(String type, long id, Packet packet) {
 
+        if (connection.isClosed())
+            return;
+
         GravSerializer serializer = new GravSerializer();
         Packet.serialize(serializer, packet, serializeByPacketName);
         byte[] data = serializer.toByteArray();
@@ -201,6 +210,7 @@ public class HyConnection {
             meta.serialize(s);
             getConnection().send(s);
         } else {
+
             //Send in fragments.
             int length = data.length;
             int numFragments = length / fragmentSize;

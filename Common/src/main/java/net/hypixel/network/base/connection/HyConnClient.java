@@ -11,8 +11,6 @@ import java.util.function.Consumer;
 public class HyConnClient extends HyConnection {
     private String apiKey;
 
-    private Map<Long, Consumer<ConnResponse>> callbackMap = new HashMap<>();
-
     /**
      * @param apiKey The api key
      */

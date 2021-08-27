@@ -4,6 +4,7 @@ import net.hypixel.network.base.connection.ConnRequest;
 import net.hypixel.network.base.connection.HyConnClient;
 import net.hypixel.network.base.connection.packet.proxy.request.RequestGetPlayerServer;
 import net.hypixel.network.base.connection.packet.proxy.response.ResponseGetPlayerServer;
+import net.hypixel.network.base.connection.packet.basic.request.RequestKeepAlive;
 import net.md_5.bungee.api.ProxyServer;
 import net.md_5.bungee.api.connection.ProxiedPlayer;
 

@@ -201,18 +201,15 @@ public class SecuredTCPConnection implements AutoCloseable {
 
         if(compressionEnabled) toSend = StandardCompressor.instance.compress(toSend);
 
-        if (encryptionProvider != null) {
-            toSend = encryptionProvider.encrypt(toSend);
-        }
-
-        //Append the array size to the beginning
-        GravSerializer s = new GravSerializer();
-        s.writeByteArray(toSend);
-        toSend = s.toByteArray();
-
-
         try {
             synchronized (bufferLock) {
+                //This must be synchronized because it's an updated cipher. Things CANNOT be out of order.
+                if (encryptionProvider != null) {
+                    toSend = encryptionProvider.encrypt(toSend); //THIS MUST BE SYNCHRONIZED
+                }
+                GravSerializer serializer1 = new GravSerializer();
+                serializer1.writeInt(toSend.length);
+                socket.getOutputStream().write(serializer1.toByteArray());
                 socket.getOutputStream().write(toSend);
                 socket.getOutputStream().flush();
             }

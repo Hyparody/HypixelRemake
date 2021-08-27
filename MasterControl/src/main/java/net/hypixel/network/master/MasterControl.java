@@ -154,8 +154,8 @@ public class MasterControl {
                 connection.disconnect("Keep Alive Timeout");
             }
 
-            //Send keep-alive every 5 seconds
-            if (tick % (40 * 5) == 0) {
+            //Send keep-alive every 5 seconds //TODO change back to 5 seconds.
+            if (tick % (20) == 0) {
                 connection.sendKeepAlive();
             }
         }
