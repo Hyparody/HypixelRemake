@@ -4,7 +4,6 @@ import net.hypixel.network.base.connection.ConnResponse;
 import net.ultragrav.serializer.Meta;
 
 public class ResponsePartyInvite extends ConnResponse {
-
     public PartyInviteResult result;
     public boolean created = false;
 

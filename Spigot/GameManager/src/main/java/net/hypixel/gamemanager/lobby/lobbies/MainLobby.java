@@ -5,6 +5,7 @@ import net.hypixel.gamemanager.lobby.Lobby;
 import net.hypixel.gamemanager.lobby.map.LobbyMapData;
 import net.hypixel.gamemanager.lobby.LobbyPlayer;
 import net.hypixel.gamemanager.lobby.map.LobbyMapParser;
+import org.bukkit.entity.Player;
 
 public class MainLobby extends Lobby<LobbyPlayer<MainLobby>, LobbyMapData> {
     @Override
@@ -18,5 +19,10 @@ public class MainLobby extends Lobby<LobbyPlayer<MainLobby>, LobbyMapData> {
     @Override
     public void mapSetup() {
         new CmdMapData<>(LobbyMapParser::new).register();
+    }
+
+    @Override
+    public LobbyPlayer<MainLobby> createPlayer(Player player) {
+        return new LobbyPlayer<>(player);
     }
 }

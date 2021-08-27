@@ -15,7 +15,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 
 public class HyConnection {
-
     private final Logger logger = LoggerFactory.getLogger("HyConnection");
 
     private static class Callback {

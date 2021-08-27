@@ -2,27 +2,43 @@ package net.hypixel.gamemanager.lobby;
 
 import lombok.Getter;
 import lombok.Setter;
-import net.hypixel.config.server.InstanceConfig;
 import net.hypixel.config.server.LobbyConfig;
-import net.hypixel.gamemanager.GameManager;
 import net.hypixel.gamemanager.GamePlayer;
+import net.hypixel.gamemanager.GamePlayerManager;
 import net.hypixel.gamemanager.MasterConnectionManager;
-import net.hypixel.gamemanager.Server;
+import net.hypixel.gamemanager.game.Result;
+import net.hypixel.gamemanager.lobby.map.LobbyMapData;
 import net.hypixel.gamemanager.map.MapData;
 import net.hypixel.gamemanager.map.MapManager;
+import net.hypixel.gamemanager.party.InstancePartyManager;
 import net.hypixel.gamemanager.scoreboard.BoardManager;
 import net.hypixel.gamemanager.scoreboard.SBElement;
 import net.hypixel.gamemanager.scoreboard.SBoard;
+import net.hypixel.network.api.priv.party.Party;
 import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyLobby;
-import net.hypixel.network.base.game.GameState;
+import net.hypixel.network.base.connection.packet.database.response.ResponsePlayerData;
+import net.hypixel.network.base.connection.packet.party.response.ResponsePartyByPlayer;
+import net.hypixel.network.base.map.HypixelMap;
 import net.hypixel.network.base.server.ServerInfo;
 import net.hypixel.network.base.server.ServerState;
+import net.hypixel.util.events.EventSubscription;
+import net.hypixel.util.events.EventSubscriptions;
 import net.ultragrav.serializer.GravSerializer;
-import org.bukkit.Bukkit;
+import net.ultragrav.serializer.JsonMeta;
+import net.ultragrav.serializer.compressors.StandardCompressor;
+import org.bukkit.entity.Player;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerLoginEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.File;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * The abstract game class
@@ -30,10 +46,11 @@ import java.io.File;
  * @param <T> Type of Player
  * @param <M> Type of MapData
  */
-public abstract class Lobby<T extends GamePlayer, M extends MapData> {
+public abstract class Lobby<T extends GamePlayer, M extends LobbyMapData> {
     public Logger logger = LoggerFactory.getLogger("Lobby");
 
     public LobbyConfig config;
+
     public LobbyConfig config() {
         return config;
     }
@@ -41,18 +58,26 @@ public abstract class Lobby<T extends GamePlayer, M extends MapData> {
     public static final int MAP_HEIGHT = 80;
 
     //Managers
+    @Getter
+    private GamePlayerManager<T> playerManager = null;
 
     @Getter
     @Setter
     private MapManager<M> mapManager;
     private BoardManager boardManager;
 
-    public MasterConnectionManager connectionManager;
+    public volatile MasterConnectionManager connectionManager;
+
+    public InstancePartyManager partyManager;
+
+    @Getter
+    private final Map<UUID, JsonMeta> loadedData = new ConcurrentHashMap<>();
 
     public void onEnable() {
         // Load the config before calling super.onEnable, since it is required
         File configFile = new File("lobby.json");
-        if (!configFile.exists()) throw new IllegalStateException("No lobby.json file found!"); // Unreachable due to GameManager#onEnable
+        if (!configFile.exists())
+            throw new IllegalStateException("No lobby.json file found!"); // Unreachable due to GameManager#onEnable
         this.config = LobbyConfig.fromFile(configFile);
 
         if (this.config.mapSetup) {
@@ -68,6 +93,10 @@ public abstract class Lobby<T extends GamePlayer, M extends MapData> {
             throw new RuntimeException(e);
         }
 
+        playerManager = new GamePlayerManager<>(connectionManager);
+
+        partyManager = new InstancePartyManager();
+
         connectionManager.request(new RequestIdentifyLobby(
                 new ServerInfo(config.name, config.ip, config.port),
                 config.gameType, ServerState.ONLINE
@@ -80,10 +109,14 @@ public abstract class Lobby<T extends GamePlayer, M extends MapData> {
 
         boardManager = new BoardManager(new SBoard("main", new SBElement("&e&lTODO: Game name")));
 
-        byte[] mapBytes = connectionManager.controller.getMap(config.map).complete().map.map;
+        HypixelMap map = connectionManager.controller.getMap(config.map).complete().map;
+        byte[] mapBytes = StandardCompressor.instance.decompress(map.map);
         M mapData = MapData.deserialize(new GravSerializer(mapBytes));
+        if (mapData == null) throw new IllegalStateException("Invalid MapData received from MasterControl");
 
         mapManager = new MapManager<>(mapData);
+        mapManager.createWorld(80);
+        mapManager.getWorld().getBukkitWorld().setSpawnLocation(mapData.getSpawn());
 
         try { //Call the game enable function
             enable();
@@ -91,16 +124,92 @@ public abstract class Lobby<T extends GamePlayer, M extends MapData> {
             e.printStackTrace();
             System.out.println("Error during enable of " + getClass().getName());
         }
+
+        EventSubscriptions.instance.subscribe(this);
+    }
+
+    protected Result canLogin(UUID id) {
+        return Result.ALLOW;
+    }
+
+    protected Result canJoin(Player player) {
+        return Result.ALLOW;
+    }
+
+    @EventSubscription(priority = EventPriority.MONITOR)
+    public void onLoginAsync(AsyncPlayerPreLoginEvent e) {
+        if (e.getLoginResult() != AsyncPlayerPreLoginEvent.Result.ALLOWED)
+            return;
+        Result res = canLogin(e.getUniqueId());
+        if (!res.isAllowed()) {
+            e.disallow(AsyncPlayerPreLoginEvent.Result.KICK_OTHER, res.getMessage());
+            return;
+        }
+
+        //Load party and player data
+        CompletableFuture<ResponsePartyByPlayer> partyFuture = connectionManager.controller.
+                partyByPlayer(e.getUniqueId()).queue();
+
+        CompletableFuture<ResponsePlayerData> playerDataFuture = connectionManager.controller.
+                playerData(e.getUniqueId(), true).queue();
+
+        Party party = partyFuture.join().party;
+        if (party != null)
+            partyManager.updatePlayerParty(e.getUniqueId(), party.getId());
+
+        JsonMeta data = playerDataFuture.join().data;
+        loadedData.put(e.getUniqueId(), data);
+    }
+
+    @EventSubscription(priority = EventPriority.MONITOR)
+    public void onLoginSync(PlayerLoginEvent e) {
+        if (e.getResult() != PlayerLoginEvent.Result.ALLOWED) {
+            loadedData.remove(e.getPlayer().getUniqueId());
+            partyManager.updatePlayerParty(e.getPlayer().getUniqueId(), null);
+        }
+    }
+
+    @EventSubscription
+    public void onJoin(PlayerJoinEvent e) {
+        Player player = e.getPlayer();
+        Result res = canJoin(player);
+        JsonMeta data = loadedData.remove(e.getPlayer().getUniqueId());
+        if (res.isAllowed()) {
+            T pl = getPlayerManager().getPlayer(player.getUniqueId());
+            if (pl == null)
+                pl = createPlayer(player);
+
+            if (data == null)
+                throw new IllegalStateException("PROBLEM: No player data was loaded for " + e.getPlayer().getName() + ".");
+            pl.updateData(data);
+
+            pl.setOnline(true);
+            getPlayerManager().addPlayer(pl);
+
+            joinServer(pl);
+
+            e.setJoinMessage(null);
+        } else {
+            player.kickPlayer(res.getMessage());
+        }
     }
 
     public void onDisable() {
         disable();
     }
 
+    public void joinServer(T player) {
+        player.getPlayer().teleport(mapManager.getLoadedMapData().getSpawn());
+        player.sendMessage("&aYou have been teleported to spawn!");
+    }
+
     public abstract void enable();
+
     public abstract void disable();
 
     public abstract void mapSetup();
+
+    public abstract T createPlayer(Player player);
 
     protected void setScoreboardText(SBElement... elements) {
         SBElement[] els = new SBElement[elements.length + 1];

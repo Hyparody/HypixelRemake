@@ -3,7 +3,7 @@ package net.hypixel.bedwars.commands.mapdata;
 import net.hypixel.bedwars.Bedwars;
 import net.hypixel.gamemanager.map.creator.MapDataCreator;
 import net.hypixel.util.commands.HypixelCommand;
-import net.hypixel.util.commands.PermissionLevel;
+import net.hypixel.network.base.player.PermissionLevel;
 
 public class MapdataCommand extends HypixelCommand<Bedwars> {
     public static MapDataCreator creator;

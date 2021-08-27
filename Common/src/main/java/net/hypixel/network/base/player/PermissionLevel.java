@@ -1,4 +1,4 @@
-package net.hypixel.util.commands;
+package net.hypixel.network.base.player;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

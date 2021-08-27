@@ -76,10 +76,13 @@ public class ObjectSubscriptions<A extends Annotation> {
         return toCall;
     }
 
-    @Deprecated
     @SuppressWarnings("unchecked")
     public <T> void subscribe(T object) {
-        subscribe(object, (Class<T>) object.getClass());
+        Class<T> clazz = (Class<T>) object.getClass();
+        for (Class<? super T> superClass : getSuperClasses(clazz)) {
+            subscribe(object, superClass);
+        }
+        subscribe(object, clazz);
     }
     public <T> void subscribe(T object, Class<? super T> clazz) {
         lock.lock();
@@ -161,13 +164,13 @@ public class ObjectSubscriptions<A extends Annotation> {
 
     protected void onMap(Class<?> paramClass) {}
 
-    private Class<?>[] getSuperClasses(Class<?> c) {
-        List<Class<?>> l = new ArrayList<>();
-        Class<?> next = c;
+    private <T> List<Class<? super T>> getSuperClasses(Class<T> c) {
+        List<Class<? super T>> l = new ArrayList<>();
+        Class<? super T> next = c;
         while (next != null) {
             l.add(next);
             next = next.getSuperclass();
         }
-        return l.toArray(new Class<?>[0]);
+        return l;
     }
 }

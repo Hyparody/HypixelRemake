@@ -9,6 +9,7 @@ import net.hypixel.network.base.connection.packet.database.request.RequestUntrac
 import net.hypixel.network.base.connection.packet.database.response.ResponseTrackPlayerData;
 import net.hypixel.network.base.connection.packet.map.request.RequestMap;
 import net.hypixel.network.base.connection.packet.map.response.ResponseMap;
+import net.hypixel.network.base.connection.packet.party.response.*;
 import net.hypixel.network.base.connection.packet.servermanager.request.RequestCreateServer;
 import net.hypixel.network.base.connection.packet.servermanager.request.RequestGetCapacity;
 import net.hypixel.network.base.connection.packet.servermanager.request.RequestGetJar;
@@ -23,7 +24,6 @@ import net.hypixel.network.base.connection.packet.database.request.RequestPlayer
 import net.hypixel.network.base.connection.packet.database.request.RequestUpdatePlayerData;
 import net.hypixel.network.base.connection.packet.database.response.ResponsePlayerData;
 import net.hypixel.network.base.connection.packet.party.request.*;
-import net.hypixel.network.base.connection.packet.party.response.ResponseCreateParty;
 import net.hypixel.network.base.connection.packet.proxy.request.*;
 import net.hypixel.network.base.connection.packet.proxy.response.ResponseGetPlayerServer;
 import net.hypixel.network.base.connection.packet.proxy.response.ResponseMovePlayer;
@@ -97,15 +97,20 @@ public abstract class Packet implements MetaSerializable  {
         registerPacket("party_create", RequestCreateParty.class);
         registerPacket("party_create_response", ResponseCreateParty.class);
         registerPacket("party_by_id", RequestPartyById.class);
+        registerPacket("party_by_id_response", ResponsePartyById.class);
         registerPacket("party_by_player", RequestPartyByPlayer.class);
+        registerPacket("party_by_player_response", ResponsePartyByPlayer.class);
         registerPacket("party_join", RequestPartyJoin.class);
+        registerPacket("party_join_response", ResponsePartyJoin.class);
         registerPacket("party_leave", RequestPartyLeave.class);
         registerPacket("party_invite", RequestPartyInvite.class);
+        registerPacket("party_invite_response", ResponsePartyInvite.class);
         registerPacket("party_join_notice", RequestPartyJoinNotice.class);
         registerPacket("party_leave_notice", RequestPartyLeaveNotice.class);
         registerPacket("party_invite_notice", RequestPartyInviteNotice.class);
         registerPacket("party_by_player_bulk", RequestBulkPartiesByPlayer.class);
         registerPacket("party_chat", RequestPartyChat.class);
+
 
     }
 

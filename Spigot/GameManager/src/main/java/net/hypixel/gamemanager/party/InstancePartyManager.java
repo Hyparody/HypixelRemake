@@ -1,7 +1,6 @@
 package net.hypixel.gamemanager.party;
 
 import net.hypixel.network.api.priv.party.ManagedParty;
-import net.hypixel.network.api.priv.party.Party;
 import net.hypixel.network.api.priv.party.PartyManager;
 import net.hypixel.network.base.connection.packet.party.request.RequestPartyJoinNotice;
 import net.hypixel.util.events.EventSubscription;
@@ -21,8 +20,12 @@ public class InstancePartyManager extends PartyManager {
     }
 
     public void updatePlayerParty(UUID player, UUID partyId) {
-        if (player == null || partyId == null)
+        if (player == null)
             return;
+        if (partyId == null) {
+            setPlayerParty(player, null);
+            return;
+        }
 
         getLock().lock();
         ManagedParty party = byId(partyId);

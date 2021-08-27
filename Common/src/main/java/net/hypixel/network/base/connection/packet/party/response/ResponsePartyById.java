@@ -13,13 +13,15 @@ public class ResponsePartyById extends ConnResponse {
     }
 
     public ResponsePartyById(Meta meta) {
-        this.party = new CachedParty(meta.get("party"));
+        if (meta.get("party") != null)
+            this.party = new CachedParty(meta.get("party"));
     }
 
     @Override
     public Meta serialize() {
         Meta meta = new Meta();
-        meta.set("party", party.toJsonMeta());
+        if (party != null)
+            meta.set("party", party.toJsonMeta());
         return meta;
     }
 }

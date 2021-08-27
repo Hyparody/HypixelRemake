@@ -4,13 +4,8 @@ import lombok.Getter;
 import lombok.Setter;
 import net.hypixel.network.base.player.HypixelPlayer;
 import net.hypixel.util.TextUtils;
-import net.hypixel.util.commands.PermissionLevel;
 import net.ultragrav.serializer.JsonMeta;
 import org.bukkit.entity.Player;
-
-import java.util.List;
-import java.util.UUID;
-import java.util.function.Consumer;
 
 @Getter
 public abstract class GamePlayer extends HypixelPlayer {
@@ -21,8 +16,6 @@ public abstract class GamePlayer extends HypixelPlayer {
     private boolean online;
     @Setter
     private boolean autoSaveQueue = true;
-
-    private PermissionLevel permissionLevel = PermissionLevel.ADMIN; // TODO: Change this before releasing!!!!
 
     public GamePlayer(Player player) {
         super(player.getUniqueId(), player.getName(), new JsonMeta());

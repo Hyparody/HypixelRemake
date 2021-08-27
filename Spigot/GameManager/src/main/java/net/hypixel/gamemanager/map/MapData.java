@@ -22,7 +22,6 @@ public abstract class MapData implements MetaSerializable {
     @Getter
     Schematic schematic;
 
-
     public MapData(String name, Schematic schematic) {
         this.name = name;
         this.schematic = schematic;
