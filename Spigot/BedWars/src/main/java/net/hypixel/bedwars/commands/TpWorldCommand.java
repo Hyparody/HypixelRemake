@@ -1,14 +1,14 @@
 package net.hypixel.bedwars.commands;
 
 import net.hypixel.bedwars.Bedwars;
-import net.hypixel.util.commands.HypixelCommand;
+import net.hypixel.util.commands.InstanceCommand;
 import net.ultragrav.command.Parameter;
 import net.ultragrav.command.provider.impl.StringProvider;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
 
-public class TpWorldCommand extends HypixelCommand<Bedwars> {
+public class TpWorldCommand extends InstanceCommand<Bedwars> {
     public TpWorldCommand(Bedwars game) {
         super(game);
         addAlias("tpworld");

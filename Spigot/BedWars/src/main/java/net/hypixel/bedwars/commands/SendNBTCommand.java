@@ -1,13 +1,13 @@
 package net.hypixel.bedwars.commands;
 
 import net.hypixel.bedwars.Bedwars;
-import net.hypixel.util.commands.HypixelCommand;
+import net.hypixel.util.commands.InstanceCommand;
 import net.hypixel.network.base.player.PermissionLevel;
 import net.hypixel.util.items.NBTUtils;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
-public class SendNBTCommand extends HypixelCommand<Bedwars> {
+public class SendNBTCommand extends InstanceCommand<Bedwars> {
     public SendNBTCommand(Bedwars parent) {
         super(parent);
 

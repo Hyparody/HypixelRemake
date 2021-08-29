@@ -3,6 +3,8 @@ package net.hypixel.gamemanager.party;
 import net.hypixel.network.api.priv.party.ManagedParty;
 import net.hypixel.network.api.priv.party.PartyManager;
 import net.hypixel.network.base.connection.packet.party.request.RequestPartyJoinNotice;
+import net.hypixel.network.subscriptions.RequestSubscription;
+import net.hypixel.network.subscriptions.RequestSubscriptions;
 import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
 
@@ -11,7 +13,7 @@ import java.util.UUID;
 public class InstancePartyManager extends PartyManager {
 
     public InstancePartyManager() {
-        EventSubscriptions.instance.subscribe(this, InstancePartyManager.class);
+        RequestSubscriptions.getInstance().subscribe(this);
     }
 
     @Override
@@ -37,7 +39,7 @@ public class InstancePartyManager extends PartyManager {
         getLock().unlock();
     }
 
-    @EventSubscription
+    @RequestSubscription
     private void onJoin(RequestPartyJoinNotice notice) {
         if (notice.partyId == null)
             return;

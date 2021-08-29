@@ -2,11 +2,11 @@ package net.hypixel.bedwars.commands;
 
 import net.hypixel.bedwars.Bedwars;
 import net.hypixel.gamemanager.teams.Team;
-import net.hypixel.util.commands.HypixelCommand;
+import net.hypixel.util.commands.InstanceCommand;
 import net.hypixel.network.base.player.PermissionLevel;
 import org.bukkit.entity.Player;
 
-public class ListTeamsCommand extends HypixelCommand<Bedwars> {
+public class ListTeamsCommand extends InstanceCommand<Bedwars> {
     public ListTeamsCommand(Bedwars parent) {
         super(parent);
 

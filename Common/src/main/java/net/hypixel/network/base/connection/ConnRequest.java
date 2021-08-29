@@ -8,6 +8,7 @@ import java.util.function.Consumer;
 public abstract class ConnRequest extends Packet {
     public long reqId = ThreadLocalRandom.current().nextLong();
     public Consumer<ConnResponse> callback = null;
+    public Runnable timeout = null;
 
     @SuppressWarnings("unchecked")
     public <T extends ConnResponse> ConnRequest setCallback(Consumer<T> callback) {

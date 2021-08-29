@@ -2,9 +2,9 @@ package net.hypixel.proxy;
 
 import lombok.Getter;
 import net.hypixel.config.server.ProxyConfig;
-import net.hypixel.config.server.ServerConfig;
 import net.hypixel.proxy.cmd.CmdLobby;
 import net.hypixel.proxy.events.JoinEvent;
+import net.hypixel.proxy.player.ProxyPlayerManager;
 import net.hypixel.proxy.server.ServerManager;
 import net.md_5.bungee.api.plugin.Plugin;
 

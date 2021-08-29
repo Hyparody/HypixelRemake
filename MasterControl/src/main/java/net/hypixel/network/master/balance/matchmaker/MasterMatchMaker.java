@@ -8,21 +8,19 @@ import net.hypixel.network.base.connection.packet.balance.request.RequestExitMat
 import net.hypixel.network.base.connection.packet.balance.request.RequestQueuePlayer;
 import net.hypixel.network.base.connection.packet.balance.response.ResponseQueuePlayer;
 import net.hypixel.network.base.game.GameMode;
-import net.hypixel.network.base.game.GameType;
 import net.hypixel.network.base.game.GameTypes;
 import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.balance.group.IdentifiedQueuedGroup;
 import net.hypixel.network.master.balance.group.QueuedGroup;
 import net.hypixel.network.master.balance.instance.Instance;
-import net.hypixel.network.master.connection.RequestSubscription;
-import net.hypixel.network.master.connection.RequestSubscriptions;
+import net.hypixel.network.master.connection.MasterRequestSubscription;
+import net.hypixel.network.master.connection.MasterRequestSubscriptions;
 import net.hypixel.network.master.connection.Server;
 import net.hypixel.network.master.proxymanager.player.MasterPlayer;
 
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
-import java.util.Timer;
 import java.util.concurrent.locks.ReentrantLock;
 
 public class MasterMatchMaker {
@@ -33,7 +31,7 @@ public class MasterMatchMaker {
     private final Map<QueuedGroup, GameMode> queue = new HashMap<>();
 
     public MasterMatchMaker() {
-        RequestSubscriptions.getInstance().subscribe(this);
+        MasterRequestSubscriptions.getInstance().subscribe(this);
     }
 
     /**
@@ -61,7 +59,7 @@ public class MasterMatchMaker {
         }
     }
 
-    public void addMatchMaker(ModeMatchMaker matchMaker){
+    public void addMatchMaker(ModeMatchMaker matchMaker) {
         lock.lock();
         matchMakers.put(matchMaker.getMode(), matchMaker);
         lock.unlock();
@@ -74,7 +72,7 @@ public class MasterMatchMaker {
 
             ModeMatchMaker matchMaker = getMatchMaker(entry.getValue());
 
-            if(matchMaker == null) {
+            if (matchMaker == null) {
                 iterator.remove();
                 return;
             }
@@ -111,7 +109,7 @@ public class MasterMatchMaker {
         return mode;
     }
 
-    @RequestSubscription
+    @MasterRequestSubscription
     private void onRequestEnterMatchMaker(Instance instance, RequestEnterMatchMaker request) {
         ModeMatchMaker matchMaker = getMatchMaker(instance.getMode());
         instance.getCapacityManager().setCapacity(request.getCapacity());
@@ -119,23 +117,23 @@ public class MasterMatchMaker {
         matchMaker.addInstance(instance);
     }
 
-    @RequestSubscription
+    @MasterRequestSubscription
     private void onRequestExitMatchMaker(Instance instance, RequestExitMatchMaker request) {
         ModeMatchMaker matchMaker = getMatchMaker(instance.getMode());
         matchMaker.removeInstance(instance);
     }
 
-    @RequestSubscription
+    @MasterRequestSubscription
     private void onRequestQueuePlayer(Server server, RequestQueuePlayer request) {
         ModeMatchMaker matchMaker = getMatchMaker(request.mode);
 
-        if(matchMaker == null) { //Invalid mode
+        if (matchMaker == null) { //Invalid mode
             server.getConnection().respond(request.reqId, new ResponseQueuePlayer(ResponseQueuePlayer.Result.INVALID_MODE));
             return;
         }
 
         MasterPlayer player = MasterControl.getInstance().proxyManager.playerManager.getPlayer(request.player);
-        if(player == null) {
+        if (player == null) {
             server.getConnection().respond(request.reqId, new ResponseQueuePlayer(ResponseQueuePlayer.Result.INVALID_PLAYER));
             return;
         }
@@ -149,16 +147,17 @@ public class MasterMatchMaker {
             //Queue player
             queue(player.getSoloQueuedGroup(), request.mode);
         } else {
-
             if (party.getAsMember(player.id).title != Party.Title.LEADER) {
                 server.getConnection().respond(request.reqId, new ResponseQueuePlayer(ResponseQueuePlayer.Result.NOT_PARTY_LEADER));
                 return;
             }
 
+            // TODO: Party size check
+
             //Dequeue all PLAYERS in the party
             party.getPlayers().forEach(pId -> {
                 MasterPlayer pl = MasterControl.getInstance().getPlayer(pId);
-                if(pl != null) {
+                if (pl != null) {
                     dequeue(pl.getSoloQueuedGroup());
                 }
             });
@@ -170,7 +169,7 @@ public class MasterMatchMaker {
         server.getConnection().respond(request.reqId, new ResponseQueuePlayer(ResponseQueuePlayer.Result.SUCCESS));
     }
 
-    @RequestSubscription
+    @MasterRequestSubscription
     private void onDequeuePlayer(Server server, RequestDequeuePlayer request) {
         MasterPlayer player = MasterControl.getInstance().getPlayer(request.player);
         if (player == null)

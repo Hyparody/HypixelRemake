@@ -8,8 +8,8 @@ import net.hypixel.network.base.connection.packet.database.request.RequestUpdate
 import net.hypixel.network.base.connection.packet.database.response.ResponsePlayerData;
 import net.hypixel.network.base.connection.packet.database.response.ResponseTrackPlayerData;
 import net.hypixel.network.master.MasterControl;
-import net.hypixel.network.master.connection.RequestSubscription;
-import net.hypixel.network.master.connection.RequestSubscriptions;
+import net.hypixel.network.master.connection.MasterRequestSubscription;
+import net.hypixel.network.master.connection.MasterRequestSubscriptions;
 import net.hypixel.network.master.connection.Server;
 import net.hypixel.network.master.event.MasterEventHandler;
 import net.hypixel.network.master.event.ServerDisconnectEvent;
@@ -30,7 +30,7 @@ public class MasterDatabase {
     public ExecutorService service = Executors.newCachedThreadPool();
 
     public MasterDatabase() {
-        RequestSubscriptions.getInstance().subscribe(this);
+        MasterRequestSubscriptions.getInstance().subscribe(this);
         logger.debug("Creating HypMongo");
         database = new HypMongo(MongoCredential.createCredential("hyptest", "hyparody", "hyptestpass".toCharArray())); //TODO credentials/remote
         logger.debug("Connecting to database...");
@@ -55,7 +55,7 @@ public class MasterDatabase {
         return meta;
     }
 
-    @RequestSubscription
+    @MasterRequestSubscription
     private void onRequestPlayerData(Server server, RequestPlayerData request) {
         MasterPlayer player = MasterControl.getInstance().proxyManager.playerManager.getPlayer(request.player);
         if (player != null) {
@@ -73,7 +73,7 @@ public class MasterDatabase {
         }
     }
 
-    @RequestSubscription
+    @MasterRequestSubscription
     private void onTrackPlayerData(Server server, RequestTrackPlayerData request) {
         MasterPlayer player = MasterControl.getInstance().proxyManager.playerManager.getPlayer(request.player);
         if (player != null) {
@@ -83,7 +83,7 @@ public class MasterDatabase {
         server.connection.respond(request.reqId, new ResponseTrackPlayerData(request.player, player != null));
     }
 
-    @RequestSubscription
+    @MasterRequestSubscription
     private void onUntrackPlayerData(Server server, RequestUntrackPlayerData request) {
         MasterPlayer player = MasterControl.getInstance().proxyManager.playerManager.getPlayer(request.player);
         if (player != null) {
@@ -93,7 +93,7 @@ public class MasterDatabase {
         server.connection.respond(request.reqId, new ResponseTrackPlayerData(request.player, false));
     }
 
-    @RequestSubscription
+    @MasterRequestSubscription
     private void onRequestUpdatePlayerData(Server sender, RequestUpdatePlayerData request) {
         MasterPlayer player = MasterControl.getInstance().proxyManager.playerManager.getPlayer(request.player);
         if (player != null) {

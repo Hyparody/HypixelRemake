@@ -1,6 +1,7 @@
 package net.hypixel.network.base.connection;
 
 import net.hypixel.network.base.connection.packet.basic.request.RequestKeepAlive;
+import net.hypixel.network.subscriptions.RequestSubscriptions;
 import net.hypixel.network.util.SecuredTCPClient;
 import net.ultragrav.serializer.GravSerializer;
 
@@ -43,5 +44,6 @@ public class HyConnClient extends HyConnection {
         if (request instanceof RequestKeepAlive) {
             request(request);
         }
+        RequestSubscriptions.getInstance().publish(request);
     }
 }

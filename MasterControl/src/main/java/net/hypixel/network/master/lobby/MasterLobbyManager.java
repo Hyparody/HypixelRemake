@@ -5,9 +5,8 @@ import net.hypixel.network.base.connection.packet.balance.request.RequestUpdateP
 import net.hypixel.network.base.connection.packet.balance.response.ResponseLobbyAssignment;
 import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyLobby;
 import net.hypixel.network.base.game.GameType;
-import net.hypixel.network.master.balance.instance.Instance;
-import net.hypixel.network.master.connection.RequestSubscription;
-import net.hypixel.network.master.connection.RequestSubscriptions;
+import net.hypixel.network.master.connection.MasterRequestSubscription;
+import net.hypixel.network.master.connection.MasterRequestSubscriptions;
 import net.hypixel.network.master.connection.Server;
 import net.hypixel.network.master.connection.ServerConnection;
 import net.hypixel.network.master.event.MasterEventHandler;
@@ -30,7 +29,7 @@ public class MasterLobbyManager {
     private final ReentrantLock lock = new ReentrantLock();
 
     public MasterLobbyManager() {
-        RequestSubscriptions.getInstance().subscribe(this);
+        MasterRequestSubscriptions.getInstance().subscribe(this);
         MasterEvents.getInstance().subscribe(this, MasterLobbyManager.class);
     }
 
@@ -71,7 +70,7 @@ public class MasterLobbyManager {
         return set;
     }
 
-    @RequestSubscription
+    @MasterRequestSubscription
     private void onIdentify(ServerConnection connection, RequestIdentifyLobby request) {
         logger.info("Received Lobby identification: " + request.serverInfo + " with type: " + request.type);
 
@@ -80,13 +79,13 @@ public class MasterLobbyManager {
         addLobby(lobby);
     }
 
-    @RequestSubscription
+    @MasterRequestSubscription
     private void onUpdatePlayerCount(Lobby lobby, RequestUpdatePlayerCount request) {
         logger.debug("Received player count update for " + lobby.serverInfo.name + ": " + request.count);
         lobby.capacityManager.setNumPlayers(request.count);
     }
 
-    @RequestSubscription
+    @MasterRequestSubscription
     private void onRequestLobbyAssignment(Server server, RequestLobbyAssignment request) {
         GameType type = request.gameType;
 

@@ -6,6 +6,7 @@ import net.hypixel.gamemanager.lobby.lobbies.MainLobby;
 import net.hypixel.util.events.EventSubscriptions;
 import net.hypixel.util.serialization.SerializationUtils;
 import net.ultragrav.asyncworld.GlobalChunkQueue;
+import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
@@ -14,6 +15,11 @@ public class GameManager extends JavaPlugin {
     public static GameManager instance;
 
     private Lobby<?, ?> loadedLobby;
+
+    @Override
+    public void onLoad() {
+        
+    }
 
     @Override
     public void onEnable() {

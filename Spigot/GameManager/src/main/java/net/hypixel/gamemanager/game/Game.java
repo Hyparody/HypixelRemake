@@ -250,6 +250,7 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
     public abstract int getMaxPlayers();
 
     private static final DateFormat sbDateFormat = new SimpleDateFormat("MM/dd/yy");
+
     @Override
     protected void setScoreboardText(SBElement... elements) {
         SBElement[] els = new SBElement[elements.length + 2];

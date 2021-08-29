@@ -8,8 +8,8 @@ import net.hypixel.network.base.connection.packet.party.response.*;
 import net.hypixel.network.base.player.BasePlayerInfo;
 import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.balance.instance.Instance;
-import net.hypixel.network.master.connection.RequestSubscription;
-import net.hypixel.network.master.connection.RequestSubscriptions;
+import net.hypixel.network.master.connection.MasterRequestSubscription;
+import net.hypixel.network.master.connection.MasterRequestSubscriptions;
 import net.hypixel.network.master.connection.Server;
 import net.hypixel.network.master.proxymanager.Proxy;
 import net.hypixel.network.master.proxymanager.player.MasterPlayer;
@@ -21,7 +21,7 @@ import java.util.concurrent.locks.ReentrantLock;
 public class PartyRequestHandler {
 
     public PartyRequestHandler() {
-        RequestSubscriptions.getInstance().subscribe(this);
+        MasterRequestSubscriptions.getInstance().subscribe(this);
     }
 
     /**
@@ -30,7 +30,7 @@ public class PartyRequestHandler {
      * Send notices to party's player's proxies,
      * Send result to origin proxy.
      */
-    @RequestSubscription
+    @MasterRequestSubscription
     private void onCreate(Proxy proxy, RequestCreateParty request) {
         MasterPlayer owner = MasterControl.getInstance().proxyManager.playerManager.getPlayer(request.initialPlayer);
         MasterPlayer invite = MasterControl.getInstance().proxyManager.playerManager.getPlayer(request.initialInvite);
@@ -89,7 +89,7 @@ public class PartyRequestHandler {
      * Send notices,
      * Send result.
      */
-    @RequestSubscription
+    @MasterRequestSubscription
     private void onInvite(Proxy proxy, RequestPartyInvite request) {
         MasterPlayer inviter = MasterControl.getInstance().proxyManager.playerManager.getPlayer(request.inviter);
         MasterPlayer invitee = MasterControl.getInstance().proxyManager.playerManager.getPlayer(request.player);
@@ -144,7 +144,7 @@ public class PartyRequestHandler {
      * Send notices,
      * Send result.
      */
-    @RequestSubscription
+    @MasterRequestSubscription
     private void onJoin(Server sender, RequestPartyJoin request) {
         ManagedParty party = MasterControl.getInstance().partyManager.byId(request.partyIdentifier);
         if (party == null) {
@@ -186,7 +186,7 @@ public class PartyRequestHandler {
         sender.getConnection().respond(request.reqId, new ResponsePartyJoin(ResponsePartyJoin.PartyJoinResult.SUCCESS));
     }
 
-    @RequestSubscription
+    @MasterRequestSubscription
     private void onLeave(Server sender, RequestPartyLeave request) {
         MasterPlayer player = MasterControl.getInstance().proxyManager.playerManager.getPlayer(request.player);
         if (player == null)
@@ -220,7 +220,7 @@ public class PartyRequestHandler {
     /**
      * Pretty much just forward it to the proxies of the party
      */
-    @RequestSubscription
+    @MasterRequestSubscription
     private void onChat(Object left, RequestPartyChat request) {
         MasterPlayer player = MasterControl.getInstance().proxyManager.playerManager.getPlayer(request.player);
         if (player == null) return;
@@ -229,12 +229,12 @@ public class PartyRequestHandler {
         sendToUniqueProxiesInParty(party, request);
     }
 
-    @RequestSubscription
+    @MasterRequestSubscription
     private void byId(Server sender, RequestPartyById request) {
         sender.getConnection().respond(request.reqId, new ResponsePartyById(MasterControl.getInstance().partyManager.byId(request.id)));
     }
 
-    @RequestSubscription
+    @MasterRequestSubscription
     private void byPlayer(Server sender, RequestPartyByPlayer request) {
         sender.getConnection().respond(request.reqId, new ResponsePartyByPlayer(MasterControl.getInstance().partyManager.byPlayer(request.player)));
     }

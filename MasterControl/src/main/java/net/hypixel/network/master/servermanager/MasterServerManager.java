@@ -5,15 +5,12 @@ import net.hypixel.network.base.server.ServerInfo;
 import net.hypixel.network.base.server.ServerType;
 import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyServerManager;
 import net.hypixel.network.base.connection.packet.basic.response.ResponseIdentifyServerManager;
-import net.hypixel.network.base.connection.packet.servermanager.request.RequestCreateServer;
 import net.hypixel.network.base.connection.packet.servermanager.request.RequestGetJar;
 import net.hypixel.network.base.connection.packet.servermanager.request.RequestVerifyJar;
-import net.hypixel.network.base.connection.packet.servermanager.response.ResponseCreateServer;
 import net.hypixel.network.base.connection.packet.servermanager.response.ResponseGetJar;
 import net.hypixel.network.base.connection.packet.servermanager.response.ResponseVerifyJar;
-import net.hypixel.network.master.MasterControl;
-import net.hypixel.network.master.connection.RequestSubscription;
-import net.hypixel.network.master.connection.RequestSubscriptions;
+import net.hypixel.network.master.connection.MasterRequestSubscription;
+import net.hypixel.network.master.connection.MasterRequestSubscriptions;
 import net.hypixel.network.master.connection.ServerConnection;
 import net.hypixel.network.master.event.MasterEventHandler;
 import net.hypixel.network.master.event.MasterEvents;
@@ -22,14 +19,9 @@ import net.hypixel.util.lists.NonCollapsingList;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.IOException;
 import java.net.InetSocketAddress;
-import java.nio.file.*;
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ConcurrentHashMap;
 
 public class MasterServerManager {
     public Logger logger = LoggerFactory.getLogger("ServerManager");
@@ -42,7 +34,7 @@ public class MasterServerManager {
 
     public MasterServerManager() {
         logger.info("Initializing MasterServerManager...");
-        RequestSubscriptions.getInstance().subscribe(this);
+        MasterRequestSubscriptions.getInstance().subscribe(this);
         MasterEvents.getInstance().subscribe(this, MasterServerManager.class);
 
         logger.debug("Creating JarManager");
@@ -86,7 +78,7 @@ public class MasterServerManager {
         }
     }
 
-    @RequestSubscription
+    @MasterRequestSubscription
     public void onIdentifyServerManager(ServerConnection connection, RequestIdentifyServerManager request) {
         String ip = request.ip == null ?
                 ((InetSocketAddress) connection.connection.getSocket().getRemoteSocketAddress()).getAddress().getHostAddress() :
@@ -107,14 +99,16 @@ public class MasterServerManager {
 
                     logger.debug("Posting queued server: " + server.settings);
                     serverManager.createServer(server.settings)
-                            .thenAccept(server.future::complete);
+                            .thenAccept(info -> {
+                                server.future.complete(info);
+                            });
                 }
             }
         }
         logger.debug("ServerManager added.");
     }
 
-    @RequestSubscription
+    @MasterRequestSubscription
     public void onVerifyExecutable(ServerManager server, RequestVerifyJar request) {
         new Thread(() -> {
             byte[] bytes = jarManager.getJar(request.path);
@@ -127,7 +121,7 @@ public class MasterServerManager {
         }).start();
     }
 
-    @RequestSubscription
+    @MasterRequestSubscription
     public void onGetExecutable(ServerManager server, RequestGetJar request) {
         logger.debug("Executable requested: " + request.path);
         new Thread(() -> {

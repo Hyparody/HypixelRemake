@@ -4,7 +4,7 @@ import net.hypixel.bedwars.Bedwars;
 import net.hypixel.bedwars.map.BedwarsMapData;
 import net.hypixel.bedwars.map.BedwarsMapParser;
 import net.hypixel.gamemanager.map.creator.MapDataCreator;
-import net.hypixel.util.commands.HypixelCommand;
+import net.hypixel.util.commands.InstanceCommand;
 import net.ultragrav.asyncworld.AsyncWorld;
 import net.ultragrav.asyncworld.SpigotAsyncWorld;
 import net.ultragrav.asyncworld.schematics.Schematic;
@@ -20,7 +20,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 
-public class MapdataCreateCommand extends HypixelCommand<Bedwars> {
+public class MapdataCreateCommand extends InstanceCommand<Bedwars> {
     public MapdataCreateCommand(Bedwars bedwars) {
         super(bedwars);
 

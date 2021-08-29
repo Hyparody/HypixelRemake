@@ -11,8 +11,8 @@ import net.hypixel.network.base.connection.packet.proxy.request.RequestPlayerJoi
 import net.hypixel.network.base.connection.packet.proxy.request.RequestPlayerQuit;
 import net.hypixel.network.base.player.BasePlayerInfo;
 import net.hypixel.network.master.MasterControl;
-import net.hypixel.network.master.connection.RequestSubscription;
-import net.hypixel.network.master.connection.RequestSubscriptions;
+import net.hypixel.network.master.connection.MasterRequestSubscription;
+import net.hypixel.network.master.connection.MasterRequestSubscriptions;
 import net.hypixel.network.master.connection.Server;
 import net.hypixel.network.master.proxymanager.Proxy;
 import net.ultragrav.serializer.JsonMeta;
@@ -43,7 +43,7 @@ public class PlayerManager {
     //
 
     public PlayerManager() {
-        RequestSubscriptions.getInstance().subscribe(this);
+        MasterRequestSubscriptions.getInstance().subscribe(this);
     }
 
     public void addPlayer(MasterPlayer player) {
@@ -115,7 +115,7 @@ public class PlayerManager {
         });
     }
 
-    @RequestSubscription
+    @MasterRequestSubscription
     private void playerJoin(Proxy proxy, RequestPlayerJoin request) {
         //Ensure that the player cannot be removed from loading before we add this callback.
         playerLoadingLock.lock();
@@ -137,12 +137,12 @@ public class PlayerManager {
     // Events
     //
 
-    @RequestSubscription
+    @MasterRequestSubscription
     private void playerJoin(Proxy proxy, RequestPlayerJoinBulk request) {
         request.players.forEach((id, name) -> playerJoin(proxy, id, name));
     }
 
-    @RequestSubscription
+    @MasterRequestSubscription
     private void playerLeave(Proxy proxy, RequestPlayerQuit request) {
         playerLoadingLock.lock();
         if (byId.remove(request.id) == null) {
@@ -152,7 +152,7 @@ public class PlayerManager {
         playerLoadingLock.unlock();
     }
 
-    @RequestSubscription
+    @MasterRequestSubscription
     private void byId(Server server, RequestPlayerById request) {
         MasterPlayer player = getPlayer(request.id);
         if (player == null) {
@@ -166,7 +166,7 @@ public class PlayerManager {
         server.getConnection().respond(request.reqId, new ResponsePlayer(new BasePlayerInfo(player.id, player.name, responseData)));
     }
 
-    @RequestSubscription
+    @MasterRequestSubscription
     private void byName(Server server, RequestPlayerByName request) {
         MasterPlayer player = getPlayer(request.name);
         if (player == null) {
@@ -180,7 +180,7 @@ public class PlayerManager {
         server.getConnection().respond(request.reqId, new ResponsePlayer(new BasePlayerInfo(player.id, player.name, responseData)));
     }
 
-    @RequestSubscription
+    @MasterRequestSubscription
     private void byIdBulk(Server server, RequestPlayerByIdBulk request) {
         List<BasePlayerInfo> infoList = new ArrayList<>();
         for (UUID id : request.ids) {

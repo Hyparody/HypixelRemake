@@ -6,8 +6,8 @@ import net.hypixel.network.base.connection.packet.proxy.request.RequestMovePlaye
 import net.hypixel.network.base.connection.packet.proxy.request.RequestMovePlayerServer;
 import net.hypixel.network.base.connection.packet.proxy.response.ResponseMovePlayer;
 import net.hypixel.network.master.MasterControl;
-import net.hypixel.network.master.connection.RequestSubscription;
-import net.hypixel.network.master.connection.RequestSubscriptions;
+import net.hypixel.network.master.connection.MasterRequestSubscription;
+import net.hypixel.network.master.connection.MasterRequestSubscriptions;
 import net.hypixel.network.master.connection.Server;
 import net.hypixel.network.master.connection.ServerConnection;
 import net.hypixel.network.master.event.MasterEventHandler;
@@ -30,7 +30,7 @@ public class MasterProxyManager {
     private final Map<String, Proxy> proxies = new ConcurrentHashMap<>();
 
     public MasterProxyManager() {
-        RequestSubscriptions.getInstance().subscribe(this);
+        MasterRequestSubscriptions.getInstance().subscribe(this);
         MasterEvents.getInstance().subscribe(this, MasterProxyManager.class);
     }
 
@@ -54,7 +54,7 @@ public class MasterProxyManager {
     // Events
     //
 
-    @RequestSubscription
+    @MasterRequestSubscription
     private void onIdentify(ServerConnection connection, RequestIdentifyProxy request) {
         Proxy proxy = new Proxy(request.serverInfo, request.serverState, connection);
         connection.parent = proxy;
@@ -62,12 +62,12 @@ public class MasterProxyManager {
         addProxy(proxy);
     }
 
-    @RequestSubscription
+    @MasterRequestSubscription
     private void onUpdatePlayerCount(Proxy proxy, RequestUpdatePlayerCount request) {
         proxy.capacityManager.setNumPlayers(request.count);
     }
 
-    @RequestSubscription
+    @MasterRequestSubscription
     private void onSend(Server sender, RequestMovePlayerServer request) {
         MasterPlayer player = MasterControl.getInstance().proxyManager.playerManager.getPlayer(request.player);
 
@@ -78,7 +78,7 @@ public class MasterProxyManager {
         player.proxy.getConnection().request(request, (r) -> sender.getConnection().respond(r.reqId, r));
     }
 
-    @RequestSubscription
+    @MasterRequestSubscription
     private void onSend(Server sender, RequestMovePlayerPlayer request) {
         MasterPlayer player = MasterControl.getInstance().proxyManager.playerManager.getPlayer(request.player);
         MasterPlayer player2 = MasterControl.getInstance().proxyManager.playerManager.getPlayer(request.destinationPlayer);

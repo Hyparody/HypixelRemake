@@ -4,6 +4,7 @@ import net.hypixel.network.base.connection.ConnResponse;
 import net.ultragrav.serializer.Meta;
 
 public class ResponseQueuePlayer extends ConnResponse {
+    // TODO: Add server info if success
 
     public Result result;
 
@@ -23,6 +24,10 @@ public class ResponseQueuePlayer extends ConnResponse {
     }
 
     public enum Result {
-        SUCCESS, NOT_PARTY_LEADER, INVALID_MODE, INVALID_PLAYER
+        SUCCESS,
+        NOT_PARTY_LEADER,
+        PARTY_TOO_LARGE,
+        INVALID_MODE,
+        INVALID_PLAYER
     }
 }

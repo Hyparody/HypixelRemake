@@ -40,7 +40,7 @@ public class ServerConnection extends HyConnection {
         } else if (request instanceof RequestDisconnect) {
             disconnect0();
         }
-        RequestSubscriptions.getInstance().publish(parent, request);
+        MasterRequestSubscriptions.getInstance().publish(parent, request);
     }
 
     public void disconnect(String reason) {

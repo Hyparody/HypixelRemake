@@ -1,4 +1,4 @@
-package net.hypixel.network.master.connection;
+package net.hypixel.network.subscriptions;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;

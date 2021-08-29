@@ -4,13 +4,14 @@ import lombok.Getter;
 import lombok.Setter;
 import net.hypixel.gamemanager.map.MapData;
 import net.hypixel.gamemanager.map.MapManager;
-import net.hypixel.gamemanager.party.InstancePartyManager;
 import net.hypixel.gamemanager.teams.Team;
 import net.hypixel.gamemanager.teams.TeamManager;
 import net.hypixel.gamemanager.teams.TeamPlayer;
 import net.hypixel.network.api.priv.party.Party;
 
-import java.util.*;
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.Set;
 
 @Getter
 @Setter

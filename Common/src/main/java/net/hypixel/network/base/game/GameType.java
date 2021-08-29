@@ -15,6 +15,7 @@ public class GameType implements MetaSerializable {
         for (GameMode mode : modes) {
             mode.parent = this;
             modeRegistry.register(mode.dbName, mode);
+            GameModes.REGISTRY.register(mode.dbName, mode);
         }
     }
 
@@ -40,5 +41,13 @@ public class GameType implements MetaSerializable {
     @Override
     public String toString() {
         return cleanName;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || o.getClass() != getClass()) return false;
+
+        return ((GameType) o).dbName.equals(dbName);
     }
 }

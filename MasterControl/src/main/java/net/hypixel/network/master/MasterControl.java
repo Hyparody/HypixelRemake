@@ -61,7 +61,7 @@ public class MasterControl {
         logger.debug("Starting up events...");
         //These two classes are for handling events, one is for requests from servers
         //and the other is for master-control specific events.
-        new RequestSubscriptions();
+        new MasterRequestSubscriptions();
         new MasterEvents();
 
         // Instantiate modules
@@ -91,7 +91,7 @@ public class MasterControl {
         logger.debug("Server creations queued!");
 
         //Sign up for events
-        RequestSubscriptions.getInstance().subscribe(this);
+        MasterRequestSubscriptions.getInstance().subscribe(this);
         MasterEvents.getInstance().subscribe(this, MasterControl.class);
 
         logger.debug("Start listening for connections...");
@@ -178,12 +178,12 @@ public class MasterControl {
     // Events
     //
 
-    @RequestSubscription
+    @MasterRequestSubscription
     private void onChangeServerState(Server server, RequestUpdateServerState request) {
         server.setServerState(request.state);
     }
 
-    @RequestSubscription
+    @MasterRequestSubscription
     private void onGetServer(Server server, RequestGetServer request) {
         Lobby lobby = lobbyManager.getLobby(request.name);
         if (lobby != null) {

@@ -1,4 +1,4 @@
-package net.hypixel.network.master.connection;
+package net.hypixel.network.subscriptions;
 
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
@@ -11,7 +11,6 @@ public class RequestSubscriptions {
 
     private class MethodHandleWrapper {
         public MethodHandle methodHandle;
-        public Class<?> leftClass;
     }
 
     //TODO use WeakReferences
@@ -32,12 +31,12 @@ public class RequestSubscriptions {
         instance = this;
     }
 
-    public void publish(Object left, Object request) {
+    public void publish(Object request) {
         Map<Object, List<MethodHandleWrapper>> toCall = new HashMap<>();
         lock.lock();
         try {
             Set<Object> objects = eventToObjects.get(request.getClass());
-            if(objects == null) {
+            if (objects == null) {
                 return;
             }
             for (Object object : objects) {
@@ -50,9 +49,7 @@ public class RequestSubscriptions {
         toCall.forEach((object, handles) -> {
             for (MethodHandleWrapper handleWrapper : handles) {
                 try {
-                    if(handleWrapper.leftClass.isAssignableFrom(left.getClass())) {
-                        handleWrapper.methodHandle.invoke(object, left, request);
-                    }
+                    handleWrapper.methodHandle.invoke(object, request);
                 } catch (Throwable throwable) {
                     throwable.printStackTrace();
                 }
@@ -89,12 +86,12 @@ public class RequestSubscriptions {
     public void unSubscribe(Object o) {
         lock.lock();
         try {
-            if(!mapped.containsKey(o.getClass()))
+            if (!mapped.containsKey(o.getClass()))
                 return;
             Map<Class<?>, List<MethodHandleWrapper>> parsed = this.mapped.get(o.getClass());
             for (Class<?> aClass : parsed.keySet()) {
                 Set<Object> set = eventToObjects.get(aClass);
-                if(set != null) set.remove(o);
+                if (set != null) set.remove(o);
             }
         } finally {
             lock.unlock();
@@ -113,9 +110,8 @@ public class RequestSubscriptions {
             declaredMethod.setAccessible(true);
 
             wrapper.methodHandle = MethodHandles.lookup().unreflect(declaredMethod);
-            wrapper.leftClass = declaredMethod.getParameterTypes()[0];
 
-            Class<?> target = declaredMethod.getParameterTypes()[1];
+            Class<?> target = declaredMethod.getParameterTypes()[0];
 
             List<MethodHandleWrapper> existing = result.computeIfAbsent(target, k -> new ArrayList<>());
             existing.add(wrapper);

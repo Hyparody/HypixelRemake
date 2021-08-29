@@ -1,10 +1,10 @@
-package net.hypixel.gamemanager.commands;
+package net.hypixel.gamemanager.cmd;
 
 import net.hypixel.gamemanager.game.Game;
-import net.hypixel.util.commands.HypixelCommand;
+import net.hypixel.util.commands.InstanceCommand;
 import net.hypixel.network.base.player.PermissionLevel;
 
-public class CmdSetrank extends HypixelCommand<Game<?, ?, ?>> {
+public class CmdSetrank extends InstanceCommand<Game<?, ?, ?>> {
     public CmdSetrank(Game<?, ?, ?> game) {
         super(game);
 

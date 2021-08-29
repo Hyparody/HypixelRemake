@@ -7,8 +7,8 @@ import net.hypixel.network.base.connection.packet.proxy.response.ResponseGetPlay
 import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.balance.instance.Instance;
 import net.hypixel.network.master.balance.matchmaker.MasterMatchMaker;
-import net.hypixel.network.master.connection.RequestSubscription;
-import net.hypixel.network.master.connection.RequestSubscriptions;
+import net.hypixel.network.master.connection.MasterRequestSubscription;
+import net.hypixel.network.master.connection.MasterRequestSubscriptions;
 import net.hypixel.network.master.connection.ServerConnection;
 import net.hypixel.network.master.event.MasterEventHandler;
 import net.hypixel.network.master.event.MasterEvents;
@@ -29,7 +29,7 @@ public class MasterBalanceManager {
     private final MasterMatchMaker matchMaker = new MasterMatchMaker();
 
     public MasterBalanceManager() {
-        RequestSubscriptions.getInstance().subscribe(this);
+        MasterRequestSubscriptions.getInstance().subscribe(this);
         MasterEvents.getInstance().subscribe(this, MasterBalanceManager.class);
         matchMaker.initMatchMakers();
     }
@@ -63,7 +63,7 @@ public class MasterBalanceManager {
         return instances.values();
     }
 
-    @RequestSubscription //On Identify
+    @MasterRequestSubscription //On Identify
     private void onIdentify(ServerConnection connection, RequestIdentifyInstance request) {
         Instance instance = new Instance(request.serverInfo, request.mode, connection, request.gameState, request.serverState);
         connection.parent = instance;
@@ -74,13 +74,13 @@ public class MasterBalanceManager {
                 + ")");
     }
 
-    @RequestSubscription
+    @MasterRequestSubscription
     private void onUpdatePlayerCount(Instance instance, RequestUpdatePlayerCount request) { //Should be sent everytime a player joins (while in matchmaker)
         instance.getCapacityManager().setNumPlayers(request.count);
         request.joins.forEach(instance.getCapacityManager()::release);
     }
 
-    @RequestSubscription
+    @MasterRequestSubscription
     private void onGetServer(Instance instance, RequestGetPlayerServer request) {
         MasterPlayer player = MasterControl.getInstance().proxyManager.playerManager.getPlayer(request.player);
         if (player == null) {

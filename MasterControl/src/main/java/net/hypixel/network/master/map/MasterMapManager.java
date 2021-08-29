@@ -5,8 +5,8 @@ import net.hypixel.network.base.connection.packet.map.response.ResponseMap;
 import net.hypixel.network.base.game.GameMode;
 import net.hypixel.network.base.map.HypixelMap;
 import net.hypixel.network.master.MasterControl;
-import net.hypixel.network.master.connection.RequestSubscription;
-import net.hypixel.network.master.connection.RequestSubscriptions;
+import net.hypixel.network.master.connection.MasterRequestSubscription;
+import net.hypixel.network.master.connection.MasterRequestSubscriptions;
 import net.hypixel.network.master.connection.Server;
 import net.hypixel.network.master.event.MasterEvents;
 import net.ultragrav.serializer.GravSerializer;
@@ -16,7 +16,6 @@ import net.ultragrav.serializer.compressors.StandardCompressor;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
-import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -37,7 +36,7 @@ public class MasterMapManager {
     public MasterMapManager(File folder) {
         this.folder = folder;
         loadAll();
-        RequestSubscriptions.getInstance().subscribe(this);
+        MasterRequestSubscriptions.getInstance().subscribe(this);
         MasterEvents.getInstance().subscribe(this, MasterMapManager.class);
     }
 
@@ -87,7 +86,7 @@ public class MasterMapManager {
         }
     }
 
-    @RequestSubscription
+    @MasterRequestSubscription
     private void onRequestMap(Server server, RequestMap request) {
         service.submit(() -> {
             HypixelMap map = getMap(request.mapName);

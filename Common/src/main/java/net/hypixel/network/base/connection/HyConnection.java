@@ -8,8 +8,7 @@ import net.ultragrav.serializer.Meta;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
+import java.util.Iterator;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
@@ -19,10 +18,12 @@ public class HyConnection {
 
     private static class Callback {
         public Consumer<ConnResponse> callback;
+        public Runnable timeout;
         public long time = System.currentTimeMillis();
 
-        public Callback(Consumer<ConnResponse> callback) {
+        public Callback(Consumer<ConnResponse> callback, Runnable timeout) {
             this.callback = callback;
+            this.timeout = timeout;
         }
     }
 
@@ -70,7 +71,17 @@ public class HyConnection {
     public void poll() {
         if (doCleaning) {
             long time = System.currentTimeMillis();
-            callbackMap.entrySet().removeIf(entry -> time - entry.getValue().time > 10000);
+
+            Iterator<Map.Entry<Long, Callback>> it = callbackMap.entrySet().iterator();
+            while (it.hasNext()) {
+                Map.Entry<Long, Callback> entry = it.next();
+                if (time - entry.getValue().time > 10000) {
+                    if (entry.getValue().timeout != null)
+                        entry.getValue().timeout.run();
+                    it.remove();
+                }
+            }
+
             fragments.entrySet().removeIf((entry -> time - entry.getValue().getLastCollection() > 10000));
         }
 
@@ -175,12 +186,18 @@ public class HyConnection {
         request(request);
     }
 
+    public void request(ConnRequest request, Consumer<ConnResponse> callback, Runnable timeout) {
+        request.callback = callback;
+        request.timeout = timeout;
+        request(request);
+    }
+
     public void request(ConnRequest request) {
         if (connection.isClosed())
             return;
         Consumer<ConnResponse> callback = request.callback;
         if (callback != null)
-            this.callbackMap.put(request.reqId, new Callback(callback));
+            this.callbackMap.put(request.reqId, new Callback(callback, request.timeout));
         sendRequest(request);
     }
 

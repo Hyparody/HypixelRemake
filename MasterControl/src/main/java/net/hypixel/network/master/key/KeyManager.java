@@ -1,7 +1,6 @@
 package net.hypixel.network.master.key;
 
-import net.hypixel.network.master.connection.RequestSubscription;
-import net.hypixel.network.master.connection.RequestSubscriptions;
+import net.hypixel.network.master.connection.MasterRequestSubscriptions;
 import net.hypixel.network.master.event.MasterEvents;
 import net.ultragrav.serializer.JsonMeta;
 import org.slf4j.Logger;
@@ -20,7 +19,7 @@ public class KeyManager {
 
     public KeyManager() {
         logger.info("Initializing KeyManager...");
-        RequestSubscriptions.getInstance().subscribe(this);
+        MasterRequestSubscriptions.getInstance().subscribe(this);
         MasterEvents.getInstance().subscribe(this, KeyManager.class);
 
         logger.debug("Loading keys...");
