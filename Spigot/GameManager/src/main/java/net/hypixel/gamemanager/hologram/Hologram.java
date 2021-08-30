@@ -1,6 +1,7 @@
 package net.hypixel.gamemanager.hologram;
 
 import org.bukkit.Location;
+import org.bukkit.entity.Player;
 
 import java.util.UUID;
 
@@ -9,6 +10,7 @@ public abstract class Hologram {
     protected HologramManager parent;
     private double lineSpacing = 0.3D;
     private final Location location;
+    private boolean addUpwards = false;
 
     private final UUID id = UUID.randomUUID();
 
@@ -30,6 +32,14 @@ public abstract class Hologram {
      */
     public Location getLocation() {
         return location;
+    }
+
+    public boolean isAddUpwards() {
+        return addUpwards;
+    }
+
+    public void setAddUpwards(boolean addUpwards) {
+        this.addUpwards = addUpwards;
     }
 
     /**
@@ -59,25 +69,51 @@ public abstract class Hologram {
     /**
      * Add a line to this hologram.
      */
-    public void addLine(String text) {
-        addLine(getNumLines(), text);
+    public HologramLine addLine(String text) {
+        return addLine(getNumLines(), text);
     }
+
+    public HologramLine addLine() {
+        return addLine(getNumLines());
+    }
+
+    public abstract HologramLine addLine(int index);
 
     /**
      * Add a line at the specified index. The index may be from 0 - {@link #getNumLines()} inclusive.
      *
      * @param index The index to add the line at.
      * @param text  The text of the line to add.
+     * @return The line created.
      */
-    public abstract void addLine(int index, String text);
+    public abstract HologramLine addLine(int index, String text);
 
     /**
      * Set the text of the line at the specified index. The index may be from 0 - {@link #getNumLines()} inclusive.
      *
      * @param index The index of the line to set.
      * @param text  The text to set the line to.
+     * @return The line set.
      */
-    public abstract void setLine(int index, String text);
+    public abstract HologramLine setLine(int index, String text);
+
+    /**
+     * Set the text at a line for a specific player.
+     * @param player The player to set the text for.
+     * @param text The text to set to.
+     * @return The line set.
+     */
+    public abstract HologramLine setLine(Player player, int index, String text);
+
+
+    /**
+     * Get the line at an index. The index may be from 0 - {@link #getNumLines()} exclusive.
+     *
+     * @param index The index of the line to get.
+     * @return The line at the specified index.
+     */
+    public abstract HologramLine getLine(int index);
+
     /**
      * Remove the line at the specified index. The index may be from 0 - {@link #getNumLines()} exclusive.
      *

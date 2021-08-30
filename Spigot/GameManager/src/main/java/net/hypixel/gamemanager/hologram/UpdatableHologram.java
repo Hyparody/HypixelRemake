@@ -1,0 +1,44 @@
+package net.hypixel.gamemanager.hologram;
+
+import net.hypixel.util.tasks.Scheduler;
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.entity.Player;
+
+import java.util.function.BiConsumer;
+
+public class UpdatableHologram extends HologramImpl {
+
+    private BiConsumer<Player, Hologram> updater;
+
+    public UpdatableHologram(Location location, BiConsumer<Player, Hologram> updater, int updateInterval) {
+        super(location);
+        this.updater = updater;
+        Scheduler.scheduleSyncRepeatingTaskT(this::update, 0, updateInterval);
+    }
+
+    /**
+     * Set the updater.
+     */
+    public void setUpdater(BiConsumer<Player, Hologram> updater) {
+        this.updater = updater;
+    }
+
+    /**
+     * Get the updater.
+     */
+    public BiConsumer<Player, Hologram> getUpdater() {
+        return updater;
+    }
+
+    /**
+     * Update the hologram.
+     */
+    public void update(Player player) {
+        updater.accept(player, this);
+    }
+
+    public void update() {
+        Bukkit.getOnlinePlayers().forEach(this::update);
+    }
+}

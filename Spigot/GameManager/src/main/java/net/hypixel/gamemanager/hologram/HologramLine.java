@@ -1,5 +1,6 @@
 package net.hypixel.gamemanager.hologram;
 
+import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Player;
 
 public abstract class HologramLine {
@@ -13,6 +14,9 @@ public abstract class HologramLine {
      * Set the text displayed for a specific player.
      */
      public abstract void setText(Player player, String text);
+
+     public abstract ArmorStand getStand();
+
 
     /**
      * Destroys this line.

@@ -1,5 +1,6 @@
 package net.hypixel.gamemanager.hologram;
 
+import net.hypixel.util.events.EventSubscriptions;
 import net.minecraft.server.v1_12_R1.DataWatcher;
 import net.minecraft.server.v1_12_R1.DataWatcherObject;
 import net.minecraft.server.v1_12_R1.Entity;
@@ -40,6 +41,9 @@ public class HologramLineImpl extends HologramLine {
         stand.setCustomNameVisible(false);
         stand.setInvulnerable(true);
         stand.setCollidable(false);
+        stand.setGravity(false);
+
+        EventSubscriptions.instance.subscribe(this, HologramLineImpl.class);
     }
 
     @Override
@@ -72,6 +76,7 @@ public class HologramLineImpl extends HologramLine {
     public void destroy() {
         if (!stand.isValid()) invalidate();
         stand.remove();
+        EventSubscriptions.instance.unSubscribe(this, HologramLineImpl.class);
     }
 
     public void invalidate() {
@@ -82,5 +87,10 @@ public class HologramLineImpl extends HologramLine {
                 return;
             }
         }
+    }
+
+    @Override
+    public ArmorStand getStand() {
+        return stand;
     }
 }
