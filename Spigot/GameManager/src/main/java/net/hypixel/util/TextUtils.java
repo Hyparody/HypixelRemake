@@ -108,7 +108,7 @@ public class TextUtils {
      * @return Progress bar
      */
     public static String progressBar(int length, double tot, double curr, String startStart, String startEnd, char onChar, char offChar) {
-        int bef = (int) Math.round(curr / tot * length);
+        int bef = Math.min((int) Math.round(length * curr / tot), length);
         StringBuilder builder = new StringBuilder(startStart);
         int i = 0;
         for (; i < bef; i++) {

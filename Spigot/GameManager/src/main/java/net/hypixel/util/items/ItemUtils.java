@@ -1,7 +1,10 @@
 package net.hypixel.util.items;
 
+import net.hypixel.util.TextUtils;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
 
 public class ItemUtils {
 
@@ -96,5 +99,19 @@ public class ItemUtils {
             default:
                 return false;
         }
+    }
+
+    public static void setName(ItemStack item, String name) {
+        ItemMeta meta = item.getItemMeta();
+        meta.setDisplayName(TextUtils.color(name));
+        item.setItemMeta(meta);
+    }
+
+    public static void updateToMatch(ItemStack target, ItemStack source) {
+        target.setType(source.getType());
+        target.setDurability(source.getDurability());
+        target.setAmount(source.getAmount());
+
+        target.setItemMeta(source.getItemMeta());
     }
 }
