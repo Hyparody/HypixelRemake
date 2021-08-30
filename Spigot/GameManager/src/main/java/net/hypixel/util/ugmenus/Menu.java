@@ -73,4 +73,12 @@ public abstract class Menu {
     protected void setElement(int slot, MenuElement element) {
         elements.put(slot, element);
     }
+
+    protected void setTitle(String title) {
+        this.title = title;
+    }
+
+    protected void reopen() {
+        MenuManager.instance.reopen(this);
+    }
 }
