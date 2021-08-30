@@ -1,5 +1,6 @@
 package net.hypixel.util.ugmenus;
 
+import lombok.Setter;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 
@@ -14,11 +15,13 @@ public class ClickHandlerSet {
 
     private static final Consumer<InventoryClickEvent> def = e -> e.setCancelled(true);
 
+    @Setter
+    private Consumer<InventoryClickEvent> defaultHandler = def;
     private Map<ClickType, Consumer<InventoryClickEvent>> handlers = new HashMap<>();
 
     public void handle(InventoryClickEvent event) {
         Consumer<InventoryClickEvent> handler = handlers.get(event.getClick());
-        if (handler == null) handler = def;
+        if (handler == null) handler = defaultHandler;
         handler.accept(event);
     }
 
@@ -30,6 +33,10 @@ public class ClickHandlerSet {
     }
     public ClickHandlerSet middleClick(Consumer<InventoryClickEvent> handler) {
         return assign(handler, ClickType.MIDDLE);
+    }
+    public ClickHandlerSet defaultHandler(Consumer<InventoryClickEvent> handler) {
+        defaultHandler = handler;
+        return this;
     }
 
     public ClickHandlerSet assign(Consumer<InventoryClickEvent> handler, ClickType... types) {
