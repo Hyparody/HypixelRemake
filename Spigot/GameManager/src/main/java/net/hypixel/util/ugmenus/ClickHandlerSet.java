@@ -10,7 +10,7 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 public class ClickHandlerSet {
-    private static final ClickType[] leftClicks = {ClickType.LEFT, ClickType.SHIFT_LEFT, ClickType.DOUBLE_CLICK};
+    private static final ClickType[] leftClicks = {ClickType.LEFT, ClickType.SHIFT_LEFT};
     private static final ClickType[] rightClicks = {ClickType.RIGHT, ClickType.SHIFT_RIGHT};
 
     private static final Consumer<InventoryClickEvent> def = e -> e.setCancelled(true);

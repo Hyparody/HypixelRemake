@@ -7,12 +7,13 @@ import net.hypixel.bedwars.items.BedwarsResource;
 import net.hypixel.util.events.EventSubscriptions;
 import net.hypixel.util.items.InvUtils;
 import net.hypixel.util.items.ItemBuilder;
-import net.hypixel.util.menus.Menu;
-import net.hypixel.util.menus.MenuElement;
+import net.hypixel.util.ugmenus.Menu;
+import net.hypixel.util.ugmenus.MenuElement;
 import org.bukkit.ChatColor;
 import org.bukkit.DyeColor;
 import org.bukkit.Material;
 import org.bukkit.Sound;
+import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemFlag;
@@ -21,26 +22,21 @@ import org.bukkit.inventory.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class MenuShop extends Menu {
-
     private Bedwars game;
     private BedwarsShop shop;
     private BedwarsShop.Section currentSection;
 
     public MenuShop(Bedwars game, BedwarsShop shop) {
-        this.setTitle("Shop");
-        this.setSize(6);
+        super("Shop", 6);
         this.game = game;
         this.shop = shop;
     }
 
     @Override
-    public void build(UUID player) {
-        setAll(null);
-
+    public void setup(HumanEntity player) {
         BedwarsPlayer bedwarsPlayer = game.getPlayerManager().getPlayer(player);
 
         if (bedwarsPlayer == null) {
@@ -54,10 +50,10 @@ public class MenuShop extends Menu {
         int selected = 0;
 
         QuickAccessSection quickBuy = new QuickAccessSection(bedwarsPlayer);
-        setElement(0, new MenuElement(quickBuy.getDisplay()).clickBuilder().onLeftClick(e -> {
+        setElement(0, new MenuElement(quickBuy.getDisplay())).getHandler().leftClick(e -> {
             currentSection = null;
             open(e.getWhoClicked());
-        }).build());
+        });
 
         if (currentSection == null || currentSection instanceof QuickAccessSection) currentSection = quickBuy;
 
@@ -68,7 +64,7 @@ public class MenuShop extends Menu {
                 throw new IllegalStateException("Too many shop sections!");
             if (section.equals(currentSection))
                 selected = i + 1;
-            setElement(column++, new MenuElement(section.getDisplay()).setClickHandler((e, info) -> {
+            setElement(column++, new MenuElement(section.getDisplay()).setClickHandler(e -> {
                 currentSection = section;
                 open(e.getWhoClicked());
             }));
@@ -116,7 +112,8 @@ public class MenuShop extends Menu {
                             (resourceDiff <= 0 ? "&eClick to purchase!" : "&cYou don't have enough &c" + data.getResource().getNamePlural() + "!") :
                             data.getBuyable().getInventory())
                     .addItemFlags(ItemFlag.HIDE_ENCHANTS)
-                    .build()).setClickHandler((e, info) -> {
+                    .build()
+            ).setClickHandler(e -> {
                 if (e.getClick().isShiftClick()) {
                     if (currentSection == quickBuy) {
                         String[] favs = bedwarsPlayer.getFavorites();
@@ -134,7 +131,7 @@ public class MenuShop extends Menu {
                 //Data may of changed, check if we can still buy this
                 ShopItemData currentData = i.getData(bedwarsPlayer);
                 if (!currentData.getBuyable().isAllowed() || !Objects.equals(currentData.getItem(), data.getItem())) {
-                    build(player);
+                    setup(player);
                     bedwarsPlayer.sendMessage(currentData.getBuyable().getChat());
                     ((Player) e.getWhoClicked()).playSound(e.getWhoClicked().getLocation(), Sound.ENTITY_ENDERMEN_TELEPORT, 0.5f, 1f);
                     return;
@@ -142,7 +139,7 @@ public class MenuShop extends Menu {
 
                 int missing;
                 if ((missing = removeFromInventory(e.getWhoClicked().getInventory(), new ItemStack(currentData.getResource().getMaterial()), currentData.getCost())) != 0) {
-                    build(player);
+                    setup(player);
                     ((Player) e.getWhoClicked()).playSound(e.getWhoClicked().getLocation(), Sound.ENTITY_ENDERMEN_TELEPORT, 0.5f, 1f);
                     e.getWhoClicked().sendMessage(ChatColor.RED + "You don't have enough " + data.getResource().getNamePlural() + "! Need " + missing + " more!");
                     return;
@@ -159,7 +156,6 @@ public class MenuShop extends Menu {
         });
 
         fillRect(2, 1, 4, 7, elementList); //TODO give fillRect an alignment option (CENTER, LEFT, RIGHT)
-
     }
 
     public static String[] addToAllIn(String str, String[] arr) {

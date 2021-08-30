@@ -2,7 +2,6 @@ package net.hypixel.util.ugmenus;
 
 import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
-import net.hypixel.util.menus.InvInfo;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -10,10 +9,6 @@ import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryView;
-
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
 
 public class MenuManager {
     public static final MenuManager instance = new MenuManager();

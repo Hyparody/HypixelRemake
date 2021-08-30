@@ -4,6 +4,8 @@ import net.hypixel.network.base.connection.HyConnClient;
 import net.hypixel.network.base.player.HypixelPlayer;
 import net.hypixel.network.base.player.HypixelPlayerManager;
 import net.hypixel.util.tasks.Scheduler;
+import org.bukkit.OfflinePlayer;
+import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
@@ -20,7 +22,7 @@ public class GamePlayerManager<T extends GamePlayer> extends HypixelPlayerManage
         }), 5, 5);
     }
 
-    public T getPlayer(Player player) {
+    public T getPlayer(HumanEntity player) {
         return getPlayer(player.getUniqueId());
     }
 }

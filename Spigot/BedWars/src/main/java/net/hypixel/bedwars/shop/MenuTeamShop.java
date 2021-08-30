@@ -7,12 +7,13 @@ import net.hypixel.util.TextUtils;
 import net.hypixel.util.items.InvUtils;
 import net.hypixel.util.items.ItemBuilder;
 import net.hypixel.util.math.NumberUtils;
-import net.hypixel.util.menus.Menu;
-import net.hypixel.util.menus.MenuElement;
+import net.hypixel.util.ugmenus.Menu;
+import net.hypixel.util.ugmenus.MenuElement;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Material;
 import org.bukkit.Sound;
+import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
@@ -21,16 +22,15 @@ import java.util.List;
 import java.util.UUID;
 
 public class MenuTeamShop extends Menu {
-    private BedwarsTeamShop shop;
+    private final BedwarsTeamShop shop;
 
     public MenuTeamShop(BedwarsTeamShop shop) {
-        this.setSize(5);
-        this.setTitle("Team Upgrades");
+        super("Team Upgrades", 5);
         this.shop = shop;
     }
 
     @Override
-    public void build(UUID player) {
+    public void setup(HumanEntity player) {
 
         BedwarsPlayer bedwarsPlayer = shop.getTeam().getGame().getPlayerManager().getPlayer(player);
 
@@ -44,37 +44,37 @@ public class MenuTeamShop extends Menu {
             int cost = value.getCosts()[Math.min(value.getMax() - 1, level)];
 
             String[] costStrings = new String[value.getMax()];
-            if(value.getMax() > 1) {
+            if (value.getMax() > 1) {
                 for (int i = 0; i < value.getMax(); i++) {
                     String p = TextUtils.capitalizeFirstLetter(value.name()) + " " + NumberUtils.toRoman(i + 1);
-                    if(value.getCostStrings() != null)
+                    if (value.getCostStrings() != null)
                         p = value.getCostStrings()[i];
                     costStrings[i] = (level > i ? "&a" : "&7") + "Tier " + (i + 1) + ": " +
                             p + ", &b" +
                             value.getCosts()[i] + " Diamonds";
                 }
-            } else if(value.getMax() == 1){
+            } else if (value.getMax() == 1) {
                 costStrings[0] = "&7Cost: &b" + cost + " Diamonds";
             }
 
             ItemBuilder icon = new ItemBuilder(value.getIcon());
-            if(value.getNameStrings() != null) {
-                icon.setName(value.getNameStrings()[level-1]);
+            if (value.getNameStrings() != null) {
+                icon.setName(value.getNameStrings()[level - 1]);
             }
 
             elementList.add(new MenuElement(new ItemBuilder(value.getIcon())
                     .setName((diamonds >= cost ? "&a" : "&c") + icon.getName() +
-                            (value.getMax() <= 1 ? "" : " " + NumberUtils.toRoman(Math.min(value.getMax(), level+1))))
+                            (value.getMax() <= 1 ? "" : " " + NumberUtils.toRoman(Math.min(value.getMax(), level + 1))))
                     .addLore(MenuShop.addToAllIn("&7", value.getDescription().split("\n")))
                     .addLore("")
                     .addLore(costStrings)
                     .addLore("", level >= value.getMax() ? "&aMAXED" : (diamonds >= cost ? "&eClick to purchase!" : "&cYou don't have enough Diamonds!"))
                     .build())
-                    .clickBuilder().onLeftClick((e) -> {
+                    .leftClick((e) -> {
                         int currentLevel = shop.getTeam().getTeamUpgrades().get(value); //Get current level, as it may have changed
 
                         if (currentLevel >= value.getMax()) {
-                            build(player);
+                            setup(e.getWhoClicked());
                             ((Player) e.getWhoClicked()).playSound(e.getWhoClicked().getLocation(), Sound.ENTITY_ENDERMEN_TELEPORT, 1f, 0.8f);
                             bedwarsPlayer.sendMessage("&cYou have already reached the max level!");
                             return;
@@ -83,7 +83,7 @@ public class MenuTeamShop extends Menu {
                         int missing;
                         if ((missing = MenuShop.removeFromInventory(e.getWhoClicked().getInventory(), new ItemStack(Material.DIAMOND),
                                 value.getCosts()[currentLevel])) != 0) {
-                            build(player);
+                            setup(e.getWhoClicked());
                             ((Player) e.getWhoClicked()).playSound(e.getWhoClicked().getLocation(), Sound.ENTITY_ENDERMEN_TELEPORT, 1f, 0.8f);
                             bedwarsPlayer.sendMessage("&cYou don't have enough Diamonds! Need " + missing + " more!");
                             return;
@@ -101,8 +101,9 @@ public class MenuTeamShop extends Menu {
                             }
                         });
                         open(e.getWhoClicked());
-                    }).build());
+                    }));
         }
+
         evenlyDistribute(1, elementList.toArray(new MenuElement[0]));
     }
 }
