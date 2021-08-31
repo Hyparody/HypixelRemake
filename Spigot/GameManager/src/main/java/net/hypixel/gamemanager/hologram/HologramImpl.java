@@ -60,6 +60,8 @@ public class HologramImpl extends Hologram {
             hologramLines.add(null);
         }
 
+        if (text == null) return null;
+
         //Create a new hologram line if it doesn't exist.
         if (hologramLines.get(index) == null) {
             hologramLines.set(index, new HologramLineImpl(getLineLocation(index)));
@@ -78,6 +80,8 @@ public class HologramImpl extends Hologram {
         while (hologramLines.size() <= index) {
             hologramLines.add(null);
         }
+
+        if (text == null) return null;
 
         //Create a new hologram line if it doesn't exist.
         if (hologramLines.get(index) == null) {

@@ -42,9 +42,6 @@ public class MasterConnectionListener extends SecuredTCPServer {
         pending_connections.put(pending, ConnectionState.AUTH);
     }
 
-    /**
-     * This method is called every tick.
-     */
     public void tick() {
         for (Iterator<Map.Entry<PendingConnection, ConnectionState>> iterator = pending_connections.entrySet().iterator(); iterator.hasNext(); ) {
             Map.Entry<PendingConnection, ConnectionState> entry = iterator.next();
