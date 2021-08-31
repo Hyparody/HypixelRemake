@@ -24,6 +24,11 @@ public class GeneratorManager extends GameModule {
         generators.add(generator);
     }
 
+    /**
+     * Initializes the generators for the map.
+     *
+     * @param data the map data
+     */
     public void initGenerators(BedwarsMapData data) {
         destroyGenerators();
         data.getGenerators().forEach(generatorData -> {

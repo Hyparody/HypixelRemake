@@ -17,10 +17,23 @@ public class MenuElement {
         this.handler = new ClickHandlerSet();
     }
 
+    /**
+     * Sets the handler for left clicks.
+     *
+     * @param handler The handler.
+     * @return This MenuElement.
+     */
     public MenuElement leftClick(Consumer<InventoryClickEvent> handler) {
         this.handler.leftClick(handler);
         return this;
     }
+
+    /**
+     * Sets the handler for all clicks.
+     *
+     * @param handler The handler.
+     * @return This MenuElement.
+     */
     public MenuElement setClickHandler(Consumer<InventoryClickEvent> handler) {
         this.handler.defaultHandler(handler);
         return this;

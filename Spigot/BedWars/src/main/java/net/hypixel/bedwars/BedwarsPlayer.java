@@ -51,8 +51,11 @@ public class BedwarsPlayer extends TeamPlayer<Bedwars> {
         this.state = PlayerState.WAITING;
     }
 
+
     /**
-     * Respawn the palyer
+     * Respawns the player.
+     *
+     * @see BedwarsPlayerRespawnEvent
      */
     public void respawn() {
         if (respawnTask != -1) {

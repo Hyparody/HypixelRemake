@@ -73,6 +73,15 @@ public class RayMarchUtils {
         preciseRayMarch(marchingSpeed, start, direction, max, func);
     }
 
+    /**
+     * March along a ray, stopping when the given function returns true.
+     *
+     * @param marchingSpeed The speed at which to march along the ray
+     * @param start         The starting point of the ray
+     * @param direction     The direction of the ray
+     * @param max           The maximum distance to march
+     * @param func          The function to call when a block is reached
+     */
     public static void preciseRayMarch(double marchingSpeed, Vector start, Vector direction, double max, Function<Vector, Boolean> func) {
         int maxI = (int) (max / marchingSpeed);
 
@@ -83,7 +92,7 @@ public class RayMarchUtils {
         Vector current = start.clone();
         Vector lastBlock = getBlock(current);
 
-        for (int i = 0; i <= maxI; i ++) {
+        for (int i = 0; i <= maxI; i++) {
             Vector nextP = current.clone().add(marchVector);
             Bukkit.broadcastMessage("March (" + current + ") -> (" + nextP + ")");
             if (checkSubmarch(current, nextP, dir)) {

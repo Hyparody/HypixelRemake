@@ -9,7 +9,6 @@ import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.BlockState;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Function;
@@ -17,6 +16,13 @@ import java.util.function.Function;
 public class Explosion {
     private static final int RAYS_CAST = 6;
 
+    /**
+     * Creates an explosion at the given location with the given power.
+     *
+     * @param location   The location to create the explosion at.
+     * @param power      The power of the explosion.
+     * @param allowBreak A function that determines whether a block can be broken.
+     */
     public static void create(Location location, double power, Function<Block, Boolean> allowBreak) {
         IntVector3D origin = IntVector3D.fromBukkitVector(location.toVector());
 

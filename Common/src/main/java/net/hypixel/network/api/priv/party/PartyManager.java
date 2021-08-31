@@ -15,6 +15,12 @@ public abstract class PartyManager {
         return lock;
     }
 
+    /**
+     * Gets the party that the player is in.
+     *
+     * @param player The player to get the party of.
+     * @return The party that the player is in, or null if they are not in a party.
+     */
     public ManagedParty byPlayer(UUID player) {
         lock.lock();
         try {
@@ -24,6 +30,12 @@ public abstract class PartyManager {
         }
     }
 
+    /**
+     * Gets the party with the given id.
+     *
+     * @param party The id of the party to get.
+     * @return The party with the given id, or null if no party has that id.
+     */
     public ManagedParty byId(UUID party) {
         lock.lock();
         try {
@@ -33,6 +45,13 @@ public abstract class PartyManager {
         }
     }
 
+    /**
+     * Sets the party that the player is in.
+     *
+     * @param player The player to set the party of.
+     * @param party  The party to set the player to.
+     * @return True if the player was in a party, false otherwise.
+     */
     public boolean setPlayerPartyWeak(UUID player, ManagedParty party) {
         lock.lock();
         try {
@@ -47,9 +66,11 @@ public abstract class PartyManager {
     }
 
     /**
-     * Add a player to a party
+     * Sets the party that the player is in.
      *
-     * @return The previous party of the player.
+     * @param player The player to set the party of.
+     * @param party  The party to set the player to.
+     * @return The party that the player was in, or null if they were not in a party.
      */
     public ManagedParty setPlayerParty(UUID player, ManagedParty party) {
         lock.lock(); // This is the this.lock I'm referring to
@@ -88,6 +109,12 @@ public abstract class PartyManager {
         }
     }
 
+    /**
+     * Gets the party that the player is in, or creates a new party if they are not in one.
+     *
+     * @param player The player to get the party of.
+     * @return The party that the player is in, or null if they are not in a party.
+     */
     public ManagedParty getOrCreateParty(UUID player) {
         lock.lock();
         ManagedParty party = byPlayer(player);
@@ -97,9 +124,10 @@ public abstract class PartyManager {
     }
 
     /**
-     * Create a new party.
+     * Creates a new party with the given player as the leader.
      *
-     * @return The new party, or null if the player is already in a party
+     * @param initialPlayer The player to make the leader of the new party.
+     * @return The new party or null if the player is already in a party.
      */
     public ManagedParty createParty(UUID initialPlayer) {
         lock.lock();

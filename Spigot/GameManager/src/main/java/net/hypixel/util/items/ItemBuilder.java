@@ -100,6 +100,11 @@ public class ItemBuilder {
         return this.item.getItemMeta();
     }
 
+    /**
+     * Sets the unbreakable flag on the item.
+     *
+     * @param bool True to set the unbreakable flag, false to remove it.
+     */
     public ItemBuilder setUnbreakable(boolean bool) {
         ItemMeta meta = this.item.getItemMeta();
         meta.setUnbreakable(bool);
@@ -108,6 +113,11 @@ public class ItemBuilder {
         return this;
     }
 
+    /**
+     * Sets the owner of a skull item.
+     *
+     * @param owner The owner of the skull.
+     */
     public ItemBuilder setSkullOwner(OfflinePlayer owner) {
         ItemMeta meta = this.item.getItemMeta();
         if (meta instanceof SkullMeta) {
@@ -117,20 +127,40 @@ public class ItemBuilder {
         return this;
     }
 
+    /**
+     * Creates a new ItemBuilder with the given ItemStack.
+     *
+     * @param item The ItemStack to build from.
+     */
     public ItemBuilder(ItemStack item) {
         this.item = item.clone();
     }
 
+    /**
+     * Sets the amount of the item.
+     *
+     * @param amount The amount to set the item to.
+     */
     public ItemBuilder setAmount(int amount) {
         item.setAmount(amount);
         return this;
     }
 
+    /**
+     * Adds a line of lore to the item.
+     *
+     * @param s The line of lore to add.
+     */
     public ItemBuilder addLore(String s) {
         if (s == null) return this;
         return addLore(s, true);
     }
 
+    /**
+     * Adds a line of lore to the item.
+     *
+     * @param s The lines of lore to add.
+     */
     public ItemBuilder addLore(String... s) {
         if (s == null) return this;
         for (String str : s) {
@@ -139,6 +169,11 @@ public class ItemBuilder {
         return this;
     }
 
+    /**
+     * Adds a line of lore to the item.
+     *
+     * @param s The lines of lore to add.
+     */
     public ItemBuilder addLore(List<String> s) {
         if (s == null) return this;
         for (String str : s) {
@@ -147,6 +182,12 @@ public class ItemBuilder {
         return this;
     }
 
+    /**
+     * Adds a line of lore to the item.
+     *
+     * @param s                The line of lore to add.
+     * @param translateColours True to translate colour codes, false to not.
+     */
     public ItemBuilder addLore(String s, boolean translateColours) {
         ItemMeta meta = item.getItemMeta();
         if (meta == null)
@@ -158,6 +199,12 @@ public class ItemBuilder {
         return this;
     }
 
+    /**
+     * Adds a line of lore to the item.
+     *
+     * @param index The index to add the line of lore at.
+     * @param s     The line of lore to add.
+     */
     public ItemBuilder addLore(int index, String s) {
         ItemMeta meta = item.getItemMeta();
         if (meta == null)
@@ -169,6 +216,12 @@ public class ItemBuilder {
         return this;
     }
 
+    /**
+     * Removes the lore from the item.
+     *
+     * @param lore      The lore to remove.
+     * @param removeAll Whether to remove all instances of the lore.
+     */
     public ItemBuilder removeLore(String lore, boolean removeAll) {
         ItemMeta meta = item.getItemMeta();
         List<String> lore1 = meta.getLore() != null ? meta.getLore() : new ArrayList<>();
@@ -183,6 +236,9 @@ public class ItemBuilder {
         return this;
     }
 
+    /**
+     * Clears the lore from the item.
+     */
     public ItemBuilder clearLore() {
         ItemMeta meta = item.getItemMeta();
         meta.setLore(new ArrayList<>());
@@ -190,16 +246,34 @@ public class ItemBuilder {
         return this;
     }
 
+    /**
+     * Adds a new NBT tag to the item.
+     *
+     * @param key   The key of the tag.
+     * @param value The value of the tag.
+     */
     public ItemBuilder addNBT(String key, String value) {
         item = NBTUtils.setString(item, key, value);
         return this;
     }
 
+    /**
+     * Adds a new NBT tag to the item.
+     *
+     * @param key   The key of the tag.
+     * @param value The value of the tag.
+     */
     public ItemBuilder addNBT(String key, double value) {
         item = NBTUtils.setDouble(item, key, value);
         return this;
     }
 
+    /**
+     * Adds a new NBT tag to the item.
+     *
+     * @param key   The key of the tag.
+     * @param value The value of the tag.
+     */
     public ItemBuilder addNBT(String key, int value) {
         item = NBTUtils.setInt(item, key, value);
         return this;

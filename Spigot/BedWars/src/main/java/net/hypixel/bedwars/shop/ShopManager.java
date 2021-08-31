@@ -20,6 +20,10 @@ public class ShopManager extends GameModule {
         this.game = game;
     }
 
+
+    /**
+     * Creates the shops for each team.
+     */
     public void createShops() {
         TeamManager<?, BedwarsTeam> teamManager = game.getTeamManager();
         destroyShops();

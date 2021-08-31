@@ -239,6 +239,12 @@ public class PartyRequestHandler {
         sender.getConnection().respond(request.reqId, new ResponsePartyByPlayer(MasterControl.getInstance().partyManager.byPlayer(request.player)));
     }
 
+    /**
+     * Sends a request to all unique instances in a party.
+     *
+     * @param party   the party to send the request to
+     * @param request the request to send
+     */
     public static void sendToUniqueInstancesInParty(Party party, ConnRequest request) {
         List<UUID> members = party.getPlayers();
         List<MasterPlayer> players = new ArrayList<>();
@@ -262,6 +268,12 @@ public class PartyRequestHandler {
         }
     }
 
+    /**
+     * Sends a request to all unique proxies in the given party.
+     *
+     * @param party   The party to send the request to.
+     * @param request The request to send.
+     */
     public static void sendToUniqueProxiesInParty(Party party, ConnRequest request) {
         Set<Proxy> set = new HashSet<>();
         for (UUID player : party.getPlayers()) {

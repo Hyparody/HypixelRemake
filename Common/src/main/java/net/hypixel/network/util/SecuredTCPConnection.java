@@ -1,13 +1,11 @@
 package net.hypixel.network.util;
 
 import net.ultragrav.serializer.GravSerializer;
-import net.ultragrav.serializer.Meta;
 import net.ultragrav.serializer.compressors.StandardCompressor;
 
 import java.io.IOException;
 import java.net.Socket;
 import java.net.SocketException;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.ReentrantLock;
 
@@ -60,6 +58,11 @@ public class SecuredTCPConnection implements AutoCloseable {
         return this.bufferLength.get() - this.bufferPos;
     }
 
+    /**
+     * Reads the next packet from the buffer.
+     *
+     * @return The next packet, or null if there is none.
+     */
     private GravSerializer next0() {
         byte[] data;
         synchronized (bufferLock) { //Allows modifying bufferPos and the buffer structure (only modifies bufferPos though)
@@ -103,6 +106,12 @@ public class SecuredTCPConnection implements AutoCloseable {
         return new GravSerializer(data);
     }
 
+    /**
+     * Fill the buffer with data from the socket.
+     *
+     * @param block Whether to block if the buffer is already being filled.
+     * @throws IOException If the socket is closed.
+     */
     private void fill(boolean block) throws IOException {
 
         //Behaviour
@@ -149,6 +158,11 @@ public class SecuredTCPConnection implements AutoCloseable {
         }
     }
 
+    /**
+     * Returns true if there is another message in the buffer.
+     *
+     * @return true if there is another message in the buffer.
+     */
     public boolean hasNext() {
 
         if (socket.isClosed())
@@ -179,7 +193,10 @@ public class SecuredTCPConnection implements AutoCloseable {
     }
 
     /**
-     * Get the next message optionally blocking until one is received
+     * Returns the next GravSerializer in the stream.
+     *
+     * @param blocking Whether to block until a GravSerializer is available.
+     * @return The next GravSerializer in the stream.
      */
     public GravSerializer next(boolean blocking) {
 
@@ -232,7 +249,9 @@ public class SecuredTCPConnection implements AutoCloseable {
     }
 
     /**
-     * Send a message
+     * Sends a packet.
+     *
+     * @param serializer The data to send.
      */
     public void send(GravSerializer serializer) {
 

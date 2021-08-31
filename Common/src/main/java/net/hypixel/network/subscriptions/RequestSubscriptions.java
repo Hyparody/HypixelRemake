@@ -31,6 +31,11 @@ public class RequestSubscriptions {
         instance = this;
     }
 
+    /**
+     * Publishes the given request to all objects that have subscribed to the given request.
+     *
+     * @param request The request to publish.
+     */
     public void publish(Object request) {
         Map<Object, List<MethodHandleWrapper>> toCall = new HashMap<>();
         lock.lock();
@@ -57,6 +62,11 @@ public class RequestSubscriptions {
         });
     }
 
+    /**
+     * Subscribes the given object to all requests.
+     *
+     * @param o The object to subscribe.
+     */
     public void subscribe(Object o) {
         lock.lock();
         try {
@@ -83,6 +93,11 @@ public class RequestSubscriptions {
         }
     }
 
+    /**
+     * Unsubscribes the given object from all requests.
+     *
+     * @param o The object to unsubscribe.
+     */
     public void unSubscribe(Object o) {
         lock.lock();
         try {

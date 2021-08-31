@@ -26,8 +26,9 @@ public class KeyManager {
         loadKeys();
     }
 
+
     /**
-     * Load keys from json file.
+     * Loads the keys from the file.
      */
     public void loadKeys() {
         if (!file.exists()) return;
@@ -61,7 +62,7 @@ public class KeyManager {
     }
 
     /**
-     * Save the keys to a json file.
+     * Saves the keys to the file.
      */
     public void saveKeys() {
         try (FileWriter fileWriter = new FileWriter(file)) {
@@ -80,6 +81,9 @@ public class KeyManager {
         }
     }
 
+    /**
+     * Generates a new key with the given name and uses.
+     */
     public MasterKey generate(String name, int uses) {
         MasterKey key = new MasterKey(name, generateKey(), uses);
         lock.lock();
@@ -92,6 +96,9 @@ public class KeyManager {
         return UUID.randomUUID().toString().replace("-", "");
     }
 
+    /**
+     * Gets the key with the given name.
+     */
     public MasterKey getKey(String key) {
         lock.lock();
         MasterKey masterKey = keys.get(key);
@@ -100,7 +107,7 @@ public class KeyManager {
     }
 
     /**
-     * Try to use a key.
+     * Attempts to use the key with the given name.
      */
     public boolean use(String key) {
         lock.lock();
@@ -122,6 +129,9 @@ public class KeyManager {
         return true;
     }
 
+    /**
+     * Checks if the key with the given name is valid.
+     */
     public boolean peek(String key) {
         lock.lock();
         MasterKey masterKey = keys.get(key);

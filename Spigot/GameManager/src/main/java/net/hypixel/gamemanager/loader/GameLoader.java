@@ -29,6 +29,11 @@ public class GameLoader {
         }
     }
 
+    /**
+     * Checks if the Game plugin is loaded.
+     *
+     * @return true if the Game plugin is loaded, false otherwise.
+     */
     private boolean checkGamePluginLoaded() {
         for (Plugin pl : Bukkit.getPluginManager().getPlugins()) {
             if (pl instanceof Game) {
@@ -39,11 +44,19 @@ public class GameLoader {
         return false;
     }
 
+    /**
+     * Checks if the map file exists.
+     *
+     * @return true if the map file exists, false otherwise.
+     */
     private boolean checkMapLoaded() {
         File mapFile = new File(loadedPlugin.getDataFolder(), "map.map");
         return mapFile.exists();
     }
 
+    /**
+     * Loads the Game plugin and map file.
+     */
     public void load() {
         if (!checkGamePluginLoaded()) {
             loadPlugin();

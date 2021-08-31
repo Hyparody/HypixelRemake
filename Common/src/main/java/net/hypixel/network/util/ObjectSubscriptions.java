@@ -33,6 +33,11 @@ public class ObjectSubscriptions<A extends Annotation> {
         this.annotation = annotation;
     }
 
+    /**
+     * Publishes the given event to all subscribers.
+     *
+     * @param event The event to publish.
+     */
     public void publish(Object event) {
 
         for (Map.Entry<Object, List<MethodWrapper>> entry : getCalls(event).entrySet()) {
@@ -47,6 +52,12 @@ public class ObjectSubscriptions<A extends Annotation> {
         }
     }
 
+    /**
+     * Gets a map of all subscribers to the methods they should call when the given event is published.
+     *
+     * @param event The event to get subscribers for.
+     * @return A map of subscribers to the methods they should call.
+     */
     public Map<Object, List<MethodWrapper>> getCalls(Object event) {
         Map<Object, List<MethodWrapper>> toCall = new HashMap<>();
 
@@ -76,6 +87,11 @@ public class ObjectSubscriptions<A extends Annotation> {
         return toCall;
     }
 
+    /**
+     * Subscribes the given object to the given class.
+     *
+     * @param object the object to subscribe
+     */
     @SuppressWarnings("unchecked")
     public <T> void subscribe(T object) {
         Class<T> clazz = (Class<T>) object.getClass();
@@ -84,6 +100,13 @@ public class ObjectSubscriptions<A extends Annotation> {
         }
         subscribe(object, clazz);
     }
+
+    /**
+     * Subscribes to events of type {@code clazz}.
+     *
+     * @param object The object to subscribe to events of type {@code clazz}
+     * @param clazz  The class of events to subscribe to
+     */
     public <T> void subscribe(T object, Class<? super T> clazz) {
         lock.lock();
         try {
@@ -118,6 +141,12 @@ public class ObjectSubscriptions<A extends Annotation> {
         }
     }
 
+    /**
+     * Unsubscribes from events of type {@code clazz}.
+     *
+     * @param o     The object to unsubscribe from events of type {@code clazz}
+     * @param clazz The class of events to unsubscribe from
+     */
     public void unSubscribe(Object o, Class<?> clazz) {
         lock.lock();
         try {
@@ -136,6 +165,11 @@ public class ObjectSubscriptions<A extends Annotation> {
         }
     }
 
+    /**
+     * Unsubscribes from all events.
+     *
+     * @param o The object to unsubscribe from all events
+     */
     public void unSubscribeAll(Object o) { //TODO rename to unSubscribeAll
         lock.lock();
         try {
@@ -147,6 +181,11 @@ public class ObjectSubscriptions<A extends Annotation> {
         }
     }
 
+    /**
+     * Maps events to methods.
+     *
+     * @param c The class to map events to methods
+     */
     private void map(Class<?> c) {
         ClassSchema schema = new ClassSchema();
         for (Method declaredMethod : c.getDeclaredMethods()) {
@@ -162,8 +201,15 @@ public class ObjectSubscriptions<A extends Annotation> {
         classSchema.put(c, schema);
     }
 
-    protected void onMap(Class<?> paramClass) {}
+    protected void onMap(Class<?> paramClass) {
+    }
 
+    /**
+     * Gets the super classes of a class.
+     *
+     * @param c The class to get the super classes of
+     * @return The super classes of {@code c}
+     */
     private <T> List<Class<? super T>> getSuperClasses(Class<T> c) {
         List<Class<? super T>> l = new ArrayList<>();
         Class<? super T> next = c;

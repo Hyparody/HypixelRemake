@@ -46,28 +46,56 @@ public class PlayerManager {
         MasterRequestSubscriptions.getInstance().subscribe(this);
     }
 
+    /**
+     * Adds a player to the master player list.
+     *
+     * @param player The player to add.
+     */
     public void addPlayer(MasterPlayer player) {
         byId.put(player.id, player);
         byName.put(player.name, player);
     }
 
+    /**
+     * Gets a collection of all players in the master player list.
+     */
     public Collection<MasterPlayer> getPlayers() {
         return byId.values();
     }
 
+    /**
+     * Removes a player from the master player list.
+     *
+     * @param id The id of the player to remove.
+     */
     public void removePlayer(UUID id) {
         MasterPlayer player = byId.remove(id);
         byName.remove(player.name);
     }
 
+    /**
+     * Gets a player from the master player list.
+     *
+     * @param id The id of the player to get.
+     */
     public MasterPlayer getPlayer(UUID id) {
         return byId.get(id);
     }
 
+    /**
+     * Gets a player from the master player list.
+     *
+     * @param name The name of the player to get.
+     */
     public MasterPlayer getPlayer(String name) {
         return byName.get(name);
     }
 
+    /**
+     * Gets a player from the master player list.
+     *
+     * @param id The id of the player to get.
+     */
     public CompletableFuture<MasterPlayer> getLoadedOrLoadingPlayer(UUID id) {
         CompletableFuture<MasterPlayer> future = loading.get(id);
         MasterPlayer loaded;
@@ -77,8 +105,13 @@ public class PlayerManager {
         return future;
     }
 
+
     /**
-     * When a player joins, call this method to load it.
+     * Called when a player joins the server.
+     *
+     * @param proxy The proxy that the player is connected through.
+     * @param id    The UUID of the player.
+     * @param name  The name of the player.
      */
     public void playerJoin(Proxy proxy, UUID id, String name) {
         CompletableFuture<MasterPlayer> future = new CompletableFuture<>();

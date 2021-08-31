@@ -44,6 +44,11 @@ public class MenuManager {
         }
     }
 
+    /**
+     * Reopens the menu for all players that have it open.
+     *
+     * @param menu The menu to reopen.
+     */
     public void reopen(Menu menu) {
         for (Player player : Bukkit.getOnlinePlayers()) {
             InventoryView view = player.getOpenInventory();

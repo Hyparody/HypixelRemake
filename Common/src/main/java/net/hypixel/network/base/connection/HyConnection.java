@@ -68,6 +68,9 @@ public class HyConnection {
         connection.setDisconnectCallback(callback);
     }
 
+    /**
+     * Polls the connection for packets.
+     */
     public void poll() {
         if (doCleaning) {
             long time = System.currentTimeMillis();
@@ -173,25 +176,53 @@ public class HyConnection {
         onPalette(palette);
     }
 
+    /**
+     * Called when a palette is received.
+     *
+     * @param palette The palette.
+     */
     public void onPalette(PacketPalette palette) {
         Packet.REGISTRY.assumeIds(palette.ids);
         serializeByPacketName = false;
     }
 
+    /**
+     * Called when a request is received.
+     *
+     * @param request The request.
+     */
     public void onRequest(ConnRequest request) {
     }
 
+    /**
+     * Sends a request and calls the callback when a response is received.
+     *
+     * @param request  The request.
+     * @param callback The callback.
+     */
     public void request(ConnRequest request, Consumer<ConnResponse> callback) {
         request.callback = callback;
         request(request);
     }
 
+    /**
+     * Sends a request and calls the callback when a response is received.
+     *
+     * @param request  The request.
+     * @param callback The callback.
+     * @param timeout  The timeout.
+     */
     public void request(ConnRequest request, Consumer<ConnResponse> callback, Runnable timeout) {
         request.callback = callback;
         request.timeout = timeout;
         request(request);
     }
 
+    /**
+     * Sends a request to the server.
+     *
+     * @param request The request to send.
+     */
     public void request(ConnRequest request) {
         if (connection.isClosed())
             return;
@@ -201,11 +232,22 @@ public class HyConnection {
         sendRequest(request);
     }
 
+    /**
+     * Sends a response to a request.
+     *
+     * @param reqId    The request id of the request to respond to.
+     * @param response The response to send.
+     */
     public void respond(long reqId, ConnResponse response) {
         response.reqId = reqId;
         sendResponse(response);
     }
 
+    /**
+     * Sends a palette to the server.
+     *
+     * @param palette The palette to send.
+     */
     public void sendPalette(PacketPalette palette) {
         send0("palette", 0, palette); //Id should be ignored
     }
@@ -218,6 +260,13 @@ public class HyConnection {
         send0("response", response.reqId, response);
     }
 
+    /**
+     * Sends a packet to the server.
+     *
+     * @param type   The type of the packet.
+     * @param id     The id of the packet.
+     * @param packet The packet to send.
+     */
     private void send0(String type, long id, Packet packet) {
 
         if (connection.isClosed())
@@ -228,7 +277,6 @@ public class HyConnection {
         byte[] data = serializer.toByteArray();
 
         if (data.length <= fragmentSize) {
-            //Send
             Meta meta = new Meta();
             meta.set("id", id);
             meta.set("type", type);
@@ -237,7 +285,6 @@ public class HyConnection {
             meta.serialize(s);
             getConnection().send(s);
         } else {
-
             //Send in fragments.
             int length = data.length;
             int numFragments = length / fragmentSize;
@@ -259,7 +306,14 @@ public class HyConnection {
         }
     }
 
-    //Send fragment.
+    /**
+     * Send a fragment of a message.
+     *
+     * @param id   The id of the message to which this fragment belongs.
+     * @param type The type of the fragment.
+     * @param data The data of the fragment.
+     * @param end  True if this is the last fragment of the message.
+     */
     private void sendFragment(long id, String type, byte[] data, boolean end) {
         Meta meta = new Meta();
         meta.set("id", id);

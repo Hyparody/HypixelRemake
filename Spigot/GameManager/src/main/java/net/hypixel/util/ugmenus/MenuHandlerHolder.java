@@ -30,6 +30,11 @@ public class MenuHandlerHolder {
         }
     }
 
+    /**
+     * Called when an item is dragged in an inventory.
+     *
+     * @param event The event.
+     */
     public void handleDrag(InventoryDragEvent event) {
         InventoryView view = event.getView();
         Inventory top = view.getTopInventory();

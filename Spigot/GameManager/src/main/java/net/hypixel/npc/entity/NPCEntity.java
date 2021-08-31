@@ -12,7 +12,11 @@ public abstract class NPCEntity {
         this.parent = parent;
     }
 
-    public abstract void spawn(Location loc);
+    public abstract void spawn(Location location);
+
+    public abstract void destroy();
+
+    public abstract void teleport(Location location);
 
     public abstract boolean isThis(UUID id);
 }

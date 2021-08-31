@@ -30,6 +30,11 @@ public abstract class Menu {
     public void onClose(InventoryCloseEvent event) {
     }
 
+    /**
+     * Creates an inventory with the given title and rows.
+     *
+     * @return The inventory.
+     */
     public Inventory createInventory() {
         Inventory inv = Bukkit.createInventory(new MenuHolder(this), rows * 9, TextUtils.color(title));
         for (int i = 0; i < rows * 9; i++) {
@@ -42,6 +47,11 @@ public abstract class Menu {
         return inv;
     }
 
+    /**
+     * Opens the inventory for the given player.
+     *
+     * @param player The player to open the inventory for.
+     */
     public void open(HumanEntity player) {
         if (player == null) return;
 
@@ -54,6 +64,11 @@ public abstract class Menu {
         Synchronizer.synchronize(() -> player.openInventory(inv));
     }
 
+    /**
+     * Handles the click event.
+     *
+     * @param event The event.
+     */
     public void handleClick(InventoryClickEvent event) {
         Inventory clicked = event.getClickedInventory();
 
@@ -70,21 +85,48 @@ public abstract class Menu {
         }
     }
 
+    /**
+     * Handles the drag event.
+     *
+     * @param event The event.
+     */
     public void handleDrag(InventoryDragEvent event) {
         handler.handleDrag(event);
     }
 
+    /**
+     * Sets the element at the given slot.
+     *
+     * @param slot    The slot.
+     * @param element The element.
+     * @return The element.
+     */
     protected MenuElement setElement(int slot, MenuElement element) {
         elements.put(slot, element);
         return element;
     }
 
+    /**
+     * Sets the elements in the given row.
+     *
+     * @param row     The row.
+     * @param element The element.
+     */
     protected void setRow(int row, MenuElement element) {
         for (int i = row * 9; i < (row + 1) * 9; i++) {
             setElement(i, element);
         }
     }
 
+    /**
+     * Fills the given rectangle with the given elements.
+     *
+     * @param startRow    The start row.
+     * @param startColumn The start column.
+     * @param endRow      The end row.
+     * @param endColumn   The end column.
+     * @param elementList The element list.
+     */
     public void fillRect(int startRow, int startColumn, int endRow, int endColumn, List<MenuElement> elementList) {
         //Reordering
         int min = Math.min(startColumn, endColumn);
@@ -113,6 +155,12 @@ public abstract class Menu {
         }
     }
 
+    /**
+     * Distributes the given elements evenly in the given row.
+     *
+     * @param row      The row.
+     * @param elements The elements.
+     */
     public void evenlyDistribute(int row, MenuElement... elements) {
         int size = elements.length;
         if (size == 0)
