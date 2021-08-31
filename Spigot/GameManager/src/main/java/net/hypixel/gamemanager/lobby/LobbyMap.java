@@ -21,7 +21,9 @@ public class LobbyMap<L extends Lobby<?, ?>, M extends LobbyMapData> {
     public void create() {
         this.mysteryBoxes = new ArrayList<>();
         for (Location loc : mapData.mysteryBoxes) {
-            mysteryBoxes.add(new MysteryBox(loc));
+            MysteryBox box = new MysteryBox(loc);
+            mysteryBoxes.add(box);
+            box.spawn();
         }
     }
 }

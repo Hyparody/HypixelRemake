@@ -7,6 +7,8 @@ import net.hypixel.gamemanager.GamePlayer;
 import net.hypixel.gamemanager.GamePlayerManager;
 import net.hypixel.gamemanager.MasterConnectionManager;
 import net.hypixel.gamemanager.game.Result;
+import net.hypixel.gamemanager.lobby.cmd.CmdDebug;
+import net.hypixel.gamemanager.lobby.cmd.CmdSpawn;
 import net.hypixel.gamemanager.lobby.map.LobbyMapData;
 import net.hypixel.gamemanager.map.MapData;
 import net.hypixel.gamemanager.map.MapManager;
@@ -65,6 +67,7 @@ public abstract class Lobby<T extends GamePlayer, M extends LobbyMapData> {
     @Getter
     @Setter
     private MapManager<M> mapManager;
+    @Getter
     private LobbyMap<?, M> map;
     private BoardManager boardManager;
 
@@ -113,11 +116,18 @@ public abstract class Lobby<T extends GamePlayer, M extends LobbyMapData> {
         M mapData = MapData.deserialize(new GravSerializer(mapBytes));
         if (mapData == null) throw new IllegalStateException("Invalid MapData received from MasterControl");
 
-        this.map = createMap(mapData);
         mapManager = new MapManager<>(mapData);
         mapManager.createWorld(80);
         mapManager.getWorld().getBukkitWorld().setSpawnLocation(mapData.getSpawn());
-        this.map.create();
+
+        try {
+            this.map = createMap(mapData);
+            this.map.create();
+        } catch(Exception e) {
+            e.printStackTrace();
+        }
+
+        registerCommands();
 
         try { //Call the game enable function
             enable();
@@ -222,5 +232,10 @@ public abstract class Lobby<T extends GamePlayer, M extends LobbyMapData> {
             board.addElement(element);
         }
         board.addElement(new SBElement("&ewww.hyparody.net"));
+    }
+
+    public void registerCommands() {
+        new CmdSpawn(this).register();
+        new CmdDebug(this).register();
     }
 }
