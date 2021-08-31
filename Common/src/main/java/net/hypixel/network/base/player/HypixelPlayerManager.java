@@ -1,10 +1,13 @@
 package net.hypixel.network.base.player;
 
+import lombok.Getter;
 import net.hypixel.network.ServerMasterConnectionManager;
 import net.hypixel.network.base.connection.packet.database.request.RequestUpdatePlayerData;
+import net.hypixel.network.base.connection.packet.database.response.ResponsePlayerData;
 import net.ultragrav.serializer.JsonMeta;
 
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.locks.ReentrantLock;
 
@@ -14,6 +17,9 @@ public class HypixelPlayerManager<T extends HypixelPlayer> {
     private final Map<UUID, T> players = new ConcurrentHashMap<>();
 
     private final ServerMasterConnectionManager<?> client;
+
+    @Getter
+    private final Map<UUID, JsonMeta> loadedData = new ConcurrentHashMap<>();
 
     public HypixelPlayerManager(ServerMasterConnectionManager<?> client) {
         this.client = client;
@@ -46,7 +52,7 @@ public class HypixelPlayerManager<T extends HypixelPlayer> {
     public void removePlayer(T player) {
         if (player == null) return;
         players.remove(player.getId());
-        client.controller.untrackPlayerData(player.getId());
+        client.controller.untrackPlayerData(player.getId()).queue();
     }
 
     public void queueSave(HypixelPlayer player) {
@@ -69,5 +75,23 @@ public class HypixelPlayerManager<T extends HypixelPlayer> {
                 client.request(new RequestUpdatePlayerData(player.getId(), data));
             }
         }
+    }
+
+    public void handleLogin(UUID id) {
+        CompletableFuture<ResponsePlayerData> playerDataFuture = client.controller.
+                playerData(id, true).queue();
+
+        JsonMeta data = playerDataFuture.join().data;
+        loadedData.put(id, data);
+    }
+    public void handleLoginFail(UUID id) {
+        loadedData.remove(id);
+    }
+    public void handleJoin(T pl) {
+        JsonMeta data = loadedData.remove(pl.getId());
+
+        if (data == null)
+            throw new IllegalStateException("PROBLEM: No player data was loaded for " + pl.getName() + ".");
+        pl.updateData(data);
     }
 }

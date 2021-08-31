@@ -2,6 +2,7 @@ package net.hypixel.gamemanager.lobby.lobbies;
 
 import net.hypixel.gamemanager.cmd.CmdMapData;
 import net.hypixel.gamemanager.lobby.Lobby;
+import net.hypixel.gamemanager.lobby.LobbyMap;
 import net.hypixel.gamemanager.lobby.map.LobbyMapData;
 import net.hypixel.gamemanager.lobby.LobbyPlayer;
 import net.hypixel.gamemanager.lobby.map.LobbyMapParser;
@@ -24,5 +25,10 @@ public class MainLobby extends Lobby<LobbyPlayer<MainLobby>, LobbyMapData> {
     @Override
     public LobbyPlayer<MainLobby> createPlayer(Player player) {
         return new LobbyPlayer<>(player, this);
+    }
+
+    @Override
+    public LobbyMap<?, LobbyMapData> createMap(LobbyMapData mapData) {
+        return new LobbyMap<>(this, mapData);
     }
 }

@@ -9,7 +9,6 @@ import java.util.UUID;
 
 @Getter
 public class NPC {
-
     private NPCEntity entity;
     private final UUID id = UUID.randomUUID();
 

@@ -12,6 +12,7 @@ import java.util.function.BiConsumer;
  * A class for creating and managing holograms.
  */
 public class HologramManager {
+    public static final HologramManager instance = new HologramManager();
 
     private final Map<UUID, Hologram> hologramMap = new HashMap<>();
 
@@ -33,6 +34,10 @@ public class HologramManager {
 
     /**
      * Create an updatable hologram.
+     *
+     * @param location       Location
+     * @param updater        Updater
+     * @param updateInterval Update interval in ticks
      */
     public Hologram createUpdatableHologram(Location location, BiConsumer<Player, Hologram> updater, int updateInterval) {
         //Create a new hologram.
@@ -56,7 +61,7 @@ public class HologramManager {
     /**
      * Get a hologram by id.
      */
-     public Hologram getHologram(UUID id) {
+    public Hologram getHologram(UUID id) {
         return hologramMap.get(id);
     }
 
@@ -65,6 +70,6 @@ public class HologramManager {
      * Get a copy of the hologram map.
      */
     public Map<UUID, Hologram> getHolograms() {
-          return new HashMap<>(hologramMap);
+        return new HashMap<>(hologramMap);
     }
 }

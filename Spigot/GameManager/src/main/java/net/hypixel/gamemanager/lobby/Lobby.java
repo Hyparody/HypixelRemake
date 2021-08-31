@@ -31,6 +31,7 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerLoginEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -64,14 +65,12 @@ public abstract class Lobby<T extends GamePlayer, M extends LobbyMapData> {
     @Getter
     @Setter
     private MapManager<M> mapManager;
+    private LobbyMap<?, M> map;
     private BoardManager boardManager;
 
     public volatile MasterConnectionManager connectionManager;
 
     public InstancePartyManager partyManager;
-
-    @Getter
-    private final Map<UUID, JsonMeta> loadedData = new ConcurrentHashMap<>();
 
     public void onEnable() {
         // Load the config before calling super.onEnable, since it is required
@@ -114,9 +113,11 @@ public abstract class Lobby<T extends GamePlayer, M extends LobbyMapData> {
         M mapData = MapData.deserialize(new GravSerializer(mapBytes));
         if (mapData == null) throw new IllegalStateException("Invalid MapData received from MasterControl");
 
+        this.map = createMap(mapData);
         mapManager = new MapManager<>(mapData);
         mapManager.createWorld(80);
         mapManager.getWorld().getBukkitWorld().setSpawnLocation(mapData.getSpawn());
+        this.map.create();
 
         try { //Call the game enable function
             enable();
@@ -150,21 +151,17 @@ public abstract class Lobby<T extends GamePlayer, M extends LobbyMapData> {
         CompletableFuture<ResponsePartyByPlayer> partyFuture = connectionManager.controller.
                 partyByPlayer(e.getUniqueId()).queue();
 
-        CompletableFuture<ResponsePlayerData> playerDataFuture = connectionManager.controller.
-                playerData(e.getUniqueId(), true).queue();
-
         Party party = partyFuture.join().party;
         if (party != null)
             partyManager.updatePlayerParty(e.getUniqueId(), party.getId());
 
-        JsonMeta data = playerDataFuture.join().data;
-        loadedData.put(e.getUniqueId(), data);
+        playerManager.handleLogin(e.getUniqueId());
     }
 
     @EventSubscription(priority = EventPriority.MONITOR)
     public void onLoginSync(PlayerLoginEvent e) {
         if (e.getResult() != PlayerLoginEvent.Result.ALLOWED) {
-            loadedData.remove(e.getPlayer().getUniqueId());
+            playerManager.handleLoginFail(e.getPlayer().getUniqueId());
             partyManager.updatePlayerParty(e.getPlayer().getUniqueId(), null);
         }
     }
@@ -173,15 +170,12 @@ public abstract class Lobby<T extends GamePlayer, M extends LobbyMapData> {
     public void onJoin(PlayerJoinEvent e) {
         Player player = e.getPlayer();
         Result res = canJoin(player);
-        JsonMeta data = loadedData.remove(e.getPlayer().getUniqueId());
         if (res.isAllowed()) {
             T pl = getPlayerManager().getPlayer(player.getUniqueId());
             if (pl == null)
                 pl = createPlayer(player);
 
-            if (data == null)
-                throw new IllegalStateException("PROBLEM: No player data was loaded for " + e.getPlayer().getName() + ".");
-            pl.updateData(data);
+            playerManager.handleJoin(pl);
 
             pl.setOnline(true);
             getPlayerManager().addPlayer(pl);
@@ -192,6 +186,12 @@ public abstract class Lobby<T extends GamePlayer, M extends LobbyMapData> {
         } else {
             player.kickPlayer(res.getMessage());
         }
+    }
+
+    @EventSubscription
+    public void onLeave(PlayerQuitEvent e) {
+        T pl = getPlayerManager().getPlayer(e.getPlayer());
+        getPlayerManager().removePlayer(pl); // Immediately unload the player since we don't need their instance anymore
     }
 
     public void onDisable() {
@@ -210,6 +210,7 @@ public abstract class Lobby<T extends GamePlayer, M extends LobbyMapData> {
     public abstract void mapSetup();
 
     public abstract T createPlayer(Player player);
+    public abstract LobbyMap<?, M> createMap(M mapData);
 
     protected void setScoreboardText(SBElement... elements) {
         SBElement[] els = new SBElement[elements.length + 1];
