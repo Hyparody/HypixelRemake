@@ -8,6 +8,7 @@ import org.bukkit.entity.Player;
 import java.util.function.BiConsumer;
 
 public class UpdatableHologram extends HologramImpl {
+    public int ticker = 0;
 
     private BiConsumer<Player, Hologram> updater;
 
@@ -39,6 +40,7 @@ public class UpdatableHologram extends HologramImpl {
     }
 
     public void update() {
+        ticker++;
         Bukkit.getOnlinePlayers().forEach(this::update);
     }
 }

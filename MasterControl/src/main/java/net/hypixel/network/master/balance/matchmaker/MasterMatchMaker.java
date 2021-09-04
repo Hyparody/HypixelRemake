@@ -152,7 +152,10 @@ public class MasterMatchMaker {
                 return;
             }
 
-            // TODO: Party size check
+            if (party.size() > request.mode.maxPartySize) {
+                server.getConnection().respond(request.reqId, new ResponseQueuePlayer(ResponseQueuePlayer.Result.PARTY_TOO_LARGE));
+                return;
+            }
 
             //Dequeue all PLAYERS in the party
             party.getPlayers().forEach(pId -> {

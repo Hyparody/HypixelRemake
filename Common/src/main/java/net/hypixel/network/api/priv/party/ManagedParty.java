@@ -29,6 +29,10 @@ public class ManagedParty extends Party {
         manager.setPlayerParty(player, null);
     }
 
+    public int size() {
+        return players.size();
+    }
+
     @Override
     public UUID getId() {
         return id;

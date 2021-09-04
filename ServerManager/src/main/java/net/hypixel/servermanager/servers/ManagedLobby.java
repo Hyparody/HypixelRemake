@@ -7,6 +7,7 @@ import net.hypixel.network.base.game.GameType;
 import net.hypixel.servermanager.ServerManager;
 import net.hypixel.util.FileUtil;
 
+import java.beans.JavaBean;
 import java.io.File;
 
 public class ManagedLobby extends ManagedSpigot {
@@ -22,7 +23,8 @@ public class ManagedLobby extends ManagedSpigot {
     @Override
     public String getName() {
         return (settings.getGameType() == null ? "" : settings.getGameType().dbName.toLowerCase())
-                + "lobby" + parent.getNiceName(this);
+                + "L" + parent.getNiceName(this);
+        JavaBean
     }
 
     @Override

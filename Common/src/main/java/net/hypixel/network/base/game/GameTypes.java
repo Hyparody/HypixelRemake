@@ -9,11 +9,11 @@ public class GameTypes {
 
     public static final GameType BED_WARS = REGISTRY.register("BEDWARS",
             new GameType("bedwars","Bed Wars",
-                    new GameMode("bedwars_eight_one", "Solo"),
-                    new GameMode("bedwars_eight_two", "Doubles"),
-                    new GameMode("bedwars_four_three", "3v3v3v3"),
-                    new GameMode("bedwars_four_four", "4v4v4v4"),
-                    new GameMode("bedwars_two_four", "4v4")
+                    new GameMode("bedwars_eight_one", "Solo").maxPartySize(1),
+                    new GameMode("bedwars_eight_two", "Doubles").maxPartySize(2),
+                    new GameMode("bedwars_four_three", "3v3v3v3").maxPartySize(3),
+                    new GameMode("bedwars_four_four", "4v4v4v4").maxPartySize(4),
+                    new GameMode("bedwars_two_four", "4v4").maxPartySize(4)
                     // TODO: Dreams modes
             ));
 }

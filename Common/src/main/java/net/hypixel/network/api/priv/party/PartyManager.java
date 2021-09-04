@@ -6,7 +6,6 @@ import java.util.UUID;
 import java.util.concurrent.locks.ReentrantLock;
 
 public abstract class PartyManager {
-
     private final ReentrantLock lock = new ReentrantLock(true);
     private final Map<UUID, ManagedParty> playerToParty = new HashMap<>();
     private final Map<UUID, ManagedParty> idToParty = new HashMap<>();

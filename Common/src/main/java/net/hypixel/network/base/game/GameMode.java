@@ -8,6 +8,12 @@ public class GameMode implements MetaSerializable {
     public GameType parent;
     public final String dbName;
     public final String cleanName;
+    public int maxPartySize = -1;
+
+    public GameMode maxPartySize(int maxPartySize) {
+        this.maxPartySize = maxPartySize;
+        return this;
+    }
 
     public static GameMode deserialize(Meta meta) {
         GameType type = GameType.deserialize(meta.getMeta("game_type"));
