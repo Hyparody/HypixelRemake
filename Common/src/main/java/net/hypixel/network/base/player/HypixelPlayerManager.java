@@ -93,5 +93,7 @@ public class HypixelPlayerManager<T extends HypixelPlayer> {
         if (data == null)
             throw new IllegalStateException("PROBLEM: No player data was loaded for " + pl.getName() + ".");
         pl.updateData(data);
+
+        addPlayer(pl);
     }
 }

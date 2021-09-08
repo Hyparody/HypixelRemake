@@ -44,9 +44,6 @@ public abstract class Server<P extends GamePlayer, M extends MapData, MM extends
     public InstancePartyManager partyManager;
 
     @Getter
-    private final Map<UUID, JsonMeta> loadedData = new ConcurrentHashMap<>();
-
-    @Getter
     private BoardManager boardManager;
 
     @Getter
@@ -89,20 +86,16 @@ public abstract class Server<P extends GamePlayer, M extends MapData, MM extends
         CompletableFuture<ResponsePartyByPlayer> partyFuture = connectionManager.controller.
                 partyByPlayer(e.getUniqueId()).queue();
 
-        CompletableFuture<ResponsePlayerData> playerDataFuture = connectionManager.controller.
-                playerData(e.getUniqueId(), true).queue();
-
         Party party = partyFuture.join().party;
         partyManager.updatePlayerParty(e.getUniqueId(), party.getId());
 
-        JsonMeta data = playerDataFuture.join().data;
-        loadedData.put(e.getUniqueId(), data);
+        playerManager.handleLogin(e.getUniqueId());
     }
 
     @EventSubscription(priority = EventPriority.MONITOR)
     public void onLoginSync(PlayerLoginEvent e) {
         if(e.getResult() != PlayerLoginEvent.Result.ALLOWED) {
-            loadedData.remove(e.getPlayer().getUniqueId());
+            playerManager.handleLoginFail(e.getPlayer().getUniqueId());
             partyManager.updatePlayerParty(e.getPlayer().getUniqueId(), null);
         }
     }
@@ -111,22 +104,20 @@ public abstract class Server<P extends GamePlayer, M extends MapData, MM extends
     public void onJoin(PlayerJoinEvent e) {
         Player player = e.getPlayer();
         Result res = canJoin(player);
-        JsonMeta data = loadedData.remove(e.getPlayer().getUniqueId());
         if (res.isAllowed()) {
             P pl = getPlayerManager().getPlayer(player.getUniqueId());
             if (pl == null)
                 pl = createPlayer(player);
 
-            if(data == null) throw new IllegalStateException("PROBLEM: No player data was loaded for " + e.getPlayer().getName() + ".");
-            pl.updateData(data);
+            playerManager.handleJoin(pl);
 
             pl.setOnline(true);
-            getPlayerManager().addPlayer(pl);
 
             joinServer(pl);
 
             e.setJoinMessage(null);
         } else {
+            playerManager.handleLoginFail(player.getUniqueId()); // Ensure playerdata is removed
             player.kickPlayer(res.getMessage());
         }
     }

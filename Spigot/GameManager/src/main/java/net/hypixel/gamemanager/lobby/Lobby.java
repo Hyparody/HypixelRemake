@@ -188,12 +188,12 @@ public abstract class Lobby<T extends GamePlayer, M extends LobbyMapData> {
             playerManager.handleJoin(pl);
 
             pl.setOnline(true);
-            getPlayerManager().addPlayer(pl);
 
             joinServer(pl);
 
             e.setJoinMessage(null);
         } else {
+            playerManager.handleLoginFail(player.getUniqueId());
             player.kickPlayer(res.getMessage());
         }
     }
