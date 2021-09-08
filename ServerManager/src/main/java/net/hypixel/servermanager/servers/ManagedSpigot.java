@@ -4,14 +4,21 @@ import net.hypixel.config.server.LobbyConfig;
 import net.hypixel.network.base.server.ServerCreationSettings;
 import net.hypixel.servermanager.ManagedServer;
 import net.hypixel.servermanager.ServerManager;
+import net.hypixel.servermanager.SetupException;
 import net.hypixel.util.FileUtil;
 
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.sql.PreparedStatement;
 import java.util.Properties;
 
 public abstract class ManagedSpigot extends ManagedServer {
+    private static final String SPIGOT_CONFIG =
+            "config-version: 11\n" +
+            "settings:\n" +
+            "  bungeecord: true";
+
     public ManagedSpigot(ServerManager parent, ServerCreationSettings settings) {
         super(parent, settings);
     }
@@ -22,9 +29,9 @@ public abstract class ManagedSpigot extends ManagedServer {
     }
 
     @Override
-    public boolean setup() {
+    public void setup() {
         // Make sure jar was downloaded successfully
-        if (!super.setup()) return false;
+        super.setup();
 
         // Download GameManager plugin
         byte[] gameManager = parent.jarManager.getGameManager();
@@ -34,8 +41,7 @@ public abstract class ManagedSpigot extends ManagedServer {
             os.write(gameManager);
             os.flush();
         } catch (IOException e) {
-            e.printStackTrace();
-            return false;
+            throw new SetupException(e);
         }
 
         // Create minecraft config
@@ -53,18 +59,21 @@ public abstract class ManagedSpigot extends ManagedServer {
             properties.setProperty("online-mode", "false");
             properties.store(new FileOutputStream(new File(serverDirectory, "server.properties")), "HyParody Server Properties");
         } catch (Exception e) {
-            e.printStackTrace();
-            return false;
+            throw new SetupException(e);
+        }
+
+        // Create spigot config (to correct BungeeCord UUIDs)
+        try {
+            FileUtil.writeString(new File(serverDirectory, "spigot.yml"), SPIGOT_CONFIG);
+        } catch(Exception e) {
+            throw new SetupException(e);
         }
 
         // Agree to the EULA
         try {
             FileUtil.writeString(new File(serverDirectory, "eula.txt"), "eula=true");
         } catch(Exception e) {
-            e.printStackTrace();
-            return false;
+            throw new SetupException(e);
         }
-
-        return true;
     }
 }

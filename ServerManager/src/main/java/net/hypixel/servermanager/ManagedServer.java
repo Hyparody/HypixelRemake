@@ -49,7 +49,7 @@ public abstract class ManagedServer {
     /**
      * Set up the server jar and config, return false if setup was unsuccessful
      */
-    public boolean setup() {
+    public void setup() {
         logger = LoggerFactory.getLogger(getName());
 
         logger.info("Setting up server of type: " + getType());
@@ -63,12 +63,9 @@ public abstract class ManagedServer {
             os.write(data);
             os.flush();
         } catch (IOException e) {
-            e.printStackTrace();
-            return false;
+            throw new SetupException(e);
         }
         logger.debug("Executable created!");
-
-        return true;
     }
 
     public void start() {

@@ -5,6 +5,7 @@ import net.hypixel.network.base.server.ServerCreationSettings;
 import net.hypixel.network.base.server.ServerType;
 import net.hypixel.servermanager.ManagedServer;
 import net.hypixel.servermanager.ServerManager;
+import net.hypixel.servermanager.SetupException;
 import net.hypixel.util.FileUtil;
 
 import java.io.File;
@@ -32,9 +33,9 @@ public class ManagedProxy extends ManagedServer {
     }
 
     @Override
-    public boolean setup() {
+    public void setup() {
         // Make sure jar was downloaded successfully
-        if (!super.setup()) return false;
+        super.setup();
 
         // Download proxy plugin
         byte[] proxyPlugin = parent.jarManager.getProxyPlugin();
@@ -44,8 +45,7 @@ public class ManagedProxy extends ManagedServer {
             os.write(proxyPlugin);
             os.flush();
         } catch (IOException e) {
-            e.printStackTrace();
-            return false;
+            throw new SetupException(e);
         }
 
         // Create proxy plugin config
@@ -56,27 +56,22 @@ public class ManagedProxy extends ManagedServer {
         try {
             FileUtil.saveObjectJson(new File(serverDirectory, "proxy.json"), config);
         } catch (Exception e) {
-            e.printStackTrace();
-            return false;
+            throw new SetupException(e);
         }
 
         // Create proxy config
         try {
             FileUtil.writeString(new File(serverDirectory, "config.yml"), createBungeeConfig());
         } catch (Exception e) {
-            e.printStackTrace();
-            return false;
+            throw new SetupException(e);
         }
 
         // Download additional files
         try {
             extractAdditional(parent.jarManager.getAdditional(getType()));
         } catch(Exception e) {
-            e.printStackTrace();
-            return false;
+            throw new SetupException(e);
         }
-
-        return true;
     }
 
     private String createBungeeConfig() {

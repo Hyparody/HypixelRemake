@@ -4,6 +4,7 @@ import net.hypixel.config.server.InstanceConfig;
 import net.hypixel.network.base.server.ServerCreationSettings;
 import net.hypixel.network.base.server.ServerType;
 import net.hypixel.servermanager.ServerManager;
+import net.hypixel.servermanager.SetupException;
 import net.hypixel.util.FileUtil;
 
 import java.io.File;
@@ -26,9 +27,9 @@ public class ManagedMini extends ManagedSpigot {
     }
 
     @Override
-    public boolean setup() {
-        // Make sure jar + GameManager was downloaded successfully
-        if (!super.setup()) return false;
+    public void setup() {
+        // Make sure spigot was set up successfully
+        super.setup();
 
         // Download Game plugin
         byte[] game = parent.jarManager.getGamePlugin(settings.getGameType());
@@ -36,8 +37,7 @@ public class ManagedMini extends ManagedSpigot {
             os.write(game);
             os.flush();
         } catch (IOException e) {
-            e.printStackTrace();
-            return false;
+            throw new SetupException(e);
         }
 
         // Create instance plugin config
@@ -49,10 +49,7 @@ public class ManagedMini extends ManagedSpigot {
         try {
             FileUtil.saveObjectJson(new File(serverDirectory, "instance.json"), config);
         } catch (Exception e) {
-            e.printStackTrace();
-            return false;
+            throw new SetupException(e);
         }
-
-        return true;
     }
 }

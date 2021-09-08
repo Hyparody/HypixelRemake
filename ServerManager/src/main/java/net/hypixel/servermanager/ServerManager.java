@@ -12,10 +12,13 @@ import net.hypixel.servermanager.servers.ManagedLobby;
 import net.hypixel.servermanager.servers.ManagedMini;
 import net.hypixel.servermanager.servers.ManagedProxy;
 import net.hypixel.servermanager.util.AvailablePortFinder;
+import net.hypixel.util.FileUtil;
 import net.hypixel.util.lists.NonCollapsingList;
 import net.ultragrav.utils.lists.LockingList;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.io.File;
 
 @RequiredArgsConstructor
 public class ServerManager {
@@ -36,6 +39,10 @@ public class ServerManager {
 
     public void init() {
         logger.info("Starting up...");
+        logger.info("Cleaning up...");
+        File serversDir = new File("servers");
+        FileUtil.recursiveDelete(serversDir);
+
         logger.debug("Creating MasterConnectionManager");
         this.connection = new MasterConnectionManager(this);
         try {
@@ -105,10 +112,10 @@ public class ServerManager {
         managedServers.addElement(server);
 
         new Thread(() -> {
-            boolean success = server.setup();
-
-            if (!success) {
-                logger.error("Fatal error while creating server!");
+            try {
+                server.setup();
+            } catch(SetupException ex) {
+                logger.error("Fatal error while creating server!", ex.getCause());
                 return;
             }
 

@@ -5,6 +5,7 @@ import net.hypixel.network.base.server.ServerCreationSettings;
 import net.hypixel.network.base.server.ServerType;
 import net.hypixel.network.base.game.GameType;
 import net.hypixel.servermanager.ServerManager;
+import net.hypixel.servermanager.SetupException;
 import net.hypixel.util.FileUtil;
 
 import java.beans.JavaBean;
@@ -24,13 +25,12 @@ public class ManagedLobby extends ManagedSpigot {
     public String getName() {
         return (settings.getGameType() == null ? "" : settings.getGameType().dbName.toLowerCase())
                 + "L" + parent.getNiceName(this);
-        JavaBean
     }
 
     @Override
-    public boolean setup() {
-        // Make sure jar + GameManager was downloaded successfully
-        if (!super.setup()) return false;
+    public void setup() {
+        // Make sure spigot was set up successfully
+        super.setup();
 
         // Create instance plugin config
         LobbyConfig config = new LobbyConfig(
@@ -41,10 +41,7 @@ public class ManagedLobby extends ManagedSpigot {
         try {
             FileUtil.saveObjectJson(new File(serverDirectory, "lobby.json"), config);
         } catch (Exception e) {
-            e.printStackTrace();
-            return false;
+            throw new SetupException(e);
         }
-
-        return true;
     }
 }
