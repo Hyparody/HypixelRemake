@@ -116,9 +116,7 @@ public class FileUtil {
                 if (!recursiveDelete(next))
                     return false;
             }
-        } else {
-            return file.delete(); // TODO: Shouldn't we delete the file even if it is a directory??
         }
-        return true;
+        return file.delete();
     }
 }
