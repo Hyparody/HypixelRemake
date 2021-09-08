@@ -39,9 +39,10 @@ public class ServerManager {
 
     public void init() {
         logger.info("Starting up...");
-        logger.info("Cleaning up...");
+        logger.debug("Cleaning up...");
         File serversDir = new File("servers");
         FileUtil.recursiveDelete(serversDir);
+        logger.debug("Servers directory cleaned");
 
         logger.debug("Creating MasterConnectionManager");
         this.connection = new MasterConnectionManager(this);
