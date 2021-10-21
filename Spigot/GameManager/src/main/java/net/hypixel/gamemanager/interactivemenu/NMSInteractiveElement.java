@@ -1,6 +1,7 @@
 package net.hypixel.gamemanager.interactivemenu;
 
-import net.hypixel.gamemanager.virtualstand.VirtualArmorStand;
+import net.hypixel.gamemanager.virtualstand.VirtualEntity;
+import net.minecraft.server.v1_12_R1.EntityArmorStand;
 import net.minecraft.server.v1_12_R1.EnumItemSlot;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -14,8 +15,8 @@ public class NMSInteractiveElement extends InteractiveElement {
 
     public static final double SELECT_MOVEMENT = 1.5D;
 
-    private final VirtualArmorStand stand;
-    private final VirtualArmorStand title;
+    private final VirtualEntity<EntityArmorStand> stand;
+    private final VirtualEntity<EntityArmorStand> title;
 
     private final Location restLocation;
     private final Vector direction;
@@ -24,8 +25,8 @@ public class NMSInteractiveElement extends InteractiveElement {
     public NMSInteractiveElement(Player player, Location location) {
         super(player);
 
-        this.stand = new VirtualArmorStand();
-        this.title = new VirtualArmorStand();
+        this.stand = new VirtualEntity<>(new EntityArmorStand(null));
+        this.title = new VirtualEntity<>(new EntityArmorStand(null));
 
         this.restLocation = location.clone();
 
@@ -37,11 +38,11 @@ public class NMSInteractiveElement extends InteractiveElement {
     @Override
     public void spawn() {
         stand.getBukkitStand().setMarker(true);
-        stand.getBukkitStand().setVisible(false);
+        stand.getBukkitStand().setInvisible(true);
         stand.sendSpawn(getPlayer());
         stand.sendMeta(getPlayer());
 
-        title.getBukkitStand().setVisible(false);
+        title.getBukkitStand().setInvisible(true);
         title.getBukkitStand().setMarker(true);
         title.sendSpawn(getPlayer());
         title.sendMeta(getPlayer());

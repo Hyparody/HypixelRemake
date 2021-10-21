@@ -3,17 +3,16 @@ package net.hypixel.gamemanager.virtualstand;
 import net.minecraft.server.v1_12_R1.*;
 import org.bukkit.Location;
 import org.bukkit.craftbukkit.v1_12_R1.entity.CraftPlayer;
-import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Player;
 
-public class VirtualArmorStand {
-    private final EntityArmorStand armorStand;
+public class VirtualEntity<T extends Entity> {
+    private final T entity;
 
     /**
      * Creates a new VirtualArmorStand.
      */
-    public VirtualArmorStand() {
-        armorStand = new EntityArmorStand(null);
+    public VirtualEntity(T entity) {
+        this.entity = entity;
     }
 
     /**
@@ -21,8 +20,8 @@ public class VirtualArmorStand {
      *
      * @return ArmorStand
      */
-    public ArmorStand getBukkitStand() {
-        return (ArmorStand) armorStand.getBukkitEntity();
+    public T getBukkitStand() {
+        return entity;
     }
 
     /**
@@ -31,9 +30,13 @@ public class VirtualArmorStand {
      * @param player Player to send packet to.
      */
     public void sendSpawn(Player player) {
-        PacketPlayOutSpawnEntityLiving packet = new PacketPlayOutSpawnEntityLiving(armorStand);
-        //Send packet to player.
-        ((CraftPlayer) player).getHandle().playerConnection.sendPacket(packet);
+        if (entity instanceof EntityLiving) {
+            PacketPlayOutSpawnEntityLiving packet = new PacketPlayOutSpawnEntityLiving((EntityLiving) entity);
+            ((CraftPlayer) player).getHandle().playerConnection.sendPacket(packet);
+        } else {
+            PacketPlayOutSpawnEntity packet = new PacketPlayOutSpawnEntity(entity, entity.getId());
+            ((CraftPlayer) player).getHandle().playerConnection.sendPacket(packet);
+        }
     }
 
     /**
@@ -42,7 +45,7 @@ public class VirtualArmorStand {
      * @param player Player to send packet to.
      */
     public void sendMeta(Player player) {
-        PacketPlayOutEntityMetadata packet = new PacketPlayOutEntityMetadata(armorStand.getId(), armorStand.getDataWatcher(), false);
+        PacketPlayOutEntityMetadata packet = new PacketPlayOutEntityMetadata(entity.getId(), entity.getDataWatcher(), false);
         //Send packet to player.
         ((CraftPlayer) player).getHandle().playerConnection.sendPacket(packet);
     }
@@ -55,7 +58,7 @@ public class VirtualArmorStand {
      * @param itemStack Item to equip.
      */
     public void sendEquipment(Player player, EnumItemSlot slot, ItemStack itemStack) {
-        PacketPlayOutEntityEquipment packet = new PacketPlayOutEntityEquipment(armorStand.getId(), slot, itemStack);
+        PacketPlayOutEntityEquipment packet = new PacketPlayOutEntityEquipment(entity.getId(), slot, itemStack);
         //Send packet to player.
         ((CraftPlayer) player).getHandle().playerConnection.sendPacket(packet);
     }
@@ -68,15 +71,29 @@ public class VirtualArmorStand {
      */
     public void sendTeleport(Player player, Location location) {
 
-        armorStand.locX = location.getX();
-        armorStand.locY = location.getY();
-        armorStand.locZ = location.getZ();
-        armorStand.yaw = location.getYaw();
-        armorStand.pitch = location.getPitch();
+        //Store current position and rotation, change it, send packet, then change it back.
+        double x = entity.locX;
+        double y = entity.locY;
+        double z = entity.locZ;
+        float yaw = entity.yaw;
+        float pitch = entity.pitch;
 
-        PacketPlayOutEntityTeleport packet = new PacketPlayOutEntityTeleport(armorStand);
+        entity.locX = location.getX();
+        entity.locY = location.getY();
+        entity.locZ = location.getZ();
+        entity.yaw = location.getYaw();
+        entity.pitch = location.getPitch();
+
+        PacketPlayOutEntityTeleport packet = new PacketPlayOutEntityTeleport(entity);
         //Send packet to player.
         ((CraftPlayer) player).getHandle().playerConnection.sendPacket(packet);
+
+        //Set position and rotation back to original.
+        entity.locX = x;
+        entity.locY = y;
+        entity.locZ = z;
+        entity.yaw = yaw;
+        entity.pitch = pitch;
     }
 
     /**
@@ -85,7 +102,7 @@ public class VirtualArmorStand {
      * @param player Player to send packet to.
      */
     public void sendDestroy(Player player) {
-        PacketPlayOutEntityDestroy packet = new PacketPlayOutEntityDestroy(armorStand.getId());
+        PacketPlayOutEntityDestroy packet = new PacketPlayOutEntityDestroy(entity.getId());
         //Send packet to player.
         ((CraftPlayer) player).getHandle().playerConnection.sendPacket(packet);
     }

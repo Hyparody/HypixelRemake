@@ -1,14 +1,21 @@
 package net.hypixel.npc.entity.impl;
 
 import com.mojang.authlib.GameProfile;
+import com.mojang.authlib.properties.Property;
+import com.mojang.util.UUIDTypeAdapter;
 import net.hypixel.npc.NPC;
 import net.hypixel.npc.entity.NPCEntity;
 import net.minecraft.server.v1_12_R1.*;
 import org.bukkit.Location;
+import org.bukkit.craftbukkit.libs.jline.internal.InputStreamReader;
 import org.bukkit.craftbukkit.v1_12_R1.CraftWorld;
 import org.bukkit.craftbukkit.v1_12_R1.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 
+import javax.net.ssl.HttpsURLConnection;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.net.URL;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -87,6 +94,51 @@ public class NPCHuman extends NPCEntity {
         //Might need to send packets?
         player.setLocation(location.getX(), location.getY(), location.getZ(), location.getYaw(), location.getPitch());
         player.setHeadRotation(location.getYaw());
+    }
+
+    /**
+     * Sets the skin of the npc to the player with the given UUID.
+     *
+     * @param uuid The UUID of the player that has the skin to set.
+     */
+    public void setSkin(UUID uuid) {
+        GameProfile profile = player.getProfile();
+        try {
+            HttpsURLConnection connection = (HttpsURLConnection) new URL(String.format("https://sessionserver.mojang.com/session/minecraft/profile/%s?unsigned=false", UUIDTypeAdapter.fromUUID(uuid))).openConnection();
+
+            if (connection.getResponseCode() == HttpsURLConnection.HTTP_OK) {
+                BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream()));
+                StringBuilder reply = new StringBuilder();
+                while (reader.ready()) {
+                    reply.append(reader.readLine());
+                    reply.append("\n");
+                }
+                reader.close();
+                String skin = reply.toString().split("\"value\" : \"")[1].split("\"")[0];
+                String signature = reply.toString().split("\"signature\" : \"")[1].split("\"")[0];
+
+                profile.getProperties().removeAll("textures");
+                profile.getProperties().put("textures", new Property("textures", skin, signature));
+            } else {
+                System.out.println("Connection could not be opened (Response code " + connection.getResponseCode() + ", " + connection.getResponseMessage() + ")");
+                return;
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        PacketPlayOutPlayerInfo info = new PacketPlayOutPlayerInfo(PacketPlayOutPlayerInfo.EnumPlayerInfoAction.ADD_PLAYER, player);
+        PacketPlayOutPlayerInfo infoRemove = new PacketPlayOutPlayerInfo(PacketPlayOutPlayerInfo.EnumPlayerInfoAction.REMOVE_PLAYER, player);
+        PacketPlayOutEntityDestroy destroy = new PacketPlayOutEntityDestroy(player.getId());
+        PacketPlayOutNamedEntitySpawn spawn = new PacketPlayOutNamedEntitySpawn(player);
+
+
+        for (Player player : player.getWorld().getWorld().getPlayers()) {
+            ((CraftPlayer) player).getHandle().playerConnection.sendPacket(destroy);
+            ((CraftPlayer) player).getHandle().playerConnection.sendPacket(info);
+            ((CraftPlayer) player).getHandle().playerConnection.sendPacket(spawn);
+            ((CraftPlayer) player).getHandle().playerConnection.sendPacket(infoRemove);
+        }
     }
 
     @Override
