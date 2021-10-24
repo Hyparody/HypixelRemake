@@ -2,6 +2,8 @@ package net.hypixel.gamemanager.lobby;
 
 import net.hypixel.gamemanager.lobby.map.LobbyMapData;
 import net.hypixel.gamemanager.lobby.objects.MysteryBox;
+import net.hypixel.npc.NPC;
+import net.hypixel.npc.NPCManager;
 import org.bukkit.Location;
 
 import java.util.ArrayList;
@@ -12,6 +14,7 @@ public class LobbyMap<L extends Lobby<?, ?>, M extends LobbyMapData> {
     private M mapData;
 
     private List<MysteryBox> mysteryBoxes;
+    private NPC testNpc;
 
     public LobbyMap(L lobby, M mapData) {
         this.lobby = lobby;
@@ -25,5 +28,8 @@ public class LobbyMap<L extends Lobby<?, ?>, M extends LobbyMapData> {
             mysteryBoxes.add(box);
             box.spawn();
         }
+
+        this.testNpc = new NPC("test");
+        this.testNpc.spawn(mapData.getDeliveryMan());
     }
 }

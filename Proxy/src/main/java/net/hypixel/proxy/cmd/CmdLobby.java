@@ -12,6 +12,8 @@ public class CmdLobby extends HypixelCommand {
     public CmdLobby(HyProxy proxy) {
         super(proxy);
 
+        addAliases("lobby", "l", "hub");
+
         setPermissionLevel(PermissionLevel.DEFAULT);
 
         parameterBuilder(new EZProvider<>("game", GameTypes.REGISTRY.asMap())).defaultValue(null).build();

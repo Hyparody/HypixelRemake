@@ -9,11 +9,11 @@ import net.ultragrav.command.exception.CommandException;
 import net.ultragrav.command.platform.SpigotCommand;
 
 @Getter
-public abstract class InstanceCommand<G extends Game<?, ?, ?>> extends HypixelCommand {
+public abstract class InstanceCommand<T extends GamePlayer, G extends Game<T, ?, ?>> extends HypixelCommand<T> {
     private G game;
 
     public InstanceCommand(G game) {
-        super(game.getPlayerManager()::getPlayer);
+        super(game);
 
         this.game = game;
     }

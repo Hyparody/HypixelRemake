@@ -3,9 +3,7 @@ package net.hypixel.gamemanager.lobby;
 import lombok.Getter;
 import lombok.Setter;
 import net.hypixel.config.server.LobbyConfig;
-import net.hypixel.gamemanager.GamePlayer;
-import net.hypixel.gamemanager.GamePlayerManager;
-import net.hypixel.gamemanager.MasterConnectionManager;
+import net.hypixel.gamemanager.*;
 import net.hypixel.gamemanager.game.Result;
 import net.hypixel.gamemanager.lobby.cmd.CmdDebug;
 import net.hypixel.gamemanager.lobby.cmd.CmdSpawn;
@@ -49,7 +47,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * @param <T> Type of Player
  * @param <M> Type of MapData
  */
-public abstract class Lobby<T extends GamePlayer, M extends LobbyMapData> {
+public abstract class Lobby<T extends GamePlayer, M extends LobbyMapData> implements BaseServer<T> {
     public Logger logger = LoggerFactory.getLogger("Lobby");
 
     public LobbyConfig config;
@@ -126,6 +124,8 @@ public abstract class Lobby<T extends GamePlayer, M extends LobbyMapData> {
         } catch(Exception e) {
             e.printStackTrace();
         }
+
+        GameManager.instance.registerBaseServer(this);
 
         registerCommands();
 
