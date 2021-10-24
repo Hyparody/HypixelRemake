@@ -32,6 +32,8 @@ public class MasterControl {
     public Logger logger = LoggerFactory.getLogger("MasterControl");
     //40 ticks a second (25ms delay)
 
+    public File sourceFile;
+
     private static volatile MasterControl instance;
 
     private final Timer loop = new Timer("MasterControl Main Thread");
@@ -206,8 +208,8 @@ public class MasterControl {
 
     private boolean checkUpdates() {
         logger.info("Checking for updates...");
-        File source = new File(System.getenv("HYPARODY_SOURCE"));
-        File masterControlSource = new File(source, "MasterControl-1.0-SNAPSHOT.jar");
+        this.sourceFile = new File(System.getenv("HYPARODY_SOURCE"));
+        File masterControlSource = new File(this.sourceFile, "MasterControl-1.0-SNAPSHOT.jar");
         File jar = new File(getClass().getProtectionDomain().getCodeSource().getLocation().getPath());
 
         if (FileUtil.compare(masterControlSource, jar)) {

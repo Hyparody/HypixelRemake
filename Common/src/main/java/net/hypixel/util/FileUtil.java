@@ -119,9 +119,14 @@ public class FileUtil {
     }
 
     public static boolean compare(File file1, File file2) {
+        if (!file1.exists() || !file2.exists()) return false;
         byte[] f1 = read(file1);
         byte[] f2 = read(file2);
         return Arrays.equals(f1, f2);
+    }
+
+    public static int simpleHash(File file) {
+        return Arrays.hashCode(read(file));
     }
 
     public static void copyFile(File source, File dest) {
