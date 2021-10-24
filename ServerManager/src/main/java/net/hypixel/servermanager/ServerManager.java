@@ -2,12 +2,11 @@ package net.hypixel.servermanager;
 
 import lombok.RequiredArgsConstructor;
 import net.hypixel.config.ServerManagerConfig;
-import net.hypixel.network.base.server.ServerCreationSettings;
-import net.hypixel.network.base.server.ServerState;
 import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyServerManager;
 import net.hypixel.network.base.connection.packet.basic.response.ResponseIdentifyServerManager;
-import net.hypixel.network.base.game.GameMode;
-import net.hypixel.network.base.game.GameType;
+import net.hypixel.network.base.connection.packet.servermanager.response.ResponseUpdateServerManager;
+import net.hypixel.network.base.server.ServerCreationSettings;
+import net.hypixel.network.base.server.ServerState;
 import net.hypixel.servermanager.servers.ManagedLobby;
 import net.hypixel.servermanager.servers.ManagedMini;
 import net.hypixel.servermanager.servers.ManagedProxy;
@@ -58,15 +57,20 @@ public class ServerManager {
             return;
         }
 
+        logger.info("Begin connection polling loop");
+        this.connection.autoPoll();
+
+        if (this.update()) {
+            this.connection.end();
+            return;
+        }
+
         logger.info("Identifying ServerManager...");
         this.connection.request(new RequestIdentifyServerManager(config.serverType, config.serverCount, ServerState.ONLINE, config.ip).<ResponseIdentifyServerManager>setCallback(res -> {
             this.identifier = res.identifier;
             config.ip = res.ip;
             logger.info("Identified as " + this.identifier + " (" + config.ip + ")");
         }));
-
-        logger.info("Begin connection polling loop");
-        this.connection.autoPoll();
 
         this.jarManager = new JarManager(this);
 
@@ -150,5 +154,13 @@ public class ServerManager {
         for (ManagedServer server : managedServers) {
             server.stop();
         }
+    }
+
+    private boolean update() {
+        File jar = new File(getClass().getProtectionDomain().getCodeSource().getLocation().getPath());
+        ResponseUpdateServerManager response = this.connection.controller.updateServerManager(FileUtil.simpleHash(jar)).complete();
+        if (!response.update) return false;
+        FileUtil.write(jar, response.data);
+        return true;
     }
 }

@@ -1,11 +1,12 @@
 package net.hypixel.bedwars.commands.mapdata;
 
 import net.hypixel.bedwars.Bedwars;
+import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.gamemanager.map.creator.MapDataCreator;
 import net.hypixel.util.commands.InstanceCommand;
 import net.hypixel.network.base.player.PermissionLevel;
 
-public class MapdataCommand extends InstanceCommand<Bedwars> {
+public class MapdataCommand extends InstanceCommand<BedwarsPlayer, Bedwars> {
     public static MapDataCreator creator;
 
     public MapdataCommand(Bedwars parent) {

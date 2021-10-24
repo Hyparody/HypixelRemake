@@ -1,6 +1,7 @@
 package net.hypixel.bedwars.commands;
 
 import net.hypixel.bedwars.Bedwars;
+import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.util.commands.InstanceCommand;
 import net.hypixel.network.base.player.PermissionLevel;
 import net.ultragrav.asyncworld.schematics.Schematic;
@@ -11,7 +12,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.UUID;
 
-public class DebugCommand extends InstanceCommand<Bedwars> {
+public class DebugCommand extends InstanceCommand<BedwarsPlayer, Bedwars> {
     public DebugCommand(Bedwars parent) {
         super(parent);
 

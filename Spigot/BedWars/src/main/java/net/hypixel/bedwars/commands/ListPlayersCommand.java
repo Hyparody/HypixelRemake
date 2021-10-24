@@ -5,7 +5,7 @@ import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.util.commands.InstanceCommand;
 import net.hypixel.network.base.player.PermissionLevel;
 
-public class ListPlayersCommand extends InstanceCommand<Bedwars> {
+public class ListPlayersCommand extends InstanceCommand<BedwarsPlayer, Bedwars> {
     public ListPlayersCommand(Bedwars parent) {
         super(parent);
 
