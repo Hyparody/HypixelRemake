@@ -26,9 +26,6 @@ public class JoinEvent implements Listener {
         this.parent = parent;
     }
 
-    private Map<UUID, JsonMeta> loadedData = new HashMap<>();
-
-    @EventHandler
     public void onLogin(LoginEvent ev) {
         UUID id = ev.getConnection().getUniqueId();
         String name = ev.getConnection().getName();
@@ -37,18 +34,19 @@ public class JoinEvent implements Listener {
                 playerJoin(id, name).queue();
 
         JsonMeta data = playerDataFuture.join().data;
-        loadedData.put(id, data);
+        parent.getPlayerManager().getLoadedData().put(id, data);
     }
 
     @EventHandler
     public void onLeave(PlayerDisconnectEvent ev) {
+        parent.getPlayerManager().getLoadedData().remove(ev.getPlayer().getUniqueId());
         parent.getPlayerManager().removePlayer(parent.getPlayerManager().getPlayer(ev.getPlayer()));
     }
 
     @EventHandler
     public void onJoin(ServerConnectEvent ev) {
         if (ev.getReason() == ServerConnectEvent.Reason.JOIN_PROXY) {
-            JsonMeta data = loadedData.get(ev.getPlayer().getUniqueId());
+            JsonMeta data = parent.getPlayerManager().getLoadedData().get(ev.getPlayer().getUniqueId());
             if (data == null) {
                 data = parent.connection.controller.playerData(ev.getPlayer().getUniqueId(), true).queue().join().data;
             }

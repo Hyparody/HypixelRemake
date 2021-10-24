@@ -86,6 +86,7 @@ public class ManagedProxy extends ManagedServer {
                 "  host: " + parent.config.ip + ":" + port + "\n" +
                 "  max_players: 1\n" +
                 "prevent_proxy_connections: true\n" +
-                "log_pings: false\n";
+                "log_pings: false\n" +
+                "ip_forward: true\n";
     }
 }

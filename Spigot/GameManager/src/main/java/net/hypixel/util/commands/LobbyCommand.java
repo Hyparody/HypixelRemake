@@ -9,11 +9,11 @@ import net.ultragrav.command.exception.CommandException;
 import net.ultragrav.command.platform.SpigotCommand;
 
 @Getter
-public abstract class LobbyCommand<L extends Lobby<?, ?>> extends HypixelCommand {
+public abstract class LobbyCommand<T extends GamePlayer, L extends Lobby<? extends T, ?>> extends HypixelCommand<T> {
     private L lobby;
 
     public LobbyCommand(L lobby) {
-        super(lobby.getPlayerManager()::getPlayer);
+        super(lobby);
 
         this.lobby = lobby;
     }

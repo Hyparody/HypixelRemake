@@ -85,8 +85,8 @@ public class MasterControl {
                 .map("mainlobby")
                 .build()); // Main lobby
         serverManager.createServer(ServerCreationSettings.builder(keyManager.generate("minitest", 1).key)
-                .gameType(GameTypes.BED_WARS)
-                .gameMode(GameTypes.BED_WARS.modeRegistry.get("bed_wars_four_four"))
+                .gameType(GameTypes.BEDWARS)
+                .gameMode(GameTypes.BEDWARS.modeRegistry.get("bedwars_four_four"))
                 .build());
         logger.debug("Server creations queued!");
 

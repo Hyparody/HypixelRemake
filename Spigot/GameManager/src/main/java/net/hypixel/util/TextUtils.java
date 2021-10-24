@@ -120,4 +120,8 @@ public class TextUtils {
         }
         return builder.toString();
     }
+
+    public static String partialColorString(String str, String col1, String mid, String col2, int index) {
+        return col1 + str.substring(0, index) + mid + str.charAt(index) + col2 + str.substring(index + 1);
+    }
 }

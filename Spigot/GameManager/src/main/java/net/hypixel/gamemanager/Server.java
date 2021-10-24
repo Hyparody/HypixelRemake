@@ -36,7 +36,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
-public abstract class Server<P extends GamePlayer, M extends MapData, MM extends MapManager<M>> extends JavaPlugin {
+public abstract class Server<P extends GamePlayer, M extends MapData, MM extends MapManager<M>> extends JavaPlugin implements BaseServer<P> {
     @Getter
     private GamePlayerManager<P> playerManager = null;
 
@@ -68,6 +68,8 @@ public abstract class Server<P extends GamePlayer, M extends MapData, MM extends
         partyManager = new InstancePartyManager();
 
         boardManager = new BoardManager(new SBoard("main", new SBElement("&e&lTODO: Game name")));
+
+        GameManager.instance.registerBaseServer(this);
     }
 
     public abstract MM createMapManager(M mapData);

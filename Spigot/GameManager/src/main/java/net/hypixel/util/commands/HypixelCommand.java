@@ -2,6 +2,7 @@ package net.hypixel.util.commands;
 
 import lombok.Getter;
 import lombok.Setter;
+import net.hypixel.gamemanager.BaseServer;
 import net.hypixel.gamemanager.GamePlayer;
 import net.hypixel.gamemanager.game.Game;
 import net.hypixel.network.base.player.HypixelPlayer;
@@ -13,13 +14,13 @@ import java.util.UUID;
 import java.util.function.Function;
 
 @Getter
-public abstract class HypixelCommand extends SpigotCommand {
-    private Function<UUID, HypixelPlayer> getPlayer;
+public abstract class HypixelCommand<T extends GamePlayer> extends SpigotCommand {
+    private BaseServer<? extends T> server;
     @Setter
     private PermissionLevel permissionLevel = PermissionLevel.ADMIN; // Default to admin to avoid /killdante
 
-    public HypixelCommand(Function<UUID, HypixelPlayer> getPlayer) {
-        this.getPlayer = getPlayer;
+    public HypixelCommand(BaseServer<? extends T> server) {
+        this.server = server;
         setRequirePermission(false);
     }
 
@@ -28,7 +29,7 @@ public abstract class HypixelCommand extends SpigotCommand {
         if (!isPlayer()) {
             return;
         }
-        HypixelPlayer pl = getPlayer.apply(getSender().getUniqueId());
+        T pl = server.getPlayerManager().getPlayer(getSender().getUniqueId());
         if (pl == null) {
             throw new CommandException("&cNull-player, please relog!");
         }
