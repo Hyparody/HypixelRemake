@@ -5,7 +5,9 @@ import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
 import org.bukkit.craftbukkit.v1_12_R1.entity.CraftPlayer;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.permissions.Permissible;
 import org.bukkit.permissions.PermissibleBase;
 
@@ -27,12 +29,22 @@ public class PermOverride {
         EventSubscriptions.instance.subscribe(this);
     }
 
-    @EventSubscription
+    @EventSubscription(priority = EventPriority.LOWEST)
     private void onJoin(PlayerJoinEvent event) {
         HypPermissible permissible = new HypPermissible(server, event.getPlayer());
         //Inject permissible.
         try {
             inject(event.getPlayer(), permissible);
+        } catch (NoSuchFieldException | IllegalAccessException e) {
+            e.printStackTrace();
+        }
+    }
+
+    @EventSubscription(priority = EventPriority.MONITOR)
+    private void onQuit(PlayerQuitEvent event) {
+        //Remove permissible.
+        try {
+            unInject(event.getPlayer());
         } catch (NoSuchFieldException | IllegalAccessException e) {
             e.printStackTrace();
         }
@@ -53,6 +65,13 @@ public class PermOverride {
             attachments.setAccessible(true);
             ((List) attachments.get(permissible)).addAll((List)attachments.get(current));
         }
+    }
+
+    public void unInject(Player player) throws NoSuchFieldException, IllegalAccessException {
+        CraftPlayer craftPlayer = ((CraftPlayer) player);
+        Field permField = craftPlayer.getClass().getDeclaredField("perm");
+        permField.setAccessible(true);
+        permField.set(craftPlayer, null);
     }
 
 }
