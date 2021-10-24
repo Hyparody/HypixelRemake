@@ -31,5 +31,8 @@ public class LobbyMap<L extends Lobby<?, ?>, M extends LobbyMapData> {
 
         this.testNpc = new NPC("test");
         this.testNpc.spawn(mapData.getDeliveryMan());
+        this.testNpc.onInteract(pl -> {
+            pl.sendMessage("You clicked me, how dare you!");
+        });
     }
 }

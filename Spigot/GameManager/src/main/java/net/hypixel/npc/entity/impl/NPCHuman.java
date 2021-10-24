@@ -8,7 +8,6 @@ import net.hypixel.npc.entity.NPCEntity;
 import net.minecraft.server.v1_12_R1.*;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.craftbukkit.libs.jline.internal.InputStreamReader;
 import org.bukkit.craftbukkit.v1_12_R1.CraftWorld;
 import org.bukkit.craftbukkit.v1_12_R1.entity.CraftPlayer;
 import org.bukkit.entity.Player;
@@ -16,6 +15,7 @@ import org.bukkit.entity.Player;
 import javax.net.ssl.HttpsURLConnection;
 import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.net.URL;
 import java.util.HashSet;
 import java.util.Objects;
@@ -51,6 +51,7 @@ public class NPCHuman extends NPCEntity {
             msb &= ~0x0000000000004000L;
             msb |= 0x0000000000002000L;
             uuid = new UUID(msb, uuid.getLeastSignificantBits());
+            parent.setId(uuid);
         }
 
         final GameProfile profile = new GameProfile(uuid, name); // TODO: Change name
@@ -108,6 +109,7 @@ public class NPCHuman extends NPCEntity {
     }
 
     public void sendDespawn(Player player) {
+        if (player == null) return;
         //Send despawn packet.
         PacketPlayOutEntityDestroy destroy = new PacketPlayOutEntityDestroy(this.player.getId());
         ((CraftPlayer) player).getHandle().playerConnection.sendPacket(destroy);
