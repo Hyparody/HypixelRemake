@@ -39,7 +39,7 @@ public class HologramManager {
      * @param updater        Updater
      * @param updateInterval Update interval in ticks
      */
-    public Hologram createUpdatableHologram(Location location, BiConsumer<Player, Hologram> updater, int updateInterval) {
+    public Hologram createUpdatableHologram(Location location, BiConsumer<Player, UpdatableHologram> updater, int updateInterval) {
         //Create a new hologram.
         Hologram hologram = new UpdatableHologram(location, updater, updateInterval);
 

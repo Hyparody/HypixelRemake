@@ -2,6 +2,7 @@ package net.hypixel.gamemanager.lobby;
 
 import net.hypixel.gamemanager.lobby.map.LobbyMapData;
 import net.hypixel.gamemanager.lobby.objects.MysteryBox;
+import net.hypixel.gamemanager.lobby.objects.deliveryman.DeliveryMan;
 import net.hypixel.npc.NPC;
 import net.hypixel.npc.NPCManager;
 import org.bukkit.Location;
@@ -14,7 +15,7 @@ public class LobbyMap<L extends Lobby<?, ?>, M extends LobbyMapData> {
     private M mapData;
 
     private List<MysteryBox> mysteryBoxes;
-    private NPC testNpc;
+    private DeliveryMan deliveryMan;
 
     public LobbyMap(L lobby, M mapData) {
         this.lobby = lobby;
@@ -29,10 +30,6 @@ public class LobbyMap<L extends Lobby<?, ?>, M extends LobbyMapData> {
             box.spawn();
         }
 
-        this.testNpc = new NPC("test");
-        this.testNpc.spawn(mapData.getDeliveryMan());
-        this.testNpc.onInteract(pl -> {
-            pl.sendMessage("You clicked me, how dare you!");
-        });
+        this.deliveryMan = new DeliveryMan(mapData.getDeliveryMan());
     }
 }

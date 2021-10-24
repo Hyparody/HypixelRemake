@@ -12,7 +12,7 @@ import java.util.UUID;
 public class NPCManager {
     public static final NPCManager instance = new NPCManager();
 
-    private final Map<UUID, NPC> npcMap = new HashMap<>();
+    public final Map<UUID, NPC> npcMap = new HashMap<>();
 
     public NPCManager() {
         Scheduler.scheduleSyncRepeatingTaskT(this::tick, 0, 1);
@@ -32,10 +32,8 @@ public class NPCManager {
     @EventSubscription
     public void onInteract(PlayerInteractEntityEvent ev) {
         if (ev.getRightClicked() == null) return; // ??
-        System.out.println("Called event with uuid " + ev.getRightClicked().getUniqueId());
         NPC npc = npcMap.get(ev.getRightClicked().getUniqueId());
         if (npc == null) return;
-        System.out.println("UUID matched.");
         npc.interact(ev);
     }
 }

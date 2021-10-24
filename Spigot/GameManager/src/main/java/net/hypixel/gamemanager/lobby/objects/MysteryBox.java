@@ -23,7 +23,7 @@ public class MysteryBox {
         this.location.getBlock().setType(Material.ENDER_CHEST); // TODO: Facing direction
 
         this.hologram = HologramManager.instance.createUpdatableHologram(location.clone().add(0.5, 2, 0.5), (pl, holo) -> {
-            char color = ((UpdatableHologram) holo).ticker % 2 == 0 ? 'c' : 'f';
+            char color = holo.ticker % 2 == 0 ? 'c' : 'f';
             holo.setLine(1, "&" + color + "6 Available!");
         }, 20);
         this.hologram.setLine(0, null); // Only shown right after opening, shows reward obtained

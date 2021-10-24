@@ -30,6 +30,7 @@ public class MenuManager {
     public void onClick(InventoryClickEvent event) {
         Inventory inv = event.getWhoClicked().getOpenInventory().getTopInventory();
         if (inv.getHolder() instanceof MenuHolder) {
+            event.setCancelled(true);
             Menu menu = ((MenuHolder) inv.getHolder()).getMenu();
             menu.handleClick(event);
         }
@@ -39,6 +40,7 @@ public class MenuManager {
     public void onDrag(InventoryDragEvent event) {
         Inventory inv = event.getView().getTopInventory();
         if (inv.getHolder() instanceof MenuHolder) {
+            event.setCancelled(true);
             Menu menu = ((MenuHolder) inv.getHolder()).getMenu();
             menu.handleDrag(event);
         }
