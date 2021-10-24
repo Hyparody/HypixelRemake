@@ -4,7 +4,6 @@ import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
 import net.hypixel.util.tasks.Scheduler;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
-import org.bukkit.event.player.PlayerInteractEvent;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -32,8 +31,11 @@ public class NPCManager {
 
     @EventSubscription
     public void onInteract(PlayerInteractEntityEvent ev) {
+        if (ev.getRightClicked() == null) return; // ??
+        System.out.println("Called event with uuid " + ev.getRightClicked().getUniqueId());
         NPC npc = npcMap.get(ev.getRightClicked().getUniqueId());
         if (npc == null) return;
+        System.out.println("UUID matched.");
         npc.interact(ev);
     }
 }
