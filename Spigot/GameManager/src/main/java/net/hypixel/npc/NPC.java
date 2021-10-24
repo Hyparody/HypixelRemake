@@ -32,4 +32,8 @@ public class NPC {
         this.entity.destroy();
     }
 
+    public void tick() {
+        entity.tick();
+    }
+
 }

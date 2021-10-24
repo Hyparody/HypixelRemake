@@ -18,5 +18,7 @@ public abstract class NPCEntity {
 
     public abstract void teleport(Location location);
 
+    public void tick() {}
+
     public abstract boolean isThis(UUID id);
 }
