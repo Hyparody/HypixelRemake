@@ -4,6 +4,7 @@ import net.hypixel.config.server.LobbyConfig;
 import net.hypixel.gamemanager.cmd.CmdSetrank;
 import net.hypixel.gamemanager.lobby.Lobby;
 import net.hypixel.gamemanager.lobby.lobbies.MainLobby;
+import net.hypixel.gamemanager.permission.PermOverride;
 import net.hypixel.util.events.EventSubscriptions;
 import net.hypixel.util.serialization.SerializationUtils;
 import net.ultragrav.asyncworld.GlobalChunkQueue;
@@ -42,6 +43,8 @@ public class GameManager extends JavaPlugin {
     }
 
     public void registerBaseServer(BaseServer<? extends GamePlayer> server) {
+        new PermOverride(server);
+
         new CmdSetrank(server).register();
     }
 

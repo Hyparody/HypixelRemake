@@ -1,5 +1,6 @@
 package net.hypixel.gamemanager.permission;
 
+import net.hypixel.gamemanager.BaseServer;
 import net.hypixel.gamemanager.Server;
 import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
@@ -21,9 +22,9 @@ public class PermOverride {
         return instance;
     }
 
-    private final Server<?, ?, ?> server;
+    private final BaseServer<?> server;
 
-    public PermOverride(Server<?, ?, ?> server) {
+    public PermOverride(BaseServer<?> server) {
         this.server = server;
         EventSubscriptions.instance.subscribe(this);
     }
