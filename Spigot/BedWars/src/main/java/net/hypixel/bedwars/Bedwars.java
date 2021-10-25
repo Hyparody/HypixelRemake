@@ -2,7 +2,6 @@ package net.hypixel.bedwars;
 
 import lombok.Getter;
 import net.hypixel.bedwars.commands.*;
-import net.hypixel.bedwars.commands.mapdata.MapdataCommand;
 import net.hypixel.bedwars.eventhandler.*;
 import net.hypixel.bedwars.gameevent.BedwarsGameEvent;
 import net.hypixel.bedwars.gameevent.BedwarsGameEventDiamondII;
@@ -11,9 +10,11 @@ import net.hypixel.bedwars.generator.GeneratorManager;
 import net.hypixel.bedwars.items.LeaveLobbyItem;
 import net.hypixel.bedwars.items.dynamic.DynamicItem;
 import net.hypixel.bedwars.map.BedwarsMapData;
+import net.hypixel.bedwars.map.BedwarsMapParser;
 import net.hypixel.bedwars.packet.PacketListener;
 import net.hypixel.bedwars.shop.ShopManager;
 import net.hypixel.bedwars.teams.BedwarsTeam;
+import net.hypixel.gamemanager.cmd.CmdMapData;
 import net.hypixel.gamemanager.game.Game;
 import net.hypixel.gamemanager.game.Result;
 import net.hypixel.gamemanager.game.TeamGame;
@@ -26,7 +27,6 @@ import net.hypixel.gamemanager.scoreboard.SBoard;
 import net.hypixel.gamemanager.teams.TeamManager;
 import net.hypixel.network.base.game.GameState;
 import net.hypixel.util.TextUtils;
-import net.hypixel.util.tasks.Scheduler;
 import net.ultragrav.asyncworld.schematics.Schematic;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
@@ -72,7 +72,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
     public void mapSetup() {
         System.out.println("Starting up as map server!");
 
-        new MapdataCommand(this).register();
+        new CmdMapData<>(BedwarsMapParser::new).register();
     }
 
     @Override

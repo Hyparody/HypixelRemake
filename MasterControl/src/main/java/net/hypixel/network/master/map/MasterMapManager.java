@@ -3,6 +3,7 @@ package net.hypixel.network.master.map;
 import net.hypixel.network.base.connection.packet.map.request.RequestMap;
 import net.hypixel.network.base.connection.packet.map.response.ResponseMap;
 import net.hypixel.network.base.game.GameMode;
+import net.hypixel.network.base.game.GameModes;
 import net.hypixel.network.base.map.HypixelMap;
 import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.connection.MasterRequestSubscription;
@@ -64,7 +65,7 @@ public class MasterMapManager {
      */
     private HypixelMap load(File file) throws IOException {
         JsonMeta meta = JsonMeta.deserialize(new GravSerializer(new FileInputStream(file)));
-        GameMode mode = meta.get("mode");
+        GameMode mode = GameModes.REGISTRY.get(meta.get("mode"));
         String name = meta.get("name");
         byte[] data = meta.get("data");
         boolean compressed = meta.get("data_compressed");

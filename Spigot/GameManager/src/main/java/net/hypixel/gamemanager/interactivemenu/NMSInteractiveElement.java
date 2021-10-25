@@ -1,6 +1,6 @@
 package net.hypixel.gamemanager.interactivemenu;
 
-import net.hypixel.gamemanager.virtualstand.VirtualEntity;
+import net.hypixel.util.virtualstand.VirtualEntity;
 import net.minecraft.server.v1_12_R1.EntityArmorStand;
 import net.minecraft.server.v1_12_R1.EnumItemSlot;
 import org.bukkit.Location;

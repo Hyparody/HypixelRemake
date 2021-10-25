@@ -34,7 +34,6 @@ public class ModeMatchMaker {
     }
 
     public Instance update(QueuedGroup group) {
-
         Instance result = null;
         List<UUID> players = group.getPlayers();
         lock.lock();
@@ -52,7 +51,6 @@ public class ModeMatchMaker {
         }
 
         if (result != null) {
-
             //Send players to the resulting instance
             for (UUID player : players) {
                 try {

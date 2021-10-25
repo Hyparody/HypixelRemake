@@ -16,14 +16,16 @@ public class EntityRef<T extends Entity> {
      * @return Entity
      */
     public T get() {
-        if(entity.isValid())
+        if (entity == null) return null;
+        if (entity.isValid())
             return entity;
         return entity = update();
     }
 
     private T update() {
+        if (entity == null) return null;
         for (Entity entity1 : entity.getLocation().getChunk().getEntities()) {
-            if(entity1.getUniqueId().equals(entity.getUniqueId())) {
+            if (entity1.getUniqueId().equals(entity.getUniqueId())) {
                 return (T) entity1;
             }
         }

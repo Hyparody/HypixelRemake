@@ -96,6 +96,7 @@ public class MasterControl {
         serverManager.createServer(ServerCreationSettings.builder(keyManager.generate("minitest", 1).key)
                 .gameType(GameTypes.BEDWARS)
                 .gameMode(GameTypes.BEDWARS.modeRegistry.get("bedwars_four_four"))
+                .map("ashore")
                 .build());
         logger.debug("Server creations queued!");
 

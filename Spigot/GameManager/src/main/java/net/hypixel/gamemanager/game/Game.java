@@ -8,7 +8,9 @@ import net.hypixel.gamemanager.Server;
 import net.hypixel.gamemanager.map.MapData;
 import net.hypixel.gamemanager.map.MapManager;
 import net.hypixel.gamemanager.queue.QueueState;
+import net.hypixel.gamemanager.scoreboard.BoardManager;
 import net.hypixel.gamemanager.scoreboard.SBElement;
+import net.hypixel.gamemanager.scoreboard.SBoard;
 import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyInstance;
 import net.hypixel.network.base.connection.packet.map.response.ResponseMap;
 import net.hypixel.network.base.game.GameState;
@@ -69,6 +71,8 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
         super.onEnable();
         System.out.println("Enabling Game Plugin");
 
+        boardManager = new BoardManager(new SBoard("main", new SBElement("&e&l" + config.gameType.cleanName)));
+
         identifyInstance(); // TODO: Move somewhere else?
 
         EventSubscriptions.instance.subscribe(this, Game.class);
@@ -85,7 +89,8 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
     }
 
     public void reset() {
-
+        System.out.println("Resetting...");
+        matchMakerExit();
         disable();
 
         // Reset the player manager
@@ -109,6 +114,7 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
         queueState.setStatus(QueueState.Status.WAITING);
         queueState.setWaitTicks(0);
 
+        System.out.println("Reentering MatchMaker...");
         matchMakerEnter(); //Start match making
 
         startLobby();
@@ -167,7 +173,7 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
      * Add this instance to the match maker
      */
     private void matchMakerEnter() {
-        connectionManager.controller.enterMatchMaker(getMaxPlayers(), getPlayerManager().getPlayers().size());
+        connectionManager.controller.enterMatchMaker(getMaxPlayers(), getPlayerManager().getPlayers().size()).queue();
     }
 
     /**
@@ -254,7 +260,7 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
     @Override
     protected void setScoreboardText(SBElement... elements) {
         SBElement[] els = new SBElement[elements.length + 2];
-        els[0] = new SBElement("&7" + sbDateFormat.format(new Date()) + " &8m1A");
+        els[0] = new SBElement("&7" + sbDateFormat.format(new Date()) + " &8" + this.config.name);
         els[1] = new SBElement("");
         System.arraycopy(elements, 0, els, 2, elements.length);
         super.setScoreboardText(els);

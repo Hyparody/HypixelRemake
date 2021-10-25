@@ -14,6 +14,8 @@ import net.hypixel.network.master.event.MasterEventHandler;
 import net.hypixel.network.master.event.MasterEvents;
 import net.hypixel.network.master.event.ServerDisconnectEvent;
 import net.hypixel.network.master.proxymanager.player.MasterPlayer;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.Arrays;
 import java.util.Collection;
@@ -21,6 +23,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class MasterBalanceManager {
+    public Logger logger = LoggerFactory.getLogger("BalanceManager");
 
     //Instances
     private final Map<String, Instance> instances = new ConcurrentHashMap<>();
@@ -69,8 +72,8 @@ public class MasterBalanceManager {
         connection.parent = instance;
         addInstance(instance);
 
-        System.out.println("Instance joined (" +
-                String.join(", ", Arrays.asList(request.serverInfo.name, request.mode.toString(), request.gameState.toString(), request.serverState.toString()))
+        logger.info("Instance joined (" +
+                String.join(", ", Arrays.asList(request.serverInfo.name, request.mode.dbName, request.gameState.toString(), request.serverState.toString()))
                 + ")");
     }
 

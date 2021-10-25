@@ -1,4 +1,4 @@
-package net.hypixel.gamemanager.virtualstand;
+package net.hypixel.util.virtualstand;
 
 import net.minecraft.server.v1_12_R1.*;
 import org.bukkit.Location;

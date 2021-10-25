@@ -59,7 +59,7 @@ public class MenuTeamShop extends Menu {
 
             ItemBuilder icon = new ItemBuilder(value.getIcon());
             if (value.getNameStrings() != null) {
-                icon.setName(value.getNameStrings()[level - 1]);
+                icon.setName(value.getNameStrings()[Math.min(value.getMax() - 1, level)]);
             }
 
             elementList.add(new MenuElement(new ItemBuilder(value.getIcon())

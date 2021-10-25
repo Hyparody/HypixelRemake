@@ -4,6 +4,7 @@ import lombok.Getter;
 import net.hypixel.config.server.ProxyConfig;
 import net.hypixel.network.base.connection.packet.proxy.request.RequestAfkPlayer;
 import net.hypixel.network.base.connection.packet.proxy.request.RequestMovePlayerServer;
+import net.hypixel.network.base.connection.packet.proxy.response.ResponseMovePlayer;
 import net.hypixel.network.subscriptions.RequestSubscription;
 import net.hypixel.network.subscriptions.RequestSubscriptions;
 import net.hypixel.proxy.cmd.CmdLobby;
@@ -72,7 +73,8 @@ public class HyProxy extends Plugin {
         if (!request.silent) {
             player.sendMessage("&aSending you to " + request.server.name + "!");
         }
-        player.sendToServer(request.server);
+        player.sendToServer(request.server)
+                .thenAccept(success -> connection.client.respond(request.reqId, new ResponseMovePlayer(success)));
     }
 
     @RequestSubscription

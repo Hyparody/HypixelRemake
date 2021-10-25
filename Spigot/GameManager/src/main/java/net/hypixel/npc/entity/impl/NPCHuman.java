@@ -25,7 +25,7 @@ public class NPCHuman extends NPCEntity {
     private String name;
 
     private final Set<UUID> trackedPlayers = new HashSet<>();
-    public static final int TRACKING_RANGE = 64;
+    public static final int TRACKING_RANGE = 48;
     public static final double TRACKING_RANGE_SQUARED = TRACKING_RANGE * TRACKING_RANGE;
 
     public NPCHuman(NPC parent, String name) {

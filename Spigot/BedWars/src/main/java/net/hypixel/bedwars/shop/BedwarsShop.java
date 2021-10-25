@@ -25,8 +25,8 @@ public class BedwarsShop {
 
     private List<Section> sectionList = new ArrayList<>();
 
-    private EntityRef<Villager> entity = new EntityRef<>((Villager)null);
-    private EntityRef<ArmorStand> entity2 = new EntityRef<>((ArmorStand) null);
+    private EntityRef<Villager> entity = new EntityRef<>(null);
+    private EntityRef<ArmorStand> entity2 = new EntityRef<>(null);
 
     public BedwarsShop(Bedwars game) {
         this.game = game;

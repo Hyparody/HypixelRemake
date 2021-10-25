@@ -63,6 +63,9 @@ public class JarManager {
     public byte[] getAdditional(ServerType type) {
         return getJar("additional/" + type.name().toLowerCase());
     }
+    public byte[] getAdditional(String str) {
+        return getJar("additional/" + str);
+    }
 
     /**
      * Get a jar from MasterControl, or use the cached version if still valid

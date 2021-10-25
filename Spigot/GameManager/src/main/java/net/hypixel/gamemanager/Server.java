@@ -21,6 +21,7 @@ import net.hypixel.network.base.game.GameState;
 import net.hypixel.util.TextUtils;
 import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
+import net.hypixel.util.tasks.Scheduler;
 import net.ultragrav.serializer.JsonMeta;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
@@ -44,7 +45,7 @@ public abstract class Server<P extends GamePlayer, M extends MapData, MM extends
     public InstancePartyManager partyManager;
 
     @Getter
-    private BoardManager boardManager;
+    protected BoardManager boardManager;
 
     @Getter
     @Setter
@@ -67,9 +68,9 @@ public abstract class Server<P extends GamePlayer, M extends MapData, MM extends
 
         partyManager = new InstancePartyManager();
 
-        boardManager = new BoardManager(new SBoard("main", new SBElement("&e&lTODO: Game name")));
-
         GameManager.instance.registerBaseServer(this);
+
+        connectionManager.autoPoll();
     }
 
     public abstract MM createMapManager(M mapData);
@@ -89,7 +90,7 @@ public abstract class Server<P extends GamePlayer, M extends MapData, MM extends
                 partyByPlayer(e.getUniqueId()).queue();
 
         Party party = partyFuture.join().party;
-        partyManager.updatePlayerParty(e.getUniqueId(), party.getId());
+        partyManager.updatePlayerParty(e.getUniqueId(), party == null ? null : party.getId());
 
         playerManager.handleLogin(e.getUniqueId());
     }
@@ -138,6 +139,7 @@ public abstract class Server<P extends GamePlayer, M extends MapData, MM extends
         for (SBElement element : elements) {
             board.addElement(element);
         }
+        board.addElement(new SBElement(""));
         board.addElement(new SBElement("&ewww.hyparody.net"));
     }
 

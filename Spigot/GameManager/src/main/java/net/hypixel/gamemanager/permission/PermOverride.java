@@ -26,6 +26,8 @@ public class PermOverride {
     private final BaseServer<?> server;
 
     public PermOverride(BaseServer<?> server) {
+        instance = this;
+
         this.server = server;
         EventSubscriptions.instance.subscribe(this);
     }
@@ -41,15 +43,15 @@ public class PermOverride {
         }
     }
 
-    @EventSubscription(priority = EventPriority.MONITOR)
-    private void onQuit(PlayerQuitEvent event) {
-        //Remove permissible.
-        try {
-            unInject(event.getPlayer());
-        } catch (NoSuchFieldException | IllegalAccessException e) {
-            e.printStackTrace();
-        }
-    }
+//    @EventSubscription(priority = EventPriority.MONITOR)
+//    private void onQuit(PlayerQuitEvent event) {
+//        //Remove permissible.
+//        try {
+//            unInject(event.getPlayer());
+//        } catch (NoSuchFieldException | IllegalAccessException e) {
+//            e.printStackTrace();
+//        }
+//    }
 
     public void inject(Player player, Permissible permissible) throws NoSuchFieldException, IllegalAccessException {
         CraftPlayer craftPlayer = ((CraftPlayer) player);
@@ -68,10 +70,10 @@ public class PermOverride {
         }
     }
 
-    public void unInject(Player player) throws NoSuchFieldException, IllegalAccessException {
-        CraftPlayer craftPlayer = ((CraftPlayer) player);
-        Field permField = craftPlayer.getClass().getDeclaredField("perm");
-        permField.setAccessible(true);
-        permField.set(craftPlayer, null);
-    }
+//    public void unInject(Player player) throws NoSuchFieldException, IllegalAccessException {
+//        CraftPlayer craftPlayer = ((CraftPlayer) player);
+//        Field permField = CraftHumanEntity.class.getDeclaredField("perm");
+//        permField.setAccessible(true);
+//        permField.set(craftPlayer, null);
+//    }
 }

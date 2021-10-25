@@ -17,6 +17,8 @@ import net.hypixel.network.master.connection.MasterRequestSubscription;
 import net.hypixel.network.master.connection.MasterRequestSubscriptions;
 import net.hypixel.network.master.connection.Server;
 import net.hypixel.network.master.proxymanager.player.MasterPlayer;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.HashMap;
 import java.util.Iterator;
@@ -24,6 +26,8 @@ import java.util.Map;
 import java.util.concurrent.locks.ReentrantLock;
 
 public class MasterMatchMaker {
+    public Logger logger = LoggerFactory.getLogger("MatchMaker");
+
     private final ReentrantLock lock = new ReentrantLock();
     private final Map<GameMode, ModeMatchMaker> matchMakers = new HashMap<>();
 
@@ -111,6 +115,7 @@ public class MasterMatchMaker {
 
     @MasterRequestSubscription
     private void onRequestEnterMatchMaker(Instance instance, RequestEnterMatchMaker request) {
+        logger.debug("Instance " + instance.serverInfo.name + " entered matchmaker (capacity=" + request.getCapacity() + ", currentPlayers=" + request.getCurrPlayers() + ")");
         ModeMatchMaker matchMaker = getMatchMaker(instance.getMode());
         instance.getCapacityManager().setCapacity(request.getCapacity());
         instance.getCapacityManager().setNumPlayers(request.getCurrPlayers());
@@ -125,6 +130,8 @@ public class MasterMatchMaker {
 
     @MasterRequestSubscription
     private void onRequestQueuePlayer(Server server, RequestQueuePlayer request) {
+        logger.debug("Got queue request (player=" + request.player + ", mode=" + request.mode.dbName + ")");
+
         ModeMatchMaker matchMaker = getMatchMaker(request.mode);
 
         if (matchMaker == null) { //Invalid mode
@@ -132,21 +139,26 @@ public class MasterMatchMaker {
             return;
         }
 
+        logger.debug("Found matchmaker!");
+
         MasterPlayer player = MasterControl.getInstance().proxyManager.playerManager.getPlayer(request.player);
         if (player == null) {
             server.getConnection().respond(request.reqId, new ResponseQueuePlayer(ResponseQueuePlayer.Result.INVALID_PLAYER));
             return;
         }
 
+        logger.debug("Loaded player!");
+
         ManagedParty party = MasterControl.getInstance().partyManager.byPlayer(player.id);
         if (party == null) {
-
+            logger.debug("Queueing without party");
             //Dequeue player
             dequeue(player.getSoloQueuedGroup());
 
             //Queue player
             queue(player.getSoloQueuedGroup(), request.mode);
         } else {
+            logger.debug("Queueing with party");
             if (party.getAsMember(player.id).title != Party.Title.LEADER) {
                 server.getConnection().respond(request.reqId, new ResponseQueuePlayer(ResponseQueuePlayer.Result.NOT_PARTY_LEADER));
                 return;

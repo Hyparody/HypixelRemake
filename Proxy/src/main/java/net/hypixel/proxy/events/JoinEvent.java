@@ -22,6 +22,7 @@ public class JoinEvent implements Listener {
         this.parent = parent;
     }
 
+    @EventHandler
     public void onLogin(LoginEvent ev) {
         UUID id = ev.getConnection().getUniqueId();
         String name = ev.getConnection().getName();

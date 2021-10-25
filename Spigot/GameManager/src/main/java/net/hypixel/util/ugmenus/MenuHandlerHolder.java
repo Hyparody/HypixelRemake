@@ -12,8 +12,6 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 public class MenuHandlerHolder {
-    private static final Consumer<InventoryDragEvent> defaultDragHandler = e -> e.setCancelled(true);
-
     private ClickHandlerSet clickHandler;
     private ClickHandlerSet ownClickHandler;
 
@@ -24,9 +22,11 @@ public class MenuHandlerHolder {
         Inventory clicked = event.getClickedInventory();
         InventoryView view = event.getWhoClicked().getOpenInventory();
         if (clicked == null || clicked.equals(view.getTopInventory())) {
-            clickHandler.handle(event);
+            if (clickHandler != null)
+                clickHandler.handle(event);
         } else if (clicked.equals(view.getBottomInventory())) {
-            ownClickHandler.handle(event);
+            if (ownClickHandler != null)
+                ownClickHandler.handle(event);
         }
     }
 
@@ -60,6 +60,7 @@ public class MenuHandlerHolder {
                 event.getType() == DragType.SINGLE,
                 itemsTop
         );
+        ev.setCancelled(true);
         InventoryDragEvent ev2 = new InventoryDragEvent(
                 view,
                 event.getCursor(),
@@ -67,9 +68,10 @@ public class MenuHandlerHolder {
                 event.getType() == DragType.SINGLE,
                 itemsBottom
         );
-        if (!itemsTop.isEmpty()) dragHandler.accept(ev);
-        if (!itemsBottom.isEmpty()) ownDragHandler.accept(ev2);
+        ev2.setCancelled(true);
+        if (!itemsTop.isEmpty() && dragHandler != null) dragHandler.accept(ev);
+        if (!itemsBottom.isEmpty() && ownDragHandler != null) ownDragHandler.accept(ev2);
 
-        if (ev.isCancelled() || ev2.isCancelled()) event.setCancelled(true);
+        if (!ev.isCancelled() && !ev2.isCancelled()) event.setCancelled(false);
     }
 }

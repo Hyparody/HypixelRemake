@@ -43,9 +43,11 @@ public class ProxyPlayer extends HypixelPlayer {
         return future;
     }
 
-    public void sendToServer(ServerInfo server) {
+    public CompletableFuture<Boolean> sendToServer(ServerInfo server) {
+        CompletableFuture<Boolean> ret = new CompletableFuture<>();
         net.md_5.bungee.api.config.ServerInfo bungeeInfo = parent.getServerManager().getServer(server);
-        this.player.connect(bungeeInfo);
+        this.player.connect(bungeeInfo, (success, error) -> ret.complete(success));
+        return ret;
     }
 
     public void afk() {

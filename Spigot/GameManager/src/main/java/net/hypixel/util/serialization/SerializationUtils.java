@@ -15,17 +15,7 @@ public class SerializationUtils {
             @Override
             public void serialize(GravSerializer serializer, Object o) {
                 Location location = (Location) o;
-
-                if (location == null) {
-                    serializer.writeByte((byte) 0);
-                    return;
-                }
-                serializer.writeByte((byte) 1);
-                serializer.writeDouble(location.getX());
-                serializer.writeDouble(location.getY());
-                serializer.writeDouble(location.getZ());
-                serializer.writeFloat(location.getYaw());
-                serializer.writeFloat(location.getPitch());
+                serializeLocation(serializer, location);
             }
 
             @Override
@@ -37,7 +27,6 @@ public class SerializationUtils {
             }
         });
     }
-
 
 
     /**

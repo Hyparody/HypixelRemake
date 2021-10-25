@@ -4,6 +4,7 @@ import net.hypixel.network.base.game.GameMode;
 import net.hypixel.network.base.map.HypixelMap;
 import net.ultragrav.serializer.GravSerializer;
 import net.ultragrav.serializer.JsonMeta;
+import net.ultragrav.serializer.compressors.StandardCompressor;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -16,13 +17,13 @@ public class MapFile {
         byte[] bs = new GravSerializer(new FileInputStream(file)).toByteArray();
 
         JsonMeta meta = new JsonMeta();
-        meta.set("mode", null);
-        meta.set("name", "mainlobby");
-        meta.set("data", bs);
-        meta.set("data_compressed", false);
+        meta.set("mode", "bedwars_four_four");
+        meta.set("name", "ashore");
+        meta.set("data", StandardCompressor.instance.compress(bs));
+        meta.set("data_compressed", true);
 
         GravSerializer ser = new GravSerializer();
         meta.serialize(ser);
-        ser.writeToStream(new FileOutputStream("mainlobby"));
+        ser.writeToStream(new FileOutputStream("ashore"));
     }
 }
