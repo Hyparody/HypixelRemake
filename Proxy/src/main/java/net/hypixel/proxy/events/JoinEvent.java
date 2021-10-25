@@ -10,6 +10,8 @@ import net.md_5.bungee.api.event.PlayerDisconnectEvent;
 import net.md_5.bungee.api.event.ServerConnectEvent;
 import net.md_5.bungee.api.plugin.Listener;
 import net.md_5.bungee.event.EventHandler;
+import net.ultragrav.chat.builder.ChatBuilder;
+import net.ultragrav.chat.converters.BungeeTextConverter;
 import net.ultragrav.serializer.JsonMeta;
 
 import java.util.UUID;
@@ -43,6 +45,11 @@ public class JoinEvent implements Listener {
     @EventHandler
     public void onJoin(ServerConnectEvent ev) {
         if (ev.getReason() == ServerConnectEvent.Reason.JOIN_PROXY) {
+            ev.getPlayer().setTabHeader(
+                    new ChatBuilder("&bYou are playing on &e&lMC.HYPARODY.NET").convert(BungeeTextConverter.INSTANCE),
+                    new ChatBuilder("&aRanks, Boosters & MORE! &c&lSTORE.HYPARODY.NET").convert(BungeeTextConverter.INSTANCE)
+            );
+
             JsonMeta data = parent.getPlayerManager().getLoadedData().get(ev.getPlayer().getUniqueId());
             if (data == null) {
                 data = parent.connection.controller.playerData(ev.getPlayer().getUniqueId(), true).queue().join().data;
