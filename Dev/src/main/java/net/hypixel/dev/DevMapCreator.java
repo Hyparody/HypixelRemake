@@ -12,7 +12,7 @@ import java.io.IOException;
 
 public class DevMapCreator {
     public static void openWindow() {
-        JFrame window = new JFrame();
+        JFrame window = new JFrame("HyParody Map Creator");
         JPanel panel = new JPanel();
         window.add(panel);
 
