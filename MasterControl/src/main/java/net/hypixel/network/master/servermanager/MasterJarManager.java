@@ -18,6 +18,8 @@ public class MasterJarManager {
     private WatchService watcher;
 
     public MasterJarManager() {
+        pullUpdates();
+
         try {
             this.watcher = FileSystems.getDefault().newWatchService();
 

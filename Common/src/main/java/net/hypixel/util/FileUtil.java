@@ -187,6 +187,26 @@ public class FileUtil {
      *               non existent)
      * @throws IOException
      */
+    public static void copyAndOverwrite(File source, File dest) throws IOException {
+        // Backup the src
+        File backup = getNonExistingTempFile(dest);
+        copyFile(dest, backup);
+        copyFile(source, dest);
+        if (!backup.delete()) {
+            throw new IOException("Failed to delete " + backup.getName());
+        }
+    }
+
+    /**
+     * Will move the source File to the destination File.
+     * The Method will backup the dest File, copy source to
+     * dest, and then will delete the source and the backup.
+     *
+     * @param source File to be moved
+     * @param dest   File to be overwritten (does not matter if
+     *               non existent)
+     * @throws IOException
+     */
     public static void moveAndOverwrite(File source, File dest) throws IOException {
         // Backup the src
         File backup = getNonExistingTempFile(dest);

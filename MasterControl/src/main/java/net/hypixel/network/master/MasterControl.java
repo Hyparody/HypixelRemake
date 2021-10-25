@@ -59,7 +59,10 @@ public class MasterControl {
     public MasterConnectionListener connectionListener = new MasterConnectionListener(1144);
 
     public MasterControl() throws Exception {
-        if (checkUpdates()) return;
+        if (checkUpdates()) {
+            System.exit(0);
+            return;
+        }
         logger.info("Starting MasterControl...");
         instance = this;
 
@@ -218,7 +221,7 @@ public class MasterControl {
         }
 
         try {
-            FileUtil.moveAndOverwrite(masterControlSource, jar);
+            FileUtil.copyAndOverwrite(masterControlSource, jar);
         } catch(IOException e) {
             logger.error("Could not update MasterControl jar", e);
             return false;
