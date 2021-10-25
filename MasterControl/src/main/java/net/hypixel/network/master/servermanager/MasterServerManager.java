@@ -112,7 +112,10 @@ public class MasterServerManager {
 
         logger.debug("Checking for queued servers...");
         if (!queuedServers.isEmpty()) {
-            for (AwaitingServer server : queuedServers) {
+
+            Iterator<AwaitingServer> iterator = queuedServers.iterator();
+            while (iterator.hasNext()) {
+                AwaitingServer server = iterator.next();
                 if (server.settings.getServerType() == request.type) {
                     if (serverManager.servers >= serverManager.capacity) break;
 
@@ -121,6 +124,7 @@ public class MasterServerManager {
                             .thenAccept(info -> {
                                 server.future.complete(info);
                             });
+                    iterator.remove();
                 }
             }
         }
