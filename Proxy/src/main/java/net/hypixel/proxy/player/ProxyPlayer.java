@@ -2,8 +2,11 @@ package net.hypixel.proxy.player;
 
 import net.hypixel.network.base.game.GameType;
 import net.hypixel.network.base.player.HypixelPlayer;
+import net.hypixel.network.base.server.ServerInfo;
 import net.hypixel.proxy.HyProxy;
 import net.md_5.bungee.api.connection.ProxiedPlayer;
+import net.ultragrav.chat.converters.BungeeConverter;
+import net.ultragrav.command.wrapper.chat.TextUtil;
 import net.ultragrav.serializer.JsonMeta;
 
 import java.util.concurrent.CompletableFuture;
@@ -21,13 +24,21 @@ public class ProxyPlayer extends HypixelPlayer {
         this.player = player;
     }
 
+    public void sendMessage(String str) {
+        player.sendMessage(BungeeConverter.INSTANCE.convert(TextUtil.comp(str)));
+    }
+
     public CompletableFuture<Void> sendToLobby(GameType type) {
         CompletableFuture<Void> future = new CompletableFuture<>();
         parent.connection.controller.assignLobby(type).queue().thenAccept(srv -> {
-            net.md_5.bungee.api.config.ServerInfo bungeeInfo = parent.getServerManager().getServer(srv.serverInfo);
-            this.player.connect(bungeeInfo);
+            sendToServer(srv.serverInfo);
             future.complete(null);
         });
         return future;
+    }
+
+    public void sendToServer(ServerInfo server) {
+        net.md_5.bungee.api.config.ServerInfo bungeeInfo = parent.getServerManager().getServer(server);
+        this.player.connect(bungeeInfo);
     }
 }

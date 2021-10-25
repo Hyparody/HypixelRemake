@@ -42,7 +42,7 @@ public class Proxy extends Server {
         if (player.proxy != this)
             throw new IllegalStateException("Wrong proxy!");
 
-        RequestMovePlayerServer request = new RequestMovePlayerServer(player.id, server.getName());
+        RequestMovePlayerServer request = new RequestMovePlayerServer(player.id, server.serverInfo);
         if (response != null) {
             request.callback = (r) -> {
                 if (r instanceof ResponseMovePlayer) response.accept(((ResponseMovePlayer) r).result);

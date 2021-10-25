@@ -2,14 +2,19 @@ package net.hypixel.proxy;
 
 import lombok.Getter;
 import net.hypixel.config.server.ProxyConfig;
+import net.hypixel.network.base.connection.packet.proxy.request.RequestMovePlayerServer;
+import net.hypixel.network.subscriptions.RequestSubscription;
+import net.hypixel.network.subscriptions.RequestSubscriptions;
 import net.hypixel.proxy.cmd.CmdLobby;
 import net.hypixel.proxy.cmd.CmdPlay;
 import net.hypixel.proxy.events.JoinEvent;
+import net.hypixel.proxy.player.ProxyPlayer;
 import net.hypixel.proxy.player.ProxyPlayerManager;
 import net.hypixel.proxy.server.ServerManager;
 import net.md_5.bungee.api.plugin.Plugin;
 
 import java.io.File;
+import java.net.Proxy;
 import java.util.concurrent.TimeUnit;
 
 @Getter
@@ -29,6 +34,8 @@ public class HyProxy extends Plugin {
     @Override
     public void onEnable() {
         instance = this;
+
+        RequestSubscriptions.getInstance().subscribe(this);
 
         this.config = ProxyConfig.fromFile(new File("proxy.json"));
 
@@ -56,5 +63,14 @@ public class HyProxy extends Plugin {
     private void registerCommands() {
         new CmdLobby(this).register();
         new CmdPlay(this).register();
+    }
+
+    @RequestSubscription
+    public void onSend(RequestMovePlayerServer request) {
+        ProxyPlayer player = playerManager.getPlayer(request.player);
+        if (!request.silent) {
+            player.sendMessage("&aSending you to " + request.server.name + "!");
+        }
+        player.sendToServer(request.server);
     }
 }
