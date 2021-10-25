@@ -12,15 +12,15 @@ public class LobbyMapParser extends MapParser<LobbyMapData> {
     public void handle(MapDataPoint dataPoint) {
         String type = dataPoint.getLines()[0];
         if ("spawn".equals(type)) {
-            getMapData().setSpawn(dataPoint.getBukkitLocation());
+            getMapData().setSpawn(dataPoint.getBukkitLocationOffset());
         } else if ("stats".equals(type)) {
-            getMapData().setStatsNPC(dataPoint.getBukkitLocation());
+            getMapData().setStatsNPC(dataPoint.getBukkitLocationOffset());
         } else if ("delivery".equals(type)) {
-            getMapData().setDeliveryMan(dataPoint.getBukkitLocation());
+            getMapData().setDeliveryMan(dataPoint.getBukkitLocationOffset());
         } else if ("quests".equals(type)) {
-            getMapData().setQuestMaster(dataPoint.getBukkitLocation());
+            getMapData().setQuestMaster(dataPoint.getBukkitLocationOffset());
         } else if ("mysterybox".equals(type)) {
-            getMapData().mysteryBoxes.add(dataPoint.getBukkitLocation());
+            getMapData().mysteryBoxes.add(dataPoint.getBukkitLocationOffset());
         }
     }
 }

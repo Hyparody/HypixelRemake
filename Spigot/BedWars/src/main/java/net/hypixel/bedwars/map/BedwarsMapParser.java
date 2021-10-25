@@ -3,6 +3,7 @@ package net.hypixel.bedwars.map;
 import net.hypixel.gamemanager.map.creator.MapDataPoint;
 import net.hypixel.gamemanager.map.creator.MapParser;
 import net.hypixel.gamemanager.teams.TeamColor;
+import org.bukkit.util.Vector;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -62,19 +63,19 @@ public class BedwarsMapParser extends MapParser<BedwarsMapData> {
             if (!getMapData().getTeamInfos().containsKey(color)) {
                 getMapData().getTeamInfos().put(color, new BedwarsMapData.TeamMapData());
             }
-            getMapData().getTeamInfos().get(color).setSpawnPoint(dataPoint.getBukkitLocation());
+            getMapData().getTeamInfos().get(color).setSpawnPoint(dataPoint.getBukkitLocationOffset(3));
         } else if ("itemshop".equals(dataPoint.getLines()[0])) {
             TeamColor color = TeamColor.valueOf(dataPoint.getLines()[1]);
             if (!getMapData().getTeamInfos().containsKey(color)) {
                 getMapData().getTeamInfos().put(color, new BedwarsMapData.TeamMapData());
             }
-            getMapData().getTeamInfos().get(color).setItemShop(dataPoint.getBukkitLocation());
+            getMapData().getTeamInfos().get(color).setItemShop(dataPoint.getBukkitLocationOffset(3));
         } else if ("teamshop".equals(dataPoint.getLines()[0])) {
             TeamColor color = TeamColor.valueOf(dataPoint.getLines()[1]);
             if (!getMapData().getTeamInfos().containsKey(color)) {
                 getMapData().getTeamInfos().put(color, new BedwarsMapData.TeamMapData());
             }
-            getMapData().getTeamInfos().get(color).setTeamShop(dataPoint.getBukkitLocation());
+            getMapData().getTeamInfos().get(color).setTeamShop(dataPoint.getBukkitLocationOffset(3));
         }
     }
 }
