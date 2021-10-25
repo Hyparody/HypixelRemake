@@ -11,6 +11,7 @@ import net.ultragrav.chat.converters.nms.NMS1_12Converter;
 import org.bukkit.Material;
 import org.bukkit.craftbukkit.v1_12_R1.entity.CraftPlayer;
 import org.bukkit.craftbukkit.v1_12_R1.inventory.CraftMetaBook;
+import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BookMeta;
@@ -26,7 +27,7 @@ public class BookMenu {
         return this;
     }
 
-    public BookMenu open(Player player) {
+    public BookMenu open(HumanEntity player) {
         ItemStack book = new ItemBuilder(Material.WRITTEN_BOOK)
                 .setName("&fEASTER EGG!")
                 .build();
