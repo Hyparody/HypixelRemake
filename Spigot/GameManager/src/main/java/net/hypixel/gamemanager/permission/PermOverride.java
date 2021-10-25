@@ -4,6 +4,7 @@ import net.hypixel.gamemanager.BaseServer;
 import net.hypixel.gamemanager.Server;
 import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
+import org.bukkit.craftbukkit.v1_12_R1.entity.CraftHumanEntity;
 import org.bukkit.craftbukkit.v1_12_R1.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventPriority;
@@ -52,7 +53,7 @@ public class PermOverride {
 
     public void inject(Player player, Permissible permissible) throws NoSuchFieldException, IllegalAccessException {
         CraftPlayer craftPlayer = ((CraftPlayer) player);
-        Field permField = craftPlayer.getClass().getDeclaredField("perm");
+        Field permField = CraftHumanEntity.class.getDeclaredField("perm");
         permField.setAccessible(true);
 
         Permissible current = (Permissible) permField.get(craftPlayer);

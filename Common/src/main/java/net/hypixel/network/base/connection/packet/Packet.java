@@ -37,6 +37,8 @@ public abstract class Packet implements MetaSerializable  {
 
         registerPacket("get_server", RequestGetServer.class);
 
+        registerPacket("full_shutdown", RequestFullShutdown.class);
+
         //Balance
         registerPacket("lobby_assignment", RequestLobbyAssignment.class);
         registerPacket("lobby_assignment_response", ResponseLobbyAssignment.class);
@@ -82,6 +84,7 @@ public abstract class Packet implements MetaSerializable  {
         registerPacket("move_ps", RequestMovePlayerServer.class);
         registerPacket("move_pp", RequestMovePlayerPlayer.class);
         registerPacket("move_response", ResponseMovePlayer.class);
+        registerPacket("afk_player", RequestAfkPlayer.class);
         registerPacket("game_state", RequestUpdateGameState.class);
         registerPacket("player_join", RequestPlayerJoin.class);
         registerPacket("player_join_bulk", RequestPlayerJoinBulk.class);
@@ -141,6 +144,10 @@ public abstract class Packet implements MetaSerializable  {
     public static <T extends Packet> T deserialize(GravSerializer serializer) {
         boolean useName = serializer.readBoolean();
         Class<? extends Packet> c = useName ? REGISTRY.get(serializer.readString()) : REGISTRY.get(serializer.readInt());
+        if (c == null) {
+            new Meta(serializer); // Read packet data but ignore it
+            return null; // Don't load packets that don't exist yet
+        }
         try {
             T obj = (T) c.getConstructor(Meta.class).newInstance(new Meta(serializer));
             return obj;

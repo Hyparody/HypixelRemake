@@ -1,6 +1,7 @@
 package net.hypixel.config.server;
 
 import net.hypixel.network.base.game.GameType;
+import net.hypixel.network.base.game.GameTypes;
 import net.hypixel.util.FileUtil;
 import net.ultragrav.serializer.JsonMeta;
 
@@ -25,7 +26,8 @@ public class LobbyConfig extends ServerConfig {
     public LobbyConfig(JsonMeta meta) {
         super(meta);
 
-        this.gameType = meta.get("gameType");
+        if (meta.has("gameType"))
+            this.gameType = GameTypes.REGISTRY.get(meta.get("gameType"));
         this.map = meta.get("map");
         this.mapSetup = meta.getOrSet("mapSetup", false);
     }
@@ -34,7 +36,8 @@ public class LobbyConfig extends ServerConfig {
     public JsonMeta serialize() {
         JsonMeta meta = super.serialize();
 
-        meta.set("gameType", gameType);
+        if (this.gameType != null)
+            meta.set("gameType", gameType.dbName);
         meta.set("map", map);
         if (mapSetup) meta.set("mapSetup", true);
 

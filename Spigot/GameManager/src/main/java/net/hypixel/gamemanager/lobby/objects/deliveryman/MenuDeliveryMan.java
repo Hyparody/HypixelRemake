@@ -1,5 +1,6 @@
 package net.hypixel.gamemanager.lobby.objects.deliveryman;
 
+import net.hypixel.gamemanager.lobby.objects.Constants;
 import net.hypixel.util.items.ItemBuilder;
 import net.hypixel.util.ugmenus.Menu;
 import net.hypixel.util.ugmenus.MenuElement;
@@ -7,6 +8,7 @@ import org.bukkit.Material;
 import org.bukkit.entity.HumanEntity;
 
 public class MenuDeliveryMan extends Menu {
+
     public MenuDeliveryMan() {
         super("&8The Delivery Man", 6);
     }
@@ -21,8 +23,6 @@ public class MenuDeliveryMan extends Menu {
                         "&7Studios!"
                 )
                 .build()
-        ).setClickHandler(click -> {
-            click.getWhoClicked().sendMessage("This works!");
-        }));
+        ).setClickHandler(click -> Constants.HYTALE_TRAILER_BOOK.open(click.getWhoClicked())));
     }
 }

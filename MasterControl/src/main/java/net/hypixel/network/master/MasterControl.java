@@ -1,5 +1,6 @@
 package net.hypixel.network.master;
 
+import net.hypixel.network.base.connection.packet.basic.request.RequestFullShutdown;
 import net.hypixel.network.base.connection.packet.basic.request.RequestGetServer;
 import net.hypixel.network.base.connection.packet.basic.request.RequestUpdateServerState;
 import net.hypixel.network.base.connection.packet.basic.response.ResponseGetServer;
@@ -59,7 +60,10 @@ public class MasterControl {
     public MasterConnectionListener connectionListener = new MasterConnectionListener(1144);
 
     public MasterControl() throws Exception {
-        if (checkUpdates()) return;
+        if (checkUpdates()) {
+            System.exit(0);
+            return;
+        }
         logger.info("Starting MasterControl...");
         instance = this;
 
@@ -206,6 +210,12 @@ public class MasterControl {
         }
     }
 
+    @MasterRequestSubscription
+    public void onFullShutdown(Server server, RequestFullShutdown request) {
+        // TODO: Shut down everything
+
+    }
+
     private boolean checkUpdates() {
         logger.info("Checking for updates...");
         this.sourceFile = new File(System.getenv("HYPARODY_SOURCE"));
@@ -218,7 +228,7 @@ public class MasterControl {
         }
 
         try {
-            FileUtil.moveAndOverwrite(masterControlSource, jar);
+            FileUtil.copyAndOverwrite(masterControlSource, jar);
         } catch(IOException e) {
             logger.error("Could not update MasterControl jar", e);
             return false;

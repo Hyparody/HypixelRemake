@@ -7,7 +7,7 @@ import net.hypixel.network.util.Registry;
 public class GameTypes {
     public static final Registry<String, GameType> REGISTRY = new Registry<>();
 
-    public static final GameType BEDWARS = REGISTRY.register("BEDWARS",
+    public static final GameType BEDWARS = REGISTRY.register("bedwars",
             new GameType("bedwars","Bed Wars",
                     new GameMode("bedwars_eight_one", "Solo").maxPartySize(1),
                     new GameMode("bedwars_eight_two", "Doubles").maxPartySize(2),
