@@ -7,6 +7,7 @@ import net.md_5.bungee.chat.ComponentSerializer;
 import net.minecraft.server.v1_12_R1.*;
 import net.ultragrav.chat.components.Component;
 import net.ultragrav.chat.converters.BungeeTextConverter;
+import net.ultragrav.chat.converters.nms.NMS1_12Converter;
 import org.bukkit.Material;
 import org.bukkit.craftbukkit.v1_12_R1.entity.CraftPlayer;
 import org.bukkit.craftbukkit.v1_12_R1.inventory.CraftMetaBook;
@@ -35,17 +36,19 @@ public class BookMenu {
         book.setItemMeta(meta);
 
         ItemStack inHand = player.getInventory().getItemInMainHand();
-        player.getInventory().setItemInMainHand(book);
-        EntityPlayer nmsPlayer = ((CraftPlayer) player).getHandle();
+        try {
+            player.getInventory().setItemInMainHand(book);
+            EntityPlayer nmsPlayer = ((CraftPlayer) player).getHandle();
 
-        //Send packet.
-        PacketDataSerializer packetDataSerializer = new PacketDataSerializer(Unpooled.buffer());
-        packetDataSerializer.a(EnumHand.MAIN_HAND);
-        PacketPlayOutCustomPayload packet = new PacketPlayOutCustomPayload("MC|BOpen", packetDataSerializer);
-        nmsPlayer.playerConnection.sendPacket(packet);
-
-        //Set the item back.
-        player.getInventory().setItemInMainHand(inHand);
+            //Send packet.
+            PacketDataSerializer packetDataSerializer = new PacketDataSerializer(Unpooled.buffer());
+            packetDataSerializer.a(EnumHand.MAIN_HAND);
+            PacketPlayOutCustomPayload packet = new PacketPlayOutCustomPayload("MC|BOpen", packetDataSerializer);
+            nmsPlayer.playerConnection.sendPacket(packet);
+        } finally {
+            //Set the item back, no matter what
+            player.getInventory().setItemInMainHand(inHand);
+        }
 
         return this;
     }
@@ -54,12 +57,7 @@ public class BookMenu {
         CraftMetaBook metaBook = (CraftMetaBook) meta;
         metaBook.pages.clear();
         for (Component page : pages) {
-            metaBook.pages.add(convert(page));
+            metaBook.pages.add(NMS1_12Converter.INSTANCE.convert(page));
         }
-    }
-
-    private IChatBaseComponent convert(Component component) {
-        BaseComponent baseComponent = BungeeTextConverter.INSTANCE.convert(component);
-        return IChatBaseComponent.ChatSerializer.a(ComponentSerializer.toString(baseComponent)); //I have no idea if this will work. TODO?
     }
 }
