@@ -1,5 +1,6 @@
 package net.hypixel.network.master;
 
+import net.hypixel.network.base.connection.packet.basic.request.RequestFullShutdown;
 import net.hypixel.network.base.connection.packet.basic.request.RequestGetServer;
 import net.hypixel.network.base.connection.packet.basic.request.RequestUpdateServerState;
 import net.hypixel.network.base.connection.packet.basic.response.ResponseGetServer;
@@ -207,6 +208,12 @@ public class MasterControl {
         if (proxy != null) {
             server.connection.respond(request.reqId, new ResponseGetServer(proxy.serverInfo));
         }
+    }
+
+    @MasterRequestSubscription
+    public void onFullShutdown(Server server, RequestFullShutdown request) {
+        // TODO: Shut down everything
+
     }
 
     private boolean checkUpdates() {

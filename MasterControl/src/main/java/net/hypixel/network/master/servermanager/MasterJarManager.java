@@ -70,7 +70,7 @@ public class MasterJarManager {
         }
     }
 
-    private void pullUpdates() {
+    public void pullUpdates() {
         pullUpdate("ServerManager", "servermanager");
 
         // Cores
@@ -86,6 +86,8 @@ public class MasterJarManager {
 
         if (FileUtil.compare(srcFile, destFile)) return;
         FileUtil.copyFile(srcFile, destFile);
+
+        reloadJar(dest);
     }
 
     public byte[] getJar(String path) {

@@ -2,6 +2,7 @@ package net.hypixel.config.server;
 
 import net.hypixel.network.base.game.GameMode;
 import net.hypixel.network.base.game.GameType;
+import net.hypixel.network.base.game.GameTypes;
 import net.hypixel.util.FileUtil;
 import net.ultragrav.serializer.JsonMeta;
 
@@ -29,8 +30,8 @@ public class InstanceConfig extends ServerConfig {
     public InstanceConfig(JsonMeta meta) {
         super(meta);
 
-        this.gameType = meta.get("gameType");
-        this.gameMode = meta.get("gameMode");
+        this.gameType = GameTypes.REGISTRY.get(meta.get("gameType"));
+        this.gameMode = this.gameType.modeRegistry.get(meta.get("gameMode"));
         this.map = meta.get("mapName");
         this.mapSetup = meta.getOrSet("mapSetup", false);
     }
@@ -39,8 +40,8 @@ public class InstanceConfig extends ServerConfig {
     public JsonMeta serialize() {
         JsonMeta meta = super.serialize();
 
-        meta.set("gameType", this.gameType);
-        meta.set("gameMode", this.gameMode);
+        meta.set("gameType", this.gameType.dbName);
+        meta.set("gameMode", this.gameMode.dbName);
         meta.set("mapName", this.map);
         if (mapSetup) meta.set("mapSetup", true);
 

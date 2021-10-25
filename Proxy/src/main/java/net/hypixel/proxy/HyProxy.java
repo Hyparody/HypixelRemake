@@ -3,6 +3,7 @@ package net.hypixel.proxy;
 import lombok.Getter;
 import net.hypixel.config.server.ProxyConfig;
 import net.hypixel.proxy.cmd.CmdLobby;
+import net.hypixel.proxy.cmd.CmdPlay;
 import net.hypixel.proxy.events.JoinEvent;
 import net.hypixel.proxy.player.ProxyPlayerManager;
 import net.hypixel.proxy.server.ServerManager;
@@ -54,5 +55,6 @@ public class HyProxy extends Plugin {
 
     private void registerCommands() {
         new CmdLobby(this).register();
+        new CmdPlay(this).register();
     }
 }
