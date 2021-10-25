@@ -33,6 +33,7 @@ public class DevMapCreator {
         filePanel.add(new JLabel("Map File"));
         JFileChooser fileField = new JFileChooser(new File("./"));
         fileField.setFileSelectionMode(JFileChooser.FILES_ONLY);
+        fileField.setApproveButtonText("Create Map");
         filePanel.add(fileField);
 
         fileField.addActionListener(e -> {
