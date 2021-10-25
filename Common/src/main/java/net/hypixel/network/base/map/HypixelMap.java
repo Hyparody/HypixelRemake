@@ -1,13 +1,16 @@
 package net.hypixel.network.base.map;
 
 import net.hypixel.network.base.game.GameMode;
+import net.ultragrav.serializer.GravSerializer;
 import net.ultragrav.serializer.Meta;
 import net.ultragrav.serializer.MetaSerializable;
+import net.ultragrav.serializer.compressors.StandardCompressor;
 import org.jetbrains.annotations.Nullable;
 
 public class HypixelMap implements MetaSerializable {
     public final byte[] map; //Compressed
     public final String name;
+    public final String displayName;
     @Nullable
     public final GameMode mode;
 
@@ -15,6 +18,9 @@ public class HypixelMap implements MetaSerializable {
         this.map = map;
         this.name = name;
         this.mode = mode;
+
+        Meta parsed = new Meta(new GravSerializer(StandardCompressor.instance.decompress(this.map)));
+        this.displayName = parsed.get("name");
     }
 
     public static HypixelMap deserialize(Meta meta) {
