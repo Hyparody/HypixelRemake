@@ -1,7 +1,6 @@
 package net.hypixel.network.base.map;
 
 import net.hypixel.network.base.game.GameMode;
-import net.hypixel.network.base.game.GameTypes;
 import net.ultragrav.serializer.Meta;
 import net.ultragrav.serializer.MetaSerializable;
 import org.jetbrains.annotations.Nullable;

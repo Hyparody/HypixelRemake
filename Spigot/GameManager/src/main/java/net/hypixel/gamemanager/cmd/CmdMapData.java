@@ -11,7 +11,7 @@ public class CmdMapData<T extends MapData> extends SpigotCommand {
         addAlias("mapdata");
         addChildren(
                 new CmdMapCreator(),
-                new CmdMapFinish(parserConstructor)
+                new CmdMapFinish<>(parserConstructor)
         );
     }
 }

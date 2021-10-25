@@ -16,6 +16,7 @@ import org.bukkit.Location;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.util.List;
 import java.util.function.Function;
 
 public class CmdMapFinish<T extends MapData> extends SpigotCommand {
@@ -26,12 +27,14 @@ public class CmdMapFinish<T extends MapData> extends SpigotCommand {
 
         addAlias("finish");
 
-        parameterBuilder(StringProvider.getInstance()).name("name").build();
+        parameterBuilder(StringProvider.getInstance()).name("name").varArg(true).build();
     }
 
     @Override
     protected void perform() {
-        String name = getArgument(0);
+        List<String> nameStrs = getArgument(0);
+
+        String name = String.join(" ", nameStrs);
 
         MapDataCreator cr = CmdMapCreator.creator;
         if (cr == null) {
