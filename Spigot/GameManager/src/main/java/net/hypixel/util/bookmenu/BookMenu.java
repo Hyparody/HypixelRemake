@@ -27,7 +27,7 @@ public class BookMenu {
 
     public BookMenu open(Player player) {
         ItemStack book = new ItemBuilder(Material.WRITTEN_BOOK)
-                .setName("&fEASTER EGG!")
+                .setName("&feaster egg.")
                 .build();
 
         BookMeta meta = (BookMeta) book.getItemMeta();

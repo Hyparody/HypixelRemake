@@ -17,10 +17,7 @@ import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.net.URL;
-import java.util.HashSet;
-import java.util.Objects;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 public class NPCHuman extends NPCEntity {
 
@@ -187,11 +184,12 @@ public class NPCHuman extends NPCEntity {
             }
         }
 
-        //Send despawn packets to those that aren't in range anymore.
-        for (UUID otherPlayer : trackedPlayers) {
+        Iterator<UUID> iterator = trackedPlayers.iterator();
+        while (iterator.hasNext()) {
+            UUID otherPlayer = iterator.next();
             if (!inRange.contains(otherPlayer)) {
                 sendDespawn(Bukkit.getPlayer(otherPlayer));
-                trackedPlayers.remove(otherPlayer);
+                iterator.remove();
             }
         }
     }
