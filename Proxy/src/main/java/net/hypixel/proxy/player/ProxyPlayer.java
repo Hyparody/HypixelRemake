@@ -1,6 +1,7 @@
 package net.hypixel.proxy.player;
 
 import net.hypixel.network.base.game.GameType;
+import net.hypixel.network.base.game.GameTypes;
 import net.hypixel.network.base.player.HypixelPlayer;
 import net.hypixel.network.base.server.ServerInfo;
 import net.hypixel.proxy.HyProxy;
@@ -28,6 +29,11 @@ public class ProxyPlayer extends HypixelPlayer {
         player.sendMessage(BungeeConverter.INSTANCE.convert(TextUtil.comp(str)));
     }
 
+    public GameType getLastLobby() {
+        String lastGame = getData().get("mostRecentGameType");
+        return lastGame == null ? null : GameTypes.REGISTRY.get(lastGame);
+    }
+
     public CompletableFuture<Void> sendToLobby(GameType type) {
         CompletableFuture<Void> future = new CompletableFuture<>();
         parent.connection.controller.assignLobby(type).queue().thenAccept(srv -> {
@@ -40,5 +46,10 @@ public class ProxyPlayer extends HypixelPlayer {
     public void sendToServer(ServerInfo server) {
         net.md_5.bungee.api.config.ServerInfo bungeeInfo = parent.getServerManager().getServer(server);
         this.player.connect(bungeeInfo);
+    }
+
+    public void afk() {
+        player.connectToLimbo(() -> sendToLobby(getLastLobby()));
+        // TODO: Title/Subtitle
     }
 }

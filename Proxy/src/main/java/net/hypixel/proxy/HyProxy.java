@@ -2,6 +2,7 @@ package net.hypixel.proxy;
 
 import lombok.Getter;
 import net.hypixel.config.server.ProxyConfig;
+import net.hypixel.network.base.connection.packet.proxy.request.RequestAfkPlayer;
 import net.hypixel.network.base.connection.packet.proxy.request.RequestMovePlayerServer;
 import net.hypixel.network.subscriptions.RequestSubscription;
 import net.hypixel.network.subscriptions.RequestSubscriptions;
@@ -72,5 +73,11 @@ public class HyProxy extends Plugin {
             player.sendMessage("&aSending you to " + request.server.name + "!");
         }
         player.sendToServer(request.server);
+    }
+
+    @RequestSubscription
+    public void onAfk(RequestAfkPlayer request) {
+        ProxyPlayer player = playerManager.getPlayer(request.player);
+        player.afk();
     }
 }

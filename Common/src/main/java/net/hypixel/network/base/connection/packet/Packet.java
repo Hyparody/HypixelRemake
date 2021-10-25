@@ -84,6 +84,7 @@ public abstract class Packet implements MetaSerializable  {
         registerPacket("move_ps", RequestMovePlayerServer.class);
         registerPacket("move_pp", RequestMovePlayerPlayer.class);
         registerPacket("move_response", ResponseMovePlayer.class);
+        registerPacket("afk_player", RequestAfkPlayer.class);
         registerPacket("game_state", RequestUpdateGameState.class);
         registerPacket("player_join", RequestPlayerJoin.class);
         registerPacket("player_join_bulk", RequestPlayerJoinBulk.class);

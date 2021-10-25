@@ -2,20 +2,16 @@ package net.hypixel.proxy.events;
 
 import net.hypixel.network.base.connection.packet.database.response.ResponsePlayerData;
 import net.hypixel.network.base.game.GameType;
-import net.hypixel.network.base.game.GameTypes;
 import net.hypixel.network.base.server.ServerInfo;
 import net.hypixel.proxy.HyProxy;
 import net.hypixel.proxy.player.ProxyPlayer;
 import net.md_5.bungee.api.event.LoginEvent;
 import net.md_5.bungee.api.event.PlayerDisconnectEvent;
-import net.md_5.bungee.api.event.PlayerHandshakeEvent;
 import net.md_5.bungee.api.event.ServerConnectEvent;
 import net.md_5.bungee.api.plugin.Listener;
 import net.md_5.bungee.event.EventHandler;
 import net.ultragrav.serializer.JsonMeta;
 
-import java.util.HashMap;
-import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 
@@ -53,11 +49,10 @@ public class JoinEvent implements Listener {
             ProxyPlayer player = new ProxyPlayer(parent, ev.getPlayer(), data);
             parent.getPlayerManager().addPlayer(player);
 
-            String lastGame = player.getData().get("mostRecentGameType");
-            GameType type = lastGame == null ? null : GameTypes.REGISTRY.get(lastGame);
+            GameType type = player.getLastLobby();
             ServerInfo info = parent.connection.controller.assignLobby(type).queue().join().serverInfo;
 
-            if (info == null) { // No server was found, TODO: Queue and send to lobby
+            if (info == null) {
                 ev.setCancelled(true);
                 ev.getPlayer().connectToLimbo(null);
                 return;
