@@ -1,6 +1,7 @@
 package net.hypixel.bedwars.commands.mapdata;
 
 import net.hypixel.bedwars.Bedwars;
+import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.bedwars.map.BedwarsMapData;
 import net.hypixel.bedwars.map.BedwarsMapParser;
 import net.hypixel.gamemanager.map.creator.MapDataCreator;
@@ -20,7 +21,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 
-public class MapdataCreateCommand extends InstanceCommand<Bedwars> {
+public class MapdataCreateCommand extends InstanceCommand<BedwarsPlayer, Bedwars> {
     public MapdataCreateCommand(Bedwars bedwars) {
         super(bedwars);
 

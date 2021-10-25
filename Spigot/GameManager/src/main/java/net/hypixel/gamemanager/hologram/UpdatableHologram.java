@@ -10,9 +10,9 @@ import java.util.function.BiConsumer;
 public class UpdatableHologram extends HologramImpl {
     public int ticker = 0;
 
-    private BiConsumer<Player, Hologram> updater;
+    private BiConsumer<Player, UpdatableHologram> updater;
 
-    public UpdatableHologram(Location location, BiConsumer<Player, Hologram> updater, int updateInterval) {
+    public UpdatableHologram(Location location, BiConsumer<Player, UpdatableHologram> updater, int updateInterval) {
         super(location);
         this.updater = updater;
         Scheduler.scheduleSyncRepeatingTaskT(this::update, 0, updateInterval);
@@ -21,14 +21,14 @@ public class UpdatableHologram extends HologramImpl {
     /**
      * Set the updater.
      */
-    public void setUpdater(BiConsumer<Player, Hologram> updater) {
+    public void setUpdater(BiConsumer<Player, UpdatableHologram> updater) {
         this.updater = updater;
     }
 
     /**
      * Get the updater.
      */
-    public BiConsumer<Player, Hologram> getUpdater() {
+    public BiConsumer<Player, UpdatableHologram> getUpdater() {
         return updater;
     }
 

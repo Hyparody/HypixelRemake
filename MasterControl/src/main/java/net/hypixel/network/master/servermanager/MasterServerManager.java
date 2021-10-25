@@ -1,5 +1,7 @@
 package net.hypixel.network.master.servermanager;
 
+import net.hypixel.network.base.connection.packet.servermanager.request.RequestUpdateServerManager;
+import net.hypixel.network.base.connection.packet.servermanager.response.ResponseUpdateServerManager;
 import net.hypixel.network.base.server.ServerCreationSettings;
 import net.hypixel.network.base.server.ServerInfo;
 import net.hypixel.network.base.server.ServerType;
@@ -76,6 +78,23 @@ public class MasterServerManager {
             logger.debug("Removing ServerManager " + serverManagers.indexOf(serverManager));
             serverManagers.remove(serverManager);
         }
+    }
+
+    @MasterRequestSubscription
+    public void onUpdateServerManager(ServerConnection connection, RequestUpdateServerManager request) {
+        logger.debug("ServerManager update requested");
+        new Thread(() -> {
+            logger.debug("Loading jar...");
+            byte[] bytes = jarManager.getJar("servermanager");
+            logger.debug("Jar loaded.");
+            int hash = Arrays.hashCode(bytes);
+            if (request.hash == hash) {
+                connection.respond(request.reqId, new ResponseUpdateServerManager(false, null));
+            } else {
+                connection.respond(request.reqId, new ResponseUpdateServerManager(true, bytes));
+            }
+            logger.debug("Response sent.");
+        }).start();
     }
 
     @MasterRequestSubscription

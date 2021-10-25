@@ -1,5 +1,6 @@
 package net.hypixel.gamemanager.permission;
 
+import net.hypixel.gamemanager.BaseServer;
 import net.hypixel.gamemanager.Server;
 import net.hypixel.network.base.player.HypixelPlayer;
 import net.hypixel.network.base.player.PermissionLevel;
@@ -8,10 +9,10 @@ import org.bukkit.permissions.PermissibleBase;
 import org.bukkit.permissions.Permission;
 import org.bukkit.permissions.ServerOperator;
 
-public class HypPermissible extends PermissibleBase {
+public class HyPermissible extends PermissibleBase {
     private final Player player;
-    private final Server<?, ?, ?> server;
-    public HypPermissible(Server<?, ?, ?> server, ServerOperator opable) {
+    private final BaseServer<?> server;
+    public HyPermissible(BaseServer<?> server, ServerOperator opable) {
         super(opable);
         this.player = (Player) opable;
         this.server = server;

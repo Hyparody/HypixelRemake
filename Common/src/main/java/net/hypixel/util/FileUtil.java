@@ -4,10 +4,9 @@ import net.ultragrav.serializer.JsonMeta;
 import net.ultragrav.serializer.JsonMetaSerializable;
 import net.ultragrav.serializer.util.JsonUtil;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.IOException;
+import java.io.*;
+import java.nio.channels.FileChannel;
+import java.util.Arrays;
 
 public class FileUtil {
     /**
@@ -101,7 +100,6 @@ public class FileUtil {
         writeJson(f, obj.serialize());
     }
 
-
     /**
      * Recursively delete a directory
      *
@@ -119,4 +117,107 @@ public class FileUtil {
         }
         return file.delete();
     }
+
+    public static boolean compare(File file1, File file2) {
+        if (!file1.exists() || !file2.exists()) return false;
+        byte[] f1 = read(file1);
+        byte[] f2 = read(file2);
+        return Arrays.equals(f1, f2);
+    }
+
+    public static int simpleHash(File file) {
+        return Arrays.hashCode(read(file));
+    }
+
+    public static void copyFile(File source, File dest) {
+        if (source == null || dest == null || !source.exists()) return;
+        if (source.isDirectory() || dest.isDirectory()) return;
+
+        File destDir = dest.getParentFile();
+        if (destDir != null && !destDir.mkdirs() && !destDir.isDirectory()) return;
+        if (dest.exists() && !dest.canWrite()) return;
+
+        FileInputStream sourceStream = null;
+        FileOutputStream destStream = null;
+        FileChannel sourceChannel = null;
+        FileChannel destChannel = null;
+
+        long sourceLength;
+        long destPos;
+        try {
+            sourceStream = new FileInputStream(source);
+            destStream = new FileOutputStream(dest);
+            sourceChannel = sourceStream.getChannel();
+            destChannel = destStream.getChannel();
+            sourceLength = sourceChannel.size();
+            destPos = 0L;
+
+            long transferred;
+            for (long toCopy; destPos < sourceLength; destPos += transferred) {
+                toCopy = Math.min(sourceLength - destPos, 31457280L);
+                transferred = destChannel.transferFrom(sourceChannel, destPos, toCopy);
+                if (transferred == 0L) {
+                    break;
+                }
+            }
+        } catch (IOException e) {
+            e.printStackTrace();
+            return;
+        } finally {
+            try {
+                if (destChannel != null) destChannel.close();
+                if (destStream != null) destStream.close();
+                if (sourceChannel != null) sourceChannel.close();
+                if (sourceStream != null) sourceStream.close();
+            } catch (IOException ignored) {}
+        }
+
+        sourceLength = source.length();
+        destPos = dest.length();
+        dest.setLastModified(source.lastModified());
+    }
+
+    /**
+     * Will move the source File to the destination File.
+     * The Method will backup the dest File, copy source to
+     * dest, and then will delete the source and the backup.
+     *
+     * @param source File to be moved
+     * @param dest   File to be overwritten (does not matter if
+     *               non existent)
+     * @throws IOException
+     */
+    public static void moveAndOverwrite(File source, File dest) throws IOException {
+        // Backup the src
+        File backup = getNonExistingTempFile(dest);
+        copyFile(dest, backup);
+        copyFile(source, dest);
+        if (!source.delete()) {
+            throw new IOException("Failed to delete " + source.getName());
+        }
+        if (!backup.delete()) {
+            throw new IOException("Failed to delete " + backup.getName());
+        }
+    }
+
+    /**
+     * Recursive Method to generate a FileName in the same
+     * Folder as the {@code inputFile}, that is not existing
+     * and ends with {@code _temp}.
+     *
+     * @param inputFile The FileBase to generate a Tempfile
+     * @return A non existing File
+     */
+    public static File getNonExistingTempFile(File inputFile) {
+        File tempFile = new File(inputFile.getParentFile(), inputFile.getName() + "_temp");
+        if (tempFile.exists()) {
+            return getNonExistingTempFile(tempFile);
+        } else {
+            return tempFile;
+        }
+    }
+
+//    public static boolean updateSelf(File source) {
+//
+//    }
 }

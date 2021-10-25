@@ -16,7 +16,6 @@ import java.util.function.Consumer;
 @Getter
 public class NPC {
     private NPCEntity entity;
-    @Setter
     private UUID id = UUID.randomUUID();
 
     private List<Consumer<Player>> interactListeners = new ArrayList<>();
@@ -24,6 +23,12 @@ public class NPC {
     public NPC(String name) {
         NPCManager.instance.register(this);
         entity = new NPCHuman(this, name);
+    }
+
+    public void setId(UUID id) {
+        NPCManager.instance.npcMap.remove(this.id);
+        this.id = id;
+        NPCManager.instance.npcMap.put(this.id, this);
     }
 
     public void onInteract(Consumer<Player> consumer) {

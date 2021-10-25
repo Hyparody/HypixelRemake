@@ -1,5 +1,6 @@
 package net.hypixel.gamemanager.permission;
 
+import net.hypixel.gamemanager.BaseServer;
 import net.hypixel.gamemanager.Server;
 import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
@@ -15,23 +16,22 @@ import java.lang.reflect.Field;
 import java.util.List;
 
 public class PermOverride {
-
     private static PermOverride instance;
 
     public static PermOverride getInstance() {
         return instance;
     }
 
-    private final Server<?, ?, ?> server;
+    private final BaseServer<?> server;
 
-    public PermOverride(Server<?, ?, ?> server) {
+    public PermOverride(BaseServer<?> server) {
         this.server = server;
         EventSubscriptions.instance.subscribe(this);
     }
 
     @EventSubscription(priority = EventPriority.LOWEST)
     private void onJoin(PlayerJoinEvent event) {
-        HypPermissible permissible = new HypPermissible(server, event.getPlayer());
+        HyPermissible permissible = new HyPermissible(server, event.getPlayer());
         //Inject permissible.
         try {
             inject(event.getPlayer(), permissible);
@@ -73,5 +73,4 @@ public class PermOverride {
         permField.setAccessible(true);
         permField.set(craftPlayer, null);
     }
-
 }

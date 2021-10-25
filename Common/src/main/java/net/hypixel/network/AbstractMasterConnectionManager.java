@@ -18,6 +18,8 @@ public abstract class AbstractMasterConnectionManager<T extends HyConnClient> {
 
     public MasterController controller;
 
+    private Timer timer;
+
     public AbstractMasterConnectionManager(Function<String, T> clientCreator) {
         this.clientCreator = clientCreator;
     }
@@ -44,13 +46,21 @@ public abstract class AbstractMasterConnectionManager<T extends HyConnClient> {
     }
 
     public void autoPoll() {
-        Timer timer = new Timer("Master Connection");
-        timer.schedule(new TimerTask() {
+        this.timer = new Timer("Master Connection");
+        this.timer.schedule(new TimerTask() {
             @Override
             public void run() {
                 client.poll();
             }
         }, 50, 50);
+    }
+    public void end() {
+        this.timer.cancel();
+        try {
+            this.client.connection.close();
+        } catch(Exception e) {
+            e.printStackTrace();
+        }
     }
 
     public void request(ConnRequest request) {

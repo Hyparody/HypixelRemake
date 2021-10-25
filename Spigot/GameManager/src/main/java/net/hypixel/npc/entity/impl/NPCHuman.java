@@ -71,6 +71,7 @@ public class NPCHuman extends NPCEntity {
 
         handle.setLocation(loc.getX(), loc.getY(), loc.getZ(), loc.getYaw(), loc.getPitch());
         handle.setHeadRotation(loc.getYaw());
+        nmsWorld.getChunkAt(loc.getChunk().getX(), loc.getChunk().getZ()).d = false;
         nmsWorld.addEntity(handle);
         nmsWorld.players.remove(handle);
 

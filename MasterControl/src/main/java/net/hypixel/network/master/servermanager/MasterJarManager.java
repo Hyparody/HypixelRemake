@@ -1,5 +1,8 @@
 package net.hypixel.network.master.servermanager;
 
+import net.hypixel.network.master.MasterControl;
+import net.hypixel.util.FileUtil;
+
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -63,6 +66,24 @@ public class MasterJarManager {
             e.printStackTrace();
             System.out.println("Could not create WatchService, file changes will not be pushed out.");
         }
+    }
+
+    private void pullUpdates() {
+        pullUpdate("ServerManager", "servermanager");
+
+        // Cores
+        pullUpdate("GameManager", "core/gamemanager");
+        pullUpdate("Proxy", "core/proxy");
+
+        // Minigames
+        pullUpdate("BedWars", "games/bedwars");
+    }
+    private void pullUpdate(String src, String dest) {
+        File srcFile = new File(MasterControl.getInstance().sourceFile, src + "-1.0-SNAPSHOT.jar");
+        File destFile = new File("servermanager/" + dest + ".jar");
+
+        if (FileUtil.compare(srcFile, destFile)) return;
+        FileUtil.copyFile(srcFile, destFile);
     }
 
     public byte[] getJar(String path) {

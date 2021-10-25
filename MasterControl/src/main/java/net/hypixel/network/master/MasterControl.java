@@ -19,16 +19,20 @@ import net.hypixel.network.master.proxymanager.MasterProxyManager;
 import net.hypixel.network.master.proxymanager.Proxy;
 import net.hypixel.network.master.proxymanager.player.MasterPlayer;
 import net.hypixel.network.master.servermanager.MasterServerManager;
+import net.hypixel.util.FileUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.File;
+import java.io.IOException;
 import java.util.*;
 import java.util.concurrent.locks.ReentrantLock;
 
 public class MasterControl {
     public Logger logger = LoggerFactory.getLogger("MasterControl");
     //40 ticks a second (25ms delay)
+
+    public File sourceFile;
 
     private static volatile MasterControl instance;
 
@@ -55,6 +59,7 @@ public class MasterControl {
     public MasterConnectionListener connectionListener = new MasterConnectionListener(1144);
 
     public MasterControl() throws Exception {
+        if (checkUpdates()) return;
         logger.info("Starting MasterControl...");
         instance = this;
 
@@ -199,5 +204,26 @@ public class MasterControl {
         if (proxy != null) {
             server.connection.respond(request.reqId, new ResponseGetServer(proxy.serverInfo));
         }
+    }
+
+    private boolean checkUpdates() {
+        logger.info("Checking for updates...");
+        this.sourceFile = new File(System.getenv("HYPARODY_SOURCE"));
+        File masterControlSource = new File(this.sourceFile, "MasterControl-1.0-SNAPSHOT.jar");
+        File jar = new File(getClass().getProtectionDomain().getCodeSource().getLocation().getPath());
+
+        if (FileUtil.compare(masterControlSource, jar)) {
+            logger.info("Already up-to-date.");
+            return false;
+        }
+
+        try {
+            FileUtil.moveAndOverwrite(masterControlSource, jar);
+        } catch(IOException e) {
+            logger.error("Could not update MasterControl jar", e);
+            return false;
+        }
+
+        return true; // Gracefully shut down
     }
 }

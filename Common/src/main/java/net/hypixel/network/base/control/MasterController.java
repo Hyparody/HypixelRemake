@@ -2,6 +2,8 @@ package net.hypixel.network.base.control;
 
 import net.hypixel.network.base.connection.packet.map.request.RequestMap;
 import net.hypixel.network.base.connection.packet.map.response.ResponseMap;
+import net.hypixel.network.base.connection.packet.servermanager.request.RequestUpdateServerManager;
+import net.hypixel.network.base.connection.packet.servermanager.response.ResponseUpdateServerManager;
 import net.hypixel.network.base.server.ServerState;
 import net.hypixel.network.base.server.ServerType;
 import net.hypixel.network.base.connection.ConnRequest;
@@ -150,6 +152,9 @@ public class MasterController {
     }
 
     // ServerManager
+    public ControlAction<ResponseUpdateServerManager> updateServerManager(int hash) {
+        return action(new RequestUpdateServerManager(hash));
+    }
     public ControlAction<ResponseVerifyJar> verifyExecutable(String path, int hashCode) {
         return action(new RequestVerifyJar(path, hashCode));
     }
