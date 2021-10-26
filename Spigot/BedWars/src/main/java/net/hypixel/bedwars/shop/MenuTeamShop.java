@@ -20,8 +20,6 @@ import org.bukkit.entity.HumanEntity;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.UUID;
 
 public class MenuTeamShop extends Menu {
@@ -130,13 +128,18 @@ public class MenuTeamShop extends Menu {
 
         int cost = 1 << Math.min(2, level);
 
-        return new MenuElement(new ItemBuilder(trap.getIcon())
+        ItemBuilder item = new ItemBuilder(trap.getIcon())
                 .setName((diamonds >= cost ? "&e" : "&c") + trap.getHandler().getName())
                 .addLore(MenuShop.addToAllIn("&7", trap.getDescription().split("\n")))
-                .addLore("")
-                .addLore("&7Cost: &b" + cost + " Diamonds")
-                .addLore("", level >= 2 ? "&aMAXED" : (diamonds >= cost ? "&eClick to purchase!" : "&cYou don't have enough Diamonds!"))
-                .build())
+                .addLore("");
+        if (level >= 2) {
+            item.addLore("&cTraps queue full!");
+        } else {
+            item.addLore("&7Cost: &b" + cost + " Diamonds")
+                    .addLore("", diamonds >= cost ? "&eClick to purchase!" : "&cYou don't have enough Diamonds!");
+        }
+
+        return new MenuElement(item.build())
                 .leftClick((e) -> {
                     BedwarsPlayer bedwarsPlayer = team.getGame().getPlayerManager().getPlayer(e.getWhoClicked());
 
@@ -146,7 +149,7 @@ public class MenuTeamShop extends Menu {
                     if (currentLevel >= 2) {
                         setup(e.getWhoClicked());
                         ((Player) e.getWhoClicked()).playSound(e.getWhoClicked().getLocation(), Sound.ENTITY_ENDERMEN_TELEPORT, 1f, 0.8f);
-                        bedwarsPlayer.sendMessage("&cYou have already reached the max level!"); // TODO
+                        bedwarsPlayer.sendMessage("&cThe trap queue is full! Wait for an enemy player to trigger a trap.");
                         return;
                     }
 
@@ -154,7 +157,7 @@ public class MenuTeamShop extends Menu {
                     if ((missing = MenuShop.removeFromInventory(e.getWhoClicked().getInventory(), new ItemStack(Material.DIAMOND), currentCost)) != 0) {
                         setup(e.getWhoClicked());
                         ((Player) e.getWhoClicked()).playSound(e.getWhoClicked().getLocation(), Sound.ENTITY_ENDERMEN_TELEPORT, 1f, 0.8f);
-                        bedwarsPlayer.sendMessage("&cYou don't have enough Diamonds! Need " + missing + " more!"); // TODO
+                        bedwarsPlayer.sendMessage("&cYou don't have enough Diamonds! Need " + missing + " more!");
                         return;
                     }
                     ((Player) e.getWhoClicked()).playSound(e.getWhoClicked().getLocation(), Sound.BLOCK_NOTE_PLING, 1f, 2.0f);

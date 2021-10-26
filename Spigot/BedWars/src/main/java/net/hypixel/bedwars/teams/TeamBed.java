@@ -11,7 +11,8 @@ import org.bukkit.block.BlockFace;
 
 public class TeamBed {
     private BedwarsTeam parent;
-    private Location bed;            // Foot location
+    @Getter
+    private Location location;            // Foot location\
     private Location headLocation;   // Head location
     private BlockFace bedDirection;  // Direction
 
@@ -21,16 +22,16 @@ public class TeamBed {
     public TeamBed(BedwarsTeam parent) {
         this.parent = parent;
         BedwarsMapData.TeamMapData dat = parent.getGame().getMapManager().getLoadedMapData().getTeamInfos().get(parent.getTeamColor());
-        this.bed = dat.getBed().clone();
-        this.bed.setWorld(parent.getGame().getMapManager().getWorld().getBukkitWorld());
+        this.location = dat.getBed().clone();
+        this.location.setWorld(parent.getGame().getMapManager().getWorld().getBukkitWorld());
         this.bedDirection = dat.getBedDirection();
-        this.headLocation = bed.clone().add(bedDirection.getModX(), 0, bedDirection.getModZ());
+        this.headLocation = location.clone().add(bedDirection.getModX(), 0, bedDirection.getModZ());
     }
 
     // Place the bed
     public void place() {
         byte dat = (byte) ((bedDirection.ordinal() + 2) & 3);
-        Block bl = bed.getBlock();
+        Block bl = location.getBlock();
         bl.setType(Material.BED_BLOCK, false);
         bl.setData(dat);
         Bed bed = (Bed) bl.getState();
@@ -46,7 +47,7 @@ public class TeamBed {
     }
 
     public boolean blockBroken(Location loc, BedwarsPlayer player) {
-        if (!(loc.equals(bed) || loc.equals(headLocation))) return false;
+        if (!(loc.equals(location) || loc.equals(headLocation))) return false;
         if (player != null && player.getTeam().equals(parent)) {
             player.sendMessage("&cYou can't destroy your own bed!");
             return false;
@@ -56,7 +57,7 @@ public class TeamBed {
     }
 
     public void forceBreak() {
-        bed.getBlock().setType(Material.AIR, false);
+        location.getBlock().setType(Material.AIR, false);
         headLocation.getBlock().setType(Material.AIR, false);
         broken = true;
         parent.bedBroken();

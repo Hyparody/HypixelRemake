@@ -8,8 +8,10 @@ import net.hypixel.bedwars.message.KillMessages;
 import net.hypixel.bedwars.shop.ShopElement;
 import net.hypixel.bedwars.teams.BedwarsTeam;
 import net.hypixel.bedwars.teams.TeamUpgradeType;
+import net.hypixel.bedwars.teams.trap.TeamTrap;
 import net.hypixel.gamemanager.teams.TeamPlayer;
 import net.hypixel.network.base.game.GameState;
+import net.hypixel.util.collections.pairs.Pair;
 import net.hypixel.util.events.EventSubscriptions;
 import net.hypixel.util.items.ItemBuilder;
 import net.hypixel.util.items.ItemUtils;
@@ -102,6 +104,19 @@ public class BedwarsPlayer extends TeamPlayer<Bedwars> {
         if (state == PlayerState.PLAYING && ++invTicker > 4) {
             invTicker = 0;
             updateInventory();
+        }
+
+        if (System.currentTimeMillis() - lastTrapped > 30000) {
+            for (BedwarsTeam team : game.getTeamManager().getTeams()) {
+                if (team.getTraps().isEmpty()) continue;
+                if (getPlayer().getLocation().distanceSquared(team.getBed().getLocation()) >= 144) continue;
+
+                Pair<TeamTrap, BedwarsPlayer> trap = team.getTraps().remove(0);
+                trap.getLeft().getHandler().handle(this, team);
+                trap.getLeft().getHandler().sendAlert(team);
+
+                lastTrapped = System.currentTimeMillis();
+            }
         }
     }
 
