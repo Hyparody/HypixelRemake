@@ -1,8 +1,11 @@
-package net.hypixel.bedwars.shop;
+package net.hypixel.bedwars.shop.menus;
 
 import net.hypixel.bedwars.Bedwars;
 import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.bedwars.items.BedwarsResource;
+import net.hypixel.bedwars.shop.QuickAccessSection;
+import net.hypixel.bedwars.shop.ShopElement;
+import net.hypixel.bedwars.shop.ShopItemData;
 import net.hypixel.util.items.InvUtils;
 import net.hypixel.util.items.ItemBuilder;
 import net.hypixel.util.ugmenus.Menu;

@@ -23,8 +23,4 @@ public class QuickAccessSection extends BedwarsShop.Section {
             }
         }
     }
-
-    public static QuickAccessSection getDefault() {
-        return new QuickAccessSection(null); //TODO
-    }
 }

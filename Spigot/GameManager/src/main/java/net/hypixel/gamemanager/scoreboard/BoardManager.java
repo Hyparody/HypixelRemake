@@ -12,7 +12,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class BoardManager {
-    public static BoardManager instance;
     private List<SBoard> loaded = new ArrayList<>();
     private List<SBPlayer> players = new ArrayList<>();
 
@@ -21,7 +20,6 @@ public class BoardManager {
     private SBoard defaultBoard;
 
     public BoardManager(SBoard defaultBoard) {
-        instance = this;
         this.defaultBoard = defaultBoard;
         EventSubscriptions.instance.subscribe(this);
         invalidatePlayers();

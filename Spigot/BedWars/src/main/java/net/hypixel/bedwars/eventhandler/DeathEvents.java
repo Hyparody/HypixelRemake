@@ -99,7 +99,7 @@ public class DeathEvents implements Listener {
                     }
                 }
                 if (message == null) {
-                    message = bpl.getDisplayName() + "§7 died." + (finalKill ? " &b&lFINAL KILL" : "");
+                    message = bpl.getDisplayName() + "&7 died." + (finalKill ? " &b&lFINAL KILL" : "");
                 }
                 bpl.die();
                 parent.broadcast(message);

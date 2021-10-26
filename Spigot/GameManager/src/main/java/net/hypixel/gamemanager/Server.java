@@ -8,6 +8,7 @@ import net.hypixel.gamemanager.map.MapData;
 import net.hypixel.gamemanager.map.MapManager;
 import net.hypixel.gamemanager.party.InstancePartyManager;
 import net.hypixel.gamemanager.scoreboard.BoardManager;
+import net.hypixel.gamemanager.scoreboard.HypixelBoardManager;
 import net.hypixel.gamemanager.scoreboard.SBElement;
 import net.hypixel.gamemanager.scoreboard.SBoard;
 import net.hypixel.network.api.priv.party.Party;
@@ -32,6 +33,7 @@ import org.bukkit.event.player.PlayerLoginEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import java.util.Date;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -45,7 +47,7 @@ public abstract class Server<P extends GamePlayer, M extends MapData, MM extends
     public InstancePartyManager partyManager;
 
     @Getter
-    protected BoardManager boardManager;
+    protected HypixelBoardManager boardManager;
 
     @Getter
     @Setter
@@ -134,13 +136,7 @@ public abstract class Server<P extends GamePlayer, M extends MapData, MM extends
     }
 
     protected void setScoreboardText(SBElement... elements) {
-        SBoard board = this.boardManager.getDefaultBoard();
-        board.clear();
-        for (SBElement element : elements) {
-            board.addElement(element);
-        }
-        board.addElement(new SBElement(""));
-        board.addElement(new SBElement("&ewww.hyparody.net"));
+        this.boardManager.setScoreboardLines(elements);
     }
 
     private int updateTicks = 0;

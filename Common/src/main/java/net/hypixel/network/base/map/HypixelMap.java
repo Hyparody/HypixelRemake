@@ -10,7 +10,7 @@ import org.jetbrains.annotations.Nullable;
 public class HypixelMap implements MetaSerializable {
     public final byte[] map; //Compressed
     public final String name;
-    public final String displayName;
+//    public final String displayName;
     @Nullable
     public final GameMode mode;
 
@@ -19,8 +19,11 @@ public class HypixelMap implements MetaSerializable {
         this.name = name;
         this.mode = mode;
 
-        Meta parsed = new Meta(new GravSerializer(StandardCompressor.instance.decompress(this.map)));
-        this.displayName = parsed.get("name");
+        // TODO
+//        GravSerializer mapReader = new GravSerializer(StandardCompressor.instance.decompress(this.map));
+//        mapReader.readString();
+//        Meta parsed = new Meta(mapReader);
+//        this.displayName = parsed.get("name");
     }
 
     public static HypixelMap deserialize(Meta meta) {

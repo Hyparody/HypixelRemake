@@ -9,6 +9,7 @@ import net.hypixel.gamemanager.map.MapData;
 import net.hypixel.gamemanager.map.MapManager;
 import net.hypixel.gamemanager.queue.QueueState;
 import net.hypixel.gamemanager.scoreboard.BoardManager;
+import net.hypixel.gamemanager.scoreboard.HypixelBoardManager;
 import net.hypixel.gamemanager.scoreboard.SBElement;
 import net.hypixel.gamemanager.scoreboard.SBoard;
 import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyInstance;
@@ -71,7 +72,7 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
         super.onEnable();
         System.out.println("Enabling Game Plugin");
 
-        boardManager = new BoardManager(new SBoard("main", new SBElement("&e&l" + config.gameType.cleanName)));
+        boardManager = new HypixelBoardManager(config, new SBoard("main", new SBElement("&e&l" + config.gameType.cleanName.toUpperCase())));
 
         identifyInstance(); // TODO: Move somewhere else?
 
@@ -254,17 +255,6 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
      * Get the max amount of players allowed to play this game
      */
     public abstract int getMaxPlayers();
-
-    private static final DateFormat sbDateFormat = new SimpleDateFormat("MM/dd/yy");
-
-    @Override
-    protected void setScoreboardText(SBElement... elements) {
-        SBElement[] els = new SBElement[elements.length + 2];
-        els[0] = new SBElement("&7" + sbDateFormat.format(new Date()) + " &8" + this.config.name);
-        els[1] = new SBElement("");
-        System.arraycopy(elements, 0, els, 2, elements.length);
-        super.setScoreboardText(els);
-    }
 
     public void identifyInstance() {
         connectionManager.client.request(
