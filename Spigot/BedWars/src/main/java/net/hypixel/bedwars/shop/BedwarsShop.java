@@ -4,6 +4,7 @@ import lombok.Getter;
 import lombok.Setter;
 import net.hypixel.bedwars.Bedwars;
 import net.hypixel.bedwars.BedwarsPlayer;
+import net.hypixel.bedwars.shop.menus.MenuShop;
 import net.hypixel.util.entity.EntityRef;
 import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;

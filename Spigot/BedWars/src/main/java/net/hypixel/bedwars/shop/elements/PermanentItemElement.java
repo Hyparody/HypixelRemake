@@ -17,13 +17,12 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 public class PermanentItemElement implements ShopElement {
-
-    private ItemStack stack;
-    private String description;
-    private BedwarsResource resource;
-    private int cost;
-    private Consumer<BedwarsPlayer> applier;
-    private Function<BedwarsPlayer, ShopResult> condition;
+    public final ItemStack stack;
+    public final String description;
+    public final BedwarsResource resource;
+    public final int cost;
+    public final Consumer<BedwarsPlayer> applier;
+    public final Function<BedwarsPlayer, ShopResult> condition;
 
     public PermanentItemElement(ItemStack stack, String description, BedwarsResource resource, int cost, Consumer<BedwarsPlayer> applier, Function<BedwarsPlayer, ShopResult> condition) {
         this.stack = stack;

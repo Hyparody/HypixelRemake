@@ -3,6 +3,7 @@ package net.hypixel.bedwars.shop;
 import lombok.Getter;
 import net.hypixel.bedwars.Bedwars;
 import net.hypixel.bedwars.BedwarsPlayer;
+import net.hypixel.bedwars.shop.menus.MenuTeamShop;
 import net.hypixel.bedwars.teams.BedwarsTeam;
 import net.hypixel.util.entity.EntityRef;
 import net.hypixel.util.events.EventSubscription;

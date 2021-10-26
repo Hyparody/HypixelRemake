@@ -12,15 +12,15 @@ import org.bukkit.Material;
 
 @AllArgsConstructor
 public class TeamColoredShopElement implements ShopElement {
-    private String name;
-    private String displayName;
-    private final Material material;
-    private final int amount;
+    public final String name;
+    public final String displayName;
+    public final Material material;
+    public final int amount;
 
-    private final String description;
+    public final String description;
 
-    private final BedwarsResource costResource;
-    private final int cost;
+    public final BedwarsResource costResource;
+    public final int cost;
 
     @Override
     public ShopItemData getData(BedwarsPlayer player) {

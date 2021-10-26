@@ -10,9 +10,33 @@ import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public interface ShopElement {
 
     Registry<String, ShopElement> REGISTRY = new Registry<>();
+    Map<Material, ShopCategory> matToCat = REGISTRY.createMultiKeyMap((name, el) -> {
+        if (el instanceof StaticShopElement) {
+            return new Material[]{((StaticShopElement) el).item.getType()};
+        } else if (el instanceof TeamColoredShopElement) {
+            return new Material[]{((TeamColoredShopElement) el).material};
+        } else if (el instanceof PermanentItemElement) {
+            return new Material[]{((PermanentItemElement) el).stack.getType()};
+        } else if (el instanceof SwordShopElement) {
+            return new Material[]{((SwordShopElement) el).type.getItem().getType()};
+        } else if (el instanceof UpgradableShopElement) {
+            UpgradableShopElement upEl = (UpgradableShopElement) el;
+            UpgradableShopElement.Enum[] its = upEl.item.getValues();
+            Material[] ret = new Material[its.length];
+            for (int i = 0; i < its.length; i++) {
+                ret[i] = its[i].getItem().getType();
+            }
+            return ret;
+        } else {
+            return new Material[0];
+        }
+    }, (name, el) -> ShopCategory.lookup(el));
 
     ShopElement FIREBALL = REGISTRY.register("fireball",
             new StaticShopElement(DynamicItem.FIREBALL.getItem(), "Right-click to launch! Great to\nknock back enemies walking on\nthin bridges.", BedwarsResource.IRON, 40));

@@ -10,10 +10,10 @@ import org.bukkit.inventory.ItemStack;
 
 @AllArgsConstructor
 public class StaticShopElement implements ShopElement {
-    private ItemStack item;
-    private String description;
-    private BedwarsResource resource;
-    private int cost;
+    public ItemStack item;
+    public String description;
+    public BedwarsResource resource;
+    public int cost;
 
     @Override
     public ShopItemData getData(BedwarsPlayer player) {

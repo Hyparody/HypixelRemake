@@ -11,7 +11,7 @@ import org.bukkit.inventory.ItemStack;
 
 @AllArgsConstructor
 public class SwordShopElement implements ShopElement {
-    private BedwarsSword type;
+    public final BedwarsSword type;
 
     @Override
     public ShopItemData getData(BedwarsPlayer player) {

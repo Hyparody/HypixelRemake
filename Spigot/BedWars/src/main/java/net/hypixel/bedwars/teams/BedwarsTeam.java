@@ -7,6 +7,7 @@ import net.hypixel.bedwars.teams.trap.TeamTrap;
 import net.hypixel.gamemanager.GamePlayer;
 import net.hypixel.gamemanager.teams.Team;
 import net.hypixel.gamemanager.teams.TeamColor;
+import net.hypixel.util.TextUtils;
 import net.hypixel.util.collections.pairs.Pair;
 import org.bukkit.Location;
 
@@ -33,7 +34,7 @@ public class BedwarsTeam extends Team<BedwarsPlayer, Bedwars> {
 
     public void update() {
         updateNum++;
-        if(updateNum % 10 == 0) {
+        if (updateNum % 10 == 0) {
             for (Map.Entry<TeamUpgradeType, Integer> entry : teamUpgrades.entrySet()) {
                 TeamUpgradeType upgrade = entry.getKey();
                 int level = entry.getValue();
@@ -111,17 +112,20 @@ public class BedwarsTeam extends Team<BedwarsPlayer, Bedwars> {
     }
 
     public void broadcastTitle(String title, String subtitle) {
+        String title2 = TextUtils.color(title);
+        String subtitle2 = TextUtils.color(subtitle);
         getPlayers().forEach(p -> {
-            if(p.isOnline()) {
-                p.getPlayer().sendTitle(title, subtitle, 20, 60, 20);
+            if (p.isOnline()) {
+                p.getPlayer().sendTitle(title2, subtitle2, 20, 60, 20);
             }
         });
     }
 
     public void broadcast(String message) {
+        String message2 = TextUtils.color(message);
         getPlayers().forEach(p -> {
-            if(p.isOnline()) {
-                p.getPlayer().sendMessage(message);
+            if (p.isOnline()) {
+                p.getPlayer().sendMessage(message2);
             }
         });
     }

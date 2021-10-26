@@ -17,7 +17,7 @@ import org.bukkit.inventory.ItemStack;
 
 
 public class UpgradableShopElement implements ShopElement {
-    private Enum item;
+    public final Enum item;
 
     public UpgradableShopElement(Enum item) {
         this.item = item;
@@ -90,7 +90,9 @@ public class UpgradableShopElement implements ShopElement {
                     || event.getAction() == InventoryAction.HOTBAR_MOVE_AND_READD) &&
                     event.getClickedInventory() != null &&
                     !event.getClickedInventory().equals(event.getWhoClicked().getInventory())) {
-                if (stack.isSimilar(event.getWhoClicked().getInventory().getItem(event.getHotbarButton()))) {
+                ItemStack st = event.getWhoClicked().getInventory().getItem(event.getHotbarButton());
+                if (st == null) return;
+                if (stack.getType() == st.getType()) {
                     event.setCancelled(true);
                 }
             }

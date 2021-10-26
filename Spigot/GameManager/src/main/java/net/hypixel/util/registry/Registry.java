@@ -4,6 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.function.BiFunction;
 
 public class Registry<I, T> {
     private Map<I, T> identifierToObject = new HashMap<>();
@@ -69,5 +70,22 @@ public class Registry<I, T> {
 
     public Map<I, T> asMap() {
         return new HashMap<>(identifierToObject);
+    }
+
+    public <K, V> Map<K, V> createMultiKeyMap(BiFunction<I, T, K[]> keyGen, BiFunction<I, T, V> valGen) {
+        Map<K, V> ret = new HashMap<>();
+        for (Map.Entry<I, T> ent : identifierToObject.entrySet()) {
+            for (K key : keyGen.apply(ent.getKey(), ent.getValue())) {
+                ret.put(key, valGen.apply(ent.getKey(), ent.getValue()));
+            }
+        }
+        return ret;
+    }
+    public <K, V> Map<K, V> createMap(BiFunction<I, T, K> keyGen, BiFunction<I, T, V> valGen) {
+        Map<K, V> ret = new HashMap<>();
+        for (Map.Entry<I, T> ent : identifierToObject.entrySet()) {
+            ret.put(keyGen.apply(ent.getKey(), ent.getValue()), valGen.apply(ent.getKey(), ent.getValue()));
+        }
+        return ret;
     }
 }

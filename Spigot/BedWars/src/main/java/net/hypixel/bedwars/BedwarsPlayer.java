@@ -53,7 +53,6 @@ public class BedwarsPlayer extends TeamPlayer<Bedwars> {
         this.state = PlayerState.WAITING;
     }
 
-
     /**
      * Respawns the player.
      *
@@ -78,7 +77,7 @@ public class BedwarsPlayer extends TeamPlayer<Bedwars> {
         getPlayer().getInventory().setArmorContents(PlayerArmor.createArmor(this));
 
         if (pickaxe != null)
-            getPlayer().getInventory().addItem(pickaxe.getValues()[Math.max(0, pickaxe.ordinal() - 1)].getItem());
+            getPlayer().getInventory().addItem(pickaxe.getItem());
         if (axe != null)
             getPlayer().getInventory().addItem(axe.getValues()[Math.max(0, axe.ordinal() - 1)].getItem());
         if (boughtShears)
@@ -108,6 +107,7 @@ public class BedwarsPlayer extends TeamPlayer<Bedwars> {
 
         if (System.currentTimeMillis() - lastTrapped > 30000) {
             for (BedwarsTeam team : game.getTeamManager().getTeams()) {
+                if (team == this.getTeam()) continue;
                 if (team.getTraps().isEmpty()) continue;
                 if (getPlayer().getLocation().distanceSquared(team.getBed().getLocation()) >= 144) continue;
 
@@ -175,6 +175,9 @@ public class BedwarsPlayer extends TeamPlayer<Bedwars> {
         EventSubscriptions.instance.publish(event);
 
         getPlayer().getInventory().clear();
+
+        pickaxe = BedwarsPickaxe.values()[Math.max(0, pickaxe.ordinal() - 1)];
+        axe = BedwarsAxe.values()[Math.max(0, axe.ordinal() - 1)];
 
         if (getTeam().getBed().isBroken()) {
             setState(PlayerState.DEAD);

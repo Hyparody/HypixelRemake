@@ -50,7 +50,6 @@ public enum TeamUpgradeType {
             "Upgrade resource spawning on\nyour island.",
             (team, lvl) -> {
                 if (lvl >= 3) {
-
                     //Get team generator
                     List<AbstractGenerator<?>> gens = new ArrayList<>(team.getGame().getGeneratorManager().getGenerators());
                     gens.removeIf(g -> !(g instanceof TeamGenerator) || ((TeamGenerator) g).getData().getTeam() != team.getTeamColor());

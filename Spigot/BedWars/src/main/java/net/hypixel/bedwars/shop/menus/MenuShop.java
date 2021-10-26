@@ -1,9 +1,12 @@
-package net.hypixel.bedwars.shop;
+package net.hypixel.bedwars.shop.menus;
 
 import net.hypixel.bedwars.Bedwars;
 import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.bedwars.event.BedwarsPlayerBuyItemEvent;
 import net.hypixel.bedwars.items.BedwarsResource;
+import net.hypixel.bedwars.shop.BedwarsShop;
+import net.hypixel.bedwars.shop.QuickAccessSection;
+import net.hypixel.bedwars.shop.ShopItemData;
 import net.hypixel.util.events.EventSubscriptions;
 import net.hypixel.util.items.InvUtils;
 import net.hypixel.util.items.ItemBuilder;
@@ -37,6 +40,7 @@ public class MenuShop extends Menu {
 
     @Override
     public void setup(HumanEntity player) {
+        clear();
         BedwarsPlayer bedwarsPlayer = game.getPlayerManager().getPlayer(player);
 
         if (bedwarsPlayer == null) {
@@ -71,9 +75,9 @@ public class MenuShop extends Menu {
         }
 
         ItemBuilder categoryPointer = new ItemBuilder(Material.STAINED_GLASS_PANE, 1, DyeColor.GRAY.getWoolData())
-                .setName("&8↑ &7Category").addLore("&8↓ &7Items");
+                .setName("&8⬆ &7Category").addLore("&8⬇ &7Items");
         ItemBuilder categoryPointerGreen = new ItemBuilder(Material.STAINED_GLASS_PANE, 1, DyeColor.GREEN.getWoolData())
-                .setName("&8↑ &7Category").addLore("&8↓ &7Items");
+                .setName("&8⬆ &7Category").addLore("&8⬇ &7Items");
         setRow(1, new MenuElement(categoryPointer.build()));
         setElement(9 + selected, new MenuElement(categoryPointerGreen.build()));
 

@@ -40,6 +40,7 @@ import java.util.UUID;
 
 @Getter
 public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsMapData, LobbiedMapManager<BedwarsMapData>> {
+    private BedwarsMode mode;
 
     public static final int VOID_HEIGHT = 40;
 
@@ -56,6 +57,8 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
 
     @Override
     public void setup() {
+        this.mode = BedwarsMode.fromGameMode(config.gameMode);
+
         gameSettings = new GameSettings();
 
         System.out.println("Starting up!");
@@ -101,7 +104,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
 
     @Override
     public int getMaxPlayers() {
-        return 16;
+        return mode.getTeams() * mode.getTeamSize();
     }
 
     @Override
@@ -297,7 +300,13 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
     public void setScoreboard(GameState state) {
         if (state == GameState.QUEUE) {
             setScoreboardText(
-                    new SBElement("Map: &a" + getMapManager().getLoadedMapData().getName())
+                    new SBElement("Map: &a" + getMapManager().getLoadedMapData().getName()),
+                    new SBElement("Players: &a" + getPlayerManager().getPlayers().size() + "/" + getMaxPlayers()),
+                    new SBElement(""),
+                    new SBElement("Waiting..."), // TODO
+                    new SBElement(""),
+                    new SBElement("Mode: &a" + config.gameMode.cleanName),
+                    new SBElement("Version: &7v1.7")
             );
         } else if (state == GameState.GAME) { //If the state is becoming GameState.GAME
             List<SBElement> els = new ArrayList<>();

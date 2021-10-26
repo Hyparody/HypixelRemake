@@ -118,6 +118,15 @@ public abstract class Menu {
         }
     }
 
+    protected void clear() {
+        this.elements.clear();
+    }
+
+    protected void setAll(MenuElement element) {
+        for (int i = 0; i < rows * 9; i++)
+            setElement(i, element);
+    }
+
     /**
      * Fills the given rectangle with the given elements.
      *

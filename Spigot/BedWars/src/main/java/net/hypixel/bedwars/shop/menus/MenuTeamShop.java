@@ -1,4 +1,4 @@
-package net.hypixel.bedwars.shop;
+package net.hypixel.bedwars.shop.menus;
 
 import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.bedwars.items.BedwarsResource;
@@ -48,7 +48,10 @@ public class MenuTeamShop extends Menu {
         setElement(16, createTrapBuyElement(diamonds, TeamTrap.ALARM));
         setElement(23, createTrapBuyElement(diamonds, TeamTrap.MINING_FAT));
 
-        setRow(3, new MenuElement(new ItemBuilder(Material.STAINED_GLASS_PANE, 1, (byte) 8).build()));
+        setRow(3, new MenuElement(new ItemBuilder(Material.STAINED_GLASS_PANE, 1, (byte) 8)
+                .setName("&8⬆ &7Purchasable")
+                .addLore("&8⬇ &7Trap Queue")
+                .build()));
 
         setElement(39, createTrapElement(0));
         setElement(40, createTrapElement(1));
@@ -132,7 +135,7 @@ public class MenuTeamShop extends Menu {
                 .setName((diamonds >= cost ? "&e" : "&c") + trap.getHandler().getName())
                 .addLore(MenuShop.addToAllIn("&7", trap.getDescription().split("\n")))
                 .addLore("");
-        if (level >= 2) {
+        if (level > 2) {
             item.addLore("&cTraps queue full!");
         } else {
             item.addLore("&7Cost: &b" + cost + " Diamonds")
@@ -146,7 +149,7 @@ public class MenuTeamShop extends Menu {
                     int currentLevel = team.getTraps().size(); //Get current level, as it may have changed
                     int currentCost = 1 << currentLevel;
 
-                    if (currentLevel >= 2) {
+                    if (currentLevel > 2) {
                         setup(e.getWhoClicked());
                         ((Player) e.getWhoClicked()).playSound(e.getWhoClicked().getLocation(), Sound.ENTITY_ENDERMEN_TELEPORT, 1f, 0.8f);
                         bedwarsPlayer.sendMessage("&cThe trap queue is full! Wait for an enemy player to trigger a trap.");
