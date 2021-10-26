@@ -5,7 +5,6 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.bedwars.generator.AbstractGenerator;
-import net.hypixel.bedwars.generator.Generator;
 import net.hypixel.bedwars.generator.TeamGenerator;
 import net.hypixel.bedwars.map.BedwarsMapData;
 import net.hypixel.util.items.InvUtils;
@@ -54,7 +53,7 @@ public enum TeamUpgradeType {
 
                     //Get team generator
                     List<AbstractGenerator<?>> gens = new ArrayList<>(team.getGame().getGeneratorManager().getGenerators());
-                    gens.removeIf(g -> !(g instanceof TeamGenerator) || ((TeamGenerator)g).getData().getTeam() != team.getTeamColor());
+                    gens.removeIf(g -> !(g instanceof TeamGenerator) || ((TeamGenerator) g).getData().getTeam() != team.getTeamColor());
                     TeamGenerator generator = (TeamGenerator) gens.get(0);
 
                     //Check for emerald generator
@@ -72,7 +71,17 @@ public enum TeamUpgradeType {
                 }
             },
             new String[]{"+50% Resources", "+100% Resources", "Spawn emeralds", "+200% Resources"},
-            new String[]{"Iron Forge", "Iron Forge", "Iron Forge", "Iron Forge"});
+            new String[]{"Iron Forge", "Iron Forge", "Iron Forge", "Iron Forge"}),
+    HEAL_POOL(1, new int[]{1}, new ItemBuilder(Material.BEACON).addItemFlags(ItemFlag.HIDE_ATTRIBUTES).build(),
+            "Creates a Regeneration field\naround your base!",
+            (team, lvl) -> {
+            }
+    ),
+    DRAGON_BUFF(1, new int[]{5}, new ItemBuilder(Material.DRAGON_EGG).addItemFlags(ItemFlag.HIDE_ATTRIBUTES).build(),
+            "Your team will have 2 dragons\ninstead of 1 during deathmatch!",
+            (team, lvl) -> {
+            }
+    );
 
 
     private int max;
