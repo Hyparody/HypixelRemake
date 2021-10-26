@@ -2,19 +2,31 @@ package net.hypixel.bedwars.teams.trap;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import net.hypixel.util.items.ItemBuilder;
+import org.bukkit.Material;
+import org.bukkit.inventory.ItemStack;
 
 @Getter
+@AllArgsConstructor
 public enum TeamTrap {
-    BLIND_SLOW(new TrapHandlerBlindSlow(), "Inflicts Blindness and Slowness", "for 8 seconds!"),
-    COUNTER(new TrapHandlerCounter(), "Grants Speed II and Jump Boost", "II for 15 seconds to allied ", "players near your base."),
-    ALARM(new TrapHandlerAlarm(), "Reveals invisible players as", "well as their name and team."),
-    MINING_FAT(new TrapHandlerMiningFat(), "Inflict Mining Fatigue for 10", "seconds.");
+    BLIND_SLOW(
+            new TrapHandlerBlindSlow(),
+            new ItemBuilder(Material.TRIPWIRE_HOOK).build(),
+            "Inflicts Blindness and Slowness\nfor 8 seconds!"),
+    COUNTER(
+            new TrapHandlerCounter(),
+            new ItemBuilder(Material.FEATHER).build(),
+            "Grants Speed II and Jump Boost\nII for 15 seconds to allied\nplayers near your base."),
+    ALARM(
+            new TrapHandlerAlarm(),
+            new ItemBuilder(Material.REDSTONE_TORCH_ON).build(),
+            "Reveals invisible players as\nwell as their name and team."),
+    MINING_FAT(
+            new TrapHandlerMiningFat(),
+            new ItemBuilder(Material.IRON_PICKAXE).build(),
+            "Inflict Mining Fatigue for 10\nseconds.");
 
     TrapHandler handler;
-    String[] description;
-
-    TeamTrap(TrapHandler handler, String... description) {
-        this.handler = handler;
-        this.description = description;
-    }
+    ItemStack icon;
+    String description;
 }

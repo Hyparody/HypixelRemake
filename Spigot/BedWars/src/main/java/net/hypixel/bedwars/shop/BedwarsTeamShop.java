@@ -13,14 +13,12 @@ import org.bukkit.entity.*;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 
 public class BedwarsTeamShop {
+    private EntityRef<Villager> villagerWeakReference = new EntityRef<>(null);
+    private EntityRef<ArmorStand> entity2 = new EntityRef<>(null);
 
-    private EntityRef<Villager> villagerWeakReference = new EntityRef<>((Villager) null);
-    private EntityRef<ArmorStand> entity2 = new EntityRef<>((ArmorStand) null);
-
-
-    private Bedwars game;
+    private final Bedwars game;
     @Getter
-    private BedwarsTeam team;
+    private final BedwarsTeam team;
 
     public BedwarsTeamShop(Bedwars game, BedwarsTeam team) {
         this.game = game;
@@ -58,29 +56,29 @@ public class BedwarsTeamShop {
      */
     public void despawnEntity() {
         Entity e = villagerWeakReference.get();
-        if(e != null) e.remove();
+        if (e != null) e.remove();
         e = entity2.get();
-        if(e != null) e.remove();
+        if (e != null) e.remove();
     }
 
     @EventSubscription
     private void onClick(PlayerInteractEntityEvent e) {
         Villager v = villagerWeakReference.get();
-        if(v == null)
+        if (v == null)
             return;
-        if(!e.getRightClicked().getUniqueId().equals(v.getUniqueId()))
+        if (!e.getRightClicked().getUniqueId().equals(v.getUniqueId()))
             return;
 
         Player player = e.getPlayer();
         BedwarsPlayer bedwarsPlayer = game.getPlayerManager().getPlayer(player);
-        if(bedwarsPlayer == null)
+        if (bedwarsPlayer == null)
             return;
-        if(bedwarsPlayer.getState() != BedwarsPlayer.PlayerState.PLAYING)
+        if (bedwarsPlayer.getState() != BedwarsPlayer.PlayerState.PLAYING)
             return;
 
         e.setCancelled(true);
 
         //Open Menu
-        new MenuTeamShop(this).open(e.getPlayer());
+        new MenuTeamShop(bedwarsPlayer.getTeam()).open(e.getPlayer());
     }
 }

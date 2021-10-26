@@ -3,17 +3,22 @@ package net.hypixel.bedwars.teams;
 import lombok.Getter;
 import net.hypixel.bedwars.Bedwars;
 import net.hypixel.bedwars.BedwarsPlayer;
+import net.hypixel.bedwars.teams.trap.TeamTrap;
 import net.hypixel.gamemanager.GamePlayer;
 import net.hypixel.gamemanager.teams.Team;
 import net.hypixel.gamemanager.teams.TeamColor;
+import net.hypixel.util.collections.pairs.Pair;
 import org.bukkit.Location;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Getter
 public class BedwarsTeam extends Team<BedwarsPlayer, Bedwars> {
     private Map<TeamUpgradeType, Integer> teamUpgrades = new HashMap<>();
+    private List<Pair<TeamTrap, BedwarsPlayer>> traps = new ArrayList<>();
     private int updateNum = 0;
     private TeamBed bed;
 
@@ -108,7 +113,7 @@ public class BedwarsTeam extends Team<BedwarsPlayer, Bedwars> {
     public void broadcastTitle(String title, String subtitle) {
         getPlayers().forEach(p -> {
             if(p.isOnline()) {
-                p.getPlayer().sendTitle(title, subtitle);
+                p.getPlayer().sendTitle(title, subtitle, 20, 60, 20);
             }
         });
     }
