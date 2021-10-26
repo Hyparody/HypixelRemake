@@ -6,12 +6,19 @@ import net.hypixel.network.base.game.GameState;
 import net.hypixel.util.tasks.Scheduler;
 import org.bukkit.Bukkit;
 import org.bukkit.Sound;
+import org.bukkit.entity.Player;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
-public class TrapHandlerRingadingding extends TrapHandler {
+public class TrapHandlerAlarm extends TrapHandler {
+    public TrapHandlerAlarm() {
+        super("Alarm Trap");
+    }
+
     @Override
     public void handle(BedwarsPlayer trapped, BedwarsTeam trapper) {
+        // TODO: Show invis players
+
         AtomicInteger counter = new AtomicInteger();
         AtomicInteger id = new AtomicInteger();
         id.set(Scheduler.scheduleSyncRepeatingTaskT(() -> {
@@ -25,6 +32,7 @@ public class TrapHandlerRingadingding extends TrapHandler {
             } else {
                 pitch = 0.8f;
             }
+            trapped.getPlayer().playSound(trapped.getPlayer().getLocation(), Sound.BLOCK_NOTE_HARP, 0.5f, pitch);
             trapper.getPlayers().forEach(player -> {
                 if (player.isOnline()) {
                     player.getPlayer().playSound(player.getPlayer().getLocation(), Sound.BLOCK_NOTE_HARP, 0.5f, pitch);
