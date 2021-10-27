@@ -8,6 +8,7 @@ import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.inventory.InventoryType;
+import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.inventory.ItemStack;
 
 public class InventoryEvents {
@@ -20,7 +21,7 @@ public class InventoryEvents {
 
     @EventSubscription
     private void onClick(InventoryClickEvent e) {
-        if(e.getSlotType() == InventoryType.SlotType.ARMOR) {
+        if (e.getSlotType() == InventoryType.SlotType.ARMOR) {
             e.setCancelled(true);
         }
     }
@@ -28,15 +29,16 @@ public class InventoryEvents {
     //Prevent wooden swords from being moved into other inventories
     @EventSubscription
     private void onMove2(InventoryDragEvent event) {
-        if(event.getOldCursor() != null && event.getOldCursor().getType() == Material.WOOD_SWORD) {
+        if (event.getOldCursor() != null && event.getOldCursor().getType() == Material.WOOD_SWORD) {
             for (Integer rawSlot : event.getRawSlots()) {
-                if(rawSlot < event.getView().getTopInventory().getSize()) {
+                if (rawSlot < event.getView().getTopInventory().getSize()) {
                     event.setCancelled(true);
                     return;
                 }
             }
         }
     }
+
     @EventSubscription
     private void onMove(InventoryClickEvent event) {
         if (event.getCursor() != null && event.getCursor().getType() == Material.WOOD_SWORD &&
@@ -56,5 +58,11 @@ public class InventoryEvents {
                 event.setCancelled(true);
             }
         }
+    }
+
+    @EventSubscription
+    public void onDrop(PlayerDropItemEvent ev) {
+        if (ev.getItemDrop().getItemStack().getType() == Material.WOOD_SWORD)
+            ev.setCancelled(true);
     }
 }

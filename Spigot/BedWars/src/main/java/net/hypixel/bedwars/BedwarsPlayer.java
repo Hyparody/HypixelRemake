@@ -144,9 +144,10 @@ public class BedwarsPlayer extends TeamPlayer<Bedwars> {
                 if (contents[i].getType() == Material.WOOD_SWORD && found)
                     contents[i] = null;
                 found = true;
-                if (contents[i].getEnchantmentLevel(Enchantment.DAMAGE_ALL) != sharp) {
-                    getPlayer().getInventory().setItem(i, new ItemBuilder(contents[i]).addEnchantment(Enchantment.DAMAGE_ALL, sharp).build());
+                if (contents[i] != null && contents[i].getEnchantmentLevel(Enchantment.DAMAGE_ALL) != sharp) {
+                    contents[i] = new ItemBuilder(contents[i]).addEnchantment(Enchantment.DAMAGE_ALL, sharp).build();
                 }
+                getPlayer().getInventory().setItem(i, contents[i]);
             }
         }
         if (getPlayer().getItemOnCursor() != null && ItemUtils.isSword(getPlayer().getItemOnCursor().getType()))
