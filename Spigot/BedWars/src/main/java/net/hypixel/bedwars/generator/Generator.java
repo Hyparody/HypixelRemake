@@ -36,19 +36,19 @@ public class Generator extends AbstractGenerator<BedwarsMapData.GeneratorData> {
     public void update() {
         ticker++;
 
-        if(this.getData().getType() == BedwarsMapData.GeneratorType.DIAMOND) {
-            this.getData().setSpawnDelay(DELAY_DIAMOND[tier-1] * 20);
-        } else if(this.getData().getType() == BedwarsMapData.GeneratorType.EMERALD) {
-            this.getData().setSpawnDelay(DELAY_EMERALD[tier-1] * 20);
+        if (this.getData().getType() == BedwarsMapData.GeneratorType.DIAMOND) {
+            this.getData().setSpawnDelay(DELAY_DIAMOND[tier - 1] * 20);
+        } else if (this.getData().getType() == BedwarsMapData.GeneratorType.EMERALD) {
+            this.getData().setSpawnDelay(DELAY_EMERALD[tier - 1] * 20);
         }
 
         //Armor stands
         ArmorStand s = timerStand.get();
-        if(s != null) {
-            s.setCustomName(TextUtils.color("&eSpawns in &c" + ((getData().getSpawnDelay() - ticker % getData().getSpawnDelay())/20 + 1) + "&e seconds"));
+        if (s != null) {
+            s.setCustomName(TextUtils.color("&eSpawns in &c" + ((getData().getSpawnDelay() - ticker % getData().getSpawnDelay()) / 20 + 1) + "&e seconds"));
         }
         s = tierStand.get();
-        if(s != null) {
+        if (s != null) {
             String nm = "&eTier &c" + NumberUtils.toRoman(tier);
             nm = TextUtils.color(nm);
             if (!nm.equals(s.getCustomName())) {
@@ -56,10 +56,10 @@ public class Generator extends AbstractGenerator<BedwarsMapData.GeneratorData> {
             }
         }
         s = typeStand.get();
-        if(s != null) {
+        if (s != null) {
             String type = "&" + getData().getType().getResource().getColorChar() + "&l" + getData().getType().getResource().getName();
             type = TextUtils.color(type);
-            if(!type.equals(s.getCustomName())) {
+            if (!type.equals(s.getCustomName())) {
                 s.setCustomName(type);
             }
         }

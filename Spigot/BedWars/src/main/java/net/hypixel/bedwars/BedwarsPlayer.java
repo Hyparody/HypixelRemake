@@ -23,6 +23,8 @@ import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -95,27 +97,37 @@ public class BedwarsPlayer extends TeamPlayer<Bedwars> {
 
     public void update() {
         super.update();
-        if (state == PlayerState.PLAYING && getPlayer().getLocation().getY() < Bedwars.VOID_HEIGHT) {
-            game.broadcast("&" + getTeam().getTeamColor().getColorChar() + getPlayer().getName() + "&7 fell into the void." +
-                    (getTeam().getBed().isBroken() ? " &b&lFINAL KILL" : ""));
-            die();
-        }
-        if (state == PlayerState.PLAYING && ++invTicker > 4) {
-            invTicker = 0;
-            updateInventory();
-        }
+        if (state == PlayerState.PLAYING) {
+            if (++invTicker > 4) {
+                invTicker = 0;
+                updateInventory();
+            }
 
-        if (System.currentTimeMillis() - lastTrapped > 30000) {
-            for (BedwarsTeam team : game.getTeamManager().getTeams()) {
-                if (team == this.getTeam()) continue;
-                if (team.getTraps().isEmpty()) continue;
-                if (getPlayer().getLocation().distanceSquared(team.getBed().getLocation()) >= 144) continue;
+            if (this.getTeam().getTeamUpgrades().get(TeamUpgradeType.HEAL_POOL) > 0) {
+                if (getPlayer().getLocation().distanceSquared(this.getTeam().getBed().getLocation()) < 144) {
+                    getPlayer().addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 1, 1, true, false));
+                }
+            }
 
-                Pair<TeamTrap, BedwarsPlayer> trap = team.getTraps().remove(0);
-                trap.getLeft().getHandler().handle(this, team);
-                trap.getLeft().getHandler().sendAlert(team);
+            if (System.currentTimeMillis() - lastTrapped > 30000) {
+                for (BedwarsTeam team : game.getTeamManager().getTeams()) {
+                    if (team == this.getTeam()) continue;
+                    if (team.getTraps().isEmpty()) continue;
+                    if (getPlayer().getLocation().distanceSquared(team.getBed().getLocation()) >= 144) continue;
 
-                lastTrapped = System.currentTimeMillis();
+                    Pair<TeamTrap, BedwarsPlayer> trap = team.getTraps().remove(0);
+                    trap.getLeft().getHandler().handle(this, team);
+                    trap.getLeft().getHandler().sendAlert(team);
+
+                    lastTrapped = System.currentTimeMillis();
+                }
+            }
+
+            // Die at the end so other codes doesn't run before state change
+            if (getPlayer().getLocation().getY() < Bedwars.VOID_HEIGHT) {
+                game.broadcast("&" + getTeam().getTeamColor().getColorChar() + getPlayer().getName() + "&7 fell into the void." +
+                        (getTeam().getBed().isBroken() ? " &b&lFINAL KILL" : ""));
+                die();
             }
         }
     }
@@ -129,14 +141,16 @@ public class BedwarsPlayer extends TeamPlayer<Bedwars> {
         for (int i = 0; i < contents.length; i++) {
             if (contents[i] == null) continue;
             if (ItemUtils.isSword(contents[i].getType())) {
-                if (contents[i].getType() != Material.WOOD_SWORD)
-                    getPlayer().getInventory().remove(Material.WOOD_SWORD);
+                if (contents[i].getType() == Material.WOOD_SWORD && found)
+                    contents[i] = null;
                 found = true;
                 if (contents[i].getEnchantmentLevel(Enchantment.DAMAGE_ALL) != sharp) {
                     getPlayer().getInventory().setItem(i, new ItemBuilder(contents[i]).addEnchantment(Enchantment.DAMAGE_ALL, sharp).build());
                 }
             }
         }
+        if (getPlayer().getItemOnCursor() != null && ItemUtils.isSword(getPlayer().getItemOnCursor().getType()))
+            found = true;
         if (!found)
             getPlayer().getInventory().addItem(BedwarsSword.WOOD.getItem());
     }
@@ -176,8 +190,10 @@ public class BedwarsPlayer extends TeamPlayer<Bedwars> {
 
         getPlayer().getInventory().clear();
 
-        pickaxe = BedwarsPickaxe.values()[Math.max(0, pickaxe.ordinal() - 1)];
-        axe = BedwarsAxe.values()[Math.max(0, axe.ordinal() - 1)];
+        if (pickaxe != null)
+            pickaxe = BedwarsPickaxe.values()[Math.max(0, pickaxe.ordinal() - 1)];
+        if (axe != null)
+            axe = BedwarsAxe.values()[Math.max(0, axe.ordinal() - 1)];
 
         if (getTeam().getBed().isBroken()) {
             setState(PlayerState.DEAD);
@@ -237,6 +253,14 @@ public class BedwarsPlayer extends TeamPlayer<Bedwars> {
 
     public void setFavorites(String[] favs) {
         getStats("Bedwars").set("favourites_2", String.join(",", favs));
+    }
+
+    public String[] getHotbarFavorites() {
+        return getStats("Bedwars").getOrSet("favorite_slots", "MELEE,null,null,null,null,null,null,null,COMPASS").split(",");
+    }
+
+    public void setHotbarFavorites(String[] favs) {
+        getStats("Bedwars").set("favorite_slots", String.join(",", favs));
     }
 
     public KillMessages.MessageSet getMessages() {

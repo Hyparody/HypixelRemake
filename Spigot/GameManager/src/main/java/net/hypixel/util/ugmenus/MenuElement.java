@@ -2,6 +2,7 @@ package net.hypixel.util.ugmenus;
 
 import lombok.Getter;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.function.Consumer;

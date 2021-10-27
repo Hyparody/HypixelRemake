@@ -19,6 +19,7 @@ import java.util.function.Consumer;
 public class SBoard {
     @Getter
     private List<SBElement> elements = new ArrayList<>();
+    @Getter
     private SBElement title;
 
     private ArrayList<Consumer<Player>> playerSpecificHandlers = new ArrayList<>();

@@ -1,5 +1,7 @@
 package net.hypixel.util.ugmenus;
 
+import lombok.Getter;
+import lombok.Setter;
 import org.bukkit.event.inventory.DragType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
@@ -11,6 +13,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Consumer;
 
+@Getter
+@Setter
 public class MenuHandlerHolder {
     private ClickHandlerSet clickHandler;
     private ClickHandlerSet ownClickHandler;

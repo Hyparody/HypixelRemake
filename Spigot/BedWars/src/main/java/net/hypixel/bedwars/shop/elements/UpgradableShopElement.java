@@ -2,18 +2,19 @@ package net.hypixel.bedwars.shop.elements;
 
 import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.bedwars.items.BedwarsResource;
-import net.hypixel.bedwars.shop.ShopElement;
-import net.hypixel.bedwars.shop.ShopItemData;
-import net.hypixel.bedwars.shop.ShopResult;
+import net.hypixel.bedwars.shop.*;
 import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
 import net.hypixel.util.items.InvUtils;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
 import org.bukkit.inventory.ItemStack;
+
+import java.util.Map;
 
 
 public class UpgradableShopElement implements ShopElement {
@@ -122,10 +123,12 @@ public class UpgradableShopElement implements ShopElement {
         void setLevel(BedwarsPlayer player);
 
         default void apply(BedwarsPlayer player) {
+            Player pl = player.getPlayer();
             int prevOrdinal = ordinal() - 1;
+            ItemStack item = getItem();
             ItemStack prev = getValues()[Math.max(0, prevOrdinal)].getItem();
-            if (!InvUtils.replace(player.getPlayer(), prev, getItem())) {
-                player.getPlayer().getInventory().addItem(getItem());
+            if (!InvUtils.replaceType(pl, prev.getType(), item)) {
+                new HotbarSettings(player).addItem(pl, item);
             }
         }
     }

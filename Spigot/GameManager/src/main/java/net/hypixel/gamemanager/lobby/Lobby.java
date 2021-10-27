@@ -2,6 +2,7 @@ package net.hypixel.gamemanager.lobby;
 
 import lombok.Getter;
 import lombok.Setter;
+import net.hypixel.StaticConfig;
 import net.hypixel.config.server.LobbyConfig;
 import net.hypixel.gamemanager.*;
 import net.hypixel.gamemanager.game.Result;
@@ -24,6 +25,7 @@ import net.hypixel.network.base.server.ServerInfo;
 import net.hypixel.network.base.server.ServerState;
 import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
+import net.hypixel.util.tasks.Scheduler;
 import net.ultragrav.serializer.GravSerializer;
 import net.ultragrav.serializer.JsonMeta;
 import net.ultragrav.serializer.compressors.StandardCompressor;
@@ -108,7 +110,7 @@ public abstract class Lobby<T extends GamePlayer, M extends LobbyMapData> implem
 
         logger.info("Enabling Lobby Plugin");
 
-        this.boardManager = new HypixelBoardManager(config, new SBoard("main", new SBElement("&e&l" + (config.gameType == null ? "HYPARODY" : config.gameType.cleanName.toUpperCase()))));
+        this.boardManager = new HypixelBoardManager(config, config.gameType == null ? StaticConfig.serverName.toUpperCase() : config.gameType.cleanName.toUpperCase());
 
         HypixelMap map = connectionManager.controller.getMap(config.map).complete().map;
         byte[] mapBytes = StandardCompressor.instance.decompress(map.map);
@@ -139,15 +141,27 @@ public abstract class Lobby<T extends GamePlayer, M extends LobbyMapData> implem
 
         EventSubscriptions.instance.subscribe(this);
 
+        Scheduler.scheduleSyncRepeatingTaskT(this::update, 0, 1);
+
         setScoreboardText(
                 new SBElement("").setTextProvider(pl -> "Rank: " + playerManager.getPlayer(pl).getRankName()),
-                new SBElement("Mystery Dust: &a0"),
-                new SBElement("Achievements: &a0"),
-                new SBElement("Level: &a10"),
+                new SBElement("Mystery Dust: &a4,522"),
+                new SBElement("Achievements: &a4,480"),
+                new SBElement("Level: &a164"),
                 new SBElement(""),
                 new SBElement("Lobby: &a1"),
-                new SBElement("Players: &a1") // TODO: Network player count
+                new SBElement("Players: &a42,139"), // TODO: Network player count
+                new SBElement(""),
+                new SBElement("Baskets Found: &a25&f/&a25")
         );
+    }
+
+    private int updateTicks = 0;
+
+    public void update() {
+        if (boardManager != null && (updateTicks & 1) == 0)
+            boardManager.update();
+        updateTicks++;
     }
 
     protected Result canLogin(UUID id) {
@@ -234,15 +248,7 @@ public abstract class Lobby<T extends GamePlayer, M extends LobbyMapData> implem
     public abstract LobbyMap<?, M> createMap(M mapData);
 
     protected void setScoreboardText(SBElement... elements) {
-        SBElement[] els = new SBElement[elements.length + 1];
-        els[0] = new SBElement("");
-        System.arraycopy(elements, 0, els, 1, elements.length);
-        SBoard board = this.boardManager.getDefaultBoard();
-        board.clear();
-        for (SBElement element : elements) {
-            board.addElement(element);
-        }
-        board.addElement(new SBElement("&ewww.hyparody.net"));
+        boardManager.setScoreboardLines(elements);
     }
 
     public void registerCommands() {

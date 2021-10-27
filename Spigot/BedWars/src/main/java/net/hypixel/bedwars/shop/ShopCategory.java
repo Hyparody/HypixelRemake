@@ -2,6 +2,7 @@ package net.hypixel.bedwars.shop;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import net.hypixel.bedwars.shop.elements.*;
 import net.hypixel.util.items.ItemBuilder;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
@@ -19,7 +20,8 @@ public enum ShopCategory {
     TOOLS(new ItemBuilder(Material.STONE_PICKAXE).setName("&aTools").build(), SHEARS, PICKAXE, AXE),
     RANGED(new ItemBuilder(Material.BOW).setName("&aRanged").build(), ARROW, BOW, BOW_POWER_I, BOW_POWER_I_PUNCH_I),
     POTIONS(new ItemBuilder(Material.BREWING_STAND_ITEM).setName("&aPotions").build(), INVIS_POT),
-    UTILITY(new ItemBuilder(Material.TNT).setName("&aUtility").build(), GOLDEN_APPLE, FIREBALL, TNT, ENDER_PEARL, WATER_BUCKET);
+    UTILITY(new ItemBuilder(Material.TNT).setName("&aUtility").build(), GOLDEN_APPLE, FIREBALL, TNT, ENDER_PEARL, WATER_BUCKET),
+    COMPASS(new ItemBuilder(Material.COMPASS).setName("&aCompass").build());
 
     private final ItemStack display;
     private final ShopElement[] elements;
@@ -31,15 +33,41 @@ public enum ShopCategory {
 
 
     private static final Map<ShopElement, ShopCategory> elementToCategoryMap = new HashMap<>();
+    private static final Map<Material, ShopCategory> materialToCategoryMap;
     static {
         for (ShopCategory cat : values()) {
             for (ShopElement element : cat.elements) {
                 elementToCategoryMap.put(element, cat);
             }
         }
+
+        materialToCategoryMap = ShopElement.REGISTRY.createMultiKeyMap((name, el) -> {
+            if (el instanceof StaticShopElement) {
+                return new Material[]{((StaticShopElement) el).item.getType()};
+            } else if (el instanceof TeamColoredShopElement) {
+                return new Material[]{((TeamColoredShopElement) el).material};
+            } else if (el instanceof PermanentItemElement) {
+                return new Material[]{((PermanentItemElement) el).stack.getType()};
+            } else if (el instanceof SwordShopElement) {
+                return new Material[]{((SwordShopElement) el).type.getItem().getType()};
+            } else if (el instanceof UpgradableShopElement) {
+                UpgradableShopElement upEl = (UpgradableShopElement) el;
+                UpgradableShopElement.Enum[] its = upEl.item.getValues();
+                Material[] ret = new Material[its.length];
+                for (int i = 0; i < its.length; i++) {
+                    ret[i] = its[i].getItem().getType();
+                }
+                return ret;
+            } else {
+                return new Material[0];
+            }
+        }, (name, el) -> ShopCategory.lookup(el));
     }
 
     public static ShopCategory lookup(ShopElement item) {
         return elementToCategoryMap.get(item);
+    }
+    public static ShopCategory lookup(Material mat) {
+        return materialToCategoryMap.get(mat);
     }
 }

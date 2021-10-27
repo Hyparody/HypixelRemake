@@ -301,7 +301,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
         if (state == GameState.QUEUE) {
             setScoreboardText(
                     new SBElement("Map: &a" + getMapManager().getLoadedMapData().getName()),
-                    new SBElement("Players: &a" + getPlayerManager().getPlayers().size() + "/" + getMaxPlayers()),
+                    new SBElement("").setTextGetter(() -> "Players: &a" + getPlayerManager().getPlayers().size() + "/" + getMaxPlayers()),
                     new SBElement(""),
                     new SBElement("Waiting..."), // TODO
                     new SBElement(""),

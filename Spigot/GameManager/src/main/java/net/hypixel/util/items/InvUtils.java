@@ -240,6 +240,19 @@ public class InvUtils {
         return modified;
     }
 
+    public static boolean replaceType(Player player, Material prev, ItemStack item) {
+        ItemStack[] contents = player.getInventory().getStorageContents();
+        boolean modified = false;
+        for (int i = 0; i < contents.length; i++) {
+            if(contents[i] != null && contents[i].getType() == prev) {
+                contents[i] = item;
+                modified = true;
+            }
+        }
+        player.getInventory().setStorageContents(contents);
+        return modified;
+    }
+
     public static void enchantPossible(HumanEntity player, Enchantment enchant, int level) {
         ItemStack[] contents = player.getInventory().getContents();
         for (int i = 0; i < contents.length; i++) {
