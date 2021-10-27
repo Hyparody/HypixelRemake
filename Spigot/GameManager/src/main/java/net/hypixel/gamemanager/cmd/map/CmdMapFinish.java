@@ -1,8 +1,9 @@
-package net.hypixel.gamemanager.cmd;
+package net.hypixel.gamemanager.cmd.map;
 
 import net.hypixel.gamemanager.map.MapData;
 import net.hypixel.gamemanager.map.creator.MapDataCreator;
 import net.hypixel.gamemanager.map.creator.MapParser;
+import net.hypixel.util.SchemUtil;
 import net.ultragrav.asyncworld.AsyncWorld;
 import net.ultragrav.asyncworld.SpigotAsyncWorld;
 import net.ultragrav.asyncworld.schematics.Schematic;
@@ -12,6 +13,7 @@ import net.ultragrav.serializer.GravSerializer;
 import net.ultragrav.utils.CuboidRegion;
 import net.ultragrav.utils.IntVector3D;
 import org.bukkit.Location;
+import org.bukkit.World;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -41,25 +43,30 @@ public class CmdMapFinish<T extends MapData> extends SpigotCommand {
             tell("&cPlease use &e/mapdata creator&c first!");
             return;
         }
-        Location pos1 = cr.getPos1();
-        Location pos2 = cr.getPos2();
-        cr.finish();
-        CmdMapCreator.creator = null;
 
-        CuboidRegion reg = new CuboidRegion(pos1, pos2);
-        AsyncWorld aw = new SpigotAsyncWorld(pos1.getWorld());
-        Schematic schem = new Schematic(IntVector3D.ZERO, aw, reg);
-        tell("&aCopied map! Parsing...");
-
-        MapParser<T> parser = parserConstructor.apply(name);
-        T data = parser.handle(schem);
-
-        //Tell the use it's done parsing.
-        tell("&aParsed map! Saving to map.map ...");
-
-        //Save the map.
-        //Create new thread to save.
         new Thread(() -> {
+            Location pos1 = cr.getPos1();
+            Location pos2 = cr.getPos2();
+            cr.finish();
+            CmdMapCreator.creator = null;
+
+            if (pos1 == null || pos2 == null) {
+                World world = getSpigotPlayer().getWorld();
+                pos1 = new Location(world, -250, 0, -250);
+                pos2 = new Location(world, 250, 255, 250);
+            }
+            CuboidRegion reg = new CuboidRegion(pos1, pos2);
+            AsyncWorld aw = new SpigotAsyncWorld(pos1.getWorld());
+            Schematic schem = new Schematic(IntVector3D.ZERO, aw, reg);
+            tell("&aShrinking schematic...");
+            schem = SchemUtil.airShrink(schem);
+            tell("&aCopied map! Parsing...");
+
+            MapParser<T> parser = parserConstructor.apply(name);
+            T data = parser.handle(schem);
+
+            //Tell the use it's done parsing.
+            tell("&aParsed map! Saving to map.map ...");
 
             GravSerializer serializer = new GravSerializer();
             data.serialize(serializer);

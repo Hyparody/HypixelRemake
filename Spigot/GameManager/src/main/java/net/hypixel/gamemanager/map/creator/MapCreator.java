@@ -3,8 +3,12 @@ package net.hypixel.gamemanager.map.creator;
 import lombok.Getter;
 import net.hypixel.gamemanager.map.MapData;
 import net.ultragrav.asyncworld.schematics.Schematic;
+import net.ultragrav.chat.components.Component;
+import net.ultragrav.chat.converters.JsonMetaConverter;
+import net.ultragrav.chat.converters.LegacyConverter;
 import net.ultragrav.nbt.wrapper.TagCompound;
 import net.ultragrav.nbt.wrapper.TagString;
+import net.ultragrav.serializer.JsonMeta;
 import net.ultragrav.utils.IntVector3D;
 
 import java.util.ArrayList;
@@ -58,7 +62,14 @@ public class MapCreator {
     }
 
     private static String formatJson(String in) {
-        if (in.equals("{\"text\":\"\"}")) return null;
-        return in.substring(19, in.length() - 14);
+        try {
+            JsonMeta json = JsonMeta.fromJson(in);
+            Component chat = JsonMetaConverter.INSTANCE.convert(json);
+            return LegacyConverter.AMPERSAND.convert(chat);
+        } catch(Exception e) {
+            System.out.println("Error converting sign json for input: " + in);
+            e.printStackTrace();
+            return in;
+        }
     }
 }

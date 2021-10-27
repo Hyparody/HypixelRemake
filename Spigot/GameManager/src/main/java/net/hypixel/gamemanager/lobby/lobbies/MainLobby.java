@@ -1,6 +1,6 @@
 package net.hypixel.gamemanager.lobby.lobbies;
 
-import net.hypixel.gamemanager.cmd.CmdMapData;
+import net.hypixel.gamemanager.cmd.map.CmdMapdata;
 import net.hypixel.gamemanager.lobby.Lobby;
 import net.hypixel.gamemanager.lobby.LobbyMap;
 import net.hypixel.gamemanager.lobby.map.LobbyMapData;
@@ -19,7 +19,7 @@ public class MainLobby extends Lobby<LobbyPlayer<MainLobby>, LobbyMapData> {
 
     @Override
     public void mapSetup() {
-        new CmdMapData<>(LobbyMapParser::new).register();
+        new CmdMapdata<>(LobbyMapParser::new).register();
     }
 
     @Override

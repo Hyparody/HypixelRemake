@@ -78,4 +78,10 @@ public abstract class HypixelPlayer {
         this.permissionLevel = level;
         this.data.set("rank", level.name());
     }
+
+    public String getRankName() {
+        return permissionLevel.rankName
+                .replaceAll("#m#", "&6")
+                .replaceAll("#p#", "&4");
+    }
 }

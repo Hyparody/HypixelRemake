@@ -1,4 +1,4 @@
-package net.hypixel.gamemanager.cmd;
+package net.hypixel.gamemanager.cmd.map;
 
 import net.hypixel.gamemanager.map.creator.MapDataCreator;
 import net.ultragrav.command.platform.SpigotCommand;

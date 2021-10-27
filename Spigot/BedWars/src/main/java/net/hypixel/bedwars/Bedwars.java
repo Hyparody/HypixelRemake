@@ -14,7 +14,7 @@ import net.hypixel.bedwars.map.BedwarsMapParser;
 import net.hypixel.bedwars.packet.PacketListener;
 import net.hypixel.bedwars.shop.ShopManager;
 import net.hypixel.bedwars.teams.BedwarsTeam;
-import net.hypixel.gamemanager.cmd.CmdMapData;
+import net.hypixel.gamemanager.cmd.map.CmdMapdata;
 import net.hypixel.gamemanager.game.Game;
 import net.hypixel.gamemanager.game.Result;
 import net.hypixel.gamemanager.game.TeamGame;
@@ -75,7 +75,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
     public void mapSetup() {
         System.out.println("Starting up as map server!");
 
-        new CmdMapData<>(BedwarsMapParser::new).register();
+        new CmdMapdata<>(BedwarsMapParser::new).register();
     }
 
     @Override

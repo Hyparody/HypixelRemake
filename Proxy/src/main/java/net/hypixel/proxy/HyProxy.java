@@ -10,6 +10,7 @@ import net.hypixel.network.subscriptions.RequestSubscriptions;
 import net.hypixel.proxy.cmd.CmdLobby;
 import net.hypixel.proxy.cmd.CmdPlay;
 import net.hypixel.proxy.events.JoinEvent;
+import net.hypixel.proxy.events.PingEvent;
 import net.hypixel.proxy.player.ProxyPlayer;
 import net.hypixel.proxy.player.ProxyPlayerManager;
 import net.hypixel.proxy.server.ServerManager;
@@ -57,6 +58,7 @@ public class HyProxy extends Plugin {
         this.serverManager = new ServerManager(this);
 
         getProxy().getPluginManager().registerListener(this, new JoinEvent(this));
+        getProxy().getPluginManager().registerListener(this, new PingEvent(this));
         getProxy().getScheduler().schedule(this, this.connection.client::poll, 50, 50, TimeUnit.MILLISECONDS);
 
         registerCommands();
