@@ -40,6 +40,9 @@ public class MapManager<T extends MapData> {
             TimingManager.endTiming("map.world.create");
         }
 
+        // Configure the world
+        world.getBukkitWorld().setGameRuleValue("doMobSpawning", "false");
+
         loadedMapData.init(world.getBukkitWorld(), mapHeight);
 
         ms = System.currentTimeMillis() - ms;

@@ -26,7 +26,7 @@ public class MenuTeamShop extends Menu {
     private final BedwarsTeam team;
 
     public MenuTeamShop(BedwarsTeam team) {
-        super("&8Upgrades & Traps", 5);
+        super("&8Upgrades & Traps", 6);
         this.team = team;
     }
 
@@ -59,9 +59,11 @@ public class MenuTeamShop extends Menu {
     }
 
     private MenuElement createBuyElement(int diamonds, TeamUpgradeType type) {
+        int[] costs = type.getCosts(team.getGame().getMode());
+
         int level = team.getTeamUpgrades().get(type);
 
-        int cost = type.getCosts()[Math.min(type.getMax() - 1, level)];
+        int cost = type.getCostsEightTeams()[Math.min(type.getMax() - 1, level)];
 
         String[] costStrings = new String[type.getMax()];
         if (type.getMax() > 1) {
@@ -71,7 +73,7 @@ public class MenuTeamShop extends Menu {
                     p = type.getCostStrings()[i];
                 costStrings[i] = (level > i ? "&a" : "&7") + "Tier " + (i + 1) + ": " +
                         p + ", &b" +
-                        type.getCosts()[i] + " Diamonds";
+                        costs[i] + " Diamonds";
             }
         } else if (type.getMax() == 1) {
             costStrings[0] = "&7Cost: &b" + cost + " Diamonds";
@@ -96,7 +98,6 @@ public class MenuTeamShop extends Menu {
                     int currentLevel = team.getTeamUpgrades().get(type); //Get current level, as it may have changed
 
                     if (currentLevel >= type.getMax()) {
-                        setup(e.getWhoClicked());
                         ((Player) e.getWhoClicked()).playSound(e.getWhoClicked().getLocation(), Sound.ENTITY_ENDERMEN_TELEPORT, 1f, 0.8f);
                         player.sendMessage("&cYou have already reached the max level!");
                         return;
@@ -104,8 +105,7 @@ public class MenuTeamShop extends Menu {
 
                     int missing;
                     if ((missing = MenuShop.removeFromInventory(e.getWhoClicked().getInventory(), new ItemStack(Material.DIAMOND),
-                            type.getCosts()[currentLevel])) != 0) {
-                        setup(e.getWhoClicked());
+                            costs[currentLevel])) != 0) {
                         ((Player) e.getWhoClicked()).playSound(e.getWhoClicked().getLocation(), Sound.ENTITY_ENDERMEN_TELEPORT, 1f, 0.8f);
                         player.sendMessage("&cYou don't have enough Diamonds! Need " + missing + " more!");
                         return;

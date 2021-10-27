@@ -34,6 +34,7 @@ public class BedwarsShop {
 
         for (int i = 0; i < ShopCategory.values().length; i++) {
             ShopCategory category = ShopCategory.values()[i];
+            if (category.getElements().length == 0) continue;
             Section section = new Section(category.getDisplay());
             section.itemList.addAll(Arrays.asList(category.getElements()));
             addSection(section);

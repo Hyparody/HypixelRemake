@@ -3,6 +3,7 @@ package net.hypixel.gamemanager.lobby.map;
 import lombok.Getter;
 import lombok.Setter;
 import net.hypixel.gamemanager.map.MapData;
+import net.hypixel.gamemanager.map.creator.MapUtil;
 import net.hypixel.util.serialization.SerializationUtils;
 import net.ultragrav.serializer.GravSerializer;
 import net.ultragrav.serializer.Meta;
@@ -50,21 +51,11 @@ public class LobbyMapData extends MapData {
 
     @Override
     protected void init(World world, int mapHeight) {
-        spawn.setWorld(world);
-        spawn.add(0, mapHeight, 0);
+        MapUtil.initLocation(this.spawn, world, mapHeight);
+        MapUtil.initLocation(this.statsNPC, world, mapHeight);
+        MapUtil.initLocation(this.deliveryMan, world, mapHeight);
+        MapUtil.initLocation(this.questMaster, world, mapHeight);
 
-        statsNPC.setWorld(world);
-        statsNPC.add(0, mapHeight, 0);
-
-        deliveryMan.setWorld(world);
-        deliveryMan.add(0, mapHeight, 0);
-
-        questMaster.setWorld(world);
-        questMaster.add(0, mapHeight, 0);
-
-        mysteryBoxes.forEach(loc -> {
-            loc.setWorld(world);
-            loc.add(0, mapHeight, 0);
-        });
+        mysteryBoxes.forEach(loc -> MapUtil.initLocation(loc, world, mapHeight));
     }
 }

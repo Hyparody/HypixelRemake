@@ -6,6 +6,7 @@ import net.hypixel.util.ugmenus.Menu;
 import net.hypixel.util.ugmenus.MenuElement;
 import org.bukkit.Material;
 import org.bukkit.entity.HumanEntity;
+import org.bukkit.inventory.ItemFlag;
 
 public class MenuDeliveryMan extends Menu {
 
@@ -22,6 +23,7 @@ public class MenuDeliveryMan extends Menu {
                         "&7new standalone game from Hypixel",
                         "&7Studios!"
                 )
+                .addItemFlags(ItemFlag.HIDE_ATTRIBUTES)
                 .build()
         ).setClickHandler(click -> Constants.HYTALE_TRAILER_BOOK.open(click.getWhoClicked())));
     }

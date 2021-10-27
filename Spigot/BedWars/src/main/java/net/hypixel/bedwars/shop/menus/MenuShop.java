@@ -160,6 +160,17 @@ public class MenuShop extends Menu {
         });
 
         fillRect(2, 1, 4, 7, elementList); //TODO give fillRect an alignment option (CENTER, LEFT, RIGHT)
+
+        setElement(53, new MenuElement(new ItemBuilder(Material.BLAZE_POWDER)
+                .setName("&aHotbar Manager")
+                .addLore(
+                        "&7Edit preferred slots for your",
+                        "&7items per category.",
+                        "",
+                        "&eClick to edit!"
+                )
+                .build()
+        ).setClickHandler(ev -> new MenuEditHotbar(game, this).open(ev.getWhoClicked())));
     }
 
     public static String[] addToAllIn(String str, String[] arr) {

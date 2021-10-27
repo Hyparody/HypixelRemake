@@ -3,6 +3,7 @@ package net.hypixel.bedwars.shop.elements;
 import lombok.AllArgsConstructor;
 import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.bedwars.items.BedwarsSword;
+import net.hypixel.bedwars.shop.HotbarSettings;
 import net.hypixel.bedwars.shop.ShopElement;
 import net.hypixel.bedwars.shop.ShopItemData;
 import net.hypixel.bedwars.shop.ShopResult;
@@ -30,7 +31,7 @@ public class SwordShopElement implements ShopElement {
                             return;
                         }
                     }
-                    player.getPlayer().getInventory().addItem(type.getItem());
+                    new HotbarSettings(player).addItem(player.getPlayer(), type.getItem());
                 });
     }
 }

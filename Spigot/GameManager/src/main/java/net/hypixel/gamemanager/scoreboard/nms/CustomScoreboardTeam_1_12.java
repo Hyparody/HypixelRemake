@@ -7,10 +7,10 @@ import org.bukkit.craftbukkit.v1_12_R1.scoreboard.CraftScoreboard;
 import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.reflect.Method;
+import java.util.Collection;
 import java.util.Collections;
 
 public class CustomScoreboardTeam_1_12 extends ScoreboardTeam implements CustomScoreboardTeam {
-
     private static MethodHandle sendAllMethod = null;
 
     static {
@@ -80,5 +80,10 @@ public class CustomScoreboardTeam_1_12 extends ScoreboardTeam implements CustomS
         Scoreboard nms = ((CraftScoreboard)scoreboard).getHandle();
         nms.handleTeamRemoved(this);
         this.scoreboard.scoreboards.remove(nms);
+    }
+
+    @Override
+    public Collection<String> getPlayers() {
+        return getPlayerNameSet();
     }
 }

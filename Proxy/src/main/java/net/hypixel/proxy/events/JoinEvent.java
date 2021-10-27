@@ -1,5 +1,6 @@
 package net.hypixel.proxy.events;
 
+import net.hypixel.StaticConfig;
 import net.hypixel.network.base.connection.packet.database.response.ResponsePlayerData;
 import net.hypixel.network.base.game.GameType;
 import net.hypixel.network.base.server.ServerInfo;
@@ -46,8 +47,8 @@ public class JoinEvent implements Listener {
     public void onJoin(ServerConnectEvent ev) {
         if (ev.getReason() == ServerConnectEvent.Reason.JOIN_PROXY) {
             ev.getPlayer().setTabHeader(
-                    new ChatBuilder("&bYou are playing on &e&lMC.HYPARODY.NET").convert(BungeeTextConverter.INSTANCE),
-                    new ChatBuilder("&aRanks, Boosters & MORE! &c&lSTORE.HYPARODY.NET").convert(BungeeTextConverter.INSTANCE)
+                    new ChatBuilder("&bYou are playing on &e&l" + StaticConfig.serverIp.toUpperCase()).convert(BungeeTextConverter.INSTANCE),
+                    new ChatBuilder("&aRanks, Boosters & MORE! &c&l" + StaticConfig.serverStore.toUpperCase()).convert(BungeeTextConverter.INSTANCE)
             );
 
             JsonMeta data = parent.getPlayerManager().getLoadedData().get(ev.getPlayer().getUniqueId());

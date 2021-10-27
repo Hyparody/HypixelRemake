@@ -3,8 +3,9 @@ package net.hypixel.gamemanager.scoreboard;
 import net.hypixel.gamemanager.scoreboard.nms.CustomScoreboardTeam_1_12;
 import org.bukkit.scoreboard.Scoreboard;
 
-public interface CustomScoreboardTeam {
+import java.util.Collection;
 
+public interface CustomScoreboardTeam {
     void addPlayer(String player);
     void removePlayer(String player);
 
@@ -13,6 +14,8 @@ public interface CustomScoreboardTeam {
 
     void inject(Scoreboard scoreboard);
     void uninject(Scoreboard scoreboard);
+
+    Collection<String> getPlayers();
 
     static CustomScoreboardTeam get(String name) {
         return new CustomScoreboardTeam_1_12(name);

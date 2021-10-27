@@ -142,7 +142,7 @@ public abstract class Server<P extends GamePlayer, M extends MapData, MM extends
     private int updateTicks = 0;
 
     protected void update() {
-        if (boardManager != null && updateTicks % 4 == 0)
+        if (boardManager != null && (updateTicks & 1) == 0)
             boardManager.update();
         updateTicks++;
     }
