@@ -9,7 +9,8 @@ import org.bukkit.entity.Player;
 
 @Getter
 public abstract class GamePlayer extends HypixelPlayer {
-    private final Player player;
+    @Setter
+    private Player player;
     @Setter
     private GamePlayer lastDamager;
     @Setter

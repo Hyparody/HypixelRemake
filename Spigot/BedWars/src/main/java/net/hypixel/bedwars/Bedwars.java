@@ -165,7 +165,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
     }
 
     public void joinGame(BedwarsPlayer player) {
-        player.respawn();
+        player.die();
     }
 
     @Override
