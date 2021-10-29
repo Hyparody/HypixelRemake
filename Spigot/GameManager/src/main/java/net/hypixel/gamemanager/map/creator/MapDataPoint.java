@@ -50,13 +50,19 @@ public class MapDataPoint {
      */
     public Location getBukkitLocationOffset(int line) {
         String offsetStr = lines[line];
-        Vector offset = new Vector(0, 0, 0);
+        Location loc = getBukkitLocationCenter();
         if (!offsetStr.isEmpty()) {
             String[] strs = offsetStr.split(" ");
-            offset.setX(Double.parseDouble(strs[0]));
-            offset.setY(Double.parseDouble(strs[0]));
-            offset.setZ(Double.parseDouble(strs[0]));
+            loc.add(
+                    Double.parseDouble(strs[0]),
+                    Double.parseDouble(strs[1]),
+                    Double.parseDouble(strs[2])
+            );
+            if (strs.length == 5) {
+                loc.setYaw(Float.parseFloat(strs[3]));
+                loc.setPitch(Float.parseFloat(strs[4]));
+            }
         }
-        return getBukkitLocationCenter().add(offset);
+        return getBukkitLocationCenter();
     }
 }

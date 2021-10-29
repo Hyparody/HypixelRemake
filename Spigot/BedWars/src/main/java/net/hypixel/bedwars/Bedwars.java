@@ -152,7 +152,6 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
     @Override
     public Result canLogin(UUID id) {
         if (getGameState() != GameState.QUEUE) {
-
             if (getPlayerManager().getPlayer(id) == null)
                 return new Result(false, "gameInProgress");
         }
@@ -303,7 +302,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
                     new SBElement("Map: &a" + getMapManager().getLoadedMapData().getName()),
                     new SBElement("").setTextGetter(() -> "Players: &a" + getPlayerManager().getPlayers().size() + "/" + getMaxPlayers()),
                     new SBElement(""),
-                    new SBElement("Waiting..."), // TODO
+                    new SBElement("").setTextGetter(() -> getQueueState().getScoreboard()), // TODO
                     new SBElement(""),
                     new SBElement("Mode: &a" + config.gameMode.cleanName),
                     new SBElement("Version: &7v1.7")
