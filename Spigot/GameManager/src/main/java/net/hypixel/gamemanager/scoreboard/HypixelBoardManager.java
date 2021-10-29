@@ -21,7 +21,7 @@ public class HypixelBoardManager extends BoardManager {
         this.titleElement.setTextGetter(() -> {
             if (frame < 40) return "&e&l" + name;
             else if (frame < 40 + name.length()) {
-                return "&f&l" + name.substring(0, frame - 20) + "&6&l" + name.charAt(frame - 20) + "&e&l" + name.substring(frame - 19);
+                return "&f&l" + name.substring(0, frame - 40) + "&6&l" + name.charAt(frame - 40) + "&e&l" + name.substring(frame - 39);
             } else if (frame < 40 + name.length() + 8) {
                 return "&f&l" + name;
             } else if (frame < 40 + name.length() + 14) {
