@@ -8,10 +8,7 @@ import net.hypixel.gamemanager.Server;
 import net.hypixel.gamemanager.map.MapData;
 import net.hypixel.gamemanager.map.MapManager;
 import net.hypixel.gamemanager.queue.QueueState;
-import net.hypixel.gamemanager.scoreboard.BoardManager;
 import net.hypixel.gamemanager.scoreboard.HypixelBoardManager;
-import net.hypixel.gamemanager.scoreboard.SBElement;
-import net.hypixel.gamemanager.scoreboard.SBoard;
 import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyInstance;
 import net.hypixel.network.base.connection.packet.map.response.ResponseMap;
 import net.hypixel.network.base.game.GameState;
@@ -26,10 +23,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import java.io.File;
-import java.text.DateFormat;
-import java.text.SimpleDateFormat;
 import java.util.Collections;
-import java.util.Date;
 
 /**
  * The abstract game class
@@ -53,10 +47,7 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
     private byte[] mapBytes = null;
 
     @Getter
-    private final QueueState queueState = new QueueState(20 * 20, () -> {
-        matchMakerExit();
-        startGame();
-    });
+    private QueueState queueState;
 
     public void onEnable() {
         File configFile = new File("instance.json");
@@ -222,7 +213,12 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
      */
     public abstract void startGame();
 
-    public abstract void startLobby();
+    public void startLobby() {
+        queueState = new QueueState(20 * 20, (getMaxPlayers() * 7)/8, () -> {
+            matchMakerExit();
+            startGame();
+        });
+    }
 
     /**
      * End the game

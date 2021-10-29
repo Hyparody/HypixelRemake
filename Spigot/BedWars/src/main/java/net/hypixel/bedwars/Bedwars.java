@@ -84,6 +84,8 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
 
     @Override
     public void startLobby() {
+        super.startLobby();
+
         updaters.clear();
 
         //Create the map and place the lobby
