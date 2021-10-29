@@ -126,7 +126,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
     public void update() {
         super.update();
 
-        if (getQueueState().getStatus() == QueueState.Status.COUNTING_DOWN) {
+        if (getQueueState() != null) {
             getQueueState().update();
         }
 

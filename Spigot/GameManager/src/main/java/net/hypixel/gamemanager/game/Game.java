@@ -80,6 +80,13 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
         reset();
     }
 
+    @Override
+    public void onDisable() {
+        super.onDisable();
+
+        matchMakerExit(); // Leave the matchmaker
+    }
+
     public void reset() {
         System.out.println("Resetting...");
         matchMakerExit();
@@ -102,9 +109,6 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
         enable();
 
         setGameState(GameState.QUEUE);
-
-        queueState.setStatus(QueueState.Status.WAITING);
-        queueState.setWaitTicks(0);
 
         System.out.println("Reentering MatchMaker...");
         matchMakerEnter(); //Start match making

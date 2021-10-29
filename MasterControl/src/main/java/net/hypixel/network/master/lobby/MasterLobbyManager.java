@@ -105,6 +105,7 @@ public class MasterLobbyManager {
     @MasterEventHandler
     private void onDisconnect(ServerDisconnectEvent event) {
         if (event.server instanceof Lobby) {
+            logger.debug("Lobby disconnected " + event.server.serverInfo.name);
             removeLobby(event.server.serverInfo.name);
         }
     }

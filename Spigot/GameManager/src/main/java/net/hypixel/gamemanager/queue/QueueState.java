@@ -11,7 +11,7 @@ public class QueueState {
     private Status status = Status.WAITING;
 
     @Setter
-    private int waitTicks; //Ticks waited
+    private int waitTicks = 0; //Ticks waited
     private int startTicks; //Start at this many ticks
     private Runnable callback;
 

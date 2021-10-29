@@ -4,6 +4,8 @@ import lombok.Getter;
 import net.hypixel.network.ServerMasterConnectionManager;
 import net.hypixel.network.base.connection.packet.database.request.RequestUpdatePlayerData;
 import net.hypixel.network.base.connection.packet.database.response.ResponsePlayerData;
+import net.hypixel.network.subscriptions.RequestSubscription;
+import net.hypixel.network.subscriptions.RequestSubscriptions;
 import net.ultragrav.serializer.JsonMeta;
 
 import java.util.*;
@@ -23,9 +25,11 @@ public class HypixelPlayerManager<T extends HypixelPlayer> {
 
     public HypixelPlayerManager(ServerMasterConnectionManager<?> client) {
         this.client = client;
+        RequestSubscriptions.getInstance().subscribe(this);
     }
 
-    public void handle(RequestUpdatePlayerData playerData) {
+    @RequestSubscription
+    public void onUpdatePlayerData(RequestUpdatePlayerData playerData) {
         getPlayer(playerData.player).applyUpdatesToData(playerData.reduced);
     }
 
@@ -68,7 +72,6 @@ public class HypixelPlayerManager<T extends HypixelPlayer> {
         lock.unlock();
 
         for (HypixelPlayer player : copy) {
-
             JsonMeta data = player.getAndClearUpdatedData();
 
             if (client.isOpen()) {

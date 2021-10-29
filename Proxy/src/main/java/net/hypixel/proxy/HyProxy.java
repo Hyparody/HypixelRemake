@@ -60,6 +60,7 @@ public class HyProxy extends Plugin {
         getProxy().getPluginManager().registerListener(this, new JoinEvent(this));
         getProxy().getPluginManager().registerListener(this, new PingEvent(this));
         getProxy().getScheduler().schedule(this, this.connection.client::poll, 50, 50, TimeUnit.MILLISECONDS);
+        getProxy().getScheduler().schedule(this, this.playerManager::update, 250, 250, TimeUnit.MILLISECONDS);
 
         registerCommands();
     }
