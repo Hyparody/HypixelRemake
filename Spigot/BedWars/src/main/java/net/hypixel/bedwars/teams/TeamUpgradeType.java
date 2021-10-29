@@ -75,6 +75,12 @@ public enum TeamUpgradeType {
     HEAL_POOL(1, new int[]{1}, new int[]{3}, new ItemBuilder(Material.BEACON).addItemFlags(ItemFlag.HIDE_ATTRIBUTES).build(),
             "Creates a Regeneration field\naround your base!",
             (team, lvl) -> {
+                team.getPlayers().forEach(pl -> {
+                    pl.getPlayer().removePotionEffect(PotionEffectType.REGENERATION);
+                    if (pl.getPlayer().getLocation().distanceSquared(team.getBed().getLocation()) < 144) {
+                        pl.getPlayer().addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 20 * 3, 0, false, false));
+                    }
+                });
             }
     ),
     DRAGON_BUFF(1, new int[]{5}, new int[]{5}, new ItemBuilder(Material.DRAGON_EGG).addItemFlags(ItemFlag.HIDE_ATTRIBUTES).build(),
