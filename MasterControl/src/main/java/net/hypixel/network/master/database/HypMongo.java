@@ -46,7 +46,7 @@ public class HypMongo extends HypixelDatabase {
         playerData.updateOne(
                 new BasicDBObject("_id", player.toString()),
                 new Document("$set",
-                        jsonMetaToDocumentUpdate(meta).append("_id", player.toString())
+                        jsonMetaToDocument(meta).append("_id", player.toString())
                 ),
                 UPSERT
         );
@@ -58,10 +58,7 @@ public class HypMongo extends HypixelDatabase {
     }
 
     private Document jsonMetaToDocumentUpdate(JsonMeta meta) {
-        return new Document(meta.reduce().asMap()); // Would this work?
-        //TODO
-        //Find updated paths, then use Updates.set(path, value) and Updates.combine(updates)
-//        return new Document();
+        return new Document(meta.reduce().asMap());
     }
 
     private JsonMeta docToJsonMeta(Document doc) {
