@@ -255,7 +255,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
 
         for (BedwarsPlayer player : getPlayerManager().getPlayers()) {
             player.getPlayer().sendTitle("§aThe game has started!", "", 0, 20 * 3, 0);
-            joinGame(player);
+            player.respawn();
         }
 
         getGameEventManager().eventQueue.add(new BedwarsGameEventDiamondII());

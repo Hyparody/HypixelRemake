@@ -9,7 +9,6 @@ import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.Sound;
 import org.bukkit.block.Block;
-import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.metadata.FixedMetadataValue;
@@ -29,7 +28,7 @@ public class BlockEvents {
         }
 
         BedwarsPlayer bedwarsPlayer = parent.getPlayerManager().getPlayer(e.getPlayer().getUniqueId());
-        if(bedwarsPlayer == null) {
+        if (bedwarsPlayer == null) {
             e.setCancelled(true);
             return;
         }
