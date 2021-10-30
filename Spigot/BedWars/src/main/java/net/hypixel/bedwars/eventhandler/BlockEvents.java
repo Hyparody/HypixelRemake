@@ -14,7 +14,7 @@ import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.metadata.FixedMetadataValue;
 
-public class BlockEvents implements Listener {
+public class BlockEvents {
     private Bedwars parent;
 
     public BlockEvents(Bedwars parent) {

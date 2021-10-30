@@ -16,7 +16,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 
-public class DeathEvents implements Listener {
+public class DeathEvents {
     private Bedwars parent;
 
     public DeathEvents(Bedwars parent) {
@@ -41,9 +41,9 @@ public class DeathEvents implements Listener {
 
     @EventSubscription
     public void onDeath(EntityDamageEvent event) {
-        if(event.isCancelled())
+        if (event.isCancelled())
             return;
-        if(parent.getGameState() != GameState.GAME) {
+        if (parent.getGameState() != GameState.GAME) {
             event.setCancelled(true);
             return;
         }

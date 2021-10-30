@@ -8,6 +8,7 @@ import net.hypixel.gamemanager.*;
 import net.hypixel.gamemanager.game.Result;
 import net.hypixel.gamemanager.lobby.cmd.CmdDebug;
 import net.hypixel.gamemanager.lobby.cmd.CmdSpawn;
+import net.hypixel.gamemanager.lobby.listeners.DamageEvents;
 import net.hypixel.gamemanager.lobby.map.LobbyMapData;
 import net.hypixel.gamemanager.map.MapData;
 import net.hypixel.gamemanager.map.MapManager;
@@ -39,6 +40,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -51,6 +54,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * @param <M> Type of MapData
  */
 public abstract class Lobby<T extends GamePlayer, M extends LobbyMapData> implements BaseServer<T> {
+    private final List<Object> keepReferencesToThese = new ArrayList<>();
+
     public Logger logger = LoggerFactory.getLogger("Lobby");
 
     public LobbyConfig config;
@@ -154,6 +159,12 @@ public abstract class Lobby<T extends GamePlayer, M extends LobbyMapData> implem
                 new SBElement(""),
                 new SBElement("Baskets Found: &a25&f/&a25")
         );
+
+        registerEvents();
+    }
+
+    private void registerEvents() {
+        keepReferencesToThese.add(new DamageEvents(this));
     }
 
     private int updateTicks = 0;

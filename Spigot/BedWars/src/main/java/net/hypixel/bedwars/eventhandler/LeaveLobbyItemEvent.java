@@ -11,7 +11,7 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
 
-public class LeaveLobbyItemEvent implements Listener {
+public class LeaveLobbyItemEvent {
     private Bedwars parent;
 
     public LeaveLobbyItemEvent(Bedwars parent) {
