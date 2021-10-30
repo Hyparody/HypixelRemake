@@ -84,4 +84,9 @@ public abstract class HypixelPlayer {
                 .replaceAll("#m#", "&6")
                 .replaceAll("#p#", "&4");
     }
+    public String getPrefix() {
+        return permissionLevel.getPrefix()
+                .replaceAll("#m#", "&6")
+                .replaceAll("#p#", "&4");
+    }
 }

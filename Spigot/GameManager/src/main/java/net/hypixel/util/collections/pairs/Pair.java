@@ -5,6 +5,8 @@ import lombok.Getter;
 import net.ultragrav.serializer.GravSerializable;
 import net.ultragrav.serializer.GravSerializer;
 
+import java.util.Objects;
+
 @Getter
 @AllArgsConstructor
 public class Pair<A, B> implements GravSerializable {
@@ -29,8 +31,8 @@ public class Pair<A, B> implements GravSerializable {
 
         Pair<?, ?> pair = (Pair<?, ?>) o;
 
-        if (left != null ? !left.equals(pair.left) : pair.left != null) return false;
-        return right != null ? right.equals(pair.right) : pair.right == null;
+        if (!Objects.equals(left, pair.left)) return false;
+        return Objects.equals(right, pair.right);
     }
 
     @Override

@@ -8,6 +8,7 @@ import net.hypixel.gamemanager.*;
 import net.hypixel.gamemanager.game.Result;
 import net.hypixel.gamemanager.lobby.cmd.CmdDebug;
 import net.hypixel.gamemanager.lobby.cmd.CmdSpawn;
+import net.hypixel.gamemanager.lobby.listeners.ChatEvent;
 import net.hypixel.gamemanager.lobby.listeners.DamageEvents;
 import net.hypixel.gamemanager.lobby.map.LobbyMapData;
 import net.hypixel.gamemanager.map.MapData;
@@ -22,8 +23,10 @@ import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyL
 import net.hypixel.network.base.connection.packet.database.response.ResponsePlayerData;
 import net.hypixel.network.base.connection.packet.party.response.ResponsePartyByPlayer;
 import net.hypixel.network.base.map.HypixelMap;
+import net.hypixel.network.base.player.PermissionLevel;
 import net.hypixel.network.base.server.ServerInfo;
 import net.hypixel.network.base.server.ServerState;
+import net.hypixel.util.TextUtils;
 import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
 import net.hypixel.util.tasks.Scheduler;
@@ -165,6 +168,7 @@ public abstract class Lobby<T extends GamePlayer, M extends LobbyMapData> implem
 
     private void registerEvents() {
         keepReferencesToThese.add(new DamageEvents(this));
+        keepReferencesToThese.add(new ChatEvent<>(this));
     }
 
     private int updateTicks = 0;
@@ -173,6 +177,10 @@ public abstract class Lobby<T extends GamePlayer, M extends LobbyMapData> implem
         if (boardManager != null && (updateTicks & 1) == 0)
             boardManager.update();
         updateTicks++;
+    }
+
+    public String formatChat(T player, String chat) {
+        return TextUtils.color(player.getPrefix() + player.getName() + "&f: " + (player.getPermissionLevel() == PermissionLevel.DEFAULT ? "&7" : "&f")) + chat;
     }
 
     protected Result canLogin(UUID id) {

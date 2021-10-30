@@ -12,6 +12,7 @@ import net.ultragrav.serializer.JsonMeta;
 import org.bson.Document;
 import org.bson.types.ObjectId;
 
+import java.util.Map;
 import java.util.UUID;
 
 public class HypMongo extends HypixelDatabase {
@@ -63,7 +64,15 @@ public class HypMongo extends HypixelDatabase {
 
     private JsonMeta docToJsonMeta(Document doc) {
         if (doc == null) return null;
-        return new JsonMeta(doc);
+        JsonMeta ret = new JsonMeta();
+        for (Map.Entry<String, Object> ent : doc.entrySet()) {
+            if (ent.getValue() instanceof Document) {
+                ret.set(ent.getKey(), docToJsonMeta((Document) ent.getValue()));
+            } else {
+                ret.set(ent.getKey(), ent.getValue());
+            }
+        }
+        return ret;
     }
 
     private ObjectId uuidToObjectId(UUID id) {
