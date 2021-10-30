@@ -1,6 +1,7 @@
 package net.hypixel.network.base.player;
 
 import lombok.Getter;
+import net.ultragrav.chat.formatting.TextColor;
 import net.ultragrav.serializer.JsonMeta;
 
 import java.util.List;
@@ -79,14 +80,27 @@ public abstract class HypixelPlayer {
         this.data.set("rank", level.name());
     }
 
+    public String getPlusColor() {
+        return this.data.getOrSet("rankPlusColor", "RED");
+    }
+    public String getMColor() {
+        return this.data.getOrSet("monthlyRankColor", "GOLD");
+    }
+    public void setPlusColor(String str) {
+        this.data.set("rankPlusColor", str);
+    }
+    public void setMColor(String str) {
+        this.data.set("monthlyRankColor", str);
+    }
+
     public String getRankName() {
         return permissionLevel.rankName
-                .replaceAll("#m#", "&6")
-                .replaceAll("#p#", "&4");
+                .replaceAll("#m#", "&" + TextColor.valueOf(getMColor()).getCode())
+                .replaceAll("#p#", "&" + TextColor.valueOf(getPlusColor()).getCode());
     }
     public String getPrefix() {
         return permissionLevel.getPrefix()
-                .replaceAll("#m#", "&6")
-                .replaceAll("#p#", "&4");
+                .replaceAll("#m#", "&" + TextColor.valueOf(getMColor()).getCode())
+                .replaceAll("#p#", "&" + TextColor.valueOf(getPlusColor()).getCode());
     }
 }
