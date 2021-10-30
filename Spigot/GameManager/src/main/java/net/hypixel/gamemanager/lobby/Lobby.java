@@ -8,6 +8,7 @@ import net.hypixel.gamemanager.*;
 import net.hypixel.gamemanager.game.Result;
 import net.hypixel.gamemanager.lobby.cmd.CmdDebug;
 import net.hypixel.gamemanager.lobby.cmd.CmdSpawn;
+import net.hypixel.gamemanager.lobby.listeners.BlockEvents;
 import net.hypixel.gamemanager.lobby.listeners.ChatEvent;
 import net.hypixel.gamemanager.lobby.listeners.DamageEvents;
 import net.hypixel.gamemanager.lobby.map.LobbyMapData;
@@ -169,6 +170,7 @@ public abstract class Lobby<T extends GamePlayer, M extends LobbyMapData> implem
     private void registerEvents() {
         keepReferencesToThese.add(new DamageEvents(this));
         keepReferencesToThese.add(new ChatEvent<>(this));
+        keepReferencesToThese.add(new BlockEvents(this));
     }
 
     private int updateTicks = 0;
