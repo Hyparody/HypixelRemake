@@ -96,6 +96,10 @@ public class CustomTeamManager {
     @EventSubscription
     private void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
+
+        SBPlayer sbPlayer = BoardManager.instance.getPlayer(event.getPlayer().getUniqueId());
+        SBoard.validateScoreboard(sbPlayer);
+
         /* Inject all teams */
         for (CustomScoreboardTeam team : byPrefix.values()) {
             team.inject(player.getScoreboard());

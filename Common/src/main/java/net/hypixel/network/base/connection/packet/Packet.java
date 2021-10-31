@@ -115,6 +115,9 @@ public abstract class Packet implements MetaSerializable  {
         // Player count
         registerPacket("playercount_network", RequestNetworkCount.class);
         registerPacket("playercount_network_response", ResponseNetworkCount.class);
+
+        // Messaging
+        registerPacket("player_message", RequestSendPlayerMessage.class);
     }
 
     public static int registerPacket(String name, Class<? extends Packet> c) {

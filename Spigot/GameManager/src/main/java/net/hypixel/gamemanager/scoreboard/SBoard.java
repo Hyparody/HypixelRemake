@@ -9,7 +9,6 @@ import org.bukkit.scoreboard.DisplaySlot;
 import org.bukkit.scoreboard.Objective;
 import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.Team;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -37,9 +36,9 @@ public class SBoard {
         Scoreboard board = player.getScoreboard();
         if (board == null || board.equals(Bukkit.getScoreboardManager().getMainScoreboard())) {
             board = Bukkit.getScoreboardManager().getNewScoreboard();
-            sbPlayer.setCurrentScoreboardObject(board);
             player.setScoreboard(board);
         }
+        sbPlayer.setCurrentScoreboardObject(board);
         return board;
     }
 
@@ -195,7 +194,7 @@ public class SBoard {
 
     private String name;
 
-    public SBoard(@NotNull String name, @NotNull SBElement title) {
+    public SBoard(String name, SBElement title) {
         this.title = title;
         this.name = name;
     }
@@ -217,7 +216,7 @@ public class SBoard {
      *
      * @param title The title to set to
      */
-    public void setTitle(@NotNull SBElement title) {
+    public void setTitle(SBElement title) {
         this.title = title;
     }
 
@@ -228,7 +227,7 @@ public class SBoard {
      * @param element The element to add
      * @return True if it was added, false if this scoreboard has reached the max elements possible (15)
      */
-    public boolean addElement(@NotNull SBElement element) {
+    public boolean addElement(SBElement element) {
         if (elements.size() >= 15) {
             return false;
         }

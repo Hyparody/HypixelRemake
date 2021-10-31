@@ -36,6 +36,7 @@ public class CustomScoreboardTeam_1_12 extends ScoreboardTeam implements CustomS
 
     @Override
     public void addPlayer(String player) {
+        this.scoreboard.clean();
         this.getPlayerNameSet().add(player);
         for (Scoreboard scoreboard : scoreboard.scoreboards) {
             try {
@@ -48,6 +49,7 @@ public class CustomScoreboardTeam_1_12 extends ScoreboardTeam implements CustomS
 
     @Override
     public void removePlayer(String player) {
+        this.scoreboard.clean();
         this.getPlayerNameSet().remove(player);
         for (Scoreboard scoreboard : scoreboard.scoreboards) {
             try {
@@ -62,6 +64,7 @@ public class CustomScoreboardTeam_1_12 extends ScoreboardTeam implements CustomS
     public void inject(org.bukkit.scoreboard.Scoreboard scoreboard) {
         Scoreboard nms = ((CraftScoreboard)scoreboard).getHandle();
         nms.handleTeamAdded(this);
+        this.scoreboard.clean();
         this.scoreboard.scoreboards.add(nms);
     }
 
@@ -69,6 +72,7 @@ public class CustomScoreboardTeam_1_12 extends ScoreboardTeam implements CustomS
     public void uninject(org.bukkit.scoreboard.Scoreboard scoreboard) {
         Scoreboard nms = ((CraftScoreboard)scoreboard).getHandle();
         nms.handleTeamRemoved(this);
+        this.scoreboard.clean();
         this.scoreboard.scoreboards.remove(nms);
     }
 

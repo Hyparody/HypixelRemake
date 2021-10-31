@@ -5,17 +5,17 @@ import lombok.Setter;
 import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
 import org.bukkit.Bukkit;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 
 public class BoardManager {
     public static BoardManager instance;
 
     private List<SBoard> loaded = new ArrayList<>();
-    private List<SBPlayer> players = new ArrayList<>();
+    private final Map<UUID, SBPlayer> players = new HashMap<>();
 
     @Setter
     @Getter
@@ -30,14 +30,18 @@ public class BoardManager {
     }
 
     public void update() {
-        for (SBPlayer player : players) {
+        for (SBPlayer player : players.values()) {
             if (player.getCurrentBoard() != null)
                 player.getCurrentBoard().update(player);
         }
     }
 
     public List<SBPlayer> getPlayers() {
-        return players;
+        return new ArrayList<>(players.values());
+    }
+
+    public SBPlayer getPlayer(UUID uuid) {
+        return players.get(uuid);
     }
 
     /**
@@ -47,7 +51,7 @@ public class BoardManager {
         this.players.clear();
         Bukkit.getOnlinePlayers().forEach(p -> {
             SBPlayer player = new SBPlayer(p);
-            players.add(player);
+            players.put(p.getUniqueId(), player);
             if (defaultBoard != null)
                 player.addBoard(defaultBoard);
             SBoard.validateScoreboard(player);
@@ -58,17 +62,17 @@ public class BoardManager {
         return this.loaded;
     }
 
-    @EventSubscription
+    @EventSubscription(priority = EventPriority.LOW)
     private void onJoin(PlayerJoinEvent event) {
         SBPlayer player = new SBPlayer(event.getPlayer());
-        players.remove(player);
-        players.add(player);
+        players.remove(player.getId());
+        players.put(player.getId(), player);
         if (defaultBoard != null)
             player.addBoard(defaultBoard);
     }
 
-    @EventSubscription
+    @EventSubscription(priority = EventPriority.MONITOR)
     private void onQuit(PlayerQuitEvent event) {
-        players.remove(new SBPlayer(event.getPlayer()));
+        players.remove(event.getPlayer().getUniqueId());
     }
 }

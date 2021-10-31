@@ -8,7 +8,10 @@ import net.hypixel.network.base.game.GameTypes;
 import net.hypixel.network.base.server.ServerCreationSettings;
 import net.hypixel.network.master.balance.MasterBalanceManager;
 import net.hypixel.network.master.balance.instance.Instance;
+import net.hypixel.network.master.command.MasterCommandManager;
 import net.hypixel.network.master.connection.*;
+import net.hypixel.network.master.console.MasterConsole;
+import net.hypixel.network.master.console.MasterConsoleSender;
 import net.hypixel.network.master.database.MasterDatabase;
 import net.hypixel.network.master.event.MasterEvents;
 import net.hypixel.network.master.key.KeyManager;
@@ -38,6 +41,7 @@ public class MasterControl {
     private static volatile MasterControl instance;
 
     private final Timer loop = new Timer("MasterControl Main Thread");
+    public final MasterConsoleSender consoleSender = new MasterConsoleSender();
 
     public static MasterControl getInstance() {
         return instance;
@@ -55,6 +59,8 @@ public class MasterControl {
     public MasterServerManager serverManager;
     public KeyManager keyManager;
     public MasterMapManager mapManager;
+    public MasterConsole console;
+    public MasterCommandManager commandManager;
 
     //Connection listener listens for connections for proxies, servers, lobbies, etc.
     public MasterConnectionListener connectionListener = new MasterConnectionListener(1144);
@@ -83,6 +89,8 @@ public class MasterControl {
         serverManager = new MasterServerManager();
         keyManager = new KeyManager();
         mapManager = new MasterMapManager(new File("maps"));
+        console = new MasterConsole();
+        commandManager = new MasterCommandManager();
 
         logger.debug("Modules initialized");
 
@@ -153,6 +161,13 @@ public class MasterControl {
     public long tick = 0;
 
     public void tick() {
+
+        try {
+            console.tick();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+
         connectionListener.tick();
 
         for (ServerConnection connection : getConnections()) {
