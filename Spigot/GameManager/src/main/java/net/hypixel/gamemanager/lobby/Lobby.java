@@ -7,10 +7,12 @@ import net.hypixel.config.server.LobbyConfig;
 import net.hypixel.gamemanager.*;
 import net.hypixel.gamemanager.game.Result;
 import net.hypixel.gamemanager.lobby.cmd.CmdDebug;
+import net.hypixel.gamemanager.lobby.cmd.CmdFly;
 import net.hypixel.gamemanager.lobby.cmd.CmdSpawn;
 import net.hypixel.gamemanager.lobby.listeners.BlockEvents;
 import net.hypixel.gamemanager.lobby.listeners.ChatEvent;
 import net.hypixel.gamemanager.lobby.listeners.DamageEvents;
+import net.hypixel.gamemanager.lobby.listeners.NoHungerEvent;
 import net.hypixel.gamemanager.lobby.map.LobbyMapData;
 import net.hypixel.gamemanager.map.MapData;
 import net.hypixel.gamemanager.map.MapManager;
@@ -32,6 +34,7 @@ import net.hypixel.util.tasks.Scheduler;
 import net.ultragrav.serializer.GravSerializer;
 import net.ultragrav.serializer.compressors.StandardCompressor;
 import org.bukkit.ChatColor;
+import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
@@ -80,6 +83,8 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
     public volatile MasterConnectionManager connectionManager;
 
     public InstancePartyManager partyManager;
+
+    public LobbyState state = LobbyState.STARTING;
 
     public void onEnable() {
         // Load the config before calling super.onEnable, since it is required
@@ -149,12 +154,15 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
         Scheduler.scheduleSyncRepeatingTaskT(this::update, 0, 1);
 
         registerEvents();
+
+        state = LobbyState.ONLINE;
     }
 
     private void registerEvents() {
         keepReferencesToThese.add(new DamageEvents(this));
         keepReferencesToThese.add(new ChatEvent<>(this));
         keepReferencesToThese.add(new BlockEvents(this));
+        keepReferencesToThese.add(new NoHungerEvent(this));
     }
 
     private int updateTicks = 0;
@@ -170,6 +178,7 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
     }
 
     protected Result canLogin(UUID id) {
+        if (state == LobbyState.STARTING) return new Result(false, "Lobby still starting.");
         return Result.ALLOW;
     }
 
@@ -259,8 +268,13 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
     }
 
     public void joinServer(T player) {
+        player.getPlayer().setGameMode(GameMode.ADVENTURE);
         player.getPlayer().teleport(mapManager.getLoadedMapData().getSpawn());
-        player.sendMessage("&aYou have been teleported to spawn!");
+
+        if (player.getPermissionLevel().inherits(PermissionLevel.VIP)) {
+            player.getPlayer().setAllowFlight(true);
+            player.getPlayer().setFlying(true);
+        }
     }
 
     public abstract void enable();
@@ -279,5 +293,6 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
     public void registerCommands() {
         new CmdSpawn(this).register();
         new CmdDebug(this).register();
+        new CmdFly(this).register();
     }
 }

@@ -5,6 +5,8 @@ import com.mojang.authlib.properties.Property;
 import com.mojang.util.UUIDTypeAdapter;
 import net.hypixel.npc.NPC;
 import net.hypixel.npc.entity.NPCEntity;
+import net.hypixel.npc.entity.SkinnableNPCEntity;
+import net.hypixel.util.TextUtils;
 import net.minecraft.server.v1_12_R1.*;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -19,8 +21,7 @@ import java.io.InputStreamReader;
 import java.net.URL;
 import java.util.*;
 
-public class NPCHuman extends NPCEntity {
-
+public class NPCHuman extends SkinnableNPCEntity {
     EntityPlayer player = null;
     private String name;
 
@@ -28,9 +29,9 @@ public class NPCHuman extends NPCEntity {
     public static final int TRACKING_RANGE = 48;
     public static final double TRACKING_RANGE_SQUARED = TRACKING_RANGE * TRACKING_RANGE;
 
-    public NPCHuman(NPC parent, String name) {
+    public NPCHuman(NPC parent) {
         super(parent);
-        this.name = name.substring(0, Math.min(16, name.length()));
+        this.name = "[NPC] " + TextUtils.token(10);
     }
 
     /**
@@ -52,6 +53,10 @@ public class NPCHuman extends NPCEntity {
         }
 
         final GameProfile profile = new GameProfile(uuid, name); // TODO: Change name
+        String testProfile = "ewogICJ0aW1lc3RhbXAiIDogMTYzMzk3ODM5NzU4MCwKICAicHJvZmlsZUlkIiA6ICI5N2QyYzVkYzViZGI0MzBiOWZmNTAzMzU2MDRlMmRmZSIsCiAgInByb2ZpbGVOYW1lIiA6ICJDVE1NTU1NTU1NIiwKICAic2lnbmF0dXJlUmVxdWlyZWQiIDogdHJ1ZSwKICAidGV4dHVyZXMiIDogewogICAgIlNLSU4iIDogewogICAgICAidXJsIiA6ICJodHRwOi8vdGV4dHVyZXMubWluZWNyYWZ0Lm5ldC90ZXh0dXJlLzRhMjA2M2Q1ZmU5M2E2NjdlNTY4YjE3ZTI5ZmU3ZTI4NTk0NzZlNzMyNDZmNjkxZTIyMzIxMGNlMDg0YjU0ODgiCiAgICB9CiAgfQp9";
+        String signature = "CUxH9A8DI8kjg+3FBDHC3VJlRI/W13tQdWh+UfgBXpr+f8pR8XZyZRHYqL2PWfoCM3+w3jGh3/pLs+uVvYifqW26+GDGy6DdOEIneL1+LdrlzTC5GlPxiouOtQwThZR4MEJfzGRGu2cqymdrF0mXN7c2CtK/K+FJ0dEVd1E0aSaNt995gFNxrIuLk4zUEoNVAWKXyrSI2SJC7KsucujJXzR4ADi9PspZ3E/Qc02FV6BTrixAB4z/g21hqeAq7y+j2lyhIJwcJmz4HVZm6KtLC4azOBWLtYSh6ARXviIPLO6R7TauH6kQDyp4Cll3ISQ7lUNQmuVcfMfnc+ybYO2Lu2mzxp0pHxhfbcinMib4jqLT18AHA2vqdEm+Cjp61M0cJve6s4DA5G4TjYiSHDRxt6CCIx+czZtU9Idp3mXD+JBdir8T7yv3670jlEfPGeDKrOHkudyzPz3pXCYLa6DcIVN0tr3ZwOwox8f/0jnM27UbxRPTUy0fVcgNkPnMemOUTFyXc4wASEoIuIc6AafUQZsGsG1EPvzPITnX38X+WhEepN5ej1MWyE6Xu/YbZloG4iGYbLHewJquCg8mHKB8yShqsYpSAcPKs/BgchCoA9zTphcU8w+sVeO1v+LbNvwN1t6T998s9sjrHNKvzNCecQE+xIVd1ObonlTBbynh5RM=";
+        profile.getProperties().removeAll("textures");
+        profile.getProperties().put("textures", new Property("textures", testProfile, signature));
 
         final EntityPlayer handle = new EntityPlayer(
                 nmsWorld.getServer().getServer(),

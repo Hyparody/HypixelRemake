@@ -1,5 +1,8 @@
 package net.hypixel.npc;
 
+import net.hypixel.npc.entity.NPCEntity;
+import net.hypixel.npc.entity.SkinnableNPCEntity;
+import net.hypixel.npc.entity.impl.NPCHuman;
 import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
 import net.hypixel.util.tasks.Scheduler;
@@ -17,6 +20,13 @@ public class NPCManager {
     public NPCManager() {
         Scheduler.scheduleSyncRepeatingTaskT(this::tick, 0, 1);
         EventSubscriptions.instance.subscribe(this, NPCManager.class);
+    }
+
+    public static NPC createNPC(Class<? extends NPCEntity> clazz) {
+        if (SkinnableNPCEntity.class.isAssignableFrom(clazz)) {
+            return new SkinnableNPC(clazz.asSubclass(SkinnableNPCEntity.class));
+        }
+        return new NPC(clazz);
     }
 
     public void register(NPC npc) {

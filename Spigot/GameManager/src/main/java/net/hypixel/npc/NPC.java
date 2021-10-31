@@ -8,6 +8,7 @@ import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 
+import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -15,14 +16,19 @@ import java.util.function.Consumer;
 
 @Getter
 public class NPC {
-    private NPCEntity entity;
     private UUID id = UUID.randomUUID();
+
+    private NPCEntity entity;
 
     private List<Consumer<Player>> interactListeners = new ArrayList<>();
 
-    public NPC(String name) {
+    public NPC(Class<? extends NPCEntity> clazz) {
         NPCManager.instance.register(this);
-        entity = new NPCHuman(this, name);
+        try {
+            this.entity = clazz.getConstructor(NPC.class).newInstance(this);
+        } catch (InstantiationException | IllegalAccessException | InvocationTargetException | NoSuchMethodException e) {
+            e.printStackTrace();
+        }
     }
 
     public void setId(UUID id) {

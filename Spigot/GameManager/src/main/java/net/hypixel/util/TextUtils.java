@@ -6,6 +6,8 @@ import org.bukkit.command.CommandSender;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Random;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Collectors;
 
 public class TextUtils {
@@ -127,5 +129,13 @@ public class TextUtils {
 
     public static String partialColorString(String str, String col1, String mid, String col2, int index) {
         return col1 + str.substring(0, index) + mid + str.charAt(index) + col2 + str.substring(index + 1);
+    }
+
+    private static final char[] tokenChars = "1234567890abcdefghijklmnopqrstuvwxyz".toCharArray();
+    public static String token(int length) {
+        Random rand = ThreadLocalRandom.current();
+        StringBuilder ret = new StringBuilder();
+        for (int i = 0; i < length; i++) ret.append(tokenChars[rand.nextInt(tokenChars.length)]);
+        return ret.toString();
     }
 }

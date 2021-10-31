@@ -6,6 +6,7 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum PermissionLevel {
+    OWNER('c', "&c[OWNER] ", "&cOWNER"),
     ADMIN('c', "&c[ADMIN] ", "&cADMIN"),
     MOD('2', "&2[MOD] ", "&2MOD"),
     HELPER('9', "&9[HELPER] ", "&9HELPER"),
