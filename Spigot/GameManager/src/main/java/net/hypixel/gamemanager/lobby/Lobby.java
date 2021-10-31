@@ -53,7 +53,7 @@ import java.util.concurrent.CompletableFuture;
  * @param <T> Type of Player
  * @param <M> Type of MapData
  */
-public abstract class Lobby<T extends GamePlayer, M extends LobbyMapData> implements BaseServer<T> {
+public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M extends LobbyMapData> implements BaseServer<T> {
     private final List<Object> keepReferencesToThese = new ArrayList<>();
 
     public Logger logger = LoggerFactory.getLogger("Lobby");
@@ -222,8 +222,8 @@ public abstract class Lobby<T extends GamePlayer, M extends LobbyMapData> implem
             joinServer(pl);
 
             /* Set Prefix/Suffix */
-            CustomTeamManager.set(e.getPlayer().getName(), ChatColor.translateAlternateColorCodes('&', pl.getPrefix()), "");
-            e.getPlayer().setPlayerListName(ChatColor.translateAlternateColorCodes('&', pl.getPrefix() + " ") + e.getPlayer().getName());
+            CustomTeamManager.set(e.getPlayer().getName(), TextUtils.color(pl.getPrefix()), "");
+            e.getPlayer().setPlayerListName(TextUtils.color(pl.getPrefix()) + e.getPlayer().getName());
 
             e.setJoinMessage(null);
         } else {

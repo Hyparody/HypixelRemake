@@ -1,13 +1,12 @@
 package net.hypixel.gamemanager.lobby.listeners;
 
-import net.hypixel.gamemanager.GamePlayer;
 import net.hypixel.gamemanager.lobby.Lobby;
 import net.hypixel.gamemanager.lobby.LobbyPlayer;
 import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
 
-public class ChatEvent<T extends GamePlayer> {
+public class ChatEvent<T extends LobbyPlayer<? extends Lobby<T, ?>>> {
     Lobby<T, ?> parent;
 
     public ChatEvent(Lobby<T, ?> lobby) {

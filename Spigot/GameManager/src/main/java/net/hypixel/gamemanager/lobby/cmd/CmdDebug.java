@@ -7,7 +7,7 @@ import net.hypixel.network.base.player.PermissionLevel;
 import net.hypixel.util.commands.LobbyCommand;
 import org.bukkit.entity.Player;
 
-public class CmdDebug extends LobbyCommand<GamePlayer, Lobby<? extends GamePlayer, ?>> {
+public class CmdDebug extends LobbyCommand<LobbyPlayer<? extends Lobby<?, ?>>, Lobby<? extends GamePlayer, ?>> {
     public CmdDebug(Lobby<? extends GamePlayer, ?> lobby) {
         super(lobby);
 
