@@ -1,33 +1,107 @@
 package net.hypixel.gamemanager.scoreboard;
 
 import net.hypixel.util.collections.pairs.Pair;
+import net.hypixel.util.events.EventSubscription;
+import net.hypixel.util.events.EventSubscriptions;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
+import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.player.PlayerQuitEvent;
 
-import java.sql.PreparedStatement;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
+/**
+ * This class manages the prefixes and suffixes of players using cached teams.
+ */
 public class CustomTeamManager {
-    private static Map<Pair<String, String>, CustomScoreboardTeam> byPrefix = new HashMap<>();
-    private static Map<String, CustomScoreboardTeam> byPlayer = new HashMap<>();
+    private static final Map<Pair<String, String>, CustomScoreboardTeam> byPrefix = new HashMap<>();
+    private static final Map<String, CustomScoreboardTeam> byPlayer = new HashMap<>();
 
-    private CustomTeamManager() {}
+    private CustomTeamManager() {
+        EventSubscriptions.instance.subscribe(this, getClass());
+    }
 
+    /**
+     * Sets the prefix and suffix for a player.
+     *
+     * @param player The player to set the prefix and suffix for.
+     * @param prefix The prefix to set.
+     * @param suffix The suffix to set.
+     */
     public static void set(String player, String prefix, String suffix) {
-        Pair<String, String> pair = new Pair<>(prefix, suffix);
-        CustomScoreboardTeam team = byPrefix.get(pair);
-        if (team == null) {
-            team = CustomScoreboardTeam.get(Integer.toHexString(ThreadLocalRandom.current().nextInt(Integer.MAX_VALUE)));
-            byPrefix.put(pair, team);
-        }
 
-        CustomScoreboardTeam old = byPlayer.get(player);
+        /* Remove from old team */
+        CustomScoreboardTeam old = byPlayer.remove(player);
         old.removePlayer(player);
         if (old.getPlayers().isEmpty()) {
-
+            for (Player bukkitPlayer : Bukkit.getOnlinePlayers()) {
+                /* Un-inject */
+                old.uninject(bukkitPlayer.getScoreboard());
+            }
+            /* Remove from cache */
+            Pair<String, String> prefixSuffix = new Pair<>(old.getPrefix(), old.getSuffix());
+            byPrefix.remove(prefixSuffix);
         }
 
-        // TODO: Finish this
+        if (prefix != null && suffix != null) {
+            /* Put team if not exists */
+            Pair<String, String> pair = new Pair<>(prefix, suffix);
+            CustomScoreboardTeam team = byPrefix.get(pair);
+            if (team == null) {
+                team = CustomScoreboardTeam.get(Integer.toHexString(ThreadLocalRandom.current().nextInt(Integer.MAX_VALUE)));
+                byPrefix.put(pair, team);
+
+                /* Inject into all the players */
+                for (Player bukkitPlayer : Bukkit.getOnlinePlayers()) {
+                    team.inject(bukkitPlayer.getScoreboard());
+                }
+            }
+
+            /* Add */
+            team.addPlayer(player);
+            byPlayer.put(player, team);
+        }
+    }
+
+    /**
+     * Injects the prefix and suffix for all players.
+     */
+    public void injectAll() {
+        for (Player bukkitPlayer : Bukkit.getOnlinePlayers()) {
+            for (CustomScoreboardTeam team : byPrefix.values()) {
+                team.inject(bukkitPlayer.getScoreboard());
+            }
+        }
+    }
+
+    /**
+     * Un-injects all CustomScoreboardTeams from all online players.
+     */
+    public static void uninjectAll() {
+        for (Player bukkitPlayer : Bukkit.getOnlinePlayers()) {
+            for (CustomScoreboardTeam team : byPrefix.values()) {
+                team.uninject(bukkitPlayer.getScoreboard());
+            }
+        }
+    }
+
+    @EventSubscription
+    private void onJoin(PlayerJoinEvent event) {
+        Player player = event.getPlayer();
+        /* Inject all teams */
+        for (CustomScoreboardTeam team : byPrefix.values()) {
+            team.inject(player.getScoreboard());
+        }
+    }
+
+    @EventSubscription
+    private void onQuit(PlayerQuitEvent event) {
+        Player player = event.getPlayer();
+        /* Un-inject all teams */
+        for (CustomScoreboardTeam team : byPrefix.values()) {
+            team.uninject(player.getScoreboard());
+        }
     }
 }

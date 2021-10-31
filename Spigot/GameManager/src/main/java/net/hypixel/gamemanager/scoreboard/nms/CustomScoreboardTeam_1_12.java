@@ -59,16 +59,6 @@ public class CustomScoreboardTeam_1_12 extends ScoreboardTeam implements CustomS
     }
 
     @Override
-    public void setPrefix(String prefix) {
-        super.setPrefix(prefix);
-    }
-
-    @Override
-    public void setSuffix(String suffix) {
-        super.setSuffix(suffix);
-    }
-
-    @Override
     public void inject(org.bukkit.scoreboard.Scoreboard scoreboard) {
         Scoreboard nms = ((CraftScoreboard)scoreboard).getHandle();
         nms.handleTeamAdded(this);

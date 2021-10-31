@@ -108,7 +108,7 @@ public class MasterDatabase {
             if (future != null) {
                 future.thenAccept(masterPlayer -> {
                     masterPlayer.data.putAll(request.reduced, false);
-                    // Don't forward updates since the MasterPlayer class does not exist
+                    // Don't forward updates since the MasterPlayer instance does not exist
                 });
             }
         }

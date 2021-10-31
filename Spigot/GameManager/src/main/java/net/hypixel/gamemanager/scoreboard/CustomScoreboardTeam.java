@@ -12,6 +12,9 @@ public interface CustomScoreboardTeam {
     void setPrefix(String prefix);
     void setSuffix(String suffix);
 
+    String getPrefix();
+    String getSuffix();
+
     void inject(Scoreboard scoreboard);
     void uninject(Scoreboard scoreboard);
 
