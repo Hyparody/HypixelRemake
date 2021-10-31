@@ -222,14 +222,18 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
             joinServer(pl);
 
             /* Set Prefix/Suffix */
-            CustomTeamManager.set(e.getPlayer().getName(), TextUtils.color(pl.getPrefix()), "");
-            e.getPlayer().setPlayerListName(TextUtils.color(pl.getPrefix()) + e.getPlayer().getName());
+            updatePrefix(pl);
 
             e.setJoinMessage(null);
         } else {
             playerManager.handleLoginFail(player.getUniqueId());
             player.kickPlayer(res.getMessage());
         }
+    }
+
+    public void updatePrefix(T player) {
+        CustomTeamManager.set(player.getPlayer().getName(), TextUtils.color(player.getPrefix()), "");
+        player.getPlayer().setPlayerListName(TextUtils.color(player.getPrefix()) + player.getPlayer().getName());
     }
 
     @EventSubscription
