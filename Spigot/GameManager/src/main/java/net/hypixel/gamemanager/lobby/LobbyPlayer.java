@@ -4,7 +4,7 @@ import net.hypixel.gamemanager.GamePlayer;
 import net.hypixel.network.base.player.PermissionLevel;
 import org.bukkit.entity.Player;
 
-public class LobbyPlayer<L extends Lobby<LobbyPlayer<L>, ?>> extends GamePlayer {
+public class LobbyPlayer<L extends Lobby<?, ?>> extends GamePlayer {
     private L parent;
 
     public LobbyPlayer(Player player, L parent) {

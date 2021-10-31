@@ -231,7 +231,7 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
         }
     }
 
-    public void updatePrefix(T player) {
+    public void updatePrefix(LobbyPlayer<? extends Lobby<?, ?>> player) {
         CustomTeamManager.set(player.getPlayer().getName(), TextUtils.color(player.getPrefix()), "");
         player.getPlayer().setPlayerListName(TextUtils.color(player.getPrefix()) + player.getPlayer().getName());
     }
