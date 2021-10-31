@@ -4,7 +4,6 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
 import com.mojang.util.UUIDTypeAdapter;
 import net.hypixel.npc.NPC;
-import net.hypixel.npc.entity.NPCEntity;
 import net.hypixel.npc.entity.SkinnableNPCEntity;
 import net.hypixel.util.TextUtils;
 import net.minecraft.server.v1_12_R1.*;
@@ -25,6 +24,8 @@ public class NPCHuman extends SkinnableNPCEntity {
     EntityPlayer player = null;
     private String name;
 
+    private boolean hideNameTag = false;
+
     private final Set<UUID> trackedPlayers = new HashSet<>();
     public static final int TRACKING_RANGE = 48;
     public static final double TRACKING_RANGE_SQUARED = TRACKING_RANGE * TRACKING_RANGE;
@@ -32,6 +33,18 @@ public class NPCHuman extends SkinnableNPCEntity {
     public NPCHuman(NPC parent) {
         super(parent);
         this.name = "[NPC] " + TextUtils.token(10);
+    }
+
+    public boolean isHideNameTag() {
+        return hideNameTag;
+    }
+
+    public void setHideNameTag(boolean hideNameTag) {
+        this.hideNameTag = hideNameTag;
+        for (UUID trackedPlayer : trackedPlayers) {
+            Player player = Bukkit.getPlayer(trackedPlayer);
+            if (player != null) setHideNameTag(player, hideNameTag);
+        }
     }
 
     /**
@@ -125,6 +138,16 @@ public class NPCHuman extends SkinnableNPCEntity {
         player.setHeadRotation(location.getYaw());
     }
 
+    @Override
+    public Location getLocation() {
+        return this.player.getBukkitEntity().getLocation();
+    }
+
+    @Override
+    public Location getEyeLocation() {
+        return this.player.getBukkitEntity().getEyeLocation();
+    }
+
     /**
      * Sets the skin of the npc to the player with the given UUID.
      *
@@ -197,6 +220,25 @@ public class NPCHuman extends SkinnableNPCEntity {
                 iterator.remove();
             }
         }
+    }
+
+    private void setHideNameTag(Player player, boolean hide) {
+        Scoreboard scoreboard = new Scoreboard();
+        ScoreboardTeam team = scoreboard.createTeam(this.player.getUniqueID().toString().replace("-", ""));
+        if (hide) {
+            team.setNameTagVisibility(ScoreboardTeamBase.EnumNameTagVisibility.NEVER);
+        } else {
+            team.setNameTagVisibility(ScoreboardTeamBase.EnumNameTagVisibility.ALWAYS);
+        }
+        scoreboard.addPlayerToTeam(this.player.getName(), team.getName());
+
+        // Send the packets to remove the team from the player's scoreboard then add it again.
+        PacketPlayOutScoreboardTeam packet = new PacketPlayOutScoreboardTeam(team, 1);
+        PacketPlayOutScoreboardTeam packetRemove = new PacketPlayOutScoreboardTeam(team, 0);
+
+        // Send to the player.
+        ((CraftPlayer) player).getHandle().playerConnection.sendPacket(packetRemove);
+        ((CraftPlayer) player).getHandle().playerConnection.sendPacket(packet);
     }
 
     @Override

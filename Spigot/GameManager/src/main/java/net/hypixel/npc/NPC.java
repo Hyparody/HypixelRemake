@@ -1,9 +1,9 @@
 package net.hypixel.npc;
 
 import lombok.Getter;
-import lombok.Setter;
+import net.hypixel.gamemanager.hologram.HologramManager;
+import net.hypixel.gamemanager.hologram.HologramVirtual;
 import net.hypixel.npc.entity.NPCEntity;
-import net.hypixel.npc.entity.impl.NPCHuman;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
@@ -22,6 +22,8 @@ public class NPC {
 
     private List<Consumer<Player>> interactListeners = new ArrayList<>();
 
+    private HologramVirtual hologram = null;
+
     public NPC(Class<? extends NPCEntity> clazz) {
         NPCManager.instance.register(this);
         try {
@@ -29,6 +31,14 @@ public class NPC {
         } catch (InstantiationException | IllegalAccessException | InvocationTargetException | NoSuchMethodException e) {
             e.printStackTrace();
         }
+    }
+
+    public void createHologram() {
+        hologram = HologramManager.instance.getVirtualHologram(this.entity.getEyeLocation());
+    }
+
+    public HologramVirtual getHologram() {
+        return this.hologram;
     }
 
     public void setId(UUID id) {
@@ -55,6 +65,10 @@ public class NPC {
      */
     public void destroy() {
         this.entity.destroy();
+        if (this.hologram != null) {
+            this.hologram.remove();
+            this.hologram = null;
+        }
     }
 
     public void interact(PlayerInteractEntityEvent ev) {
