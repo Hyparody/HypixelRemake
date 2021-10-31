@@ -84,6 +84,8 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
 
     @Override
     public void startLobby() {
+        super.startLobby();
+
         updaters.clear();
 
         //Create the map and place the lobby
@@ -124,7 +126,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
     public void update() {
         super.update();
 
-        if (getQueueState().getStatus() == QueueState.Status.COUNTING_DOWN) {
+        if (getQueueState() != null) {
             getQueueState().update();
         }
 
@@ -152,7 +154,6 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
     @Override
     public Result canLogin(UUID id) {
         if (getGameState() != GameState.QUEUE) {
-
             if (getPlayerManager().getPlayer(id) == null)
                 return new Result(false, "gameInProgress");
         }
@@ -165,7 +166,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
     }
 
     public void joinGame(BedwarsPlayer player) {
-        player.respawn();
+        player.die();
     }
 
     @Override
@@ -254,7 +255,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
 
         for (BedwarsPlayer player : getPlayerManager().getPlayers()) {
             player.getPlayer().sendTitle("§aThe game has started!", "", 0, 20 * 3, 0);
-            joinGame(player);
+            player.respawn();
         }
 
         getGameEventManager().eventQueue.add(new BedwarsGameEventDiamondII());
@@ -303,7 +304,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
                     new SBElement("Map: &a" + getMapManager().getLoadedMapData().getName()),
                     new SBElement("").setTextGetter(() -> "Players: &a" + getPlayerManager().getPlayers().size() + "/" + getMaxPlayers()),
                     new SBElement(""),
-                    new SBElement("Waiting..."), // TODO
+                    new SBElement("").setTextGetter(() -> getQueueState().getScoreboard()), // TODO
                     new SBElement(""),
                     new SBElement("Mode: &a" + config.gameMode.cleanName),
                     new SBElement("Version: &7v1.7")

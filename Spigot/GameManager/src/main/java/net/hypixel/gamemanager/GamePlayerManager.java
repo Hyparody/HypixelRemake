@@ -9,6 +9,7 @@ public class GamePlayerManager<T extends GamePlayer> extends HypixelPlayerManage
         super(client);
         Scheduler.scheduleSyncRepeatingTaskT(() -> getPlayers().forEach((p) -> {
             if (p.isOnline()) p.update();
+            flushSaveQueue();
         }), 5, 5);
     }
 

@@ -10,6 +10,10 @@ public class ProxyPlayerManager extends HypixelPlayerManager<ProxyPlayer> {
         super(client);
     }
 
+    public void update() {
+        flushSaveQueue();
+    }
+
     public ProxyPlayer getPlayer(ProxiedPlayer player) {
         return getPlayer(player.getUniqueId());
     }

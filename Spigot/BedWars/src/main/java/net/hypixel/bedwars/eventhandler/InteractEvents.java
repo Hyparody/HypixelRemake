@@ -4,7 +4,7 @@ import net.hypixel.bedwars.Bedwars;
 import net.hypixel.util.events.EventSubscriptions;
 import org.bukkit.event.Listener;
 
-public class InteractEvents implements Listener {
+public class InteractEvents {
     private Bedwars parent;
 
     public InteractEvents(Bedwars parent) {

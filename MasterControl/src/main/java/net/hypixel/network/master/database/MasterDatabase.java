@@ -95,6 +95,7 @@ public class MasterDatabase {
 
     @MasterRequestSubscription
     private void onRequestUpdatePlayerData(Server sender, RequestUpdatePlayerData request) {
+        logger.debug("Received PlayerData update request for " + request.player + ", changes: " + request.reduced.toString());
         MasterPlayer player = MasterControl.getInstance().proxyManager.playerManager.getPlayer(request.player);
         if (player != null) {
             player.data.putAll(request.reduced, false);

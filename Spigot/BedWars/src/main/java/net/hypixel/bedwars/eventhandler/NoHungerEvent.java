@@ -7,7 +7,7 @@ import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.FoodLevelChangeEvent;
 
-public class NoHungerEvent implements Listener {
+public class NoHungerEvent {
     private Bedwars parent;
 
     public NoHungerEvent(Bedwars parent) {

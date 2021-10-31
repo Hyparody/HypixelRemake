@@ -12,8 +12,9 @@ public class LineUtil {
      * @param start         Start point
      * @param end           End point
      * @param pointConsumer Point consumer (return true to stop marching)
+     * @return Final position
      */
-    public static void lineSupercover(IntVector3D start, IntVector3D end, Function<IntVector3D, Boolean> pointConsumer) {
+    public static IntVector3D lineSupercover(IntVector3D start, IntVector3D end, Function<IntVector3D, Boolean> pointConsumer) {
         Vector3D p5 = new Vector3D(0.5, 0.5, 0.5);
 
         IntVector3D d = end.subtract(start);
@@ -22,7 +23,7 @@ public class LineUtil {
 
         IntVector3D p = start;
 
-        if (pointConsumer.apply(p)) return;
+        if (pointConsumer.apply(p)) return p;
 
         IntVector3D i = IntVector3D.ZERO;
 
@@ -30,8 +31,9 @@ public class LineUtil {
             int dir = getAntiDominantDirection(p5.add(i.getX(), i.getY(), i.getZ()).divide(n.getX(), n.getY(), n.getZ()));
             p = addComponentO(p, dir, sign);
             i = addComponent(i, dir, 1);
-            if (pointConsumer.apply(p)) return;
+            if (pointConsumer.apply(p)) return p;
         }
+        return p;
     }
 
     /**

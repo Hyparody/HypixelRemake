@@ -19,12 +19,12 @@ public class HypixelBoardManager extends BoardManager {
         this.name = name;
         this.titleElement = getDefaultBoard().getTitle();
         this.titleElement.setTextGetter(() -> {
-            if (frame < 20) return "&e&l" + name;
-            else if (frame < 20 + name.length()) {
-                return "&f&l" + name.substring(0, frame - 20) + "&6&l" + name.charAt(frame - 20) + "&e&l" + name.substring(frame - 19);
-            } else if (frame < 20 + name.length() + 8) {
+            if (frame < 40) return "&e&l" + name;
+            else if (frame < 40 + name.length()) {
+                return "&f&l" + name.substring(0, frame - 40) + "&6&l" + name.charAt(frame - 40) + "&e&l" + name.substring(frame - 39);
+            } else if (frame < 40 + name.length() + 8) {
                 return "&f&l" + name;
-            } else if (frame < 20 + name.length() + 14) {
+            } else if (frame < 40 + name.length() + 14) {
                 return "&" + ((frame % 6) < 3 ? 'e' : 'f') + "&l" + name;
             }
             return null;
@@ -50,7 +50,7 @@ public class HypixelBoardManager extends BoardManager {
     public void update() {
         frame++;
 
-        if (frame >= 20 + name.length() + 14)
+        if (frame >= 40 + name.length() + 14)
             frame = 0;
 
         super.update();

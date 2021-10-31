@@ -11,30 +11,51 @@ public class QueueState {
     private Status status = Status.WAITING;
 
     @Setter
-    private int waitTicks; //Ticks waited
+    private int waitTicks = 0; //Ticks waited
     private int startTicks; //Start at this many ticks
     private Runnable callback;
 
-    public QueueState(int startTicks, Runnable callback) {
+    private int reqPlayers;
+
+    public QueueState(int startTicks, int reqPlayers, Runnable callback) {
         this.startTicks = startTicks;
+        this.reqPlayers = reqPlayers;
         this.callback = callback;
     }
 
     public void updatePlayerCount(int players) {
-        // TODO: Handle player count
+        if (players < this.reqPlayers) {
+            status = Status.WAITING;
+            this.waitTicks = 0;
+        } else {
+            status = Status.COUNTING_DOWN;
+        }
+        if (players == this.reqPlayers) {
+            // TODO: Reduce countdown, right?
+        }
+    }
+
+    public String getScoreboard() {
+        return switch (status) {
+            case WAITING -> "Waiting...";
+            case COUNTING_DOWN -> "Starting in &a" + ((startTicks - waitTicks) / 20) + "s";
+            case ENDED -> "";
+        };
     }
 
     /**
      * Update, increments wait ticks
      */
     public void update() {
-        if(waitTicks++ >= startTicks) {
-            callback.run();
-            status = Status.ENDED;
+        if (status == Status.COUNTING_DOWN) {
+            if (waitTicks++ >= startTicks) {
+                callback.run();
+                status = Status.ENDED;
+            }
         }
     }
 
     public enum Status {
-        WAITING, COUNTING_DOWN, ENDED //TODO rename Status.COUNTING_DOWN?
+        WAITING, COUNTING_DOWN, ENDED
     }
 }

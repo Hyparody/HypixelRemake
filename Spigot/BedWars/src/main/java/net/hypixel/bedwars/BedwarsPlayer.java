@@ -103,12 +103,6 @@ public class BedwarsPlayer extends TeamPlayer<Bedwars> {
                 updateInventory();
             }
 
-            if (this.getTeam().getTeamUpgrades().get(TeamUpgradeType.HEAL_POOL) > 0) {
-                if (getPlayer().getLocation().distanceSquared(this.getTeam().getBed().getLocation()) < 144) {
-                    getPlayer().addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 1, 1, true, false));
-                }
-            }
-
             if (System.currentTimeMillis() - lastTrapped > 30000) {
                 for (BedwarsTeam team : game.getTeamManager().getTeams()) {
                     if (team == this.getTeam()) continue;

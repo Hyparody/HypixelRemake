@@ -75,6 +75,11 @@ public abstract class Server<P extends GamePlayer, M extends MapData, MM extends
         connectionManager.autoPoll();
     }
 
+    @Override
+    public void onDisable() {
+        super.onDisable();
+    }
+
     public abstract MM createMapManager(M mapData);
 
     @EventSubscription(priority = EventPriority.MONITOR)
@@ -113,6 +118,8 @@ public abstract class Server<P extends GamePlayer, M extends MapData, MM extends
             P pl = getPlayerManager().getPlayer(player.getUniqueId());
             if (pl == null)
                 pl = createPlayer(player);
+            else
+                pl.setPlayer(player);
 
             playerManager.handleJoin(pl);
 

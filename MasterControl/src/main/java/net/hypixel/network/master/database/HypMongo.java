@@ -12,6 +12,7 @@ import net.ultragrav.serializer.JsonMeta;
 import org.bson.Document;
 import org.bson.types.ObjectId;
 
+import java.util.Map;
 import java.util.UUID;
 
 public class HypMongo extends HypixelDatabase {
@@ -46,7 +47,7 @@ public class HypMongo extends HypixelDatabase {
         playerData.updateOne(
                 new BasicDBObject("_id", player.toString()),
                 new Document("$set",
-                        jsonMetaToDocumentUpdate(meta).append("_id", player.toString())
+                        jsonMetaToDocument(meta).append("_id", player.toString())
                 ),
                 UPSERT
         );
@@ -58,15 +59,20 @@ public class HypMongo extends HypixelDatabase {
     }
 
     private Document jsonMetaToDocumentUpdate(JsonMeta meta) {
-        return new Document(meta.reduce().asMap()); // Would this work?
-        //TODO
-        //Find updated paths, then use Updates.set(path, value) and Updates.combine(updates)
-//        return new Document();
+        return new Document(meta.reduce().asMap());
     }
 
     private JsonMeta docToJsonMeta(Document doc) {
         if (doc == null) return null;
-        return new JsonMeta(doc);
+        JsonMeta ret = new JsonMeta();
+        for (Map.Entry<String, Object> ent : doc.entrySet()) {
+            if (ent.getValue() instanceof Document) {
+                ret.set(ent.getKey(), docToJsonMeta((Document) ent.getValue()));
+            } else {
+                ret.set(ent.getKey(), ent.getValue());
+            }
+        }
+        return ret;
     }
 
     private ObjectId uuidToObjectId(UUID id) {
