@@ -214,6 +214,8 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
             T pl = getPlayerManager().getPlayer(player.getUniqueId());
             if (pl == null)
                 pl = createPlayer(player);
+            else
+                pl.setPlayer(player);
 
             playerManager.handleJoin(pl);
 
@@ -224,7 +226,15 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
             /* Set Prefix/Suffix */
             updatePrefix(pl);
 
-            e.setJoinMessage(null);
+            String joinMessage = null;
+            PermissionLevel level = pl.getPermissionLevel();
+            if (level == PermissionLevel.MVP_P) {
+                joinMessage = TextUtils.color(pl.getPrefix() + pl.getDisplayName() + "&6 spooked into the lobby!");
+            } else if (level == PermissionLevel.MVP_PP) {
+                joinMessage = TextUtils.color("&b>&c>&a> " + pl.getPrefix() + pl.getDisplayName() + "&6 spooked into the lobby! &a<&c<&b<");
+            }
+
+            e.setJoinMessage(joinMessage);
         } else {
             playerManager.handleLoginFail(player.getUniqueId());
             player.kickPlayer(res.getMessage());
@@ -240,6 +250,8 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
     public void onLeave(PlayerQuitEvent e) {
         T pl = getPlayerManager().getPlayer(e.getPlayer());
         getPlayerManager().removePlayer(pl); // Immediately unload the player since we don't need their instance anymore
+
+        e.setQuitMessage(null);
     }
 
     public void onDisable() {
