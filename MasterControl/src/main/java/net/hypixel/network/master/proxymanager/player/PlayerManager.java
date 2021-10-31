@@ -6,6 +6,8 @@ import net.hypixel.network.base.connection.packet.player.request.RequestPlayerBy
 import net.hypixel.network.base.connection.packet.player.request.RequestPlayerByName;
 import net.hypixel.network.base.connection.packet.player.response.ResponsePlayer;
 import net.hypixel.network.base.connection.packet.player.response.ResponsePlayerBulk;
+import net.hypixel.network.base.connection.packet.playercount.request.RequestNetworkCount;
+import net.hypixel.network.base.connection.packet.playercount.response.ResponseNetworkCount;
 import net.hypixel.network.base.connection.packet.proxy.request.RequestPlayerJoin;
 import net.hypixel.network.base.connection.packet.proxy.request.RequestPlayerJoinBulk;
 import net.hypixel.network.base.connection.packet.proxy.request.RequestPlayerQuit;
@@ -225,5 +227,10 @@ public class PlayerManager {
             infoList.add(new BasePlayerInfo(player.id, player.name, responseData));
         }
         server.getConnection().respond(request.reqId, new ResponsePlayerBulk(infoList));
+    }
+
+    @MasterRequestSubscription
+    private void networkCount(Server server, RequestNetworkCount request) {
+        server.getConnection().respond(request.reqId, new ResponseNetworkCount(byId.size()));
     }
 }

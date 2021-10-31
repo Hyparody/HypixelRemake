@@ -15,6 +15,8 @@ import net.hypixel.network.base.connection.packet.map.request.RequestMap;
 import net.hypixel.network.base.connection.packet.map.response.ResponseMap;
 import net.hypixel.network.base.connection.packet.party.request.*;
 import net.hypixel.network.base.connection.packet.party.response.*;
+import net.hypixel.network.base.connection.packet.playercount.request.RequestNetworkCount;
+import net.hypixel.network.base.connection.packet.playercount.response.ResponseNetworkCount;
 import net.hypixel.network.base.connection.packet.proxy.request.*;
 import net.hypixel.network.base.connection.packet.proxy.response.ResponseGetPlayerServer;
 import net.hypixel.network.base.connection.packet.proxy.response.ResponseMovePlayer;
@@ -110,7 +112,9 @@ public abstract class Packet implements MetaSerializable  {
         registerPacket("party_by_player_bulk", RequestBulkPartiesByPlayer.class);
         registerPacket("party_chat", RequestPartyChat.class);
 
-
+        // Player count
+        registerPacket("playercount_network", RequestNetworkCount.class);
+        registerPacket("playercount_network_response", ResponseNetworkCount.class);
     }
 
     public static int registerPacket(String name, Class<? extends Packet> c) {
@@ -141,6 +145,7 @@ public abstract class Packet implements MetaSerializable  {
         packet.serialize().serialize(serializer);
     }
 
+    @SuppressWarnings("unchecked")
     public static <T extends Packet> T deserialize(GravSerializer serializer) {
         boolean useName = serializer.readBoolean();
         Class<? extends Packet> c = useName ? REGISTRY.get(serializer.readString()) : REGISTRY.get(serializer.readInt());
@@ -149,8 +154,7 @@ public abstract class Packet implements MetaSerializable  {
             return null; // Don't load packets that don't exist yet
         }
         try {
-            T obj = (T) c.getConstructor(Meta.class).newInstance(new Meta(serializer));
-            return obj;
+            return (T) c.getConstructor(Meta.class).newInstance(new Meta(serializer));
         } catch (Exception e) {
             throw new RuntimeException("Couldn't deserialize packet.", e);
         }

@@ -2,6 +2,8 @@ package net.hypixel.network.base.control;
 
 import net.hypixel.network.base.connection.packet.map.request.RequestMap;
 import net.hypixel.network.base.connection.packet.map.response.ResponseMap;
+import net.hypixel.network.base.connection.packet.playercount.request.RequestNetworkCount;
+import net.hypixel.network.base.connection.packet.playercount.response.ResponseNetworkCount;
 import net.hypixel.network.base.connection.packet.servermanager.request.RequestUpdateServerManager;
 import net.hypixel.network.base.connection.packet.servermanager.response.ResponseUpdateServerManager;
 import net.hypixel.network.base.server.ServerState;
@@ -162,7 +164,12 @@ public class MasterController {
         return action(new RequestGetJar(path));
     }
 
+    // Playercount
+    public ControlAction<ResponseNetworkCount> networkCount() {
+        return action(new RequestNetworkCount());
+    }
 
+    @SuppressWarnings("unchecked")
     private <T extends ConnResponse> ControlAction<T> action(ConnRequest request) {
         return (r) -> connection.request(request.setCallback((response) -> r.accept((T) response)));
     }

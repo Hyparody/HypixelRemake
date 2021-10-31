@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.UUID;
 
 public class RequestPlayerByIdBulk extends ConnRequest {
-
         public List<UUID> ids;
         public List<String> requestedData;
 

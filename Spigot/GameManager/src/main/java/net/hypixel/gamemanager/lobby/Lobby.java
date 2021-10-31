@@ -15,13 +15,10 @@ import net.hypixel.gamemanager.lobby.map.LobbyMapData;
 import net.hypixel.gamemanager.map.MapData;
 import net.hypixel.gamemanager.map.MapManager;
 import net.hypixel.gamemanager.party.InstancePartyManager;
-import net.hypixel.gamemanager.scoreboard.BoardManager;
 import net.hypixel.gamemanager.scoreboard.HypixelBoardManager;
 import net.hypixel.gamemanager.scoreboard.SBElement;
-import net.hypixel.gamemanager.scoreboard.SBoard;
 import net.hypixel.network.api.priv.party.Party;
 import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyLobby;
-import net.hypixel.network.base.connection.packet.database.response.ResponsePlayerData;
 import net.hypixel.network.base.connection.packet.party.response.ResponsePartyByPlayer;
 import net.hypixel.network.base.map.HypixelMap;
 import net.hypixel.network.base.player.PermissionLevel;
@@ -32,7 +29,6 @@ import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
 import net.hypixel.util.tasks.Scheduler;
 import net.ultragrav.serializer.GravSerializer;
-import net.ultragrav.serializer.JsonMeta;
 import net.ultragrav.serializer.compressors.StandardCompressor;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventPriority;
@@ -46,10 +42,8 @@ import org.slf4j.LoggerFactory;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * The abstract game class
@@ -151,18 +145,6 @@ public abstract class Lobby<T extends GamePlayer, M extends LobbyMapData> implem
         EventSubscriptions.instance.subscribe(this);
 
         Scheduler.scheduleSyncRepeatingTaskT(this::update, 0, 1);
-
-        setScoreboardText(
-                new SBElement("").setTextProvider(pl -> "Rank: " + playerManager.getPlayer(pl).getRankName()),
-                new SBElement("Mystery Dust: &a4,522"),
-                new SBElement("Achievements: &a4,480"),
-                new SBElement("Level: &a164"),
-                new SBElement(""),
-                new SBElement("Lobby: &a1"),
-                new SBElement("Players: &a42,139"), // TODO: Network player count
-                new SBElement(""),
-                new SBElement("Baskets Found: &a25&f/&a25")
-        );
 
         registerEvents();
     }
