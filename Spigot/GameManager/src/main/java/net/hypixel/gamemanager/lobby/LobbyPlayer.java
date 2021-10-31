@@ -20,6 +20,20 @@ public class LobbyPlayer<L extends Lobby<?, ?>> extends GamePlayer {
     }
 
     @Override
+    public void setPlusColor(String str) {
+        super.setPlusColor(str);
+
+        parent.updatePrefix(this);
+    }
+
+    @Override
+    public void setMColor(String str) {
+        super.setMColor(str);
+
+        parent.updatePrefix(this);
+    }
+
+    @Override
     public void update() {
         super.update();
 
