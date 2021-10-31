@@ -134,4 +134,6 @@ public abstract class Hologram {
      * Remove this hologram from the parent and clear lines.
      */
     public abstract void remove();
+
+    protected void tick() {}
 }

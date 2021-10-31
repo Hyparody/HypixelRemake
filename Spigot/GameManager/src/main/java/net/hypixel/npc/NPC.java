@@ -1,5 +1,6 @@
 package net.hypixel.npc;
 
+import com.sun.tools.attach.VirtualMachine;
 import lombok.Getter;
 import net.hypixel.gamemanager.hologram.HologramManager;
 import net.hypixel.gamemanager.hologram.HologramVirtual;
@@ -33,8 +34,9 @@ public class NPC {
         }
     }
 
-    public void createHologram() {
-        hologram = HologramManager.instance.getVirtualHologram(this.entity.getEyeLocation());
+    public HologramVirtual createHologram() {
+        if (hologram != null) return hologram; // Prevent creation of duplicate holograms
+        return hologram = HologramManager.instance.getVirtualHologram(this.entity.getEyeLocation());
     }
 
     public HologramVirtual getHologram() {

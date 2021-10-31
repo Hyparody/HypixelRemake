@@ -1,6 +1,5 @@
 package net.hypixel.gamemanager.hologram;
 
-import net.hypixel.util.tasks.Scheduler;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -15,7 +14,6 @@ public class UpdatableHologram extends HologramImpl {
     public UpdatableHologram(Location location, BiConsumer<Player, UpdatableHologram> updater, int updateInterval) {
         super(location);
         this.updater = updater;
-        Scheduler.scheduleSyncRepeatingTaskT(this::update, 0, updateInterval);
     }
 
     /**
@@ -39,7 +37,7 @@ public class UpdatableHologram extends HologramImpl {
         updater.accept(player, this);
     }
 
-    public void update() {
+    public void tick() {
         ticker++;
         Bukkit.getOnlinePlayers().forEach(this::update);
     }

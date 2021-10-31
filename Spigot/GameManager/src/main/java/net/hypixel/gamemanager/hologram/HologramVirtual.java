@@ -13,11 +13,10 @@ import java.util.List;
 import java.util.function.Consumer;
 
 public class HologramVirtual extends Hologram {
-
     private final List<HologramLineVirtual> hologramLines = new ArrayList<>();
     private Consumer<Player> clickHandler = null;
 
-    public HologramVirtual(Location location) {
+    protected HologramVirtual(Location location) {
         super(location);
         EventSubscriptions.instance.subscribe(this, HologramImpl.class);
     }
@@ -35,6 +34,12 @@ public class HologramVirtual extends Hologram {
                 line.getStand().setMarker(true);
             }
         }
+    }
+
+    protected int ticker = 0;
+    public void tick() {
+        ticker++;
+        hologramLines.forEach(HologramLineVirtual::tick);
     }
 
     @Override

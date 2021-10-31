@@ -35,6 +35,10 @@ public class HologramLineVirtual extends HologramLine {
         return line.getStand();
     }
 
+    public void tick() {
+        line.tick(line.getStand().getLocation());
+    }
+
     @Override
     public void destroy() {
         line.destroy();

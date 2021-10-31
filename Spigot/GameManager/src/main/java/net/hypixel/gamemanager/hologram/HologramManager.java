@@ -1,5 +1,6 @@
 package net.hypixel.gamemanager.hologram;
 
+import net.hypixel.util.tasks.Scheduler;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
 
@@ -17,6 +18,11 @@ public class HologramManager {
     private final Map<UUID, Hologram> hologramMap = new HashMap<>();
 
     public HologramManager() {
+        Scheduler.scheduleSyncRepeatingTaskT(this::tick, 0, 1);
+    }
+
+    private void tick() {
+        hologramMap.values().forEach(Hologram::tick);
     }
 
     /**
