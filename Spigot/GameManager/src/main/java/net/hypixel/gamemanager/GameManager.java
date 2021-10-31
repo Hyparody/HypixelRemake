@@ -4,11 +4,11 @@ import net.hypixel.config.server.LobbyConfig;
 import net.hypixel.gamemanager.cmd.CmdSetrank;
 import net.hypixel.gamemanager.lobby.Lobby;
 import net.hypixel.gamemanager.lobby.lobbies.MainLobby;
+import net.hypixel.gamemanager.packet.PacketListener;
 import net.hypixel.gamemanager.permission.PermOverride;
 import net.hypixel.util.events.EventSubscriptions;
 import net.hypixel.util.serialization.SerializationUtils;
 import net.ultragrav.asyncworld.GlobalChunkQueue;
-import org.bukkit.Bukkit;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
@@ -30,6 +30,8 @@ public class GameManager extends JavaPlugin {
         instance = this;
         new EventSubscriptions(this);
         new GlobalChunkQueue(this);
+
+        PacketListener.init();
 
         File file = new File("lobby.json");
         if (file.exists()) {

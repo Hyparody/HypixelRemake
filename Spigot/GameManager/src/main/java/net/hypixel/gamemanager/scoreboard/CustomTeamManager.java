@@ -19,6 +19,8 @@ public class CustomTeamManager {
     private static final Map<Pair<String, String>, CustomScoreboardTeam> byPrefix = new HashMap<>();
     private static final Map<String, CustomScoreboardTeam> byPlayer = new HashMap<>();
 
+    private static final CustomTeamManager instance = new CustomTeamManager();
+
     private CustomTeamManager() {
         EventSubscriptions.instance.subscribe(this, getClass());
     }
@@ -34,15 +36,17 @@ public class CustomTeamManager {
 
         /* Remove from old team */
         CustomScoreboardTeam old = byPlayer.remove(player);
-        old.removePlayer(player);
-        if (old.getPlayers().isEmpty()) {
-            for (Player bukkitPlayer : Bukkit.getOnlinePlayers()) {
-                /* Un-inject */
-                old.uninject(bukkitPlayer.getScoreboard());
+        if (old != null) {
+            old.removePlayer(player);
+            if (old.getPlayers().isEmpty()) {
+                for (Player bukkitPlayer : Bukkit.getOnlinePlayers()) {
+                    /* Un-inject */
+                    old.uninject(bukkitPlayer.getScoreboard());
+                }
+                /* Remove from cache */
+                Pair<String, String> prefixSuffix = new Pair<>(old.getPrefix(), old.getSuffix());
+                byPrefix.remove(prefixSuffix);
             }
-            /* Remove from cache */
-            Pair<String, String> prefixSuffix = new Pair<>(old.getPrefix(), old.getSuffix());
-            byPrefix.remove(prefixSuffix);
         }
 
         if (prefix != null && suffix != null) {
@@ -51,6 +55,8 @@ public class CustomTeamManager {
             CustomScoreboardTeam team = byPrefix.get(pair);
             if (team == null) {
                 team = CustomScoreboardTeam.get(Integer.toHexString(ThreadLocalRandom.current().nextInt(Integer.MAX_VALUE)));
+                team.setPrefix(prefix);
+                team.setSuffix(suffix);
                 byPrefix.put(pair, team);
 
                 /* Inject into all the players */
@@ -68,7 +74,7 @@ public class CustomTeamManager {
     /**
      * Injects the prefix and suffix for all players.
      */
-    public void injectAll() {
+    public static void injectAll() {
         for (Player bukkitPlayer : Bukkit.getOnlinePlayers()) {
             for (CustomScoreboardTeam team : byPrefix.values()) {
                 team.inject(bukkitPlayer.getScoreboard());
@@ -99,6 +105,10 @@ public class CustomTeamManager {
     @EventSubscription
     private void onQuit(PlayerQuitEvent event) {
         Player player = event.getPlayer();
+
+        /* Remove from cache */
+        set(player.getName(), null, null);
+
         /* Un-inject all teams */
         for (CustomScoreboardTeam team : byPrefix.values()) {
             team.uninject(player.getScoreboard());

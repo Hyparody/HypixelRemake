@@ -41,6 +41,8 @@ public class JoinEvent implements Listener {
     public void onLeave(PlayerDisconnectEvent ev) {
         parent.getPlayerManager().getLoadedData().remove(ev.getPlayer().getUniqueId());
         parent.getPlayerManager().removePlayer(parent.getPlayerManager().getPlayer(ev.getPlayer()));
+
+        parent.connection.controller.playerQuit(ev.getPlayer().getUniqueId()).queue();
     }
 
     @EventHandler

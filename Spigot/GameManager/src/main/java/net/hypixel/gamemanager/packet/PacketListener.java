@@ -1,4 +1,5 @@
-package net.hypixel.bedwars.packet;
+package net.hypixel.gamemanager.packet;
+
 
 import io.netty.channel.ChannelDuplexHandler;
 import io.netty.channel.ChannelHandlerContext;
@@ -19,7 +20,7 @@ public class PacketListener {
 
     public PacketListener() {
         instance = this;
-        EventSubscriptions.instance.subscribe(this);
+        EventSubscriptions.instance.subscribe(this, getClass());
     }
 
     @EventSubscription
@@ -46,13 +47,13 @@ public class PacketListener {
             p.getHandle().playerConnection.networkManager.channel.pipeline().addBefore("packet_handler", KEY, new ChannelDuplexHandler() {
                 @Override
                 public void channelRead(ChannelHandlerContext ctx, Object msg) throws Exception {
-                    handle(msg, id);
+                    handle(msg, player);
                     super.channelRead(ctx, msg);
                 }
 
                 @Override
                 public void write(ChannelHandlerContext ctx, Object msg, ChannelPromise promise) throws Exception {
-                    handle(msg, id);
+                    handle(msg, player);
                     super.write(ctx, msg, promise);
                 }
             });
@@ -68,7 +69,7 @@ public class PacketListener {
         });
     }
 
-    public static void handle(Object o, UUID player) {
+    public static void handle(Object o, Player player) {
         if(WrappedPacket.REGISTRY.get(o.getClass()) == null)
             return;
         WrappedPacket wrapped = WrappedPacket.REGISTRY.get(o.getClass()).apply(o, player);

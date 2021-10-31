@@ -15,6 +15,7 @@ import net.hypixel.gamemanager.lobby.map.LobbyMapData;
 import net.hypixel.gamemanager.map.MapData;
 import net.hypixel.gamemanager.map.MapManager;
 import net.hypixel.gamemanager.party.InstancePartyManager;
+import net.hypixel.gamemanager.scoreboard.CustomTeamManager;
 import net.hypixel.gamemanager.scoreboard.HypixelBoardManager;
 import net.hypixel.gamemanager.scoreboard.SBElement;
 import net.hypixel.network.api.priv.party.Party;
@@ -30,6 +31,7 @@ import net.hypixel.util.events.EventSubscriptions;
 import net.hypixel.util.tasks.Scheduler;
 import net.ultragrav.serializer.GravSerializer;
 import net.ultragrav.serializer.compressors.StandardCompressor;
+import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
@@ -218,6 +220,10 @@ public abstract class Lobby<T extends GamePlayer, M extends LobbyMapData> implem
             pl.setOnline(true);
 
             joinServer(pl);
+
+            /* Set Prefix/Suffix */
+            CustomTeamManager.set(e.getPlayer().getName(), ChatColor.translateAlternateColorCodes('&', pl.getPrefix()), "");
+            e.getPlayer().setPlayerListName(ChatColor.translateAlternateColorCodes('&', pl.getPrefix() + " ") + e.getPlayer().getName());
 
             e.setJoinMessage(null);
         } else {

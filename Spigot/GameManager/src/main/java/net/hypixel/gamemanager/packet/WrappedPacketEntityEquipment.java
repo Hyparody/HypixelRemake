@@ -1,12 +1,11 @@
-package net.hypixel.bedwars.packet;
+package net.hypixel.gamemanager.packet;
 
 import lombok.AllArgsConstructor;
 import net.minecraft.server.v1_12_R1.PacketPlayOutEntityEquipment;
-
-import java.util.UUID;
+import org.bukkit.entity.Player;
 
 @AllArgsConstructor
-public class WrappedPacketPlayOutEntityEquipment implements WrappedPacket {
+public class WrappedPacketEntityEquipment implements WrappedPacket {
     public PacketPlayOutEntityEquipment packet;
-    public UUID player;
+    public Player player;
 }

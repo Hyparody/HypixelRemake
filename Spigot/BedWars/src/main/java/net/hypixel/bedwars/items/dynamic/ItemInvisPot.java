@@ -2,7 +2,7 @@ package net.hypixel.bedwars.items.dynamic;
 
 import net.hypixel.bedwars.Bedwars;
 import net.hypixel.bedwars.BedwarsPlayer;
-import net.hypixel.bedwars.packet.WrappedPacketPlayOutEntityEquipment;
+import net.hypixel.gamemanager.packet.WrappedPacketEntityEquipment;
 import net.hypixel.network.base.game.GameState;
 import net.hypixel.util.events.EventSubscription;
 import net.minecraft.server.v1_12_R1.EnumItemSlot;
@@ -140,7 +140,7 @@ public class ItemInvisPot extends DynamicItemHandler {
     }
 
     @EventSubscription
-    private void onPacket(WrappedPacketPlayOutEntityEquipment event) {
+    private void onPacket(WrappedPacketEntityEquipment event) {
         if (game.getGameState() != GameState.GAME)
             return;
         PacketPlayOutEntityEquipment packet = event.packet;

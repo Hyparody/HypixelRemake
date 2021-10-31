@@ -37,13 +37,13 @@ public class NMSInteractiveElement extends InteractiveElement {
 
     @Override
     public void spawn() {
-        stand.getBukkitStand().setMarker(true);
-        stand.getBukkitStand().setInvisible(true);
+        stand.getEntity().setMarker(true);
+        stand.getEntity().setInvisible(true);
         stand.sendSpawn(getPlayer());
         stand.sendMeta(getPlayer());
 
-        title.getBukkitStand().setInvisible(true);
-        title.getBukkitStand().setMarker(true);
+        title.getEntity().setInvisible(true);
+        title.getEntity().setMarker(true);
         title.sendSpawn(getPlayer());
         title.sendMeta(getPlayer());
 
@@ -63,8 +63,8 @@ public class NMSInteractiveElement extends InteractiveElement {
 
     @Override
     public void setTitle(String title) {
-        this.title.getBukkitStand().setCustomName(title);
-        this.title.getBukkitStand().setCustomNameVisible(true);
+        this.title.getEntity().setCustomName(title);
+        this.title.getEntity().setCustomNameVisible(true);
         this.title.sendMeta(getPlayer());
     }
 

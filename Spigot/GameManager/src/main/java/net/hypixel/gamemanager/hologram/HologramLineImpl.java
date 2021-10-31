@@ -13,6 +13,7 @@ import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 
 import java.lang.reflect.Field;
+import java.util.function.Function;
 
 public class HologramLineImpl extends HologramLine {
 
@@ -60,6 +61,11 @@ public class HologramLineImpl extends HologramLine {
         //Create and send packet.
         PacketPlayOutEntityMetadata metadata = new PacketPlayOutEntityMetadata(stand.getEntityId(), watcher, true); //Can be either true or false technically.
         ((CraftPlayer)player).getHandle().playerConnection.sendPacket(metadata);
+    }
+
+    @Override
+    public void setTextProvider(Function<Player, String> textProvider) {
+        throw new UnsupportedOperationException("This type of hologram does not support this per-player text providers.");
     }
 
     @Override

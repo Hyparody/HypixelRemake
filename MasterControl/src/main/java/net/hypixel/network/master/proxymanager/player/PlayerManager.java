@@ -180,10 +180,12 @@ public class PlayerManager {
     @MasterRequestSubscription
     private void playerLeave(Proxy proxy, RequestPlayerQuit request) {
         playerLoadingLock.lock();
-        if (byId.remove(request.id) == null) {
+        MasterPlayer masterPlayer = byId.remove(request.id);
+        if (masterPlayer == null) {
             loading.remove(request.id); //Cancel the loading
+        } else {
+            byName.remove(masterPlayer.name);
         }
-        byName.remove(request.name);
         playerLoadingLock.unlock();
     }
 

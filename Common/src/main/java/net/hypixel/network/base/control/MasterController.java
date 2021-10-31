@@ -4,6 +4,7 @@ import net.hypixel.network.base.connection.packet.map.request.RequestMap;
 import net.hypixel.network.base.connection.packet.map.response.ResponseMap;
 import net.hypixel.network.base.connection.packet.playercount.request.RequestNetworkCount;
 import net.hypixel.network.base.connection.packet.playercount.response.ResponseNetworkCount;
+import net.hypixel.network.base.connection.packet.proxy.request.RequestPlayerQuit;
 import net.hypixel.network.base.connection.packet.servermanager.request.RequestUpdateServerManager;
 import net.hypixel.network.base.connection.packet.servermanager.response.ResponseUpdateServerManager;
 import net.hypixel.network.base.server.ServerState;
@@ -80,6 +81,9 @@ public class MasterController {
     }
     public ControlAction<ResponsePlayerData> playerJoin(UUID playerId, String name) {
         return action(new RequestPlayerJoin(playerId, name));
+    }
+    public ControlAction<Void> playerQuit(UUID playerId) {
+        return actionNoResponse(new RequestPlayerQuit(playerId));
     }
     public ControlAction<Void> playerJoinBulk(Map<UUID, String> players) {
         return actionNoResponse(new RequestPlayerJoinBulk(players));

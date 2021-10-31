@@ -11,7 +11,6 @@ import net.hypixel.bedwars.items.LeaveLobbyItem;
 import net.hypixel.bedwars.items.dynamic.DynamicItem;
 import net.hypixel.bedwars.map.BedwarsMapData;
 import net.hypixel.bedwars.map.BedwarsMapParser;
-import net.hypixel.bedwars.packet.PacketListener;
 import net.hypixel.bedwars.shop.ShopManager;
 import net.hypixel.bedwars.teams.BedwarsTeam;
 import net.hypixel.gamemanager.cmd.map.CmdMapdata;
@@ -19,7 +18,6 @@ import net.hypixel.gamemanager.game.Game;
 import net.hypixel.gamemanager.game.Result;
 import net.hypixel.gamemanager.game.TeamGame;
 import net.hypixel.gamemanager.map.LobbiedMapManager;
-import net.hypixel.gamemanager.queue.QueueState;
 import net.hypixel.gamemanager.scoreboard.SBElement;
 import net.hypixel.gamemanager.scoreboard.SBPlayer;
 import net.hypixel.gamemanager.scoreboard.SBTextGetter;
@@ -66,7 +64,6 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
         registerCommands();
 
         DynamicItem.register(this);//This will load the class and init things
-        PacketListener.init();
 
         registerEvents();
     }

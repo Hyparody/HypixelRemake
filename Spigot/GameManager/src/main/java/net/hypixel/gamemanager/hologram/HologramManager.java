@@ -49,6 +49,16 @@ public class HologramManager {
         return hologram;
     }
 
+    public HologramVirtual getVirtualHologram(Location location) {
+        //Create a new hologram.
+        HologramVirtual hologram = new HologramVirtual(location);
+
+        //Add it to the map.
+        hologramMap.put(hologram.getId(), hologram);
+
+        return hologram;
+    }
+
     /**
      * Remove a hologram and destroy it.
      */
