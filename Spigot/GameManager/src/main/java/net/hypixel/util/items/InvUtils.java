@@ -266,4 +266,15 @@ public class InvUtils {
             }
         }
     }
+
+    public static void replaceItem(Player player, int slot, ItemStack item) {
+        if (slot == -1) {
+            player.getInventory().addItem(item);
+            return;
+        }
+        ItemStack prev = player.getInventory().getItem(slot);
+        player.getInventory().setItem(slot, item);
+        if (prev != null)
+            player.getInventory().addItem(prev);
+    }
 }

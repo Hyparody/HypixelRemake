@@ -4,11 +4,13 @@ import lombok.Getter;
 import lombok.Setter;
 import net.hypixel.gamemanager.map.MapData;
 import net.hypixel.gamemanager.map.creator.MapUtil;
+import net.hypixel.util.collections.pairs.Pair;
 import net.hypixel.util.serialization.SerializationUtils;
 import net.ultragrav.serializer.GravSerializer;
 import net.ultragrav.serializer.Meta;
 import org.bukkit.Location;
 import org.bukkit.World;
+import org.bukkit.block.BlockFace;
 
 import java.io.Serializable;
 import java.util.ArrayList;
@@ -21,7 +23,7 @@ public class LobbyMapData extends MapData {
     public Location statsNPC;
     public Location deliveryMan;
     public Location questMaster;
-    public List<Location> mysteryBoxes = new ArrayList<>(); // TODO: Facing direction
+    public List<Pair<Location, BlockFace>> mysteryBoxes = new ArrayList<>(); // TODO: Facing direction
 
     public LobbyMapData(String name) {
         super(name, null);
@@ -56,6 +58,6 @@ public class LobbyMapData extends MapData {
         MapUtil.initLocation(this.deliveryMan, world, mapHeight);
         MapUtil.initLocation(this.questMaster, world, mapHeight);
 
-        mysteryBoxes.forEach(loc -> MapUtil.initLocation(loc, world, mapHeight));
+        mysteryBoxes.forEach(loc -> MapUtil.initLocation(loc.getLeft(), world, mapHeight));
     }
 }

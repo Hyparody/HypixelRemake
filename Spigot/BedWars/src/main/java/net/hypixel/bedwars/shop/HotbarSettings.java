@@ -1,6 +1,7 @@
 package net.hypixel.bedwars.shop;
 
 import net.hypixel.bedwars.BedwarsPlayer;
+import net.hypixel.util.items.InvUtils;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -31,11 +32,7 @@ public class HotbarSettings {
         ShopCategory cat = ShopCategory.lookup(item.getType());
         int slot = getSlot(player.getInventory().getContents(), cat);
         if (slot != -1) {
-            ItemStack prevIt = player.getInventory().getItem(slot);
-            player.getInventory().setItem(slot, item);
-            if (prevIt != null) {
-                player.getInventory().addItem(prevIt);
-            }
+            InvUtils.replaceItem(player, slot, item);
         } else {
             player.getInventory().addItem(item);
         }
