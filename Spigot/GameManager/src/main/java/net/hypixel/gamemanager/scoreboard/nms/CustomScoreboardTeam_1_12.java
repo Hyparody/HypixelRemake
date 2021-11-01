@@ -62,6 +62,7 @@ public class CustomScoreboardTeam_1_12 extends ScoreboardTeam implements CustomS
 
     @Override
     public void inject(org.bukkit.scoreboard.Scoreboard scoreboard) {
+        uninject(scoreboard);
         Scoreboard nms = ((CraftScoreboard)scoreboard).getHandle();
         nms.handleTeamAdded(this);
         this.scoreboard.clean();

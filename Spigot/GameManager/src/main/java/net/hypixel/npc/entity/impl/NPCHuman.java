@@ -208,6 +208,7 @@ public class NPCHuman extends SkinnableNPCEntity {
         for (UUID otherPlayer : inRange) {
             if (!trackedPlayers.contains(otherPlayer)) {
                 sendSpawn(Bukkit.getPlayer(otherPlayer));
+                setHideNameTag(Bukkit.getPlayer(otherPlayer), hideNameTag);
                 trackedPlayers.add(otherPlayer);
             }
         }
@@ -224,7 +225,7 @@ public class NPCHuman extends SkinnableNPCEntity {
 
     private void setHideNameTag(Player player, boolean hide) {
         Scoreboard scoreboard = new Scoreboard();
-        ScoreboardTeam team = scoreboard.createTeam(this.player.getUniqueID().toString().replace("-", ""));
+        ScoreboardTeam team = scoreboard.createTeam(this.player.getUniqueID().toString().replace("-", "").substring(0, 16));
         if (hide) {
             team.setNameTagVisibility(ScoreboardTeamBase.EnumNameTagVisibility.NEVER);
         } else {
