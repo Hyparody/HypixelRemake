@@ -2,13 +2,15 @@ package net.hypixel.gamemanager;
 
 import lombok.Getter;
 import lombok.Setter;
+import lombok.ToString;
 import net.hypixel.network.base.player.HypixelPlayer;
 import net.hypixel.util.TextUtils;
 import net.ultragrav.serializer.JsonMeta;
 import org.bukkit.entity.Player;
 
 @Getter
-public abstract class GamePlayer extends HypixelPlayer {
+@ToString
+public class GamePlayer extends HypixelPlayer {
     @Setter
     private Player player;
     @Setter
@@ -40,12 +42,5 @@ public abstract class GamePlayer extends HypixelPlayer {
 
     public String getName() {
         return player.getName();
-    }
-
-    @Override
-    public String toString() {
-        return "HypixelPlayer{" +
-                "id=" + getId() +
-                '}';
     }
 }

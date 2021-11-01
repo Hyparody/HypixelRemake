@@ -36,7 +36,9 @@ public class NPC {
 
     public HologramVirtual createHologram() {
         if (hologram != null) return hologram; // Prevent creation of duplicate holograms
-        return hologram = HologramManager.instance.getVirtualHologram(this.entity.getEyeLocation());
+        hologram = HologramManager.instance.getVirtualHologram(this.entity.getEyeLocation().clone().add(0, 0.15, 0));
+        hologram.setAddUpwards(true);
+        return hologram;
     }
 
     public HologramVirtual getHologram() {
