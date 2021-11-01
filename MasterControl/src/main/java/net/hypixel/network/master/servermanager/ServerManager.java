@@ -2,14 +2,14 @@ package net.hypixel.network.master.servermanager;
 
 import lombok.AllArgsConstructor;
 import net.hypixel.network.base.connection.packet.servermanager.request.RequestCreateServer;
+import net.hypixel.network.base.connection.packet.servermanager.request.RequestListServers;
 import net.hypixel.network.base.connection.packet.servermanager.response.ResponseCreateServer;
-import net.hypixel.network.base.server.ServerCreationSettings;
-import net.hypixel.network.base.server.ServerInfo;
-import net.hypixel.network.base.server.ServerState;
-import net.hypixel.network.base.server.ServerType;
+import net.hypixel.network.base.connection.packet.servermanager.response.ResponseListServers;
+import net.hypixel.network.base.server.*;
 import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.connection.ServerConnection;
 
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 @AllArgsConstructor
@@ -40,6 +40,17 @@ public class ServerManager {
                 MasterControl.getInstance().serverManager.createServer(settings).thenAccept(future::complete); // Try again
         });
 
+        return future;
+    }
+
+    //Obviously do not wait for this on the main thread.
+    public CompletableFuture<List<BasicServerReport>> getServers() {
+        CompletableFuture<List<BasicServerReport>> future = new CompletableFuture<>();
+        connection.request(new RequestListServers(), res -> {
+            ResponseListServers responseListServers = (ResponseListServers) res;
+            List<BasicServerReport> reports = responseListServers.getReportList();
+            future.complete(reports);
+        });
         return future;
     }
 }

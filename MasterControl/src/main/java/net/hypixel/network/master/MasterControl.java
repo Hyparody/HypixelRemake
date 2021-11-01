@@ -13,7 +13,9 @@ import net.hypixel.network.master.connection.*;
 import net.hypixel.network.master.console.MasterConsole;
 import net.hypixel.network.master.console.MasterConsoleSender;
 import net.hypixel.network.master.database.MasterDatabase;
+import net.hypixel.network.master.event.MasterEvent;
 import net.hypixel.network.master.event.MasterEvents;
+import net.hypixel.network.master.event.ServerConnectEvent;
 import net.hypixel.network.master.key.KeyManager;
 import net.hypixel.network.master.lobby.Lobby;
 import net.hypixel.network.master.lobby.MasterLobbyManager;
@@ -123,6 +125,11 @@ public class MasterControl {
     private void disable() {
         loop.cancel();
         keyManager.saveKeys();
+
+        // Disconnect all connections.
+        for (ServerConnection connection : connections) {
+            connection.disconnect("Master Shutdown");
+        }
     }
 
     private void loop() {
@@ -141,6 +148,8 @@ public class MasterControl {
 
     public void handleConnection(ServerConnection connection) {
         connections.add(connection);
+        ServerConnectEvent event = new ServerConnectEvent(connection);
+        MasterEvents.getInstance().publish(event);
     }
 
     public List<ServerConnection> getConnections() {
@@ -229,7 +238,7 @@ public class MasterControl {
     @MasterRequestSubscription
     public void onFullShutdown(Server server, RequestFullShutdown request) {
         // TODO: Shut down everything
-
+        disable();
     }
 
     private boolean checkUpdates() {

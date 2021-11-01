@@ -96,6 +96,10 @@ public class ServerManager {
         }));
     }
 
+    public NonCollapsingList<ManagedServer> getManagedServers() {
+        return managedServers;
+    }
+
     public int getAvailablePort() {
         if (availablePorts.isEmpty()) {
             for (int i = 30000; i < 35000; i++) {

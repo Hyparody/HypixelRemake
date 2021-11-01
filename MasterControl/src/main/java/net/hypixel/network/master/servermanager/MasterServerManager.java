@@ -53,6 +53,10 @@ public class MasterServerManager {
         return null;
     }
 
+    public List<ServerManager> getServerManagers() {
+        return new ArrayList<>(serverManagers);
+    }
+
     /**
      * Create a proxy
      * May complete with null if no ServerManager can be found

@@ -5,6 +5,7 @@ import net.hypixel.network.base.connection.packet.balance.request.RequestUpdateP
 import net.hypixel.network.base.connection.packet.balance.response.ResponseLobbyAssignment;
 import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyLobby;
 import net.hypixel.network.base.game.GameType;
+import net.hypixel.network.base.server.ServerType;
 import net.hypixel.network.master.connection.MasterRequestSubscription;
 import net.hypixel.network.master.connection.MasterRequestSubscriptions;
 import net.hypixel.network.master.connection.Server;
@@ -12,6 +13,7 @@ import net.hypixel.network.master.connection.ServerConnection;
 import net.hypixel.network.master.event.MasterEventHandler;
 import net.hypixel.network.master.event.MasterEvents;
 import net.hypixel.network.master.event.ServerDisconnectEvent;
+import net.hypixel.network.master.event.ServerIdentifyEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -70,6 +72,13 @@ public class MasterLobbyManager {
         return set;
     }
 
+    public Set<Lobby> getLobbies() {
+        lock.lock();
+        Set<Lobby> set = new HashSet<>(byName.values());
+        lock.unlock();
+        return set;
+    }
+
     @MasterRequestSubscription
     private void onIdentify(ServerConnection connection, RequestIdentifyLobby request) {
         logger.info("Received Lobby identification: " + request.serverInfo + " with type: " + request.type);
@@ -77,6 +86,9 @@ public class MasterLobbyManager {
         Lobby lobby = new Lobby(request.serverInfo, request.type, connection, request.serverState);
         connection.parent = lobby;
         addLobby(lobby);
+
+        ServerIdentifyEvent event = new ServerIdentifyEvent(ServerType.LOBBY, lobby);
+        MasterEvents.getInstance().publish(event);
     }
 
     @MasterRequestSubscription

@@ -73,7 +73,9 @@ public class ServerCreationSettings implements MetaSerializable {
         }
 
         public Builder gameMode(GameMode mode) {
-            settings.setGameType(mode.parent);
+            if (mode != null) {
+                settings.setGameType(mode.parent);
+            }
             settings.setGameMode(mode);
             if (settings.getServerType() != ServerType.MINI) {
                 settings.setServerType(ServerType.MINI);

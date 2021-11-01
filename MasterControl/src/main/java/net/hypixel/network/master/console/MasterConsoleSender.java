@@ -16,7 +16,7 @@ public class MasterConsoleSender implements MasterCommandSender {
     @Override
     public void sendMessage(Component component) {
         if (component instanceof TextComponent) {
-            MasterControl.getInstance().logger.info(((TextComponent) component).getText());
+            MasterControl.getInstance().logger.info(((TextComponent) component).getText() + "\n");
         }
     }
 

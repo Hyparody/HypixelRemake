@@ -5,6 +5,7 @@ import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyP
 import net.hypixel.network.base.connection.packet.proxy.request.RequestMovePlayerPlayer;
 import net.hypixel.network.base.connection.packet.proxy.request.RequestMovePlayerServer;
 import net.hypixel.network.base.connection.packet.proxy.response.ResponseMovePlayer;
+import net.hypixel.network.base.server.ServerType;
 import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.connection.MasterRequestSubscription;
 import net.hypixel.network.master.connection.MasterRequestSubscriptions;
@@ -13,6 +14,7 @@ import net.hypixel.network.master.connection.ServerConnection;
 import net.hypixel.network.master.event.MasterEventHandler;
 import net.hypixel.network.master.event.MasterEvents;
 import net.hypixel.network.master.event.ServerDisconnectEvent;
+import net.hypixel.network.master.event.ServerIdentifyEvent;
 import net.hypixel.network.master.proxymanager.player.MasterPlayer;
 import net.hypixel.network.master.proxymanager.player.PlayerManager;
 import org.slf4j.Logger;
@@ -60,6 +62,9 @@ public class MasterProxyManager {
         connection.parent = proxy;
         logger.info("Received Proxy identification: " + request.serverInfo);
         addProxy(proxy);
+
+        ServerIdentifyEvent event = new ServerIdentifyEvent(ServerType.PROXY, proxy);
+        MasterEvents.getInstance().publish(event);
     }
 
     @MasterRequestSubscription

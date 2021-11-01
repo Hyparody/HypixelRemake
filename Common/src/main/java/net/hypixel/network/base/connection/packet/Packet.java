@@ -60,6 +60,8 @@ public abstract class Packet implements MetaSerializable  {
         //Server Manager
         registerPacket("identify_server_manager", RequestIdentifyServerManager.class);
         registerPacket("response_identify_server_manager", ResponseIdentifyServerManager.class);
+        registerPacket("list_servers", RequestListServers.class);
+        registerPacket("list_servers_response", ResponseListServers.class);
 
         registerPacket("create_server", RequestCreateServer.class);
         registerPacket("create_server_response", ResponseCreateServer.class);

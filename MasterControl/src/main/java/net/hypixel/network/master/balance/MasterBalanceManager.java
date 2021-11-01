@@ -4,6 +4,7 @@ import net.hypixel.network.base.connection.packet.balance.request.RequestUpdateP
 import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyInstance;
 import net.hypixel.network.base.connection.packet.proxy.request.RequestGetPlayerServer;
 import net.hypixel.network.base.connection.packet.proxy.response.ResponseGetPlayerServer;
+import net.hypixel.network.base.server.ServerType;
 import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.balance.instance.Instance;
 import net.hypixel.network.master.balance.matchmaker.MasterMatchMaker;
@@ -13,6 +14,7 @@ import net.hypixel.network.master.connection.ServerConnection;
 import net.hypixel.network.master.event.MasterEventHandler;
 import net.hypixel.network.master.event.MasterEvents;
 import net.hypixel.network.master.event.ServerDisconnectEvent;
+import net.hypixel.network.master.event.ServerIdentifyEvent;
 import net.hypixel.network.master.proxymanager.player.MasterPlayer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -75,6 +77,9 @@ public class MasterBalanceManager {
         logger.info("Instance joined (" +
                 String.join(", ", Arrays.asList(request.serverInfo.name, request.mode.dbName, request.gameState.toString(), request.serverState.toString()))
                 + ")");
+
+        ServerIdentifyEvent event = new ServerIdentifyEvent(ServerType.MINI, instance);
+        MasterEvents.getInstance().publish(event);
     }
 
     @MasterRequestSubscription
