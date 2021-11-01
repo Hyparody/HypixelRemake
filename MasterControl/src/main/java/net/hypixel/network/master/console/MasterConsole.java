@@ -7,7 +7,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
-public class MasterConsole {
+public class MasterConsole extends Thread {
 
     private static MasterConsole instance;
 
@@ -16,19 +16,23 @@ public class MasterConsole {
     }
 
     private Scanner scanner = new Scanner(System.in);
+
     public MasterConsole() {
         instance = this;
+        start();
     }
 
-    public void tick() {
-        List<String> lines = new ArrayList<>();
-        //Check if there's new lines.
-        while(scanner.hasNextLine()) {
-            lines.add(scanner.nextLine());
-        }
-        //Process the lines.
-        for(String line : lines) {
-            MasterCommandManager.getInstance().processCommand(MasterControl.getInstance().consoleSender, line);
+    public void run() {
+        while (true) {
+            List<String> lines = new ArrayList<>();
+            //Check if there's new lines.
+            while (scanner.hasNextLine()) {
+                lines.add(scanner.nextLine());
+            }
+            //Process the lines.
+            for (String line : lines) {
+                MasterCommandManager.getInstance().processCommand(MasterControl.getInstance().consoleSender, line);
+            }
         }
     }
 }

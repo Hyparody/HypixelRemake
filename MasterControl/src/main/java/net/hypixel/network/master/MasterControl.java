@@ -170,13 +170,6 @@ public class MasterControl {
     public long tick = 0;
 
     public void tick() {
-
-        try {
-            console.tick();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-
         connectionListener.tick();
 
         for (ServerConnection connection : getConnections()) {

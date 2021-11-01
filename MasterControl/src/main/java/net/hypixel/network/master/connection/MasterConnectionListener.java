@@ -46,7 +46,6 @@ public class MasterConnectionListener extends SecuredTCPServer {
         for (Iterator<Map.Entry<PendingConnection, ConnectionState>> iterator = pending_connections.entrySet().iterator(); iterator.hasNext(); ) {
             Map.Entry<PendingConnection, ConnectionState> entry = iterator.next();
             try {
-
                 if (System.currentTimeMillis() - entry.getKey().lastMsg > 1000) {
                     throw new RuntimeException("Pending connection timed out.");
                 }
