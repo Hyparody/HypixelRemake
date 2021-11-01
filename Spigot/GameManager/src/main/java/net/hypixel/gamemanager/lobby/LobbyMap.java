@@ -5,7 +5,9 @@ import net.hypixel.gamemanager.lobby.objects.MysteryBox;
 import net.hypixel.gamemanager.lobby.objects.deliveryman.DeliveryMan;
 import net.hypixel.npc.NPC;
 import net.hypixel.npc.NPCManager;
+import net.hypixel.util.collections.pairs.Pair;
 import org.bukkit.Location;
+import org.bukkit.block.BlockFace;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,8 +26,8 @@ public class LobbyMap<L extends Lobby<?, ?>, M extends LobbyMapData> {
 
     public void create() {
         this.mysteryBoxes = new ArrayList<>();
-        for (Location loc : mapData.mysteryBoxes) {
-            MysteryBox box = new MysteryBox(loc);
+        for (Pair<Location, BlockFace> pair : mapData.mysteryBoxes) {
+            MysteryBox box = new MysteryBox(pair.getLeft(), pair.getRight());
             mysteryBoxes.add(box);
             box.spawn();
         }

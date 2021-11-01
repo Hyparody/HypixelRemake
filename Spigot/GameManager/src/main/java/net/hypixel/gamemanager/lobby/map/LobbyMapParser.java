@@ -2,6 +2,7 @@ package net.hypixel.gamemanager.lobby.map;
 
 import net.hypixel.gamemanager.map.creator.MapDataPoint;
 import net.hypixel.gamemanager.map.creator.MapParser;
+import net.hypixel.util.collections.pairs.Pair;
 
 public class LobbyMapParser extends MapParser<LobbyMapData> {
     public LobbyMapParser(String name) {
@@ -20,7 +21,7 @@ public class LobbyMapParser extends MapParser<LobbyMapData> {
         } else if ("quests".equals(type)) {
             getMapData().setQuestMaster(dataPoint.getBukkitLocationOffset());
         } else if ("mysterybox".equals(type)) {
-            getMapData().mysteryBoxes.add(dataPoint.getBukkitLocationOffset());
+            getMapData().mysteryBoxes.add(new Pair<>(dataPoint.getBukkitLocationOffset(), dataPoint.getBlockFace()));
         }
     }
 }
