@@ -6,6 +6,7 @@ import net.hypixel.config.server.InstanceConfig;
 import net.hypixel.gamemanager.GamePlayer;
 import net.hypixel.gamemanager.Server;
 import net.hypixel.gamemanager.map.MapData;
+import net.hypixel.gamemanager.map.MapFile;
 import net.hypixel.gamemanager.map.MapManager;
 import net.hypixel.gamemanager.queue.QueueState;
 import net.hypixel.gamemanager.scoreboard.HypixelBoardManager;
@@ -131,10 +132,10 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
         }
 
         TimingManager.startTiming("map.data.deserialize");
-        M mapData = MapData.deserialize(new GravSerializer(this.mapBytes));
+        MapFile mapFile = new MapFile(new GravSerializer(this.mapBytes));
         TimingManager.endTiming("map.data.deserialize");
 
-        setMapManager(createMapManager(mapData));
+        setMapManager(createMapManager(mapFile));
     }
 
     /**

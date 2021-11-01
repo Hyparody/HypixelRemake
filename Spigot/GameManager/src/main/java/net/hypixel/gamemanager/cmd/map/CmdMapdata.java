@@ -6,15 +6,15 @@ import net.ultragrav.command.platform.SpigotCommand;
 
 import java.util.function.Function;
 
-public class CmdMapdata<T extends MapData> extends SpigotCommand {
-    public CmdMapdata(Function<String, MapParser<T>> parserConstructor) {
+public class CmdMapdata extends SpigotCommand {
+    public CmdMapdata() {
         addAlias("mapdata");
 
         setAllowConsole(false);
 
         addChildren(
                 new CmdMapCreator(),
-                new CmdMapFinish<>(parserConstructor)
+                new CmdMapFinish()
         );
     }
 }

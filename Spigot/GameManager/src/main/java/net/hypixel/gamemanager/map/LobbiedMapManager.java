@@ -3,6 +3,7 @@ package net.hypixel.gamemanager.map;
 import lombok.Getter;
 import lombok.Setter;
 import net.hypixel.gamemanager.game.Game;
+import net.hypixel.gamemanager.map.creator.MapParser;
 import net.hypixel.util.timings.TimingManager;
 import net.ultragrav.asyncworld.AsyncWorld;
 import net.ultragrav.asyncworld.SpigotAsyncWorld;
@@ -25,8 +26,8 @@ public class LobbiedMapManager<T extends MapData> extends MapManager<T> {
     @Getter
     private Location lobbySpawnLocation;
 
-    public LobbiedMapManager(T loadedMapData, Schematic lobbySchematic) {
-        super(loadedMapData);
+    public LobbiedMapManager(MapParser<T> mapParser, MapFile file, Schematic lobbySchematic) {
+        super(mapParser, file);
         this.lobbySchematic = lobbySchematic;
     }
 
@@ -36,7 +37,7 @@ public class LobbiedMapManager<T extends MapData> extends MapManager<T> {
     public void invalidateLobbySpawnLocation() {
         lobbySpawnLocation = new Location(getWorld().getBukkitWorld(),
                 0,
-                Game.MAP_HEIGHT + getLoadedMapData().getSchematic().getDimensions().getY() + lobbySchematic.getOrigin().getY(),
+                Game.MAP_HEIGHT + getData().getSchematic().getDimensions().getY() + lobbySchematic.getOrigin().getY(),
                 0);
     }
 
@@ -62,7 +63,7 @@ public class LobbiedMapManager<T extends MapData> extends MapManager<T> {
         try {
             Vector3D vec = new Vector3D(
                     0,
-                    Game.MAP_HEIGHT + getLoadedMapData().getSchematic().getDimensions().getY() + lobbySchematic.getOrigin().getY(), //Map height + void height
+                    Game.MAP_HEIGHT + getData().getSchematic().getDimensions().getY() + lobbySchematic.getOrigin().getY(), //Map height + void height
                     0);
 
             vec = vec.subtract(lobbySchematic.getOrigin().asVector());
@@ -95,7 +96,7 @@ public class LobbiedMapManager<T extends MapData> extends MapManager<T> {
         try {
             world.pasteSchematic(lobbySchematic, new IntVector3D(
                     0,
-                    Game.MAP_HEIGHT + getLoadedMapData().getSchematic().getDimensions().getY() + lobbySchematic.getOrigin().getY(), //Map height + void height
+                    Game.MAP_HEIGHT + getData().getSchematic().getDimensions().getY() + lobbySchematic.getOrigin().getY(), //Map height + void height
                     0));
 
             if (!sync) {

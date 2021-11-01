@@ -71,7 +71,7 @@ public class GeneratorManager extends GameModule {
 
     @Override
     public void enable() {
-        initGenerators(game.getMapManager().getLoadedMapData());
+        initGenerators(game.getMapManager().getData());
         spawnGenerators();
     }
 

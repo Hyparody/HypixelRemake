@@ -1,6 +1,7 @@
 package net.hypixel.gamemanager.map;
 
 import net.hypixel.gamemanager.GameManager;
+import net.hypixel.gamemanager.map.creator.MapParser;
 import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
 import net.hypixel.util.timings.TimingManager;
@@ -12,11 +13,15 @@ import org.bukkit.event.weather.WeatherChangeEvent;
 
 public class MapManager<T extends MapData> {
     protected CustomWorld world = null;
-    protected T loadedMapData;
+    private MapParser<T> mapParser;
+    private MapFile rawMapData;
+    public T data;
     private boolean weatherEnabled = false;
 
-    public MapManager(T loadedMapData) {
-        this.loadedMapData = loadedMapData;
+    public MapManager(MapParser<T> parser, MapFile rawData) {
+        this.mapParser = parser;
+        this.rawMapData = rawData;
+        this.data = parser.handle(rawData);
         EventSubscriptions.instance.subscribe(this, MapManager.class);
     }
 
@@ -33,9 +38,9 @@ public class MapManager<T extends MapData> {
 
         TimingManager.startTiming("map.world.create");
         try {
-            IntVector3D dimensions = loadedMapData.getSchematic().getDimensions();
-            world = new SpigotCustomWorld(GameManager.instance, loadedMapData.getName(), dimensions.getX() / 16 + 1, dimensions.getZ() / 16 + 1);
-            world.create(w -> w.pasteSchematic(loadedMapData.getSchematic(), new IntVector3D(0, mapHeight, 0), true));
+            IntVector3D dimensions = data.getSchematic().getDimensions();
+            world = new SpigotCustomWorld(GameManager.instance, data.getName(), dimensions.getX() / 16 + 1, dimensions.getZ() / 16 + 1);
+            world.create(w -> w.pasteSchematic(data.getSchematic(), new IntVector3D(0, mapHeight, 0), true));
         } finally {
             TimingManager.endTiming("map.world.create");
         }
@@ -43,7 +48,7 @@ public class MapManager<T extends MapData> {
         // Configure the world
         world.getBukkitWorld().setGameRuleValue("doMobSpawning", "false");
 
-        loadedMapData.init(world.getBukkitWorld(), mapHeight);
+        data.init(world.getBukkitWorld(), mapHeight);
 
         ms = System.currentTimeMillis() - ms;
         System.out.println("Created map in " + ms + "ms.");
@@ -73,8 +78,8 @@ public class MapManager<T extends MapData> {
         return this.world;
     }
 
-    public T getLoadedMapData() {
-        return this.loadedMapData;
+    public T getData() {
+        return this.data;
     }
 
     public boolean isWeatherEnabled() {

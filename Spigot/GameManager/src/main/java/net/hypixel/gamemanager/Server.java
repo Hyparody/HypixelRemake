@@ -5,6 +5,7 @@ import lombok.Setter;
 import net.hypixel.config.server.ServerConfig;
 import net.hypixel.gamemanager.game.Result;
 import net.hypixel.gamemanager.map.MapData;
+import net.hypixel.gamemanager.map.MapFile;
 import net.hypixel.gamemanager.map.MapManager;
 import net.hypixel.gamemanager.party.InstancePartyManager;
 import net.hypixel.gamemanager.scoreboard.BoardManager;
@@ -80,7 +81,7 @@ public abstract class Server<P extends GamePlayer, M extends MapData, MM extends
         super.onDisable();
     }
 
-    public abstract MM createMapManager(M mapData);
+    public abstract MM createMapManager(MapFile mapFile);
 
     @EventSubscription(priority = EventPriority.MONITOR)
     public void onLoginAsync(AsyncPlayerPreLoginEvent e) {

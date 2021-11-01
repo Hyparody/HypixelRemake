@@ -2,6 +2,7 @@ package net.hypixel.gamemanager.map.creator;
 
 import lombok.Getter;
 import net.hypixel.gamemanager.map.MapData;
+import net.hypixel.gamemanager.map.MapFile;
 import net.ultragrav.asyncworld.schematics.Schematic;
 import net.ultragrav.chat.components.Component;
 import net.ultragrav.chat.converters.JsonMetaConverter;
@@ -46,7 +47,7 @@ public class MapCreator {
                     schem.getTiles().remove(new IntVector3D(x, y + 1, z));
 
                     IntVector3D pos = new IntVector3D(x, y, z);
-                    dataPoints.add(new MapDataPoint(this, pos, data1, lines));
+                    dataPoints.add(new MapDataPoint(pos, data1, lines));
                     if ("origin".equals(lines[0])) {
                         this.origin = pos;
                         schem.setOrigin(pos);
@@ -54,7 +55,14 @@ public class MapCreator {
                 }
             }
         }
+        dataPoints.forEach(point -> {
+            point.pos = point.pos.subtract(origin);
+        });
         if (origin == null) throw new IllegalArgumentException("Schematic did not contain origin");
+    }
+
+    public MapFile toMapFile(String name) {
+        return new MapFile(name, schem, dataPoints);
     }
 
     public <T extends MapData> T toMapData(BiFunction<Schematic, List<MapDataPoint>, T> converter) {

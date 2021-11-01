@@ -20,6 +20,6 @@ public class CmdSpawn extends LobbyCommand<LobbyPlayer<? extends Lobby<?, ?>>, L
     @Override
     protected void perform() {
         Player player = getSpigotPlayer();
-        player.teleport(getLobby().getMapManager().getLoadedMapData().getSpawn());
+        player.teleport(getLobby().getMapManager().getData().getSpawn());
     }
 }

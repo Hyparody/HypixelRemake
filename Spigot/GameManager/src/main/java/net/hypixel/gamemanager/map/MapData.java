@@ -1,6 +1,7 @@
 package net.hypixel.gamemanager.map;
 
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 import net.ultragrav.asyncworld.schematics.Schematic;
 import net.ultragrav.serializer.GravSerializable;
@@ -16,6 +17,7 @@ import java.lang.reflect.Parameter;
  * Contains all data about a specific map
  */
 @Setter
+@NoArgsConstructor
 public abstract class MapData implements MetaSerializable {
     @Getter
     String name;

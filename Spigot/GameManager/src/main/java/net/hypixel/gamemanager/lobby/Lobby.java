@@ -4,7 +4,10 @@ import lombok.Getter;
 import lombok.Setter;
 import net.hypixel.StaticConfig;
 import net.hypixel.config.server.LobbyConfig;
-import net.hypixel.gamemanager.*;
+import net.hypixel.gamemanager.BaseServer;
+import net.hypixel.gamemanager.GameManager;
+import net.hypixel.gamemanager.GamePlayerManager;
+import net.hypixel.gamemanager.MasterConnectionManager;
 import net.hypixel.gamemanager.game.Result;
 import net.hypixel.gamemanager.lobby.cmd.CmdDebug;
 import net.hypixel.gamemanager.lobby.cmd.CmdFly;
@@ -14,7 +17,8 @@ import net.hypixel.gamemanager.lobby.listeners.ChatEvent;
 import net.hypixel.gamemanager.lobby.listeners.DamageEvents;
 import net.hypixel.gamemanager.lobby.listeners.NoHungerEvent;
 import net.hypixel.gamemanager.lobby.map.LobbyMapData;
-import net.hypixel.gamemanager.map.MapData;
+import net.hypixel.gamemanager.lobby.map.LobbyMapParser;
+import net.hypixel.gamemanager.map.MapFile;
 import net.hypixel.gamemanager.map.MapManager;
 import net.hypixel.gamemanager.party.InstancePartyManager;
 import net.hypixel.gamemanager.scoreboard.CustomTeamManager;
@@ -33,7 +37,6 @@ import net.hypixel.util.events.EventSubscriptions;
 import net.hypixel.util.tasks.Scheduler;
 import net.ultragrav.serializer.GravSerializer;
 import net.ultragrav.serializer.compressors.StandardCompressor;
-import org.bukkit.ChatColor;
 import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventPriority;
@@ -124,17 +127,16 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
 
         HypixelMap map = connectionManager.controller.getMap(config.map).complete().map;
         byte[] mapBytes = StandardCompressor.instance.decompress(map.map);
-        M mapData = MapData.deserialize(new GravSerializer(mapBytes));
-        if (mapData == null) throw new IllegalStateException("Invalid MapData received from MasterControl");
+        MapFile mapFile = new MapFile(new GravSerializer(mapBytes));
 
-        mapManager = new MapManager<>(mapData);
+        mapManager = new MapManager<>(getParser(), mapFile);
         mapManager.createWorld(80);
-        mapManager.getWorld().getBukkitWorld().setSpawnLocation(mapData.getSpawn());
+        mapManager.getWorld().getBukkitWorld().setSpawnLocation(mapManager.data.getSpawn());
 
         try {
-            this.map = createMap(mapData);
+            this.map = createMap(mapManager.data);
             this.map.create();
-        } catch(Exception e) {
+        } catch (Exception e) {
             e.printStackTrace();
         }
 
@@ -269,7 +271,7 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
 
     public void joinServer(T player) {
         player.getPlayer().setGameMode(GameMode.ADVENTURE);
-        player.getPlayer().teleport(mapManager.getLoadedMapData().getSpawn());
+        player.getPlayer().teleport(mapManager.getData().getSpawn());
 
         if (player.getPermissionLevel().inherits(PermissionLevel.VIP)) {
             player.getPlayer().setAllowFlight(true);
@@ -284,6 +286,7 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
     public abstract void mapSetup();
 
     public abstract T createPlayer(Player player);
+
     public abstract LobbyMap<?, M> createMap(M mapData);
 
     protected void setScoreboardText(SBElement... elements) {
@@ -295,4 +298,6 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
         new CmdDebug(this).register();
         new CmdFly(this).register();
     }
+
+    protected abstract LobbyMapParser<M> getParser();
 }

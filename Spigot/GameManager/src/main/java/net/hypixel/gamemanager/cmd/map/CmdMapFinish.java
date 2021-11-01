@@ -1,6 +1,7 @@
 package net.hypixel.gamemanager.cmd.map;
 
 import net.hypixel.gamemanager.map.MapData;
+import net.hypixel.gamemanager.map.creator.MapCreator;
 import net.hypixel.gamemanager.map.creator.MapDataCreator;
 import net.hypixel.gamemanager.map.creator.MapParser;
 import net.hypixel.util.SchemUtil;
@@ -21,12 +22,8 @@ import java.io.IOException;
 import java.util.List;
 import java.util.function.Function;
 
-public class CmdMapFinish<T extends MapData> extends SpigotCommand {
-    private Function<String, MapParser<T>> parserConstructor;
-
-    public CmdMapFinish(Function<String, MapParser<T>> parserConstructor) {
-        this.parserConstructor = parserConstructor;
-
+public class CmdMapFinish extends SpigotCommand {
+    public CmdMapFinish() {
         addAlias("finish");
 
         parameterBuilder(StringProvider.getInstance()).name("name").varArg(true).build();
@@ -62,14 +59,12 @@ public class CmdMapFinish<T extends MapData> extends SpigotCommand {
             schem = SchemUtil.airShrink(schem);
             tell("&aCopied map! Parsing...");
 
-            MapParser<T> parser = parserConstructor.apply(name);
-            T data = parser.handle(schem);
+            GravSerializer serializer = new GravSerializer();
+            new MapCreator(schem).toMapFile(name)
+                    .serialize(serializer);
 
             //Tell the use it's done parsing.
             tell("&aParsed map! Saving to map.map ...");
-
-            GravSerializer serializer = new GravSerializer();
-            data.serialize(serializer);
 
             //Save to file "map.map".
             File file = new File("map.map");

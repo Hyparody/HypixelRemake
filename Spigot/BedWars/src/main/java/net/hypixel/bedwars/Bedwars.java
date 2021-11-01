@@ -18,6 +18,7 @@ import net.hypixel.gamemanager.game.Game;
 import net.hypixel.gamemanager.game.Result;
 import net.hypixel.gamemanager.game.TeamGame;
 import net.hypixel.gamemanager.map.LobbiedMapManager;
+import net.hypixel.gamemanager.map.MapFile;
 import net.hypixel.gamemanager.scoreboard.SBElement;
 import net.hypixel.gamemanager.scoreboard.SBPlayer;
 import net.hypixel.gamemanager.scoreboard.SBTextGetter;
@@ -72,7 +73,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
     public void mapSetup() {
         System.out.println("Starting up as map server!");
 
-        new CmdMapdata<>(BedwarsMapParser::new).register();
+        new CmdMapdata().register();
     }
 
     @Override
@@ -112,9 +113,9 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
     }
 
     @Override
-    public LobbiedMapManager<BedwarsMapData> createMapManager(BedwarsMapData mapData) {
+    public LobbiedMapManager<BedwarsMapData> createMapManager(MapFile mapFile) {
         try {
-            return new LobbiedMapManager<>(mapData, new Schematic(new FileInputStream(getDefaultLobbySchematicFile()), null));
+            return new LobbiedMapManager<>(new BedwarsMapParser(), mapFile, new Schematic(new FileInputStream(getDefaultLobbySchematicFile()), null));
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
@@ -298,7 +299,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
     public void setScoreboard(GameState state) {
         if (state == GameState.QUEUE) {
             setScoreboardText(
-                    new SBElement("Map: &a" + getMapManager().getLoadedMapData().getName()),
+                    new SBElement("Map: &a" + getMapManager().getData().getName()),
                     new SBElement("").setTextGetter(() -> "Players: &a" + getPlayerManager().getPlayers().size() + "/" + getMaxPlayers()),
                     new SBElement(""),
                     new SBElement("").setTextGetter(() -> getQueueState().getScoreboard()), // TODO

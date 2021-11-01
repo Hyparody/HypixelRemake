@@ -1,6 +1,7 @@
 package net.hypixel.gamemanager.lobby.map;
 
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 import net.hypixel.gamemanager.map.MapData;
 import net.hypixel.gamemanager.map.creator.MapUtil;
@@ -18,16 +19,13 @@ import java.util.List;
 
 @Getter
 @Setter
+@NoArgsConstructor
 public class LobbyMapData extends MapData {
     public Location spawn;
     public Location statsNPC;
     public Location deliveryMan;
     public Location questMaster;
     public List<Pair<Location, BlockFace>> mysteryBoxes = new ArrayList<>(); // TODO: Facing direction
-
-    public LobbyMapData(String name) {
-        super(name, null);
-    }
 
     public LobbyMapData(Meta meta) {
         super(meta);

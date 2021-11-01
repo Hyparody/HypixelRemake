@@ -18,6 +18,7 @@ public class MasterConsole extends Thread {
     private Scanner scanner = new Scanner(System.in);
 
     public MasterConsole() {
+        super("MasterConsole");
         instance = this;
         start();
     }

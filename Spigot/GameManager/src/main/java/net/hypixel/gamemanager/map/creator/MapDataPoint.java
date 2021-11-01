@@ -2,6 +2,9 @@ package net.hypixel.gamemanager.map.creator;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import net.ultragrav.serializer.GravSerializable;
+import net.ultragrav.serializer.GravSerializer;
+import net.ultragrav.utils.ArrayUtils;
 import net.ultragrav.utils.IntVector3D;
 import org.bukkit.Location;
 import org.bukkit.block.BlockFace;
@@ -9,12 +12,23 @@ import org.bukkit.util.Vector;
 
 @Getter
 @AllArgsConstructor
-public class MapDataPoint {
-    private MapCreator parent;
-
-    private IntVector3D pos;
+public class MapDataPoint implements GravSerializable {
+    public IntVector3D pos;
     private int direction;
     private String[] lines;
+
+    public MapDataPoint(GravSerializer serializer) {
+        this.pos = serializer.readObject();
+        this.direction = serializer.readInt();
+        this.lines = ArrayUtils.castArray(serializer.readObject(), String.class, String[]::new);
+    }
+
+    @Override
+    public void serialize(GravSerializer serializer) {
+        serializer.writeObject(pos);
+        serializer.writeInt(direction);
+        serializer.writeObject(lines);
+    }
 
     public BlockFace getBlockFace() {
         int ord = (int) (Math.round(direction / 4d) & 0xF);
@@ -26,7 +40,7 @@ public class MapDataPoint {
     }
 
     public Location getBukkitLocation() {
-        return pos.subtract(parent.getOrigin()).toBukkitVector().toLocation(null, getYaw(), 0);
+        return pos.toBukkitVector().toLocation(null, getYaw(), 0);
     }
 
     public Location getBukkitLocationCenter() {

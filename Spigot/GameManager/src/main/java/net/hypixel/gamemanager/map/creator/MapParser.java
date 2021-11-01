@@ -2,6 +2,7 @@ package net.hypixel.gamemanager.map.creator;
 
 import lombok.Getter;
 import net.hypixel.gamemanager.map.MapData;
+import net.hypixel.gamemanager.map.MapFile;
 import net.ultragrav.asyncworld.schematics.Schematic;
 
 /**
@@ -18,30 +19,12 @@ public abstract class MapParser<M extends MapData> {
         this.mapData = mapData;
     }
 
-    /**
-     * Load a schematic into the map data
-     *
-     * @param schem Schematic
-     * @return Resulting MapData
-     */
-    public M handle(Schematic schem) {
-        return handle(new MapCreator(schem));
-    }
-
-    /**
-     * Similar to {@link MapParser#handle(Schematic) handle(Schematic)}, but uses a preexisting MapCreator instead
-     * of initializing a new one
-     *
-     * @param creator MapCreator
-     * @return Resulting MapData
-     */
-    public M handle(MapCreator creator) {
-        return creator.toMapData((schem, points) -> {
-            this.mapData.setSchematic(schem);
-            points.forEach(this::preHandle);
-            points.forEach(this::handle);
-            return this.mapData;
-        });
+    public M handle(MapFile file) {
+        this.mapData.setSchematic(file.schematic);
+        this.mapData.setName(file.name);
+        file.dataPoints.forEach(this::preHandle);
+        file.dataPoints.forEach(this::handle);
+        return this.mapData;
     }
 
     /**

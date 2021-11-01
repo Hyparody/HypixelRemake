@@ -59,14 +59,14 @@ public class BedwarsTeam extends Team<BedwarsPlayer, Bedwars> {
      * Get the spawn location of this team
      */
     public Location getSpawnLocation() {
-        return addWorldToLocation(getGame().getMapManager().getLoadedMapData().getTeamInfos().get(getTeamColor()).getSpawnPoint());
+        return addWorldToLocation(getGame().getMapManager().getData().getTeamInfos().get(getTeamColor()).getSpawnPoint());
     }
 
     /**
      * Get the location of this team's item shop
      */
     public Location getItemShopLocation() {
-        return addWorldToLocation(getGame().getMapManager().getLoadedMapData().getTeamInfos().get(getTeamColor()).getItemShop());
+        return addWorldToLocation(getGame().getMapManager().getData().getTeamInfos().get(getTeamColor()).getItemShop());
     }
 
     /**
@@ -108,7 +108,7 @@ public class BedwarsTeam extends Team<BedwarsPlayer, Bedwars> {
      * Get the location of this team's team shop
      */
     public Location getTeamShopLocation() {
-        return addWorldToLocation(getGame().getMapManager().getLoadedMapData().getTeamInfos().get(getTeamColor()).getTeamShop());
+        return addWorldToLocation(getGame().getMapManager().getData().getTeamInfos().get(getTeamColor()).getTeamShop());
     }
 
     public void broadcastTitle(String title, String subtitle) {

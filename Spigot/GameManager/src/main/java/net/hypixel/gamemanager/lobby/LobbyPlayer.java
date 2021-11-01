@@ -38,7 +38,7 @@ public class LobbyPlayer<L extends Lobby<?, ?>> extends GamePlayer {
         super.update();
 
         if (getPlayer().getLocation().getY() < 0) {
-            getPlayer().teleport(parent.getMapManager().getLoadedMapData().getSpawn());
+            getPlayer().teleport(parent.getMapManager().getData().getSpawn());
         }
     }
 }

@@ -29,6 +29,7 @@ import java.util.*;
  * Holds all data required for a bedwars map
  */
 @Getter
+@NoArgsConstructor
 public class BedwarsMapData extends MapData {
     /**
      * Contains any data that is team-specific

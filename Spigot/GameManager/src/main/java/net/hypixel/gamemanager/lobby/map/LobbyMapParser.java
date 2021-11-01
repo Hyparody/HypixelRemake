@@ -4,9 +4,9 @@ import net.hypixel.gamemanager.map.creator.MapDataPoint;
 import net.hypixel.gamemanager.map.creator.MapParser;
 import net.hypixel.util.collections.pairs.Pair;
 
-public class LobbyMapParser extends MapParser<LobbyMapData> {
-    public LobbyMapParser(String name) {
-        super(new LobbyMapData(name));
+public abstract class LobbyMapParser<T extends LobbyMapData> extends MapParser<T> {
+    public LobbyMapParser(T mapData) {
+        super(mapData);
     }
 
     @Override
