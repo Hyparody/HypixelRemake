@@ -13,6 +13,7 @@ import net.hypixel.gamemanager.teams.TeamPlayer;
 import net.hypixel.network.base.game.GameState;
 import net.hypixel.util.collections.pairs.Pair;
 import net.hypixel.util.events.EventSubscriptions;
+import net.hypixel.util.items.InvUtils;
 import net.hypixel.util.items.ItemBuilder;
 import net.hypixel.util.items.ItemUtils;
 import net.hypixel.util.tasks.Scheduler;
@@ -38,6 +39,7 @@ public class BedwarsPlayer extends TeamPlayer<Bedwars> {
     public BedwarsAxe axe;
     public BedwarsArmor armor = BedwarsArmor.LEATHER;
     public boolean boughtShears = false;
+    private int pickaxeSlot = -1, axeSlot = -1, shearsSlot = -1;
 
     private List<ItemStack> respawn = new ArrayList<>();
 
@@ -79,11 +81,11 @@ public class BedwarsPlayer extends TeamPlayer<Bedwars> {
         getPlayer().getInventory().setArmorContents(PlayerArmor.createArmor(this));
 
         if (pickaxe != null)
-            getPlayer().getInventory().addItem(pickaxe.getItem());
+            InvUtils.replaceItem(getPlayer(), pickaxeSlot, pickaxe.getItem());
         if (axe != null)
-            getPlayer().getInventory().addItem(axe.getValues()[Math.max(0, axe.ordinal() - 1)].getItem());
+            InvUtils.replaceItem(getPlayer(), axeSlot, axe.getItem());
         if (boughtShears)
-            getPlayer().getInventory().addItem(ShopElement.SHEARS.getData(this).getItem());
+            InvUtils.replaceItem(getPlayer(), shearsSlot, ShopElement.SHEARS.getData(this).getItem());
 
         respawn.removeIf((i) -> {
             getPlayer().getInventory().addItem(i);
@@ -183,12 +185,20 @@ public class BedwarsPlayer extends TeamPlayer<Bedwars> {
         BedwarsPlayerDeathEvent event = new BedwarsPlayerDeathEvent(this);
         EventSubscriptions.instance.publish(event);
 
-        getPlayer().getInventory().clear();
 
-        if (pickaxe != null)
+        if (pickaxe != null) {
+            this.pickaxeSlot = getPlayer().getInventory().first(pickaxe.getItem().getType());
             pickaxe = BedwarsPickaxe.values()[Math.max(0, pickaxe.ordinal() - 1)];
-        if (axe != null)
+        }
+        if (axe != null) {
+            this.axeSlot = getPlayer().getInventory().first(axe.getItem().getType());
             axe = BedwarsAxe.values()[Math.max(0, axe.ordinal() - 1)];
+        }
+        if (boughtShears) {
+            this.shearsSlot = getPlayer().getInventory().first(Material.SHEARS);
+        }
+
+        getPlayer().getInventory().clear();
 
         if (getTeam().getBed().isBroken()) {
             setState(PlayerState.DEAD);
