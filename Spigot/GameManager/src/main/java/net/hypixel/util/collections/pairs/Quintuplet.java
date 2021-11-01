@@ -1,12 +1,14 @@
 package net.hypixel.util.collections.pairs;
 
 import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import net.ultragrav.serializer.GravSerializable;
 import net.ultragrav.serializer.GravSerializer;
 
 @Getter
 @AllArgsConstructor
+@EqualsAndHashCode
 public class Quintuplet<A, B, C, D, E> implements GravSerializable {
     private final A a;
     private final B b;

@@ -1,11 +1,13 @@
 package net.hypixel.util.collections.pairs;
 
 import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import net.ultragrav.serializer.GravSerializer;
 
 @Getter
 @AllArgsConstructor
+@EqualsAndHashCode
 public class Octuplet<A, B, C, D, E, F, G, H> {
     private final A a;
     private final B b;

@@ -1,12 +1,14 @@
 package net.hypixel.util.collections.pairs;
 
 import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import net.ultragrav.serializer.GravSerializable;
 import net.ultragrav.serializer.GravSerializer;
 
 @Getter
 @AllArgsConstructor
+@EqualsAndHashCode
 public class Tredecuplet<A, B, C, D, E, F, G, H, I, J, K, L, M> implements GravSerializable {
     private final A a;
     private final B b;
