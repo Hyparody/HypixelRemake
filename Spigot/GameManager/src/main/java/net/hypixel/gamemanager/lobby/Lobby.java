@@ -232,8 +232,7 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
                 playerManager.handleJoin(pl);
             } catch (Exception ex) {
                 logger.error("Encountered an error handling join for " + e.getPlayer().getName() +
-                        ". They have been kicked and told to retry later.");
-                ex.printStackTrace();
+                        ". They have been kicked and told to retry later.", ex);
                 e.getPlayer().kickPlayer("An error occurred while logging in. Please try again later.");
                 return;
             }
