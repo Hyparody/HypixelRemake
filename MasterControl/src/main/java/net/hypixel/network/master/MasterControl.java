@@ -13,7 +13,6 @@ import net.hypixel.network.master.connection.*;
 import net.hypixel.network.master.console.MasterConsole;
 import net.hypixel.network.master.console.MasterConsoleSender;
 import net.hypixel.network.master.database.MasterDatabase;
-import net.hypixel.network.master.event.MasterEvent;
 import net.hypixel.network.master.event.MasterEvents;
 import net.hypixel.network.master.event.ServerConnectEvent;
 import net.hypixel.network.master.key.KeyManager;
@@ -83,6 +82,7 @@ public class MasterControl {
 
         // Instantiate modules
         logger.debug("Initializing modules...");
+        commandManager = new MasterCommandManager();
         balanceManager = new MasterBalanceManager();
         proxyManager = new MasterProxyManager();
         database = new MasterDatabase();
@@ -92,7 +92,6 @@ public class MasterControl {
         keyManager = new KeyManager();
         mapManager = new MasterMapManager(new File("maps"));
         console = new MasterConsole();
-        commandManager = new MasterCommandManager();
 
         logger.debug("Modules initialized");
 
@@ -130,6 +129,8 @@ public class MasterControl {
         for (ServerConnection connection : connections) {
             connection.disconnect("Master Shutdown");
         }
+
+        console.end();
     }
 
     private void loop() {

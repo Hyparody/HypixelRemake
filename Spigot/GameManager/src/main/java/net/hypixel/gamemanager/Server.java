@@ -8,23 +8,13 @@ import net.hypixel.gamemanager.map.MapData;
 import net.hypixel.gamemanager.map.MapFile;
 import net.hypixel.gamemanager.map.MapManager;
 import net.hypixel.gamemanager.party.InstancePartyManager;
-import net.hypixel.gamemanager.scoreboard.BoardManager;
 import net.hypixel.gamemanager.scoreboard.HypixelBoardManager;
 import net.hypixel.gamemanager.scoreboard.SBElement;
-import net.hypixel.gamemanager.scoreboard.SBoard;
 import net.hypixel.network.api.priv.party.Party;
-import net.hypixel.network.base.server.ServerInfo;
-import net.hypixel.network.base.server.ServerState;
-import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyInstance;
-import net.hypixel.network.base.connection.packet.database.response.ResponsePlayerData;
 import net.hypixel.network.base.connection.packet.party.response.ResponsePartyByPlayer;
-import net.hypixel.network.base.game.GameMode;
-import net.hypixel.network.base.game.GameState;
 import net.hypixel.util.TextUtils;
 import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
-import net.hypixel.util.tasks.Scheduler;
-import net.ultragrav.serializer.JsonMeta;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventPriority;
@@ -34,11 +24,8 @@ import org.bukkit.event.player.PlayerLoginEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.util.Date;
-import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.ConcurrentHashMap;
 
 public abstract class Server<P extends GamePlayer, M extends MapData, MM extends MapManager<M>> extends JavaPlugin implements BaseServer<P> {
     @Getter
@@ -122,7 +109,15 @@ public abstract class Server<P extends GamePlayer, M extends MapData, MM extends
             else
                 pl.setPlayer(player);
 
-            playerManager.handleJoin(pl);
+            try {
+                playerManager.handleJoin(pl);
+            } catch (Exception ex) {
+                getLogger().warning("Encountered an error handling join for " + e.getPlayer().getName() +
+                        ". They have been kicked and told to retry later.");
+                ex.printStackTrace();
+                e.getPlayer().kickPlayer("An error occurred while joining. Please try again later.");
+                return;
+            }
 
             pl.setOnline(true);
 

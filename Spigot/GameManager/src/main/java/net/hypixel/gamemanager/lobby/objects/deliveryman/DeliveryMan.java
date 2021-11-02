@@ -6,9 +6,6 @@ import net.hypixel.npc.NPC;
 import net.hypixel.npc.NPCManager;
 import net.hypixel.npc.entity.impl.NPCHuman;
 import org.bukkit.Location;
-import org.bukkit.entity.Player;
-
-import java.util.function.Function;
 
 public class DeliveryMan {
     private NPC npc;
@@ -18,6 +15,7 @@ public class DeliveryMan {
         this.npc = NPCManager.createNPC(NPCHuman.class);
         this.npc.onInteract(pl -> new MenuDeliveryMan().open(pl));
         this.npc.spawn(loc);
+        ((NPCHuman) this.npc.getEntity()).setHideNameTag(true);
         HologramVirtual hologram = this.npc.createHologram();
 //        hologram.addLine("Hytale Trailer").setTextProvider(new Function<Player, String>() {
 //            private boolean color = false;

@@ -3,8 +3,6 @@ package net.hypixel.network.master.console;
 import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.command.MasterCommandManager;
 
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Scanner;
 
 public class MasterConsole extends Thread {
@@ -15,7 +13,7 @@ public class MasterConsole extends Thread {
         return instance;
     }
 
-    private Scanner scanner = new Scanner(System.in);
+    private final Scanner scanner = new Scanner(System.in);
 
     public MasterConsole() {
         super("MasterConsole");
@@ -24,16 +22,19 @@ public class MasterConsole extends Thread {
     }
 
     public void run() {
-        while (true) {
-            List<String> lines = new ArrayList<>();
-            //Check if there's new lines.
-            while (scanner.hasNextLine()) {
-                lines.add(scanner.nextLine());
-            }
-            //Process the lines.
-            for (String line : lines) {
+        MasterControl.getInstance().logger.debug("Console Listening...");
+        try {
+            while (scanner.hasNextLine() && !isInterrupted()) {
+                String line = scanner.nextLine();
+                //Process the lines.
+                System.out.println("Getting line");
                 MasterCommandManager.getInstance().processCommand(MasterControl.getInstance().consoleSender, line);
             }
-        }
+        } catch(IllegalStateException ignored) {}
+    }
+
+    public void end() {
+        scanner.close();
+        interrupt();
     }
 }

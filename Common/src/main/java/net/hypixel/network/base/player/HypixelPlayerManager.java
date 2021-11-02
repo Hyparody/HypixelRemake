@@ -85,6 +85,7 @@ public class HypixelPlayerManager<T extends HypixelPlayer> {
                 playerData(id, true).queue();
 
         JsonMeta data = playerDataFuture.join().data;
+
         loadedData.put(id, data);
     }
     public void handleLoginFail(UUID id) {

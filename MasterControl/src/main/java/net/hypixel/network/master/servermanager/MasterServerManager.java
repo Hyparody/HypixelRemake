@@ -1,28 +1,33 @@
 package net.hypixel.network.master.servermanager;
 
-import net.hypixel.network.base.connection.packet.servermanager.request.RequestUpdateServerManager;
-import net.hypixel.network.base.connection.packet.servermanager.response.ResponseUpdateServerManager;
-import net.hypixel.network.base.server.ServerCreationSettings;
-import net.hypixel.network.base.server.ServerInfo;
-import net.hypixel.network.base.server.ServerType;
 import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyServerManager;
 import net.hypixel.network.base.connection.packet.basic.response.ResponseIdentifyServerManager;
 import net.hypixel.network.base.connection.packet.servermanager.request.RequestGetJar;
+import net.hypixel.network.base.connection.packet.servermanager.request.RequestUpdateServerManager;
 import net.hypixel.network.base.connection.packet.servermanager.request.RequestVerifyJar;
 import net.hypixel.network.base.connection.packet.servermanager.response.ResponseGetJar;
+import net.hypixel.network.base.connection.packet.servermanager.response.ResponseUpdateServerManager;
 import net.hypixel.network.base.connection.packet.servermanager.response.ResponseVerifyJar;
+import net.hypixel.network.base.server.ServerCreationSettings;
+import net.hypixel.network.base.server.ServerInfo;
+import net.hypixel.network.base.server.ServerType;
+import net.hypixel.network.master.command.MasterCommandManager;
 import net.hypixel.network.master.connection.MasterRequestSubscription;
 import net.hypixel.network.master.connection.MasterRequestSubscriptions;
 import net.hypixel.network.master.connection.ServerConnection;
 import net.hypixel.network.master.event.MasterEventHandler;
 import net.hypixel.network.master.event.MasterEvents;
 import net.hypixel.network.master.event.ServerManagerDisconnectEvent;
+import net.hypixel.network.master.servermanager.cmd.CmdServer;
 import net.hypixel.util.lists.NonCollapsingList;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.net.InetSocketAddress;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Iterator;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 public class MasterServerManager {
@@ -41,6 +46,8 @@ public class MasterServerManager {
 
         logger.debug("Creating JarManager");
         this.jarManager = new MasterJarManager();
+
+        MasterCommandManager.getInstance().register(new CmdServer());
     }
 
     private ServerManager findFirstAvailable(ServerType type) {

@@ -18,7 +18,7 @@ public class HologramVirtual extends Hologram {
 
     protected HologramVirtual(Location location) {
         super(location);
-        EventSubscriptions.instance.subscribe(this, HologramImpl.class);
+        EventSubscriptions.instance.subscribe(this, HologramVirtual.class);
     }
 
     public void setClickHandler(Consumer<Player> handler) {

@@ -66,8 +66,9 @@ public class EventSubscriptions extends ObjectSubscriptions<EventSubscription> i
                         methodWrapper.method.setAccessible(true);
                         methodWrapper.method.invoke(entry.getKey(), event);
                     }
-                } catch (IllegalAccessException | InvocationTargetException e) {
-                    new RuntimeException("Error while handling event " + event.getClass().getSimpleName() + "!", e).printStackTrace();
+                } catch (IllegalAccessException | InvocationTargetException | IllegalArgumentException e) {
+                    new RuntimeException("Error while handling event " + event.getClass().getSimpleName() + " for " +
+                            (entry.getKey() != null ? entry.getKey().getClass() : "null object"), e).printStackTrace();
                 }
             }
         }

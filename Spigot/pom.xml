@@ -35,6 +35,17 @@
         </dependency>-->
         <dependency>
             <groupId>net.ultragrav</groupId>
+            <artifactId>McNBT</artifactId>
+            <version>1.0.0</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.spigotmc</groupId>
+                    <artifactId>spigot</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>net.ultragrav</groupId>
             <artifactId>AsyncWorldShade</artifactId>
             <version>1.0.3</version>
             <exclusions>

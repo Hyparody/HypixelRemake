@@ -22,7 +22,6 @@ public class MasterCommandManager {
     }
 
     public boolean processCommand(MasterCommandSender player, String command) {
-
         // Split into the command, and the arguments to it.
         String[] split = command.split(" ");
         if (split.length == 0) return false;
@@ -30,7 +29,7 @@ public class MasterCommandManager {
         String[] args = new String[split.length - 1];
         System.arraycopy(split, 1, args, 0, args.length);
 
-        CustomRegistry.getInstance().execute(player, command, Arrays.asList(args));
+        CustomRegistry.getInstance().execute(player, commandName, Arrays.asList(args));
         return true;
     }
 }

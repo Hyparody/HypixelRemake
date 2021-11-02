@@ -4,6 +4,7 @@ import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.command.MasterCommandSender;
 import net.ultragrav.chat.components.Component;
 import net.ultragrav.chat.components.TextComponent;
+import net.ultragrav.chat.converters.LegacyConverter;
 
 import java.util.UUID;
 
@@ -16,7 +17,7 @@ public class MasterConsoleSender implements MasterCommandSender {
     @Override
     public void sendMessage(Component component) {
         if (component instanceof TextComponent) {
-            MasterControl.getInstance().logger.info(((TextComponent) component).getText() + "\n");
+            MasterControl.getInstance().logger.info(LegacyConverter.AMPERSAND.convert(component));
         }
     }
 

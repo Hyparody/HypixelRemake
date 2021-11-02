@@ -90,16 +90,6 @@ public class NPCHuman extends SkinnableNPCEntity {
         nmsWorld.addEntity(handle);
         nmsWorld.players.remove(handle);
 
-        PacketPlayOutPlayerInfo info = new PacketPlayOutPlayerInfo(PacketPlayOutPlayerInfo.EnumPlayerInfoAction.ADD_PLAYER, handle);
-        PacketPlayOutNamedEntitySpawn spawn = new PacketPlayOutNamedEntitySpawn(handle);
-        PacketPlayOutPlayerInfo infoRemove = new PacketPlayOutPlayerInfo(PacketPlayOutPlayerInfo.EnumPlayerInfoAction.REMOVE_PLAYER, handle);
-
-        for (Player player : loc.getWorld().getPlayers()) {
-            ((CraftPlayer) player).getHandle().playerConnection.sendPacket(info);
-            ((CraftPlayer) player).getHandle().playerConnection.sendPacket(spawn);
-            ((CraftPlayer) player).getHandle().playerConnection.sendPacket(infoRemove);
-        }
-
         player = handle;
     }
 
@@ -119,8 +109,12 @@ public class NPCHuman extends SkinnableNPCEntity {
         player.die();
         //Send destroy packets.
         PacketPlayOutEntityDestroy destroy = new PacketPlayOutEntityDestroy(player.getId());
-        for (EntityHuman player : player.getWorld().players) {
-            ((EntityPlayer) player).playerConnection.sendPacket(destroy);
+        for (UUID playerId : trackedPlayers) {
+            Player player = Bukkit.getPlayer(playerId);
+            if (player != null) {
+                ((CraftPlayer) player).getHandle().playerConnection.sendPacket(destroy);
+                destroyTeam(player);
+            }
         }
     }
 
@@ -217,29 +211,45 @@ public class NPCHuman extends SkinnableNPCEntity {
         while (iterator.hasNext()) {
             UUID otherPlayer = iterator.next();
             if (!inRange.contains(otherPlayer)) {
-                sendDespawn(Bukkit.getPlayer(otherPlayer));
+                Player p = Bukkit.getPlayer(otherPlayer);
+                if (p != null) {
+                    sendDespawn(p);
+                    destroyTeam(p);
+                }
                 iterator.remove();
             }
         }
     }
 
     private void setHideNameTag(Player player, boolean hide) {
+        if (player == null) return;
         Scoreboard scoreboard = new Scoreboard();
         ScoreboardTeam team = scoreboard.createTeam(this.player.getUniqueID().toString().replace("-", "").substring(0, 16));
-        if (hide) {
-            team.setNameTagVisibility(ScoreboardTeamBase.EnumNameTagVisibility.NEVER);
-        } else {
-            team.setNameTagVisibility(ScoreboardTeamBase.EnumNameTagVisibility.ALWAYS);
-        }
+        team.setNameTagVisibility(ScoreboardTeamBase.EnumNameTagVisibility.NEVER);
         scoreboard.addPlayerToTeam(this.player.getName(), team.getName());
 
         // Send the packets to remove the team from the player's scoreboard then add it again.
-        PacketPlayOutScoreboardTeam packet = new PacketPlayOutScoreboardTeam(team, 1);
-        PacketPlayOutScoreboardTeam packetRemove = new PacketPlayOutScoreboardTeam(team, 0);
+        PacketPlayOutScoreboardTeam packetAdd = new PacketPlayOutScoreboardTeam(team, 0);
+        PacketPlayOutScoreboardTeam packetRemove = new PacketPlayOutScoreboardTeam(team, 1);
 
         // Send to the player.
         ((CraftPlayer) player).getHandle().playerConnection.sendPacket(packetRemove);
-        ((CraftPlayer) player).getHandle().playerConnection.sendPacket(packet);
+        if (hide) {
+            ((CraftPlayer) player).getHandle().playerConnection.sendPacket(packetAdd);
+        }
+    }
+
+    /**
+     * Sends the packets to remove the team. TODO this is redundant, use setHideNameTag(player, false)
+     */
+    private void destroyTeam(Player player) {
+        if (player == null) return;
+        Scoreboard scoreboard = new Scoreboard();
+        ScoreboardTeam team = scoreboard.createTeam(this.player.getUniqueID().toString().replace("-", "").substring(0, 16));
+        PacketPlayOutScoreboardTeam packetRemove = new PacketPlayOutScoreboardTeam(team, 1);
+
+        // Send to the player.
+        ((CraftPlayer) player).getHandle().playerConnection.sendPacket(packetRemove);
     }
 
     @Override

@@ -15,7 +15,7 @@ public class CmdServerList extends UltraCommand {
     protected void perform() {
         tell("Instances:");
         for (Instance instance : MasterControl.getInstance().balanceManager.getInstances()) {
-            tell("\n");
+            tell("");
             tell("Name: " + instance.getName());
             tell("State: " + instance.getServerState());
             tell("Game Type: " + instance.getMode().parent.cleanName);
@@ -23,17 +23,17 @@ public class CmdServerList extends UltraCommand {
             tell("Game State: " + instance.getGameState());
         }
 
-        tell("\nLobbies: ");
+        tell("Lobbies: ");
         for (Lobby lobby : MasterControl.getInstance().lobbyManager.getLobbies()) {
-            tell("\n");
+            tell("");
             tell("Name: " + lobby.serverInfo.name);
             tell("State: " + lobby.getServerState());
             tell("Game Type: " + (lobby.type != null ? lobby.type.cleanName : "Main Lobby"));
         }
 
-        tell("\nProxies: ");
+        tell("Proxies: ");
         for (Proxy proxy : MasterControl.getInstance().proxyManager.getProxies()) {
-            tell("\n");
+            tell("");
             tell("Name: " + proxy.serverInfo.name);
             tell("State: " + proxy.getServerState());
         }

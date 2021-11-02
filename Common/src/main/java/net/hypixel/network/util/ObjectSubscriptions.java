@@ -108,6 +108,7 @@ public class ObjectSubscriptions<A extends Annotation> {
      * @param clazz  The class of events to subscribe to
      */
     public <T> void subscribe(T object, Class<?> clazz) {
+
         lock.lock();
         try {
             if (!classSchema.containsKey(clazz)) {
