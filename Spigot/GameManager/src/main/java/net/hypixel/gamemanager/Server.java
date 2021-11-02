@@ -1,5 +1,6 @@
 package net.hypixel.gamemanager;
 
+import io.netty.handler.logging.LogLevel;
 import lombok.Getter;
 import lombok.Setter;
 import net.hypixel.config.server.ServerConfig;
@@ -26,6 +27,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.logging.Level;
 
 public abstract class Server<P extends GamePlayer, M extends MapData, MM extends MapManager<M>> extends JavaPlugin implements BaseServer<P> {
     @Getter
@@ -112,9 +114,8 @@ public abstract class Server<P extends GamePlayer, M extends MapData, MM extends
             try {
                 playerManager.handleJoin(pl);
             } catch (Exception ex) {
-                getLogger().warning("Encountered an error handling join for " + e.getPlayer().getName() +
-                        ". They have been kicked and told to retry later.");
-                ex.printStackTrace();
+                getLogger().log(Level.SEVERE, "Encountered an error handling join for " + e.getPlayer().getName() +
+                        ". They have been kicked and told to retry later.", ex);
                 e.getPlayer().kickPlayer("An error occurred while joining. Please try again later.");
                 return;
             }
