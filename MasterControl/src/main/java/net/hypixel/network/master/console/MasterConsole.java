@@ -22,12 +22,10 @@ public class MasterConsole extends Thread {
     }
 
     public void run() {
-        MasterControl.getInstance().logger.debug("Console Listening...");
         try {
             while (scanner.hasNextLine() && !isInterrupted()) {
                 String line = scanner.nextLine();
                 //Process the lines.
-                System.out.println("Getting line");
                 MasterCommandManager.getInstance().processCommand(MasterControl.getInstance().consoleSender, line);
             }
         } catch(IllegalStateException ignored) {}
