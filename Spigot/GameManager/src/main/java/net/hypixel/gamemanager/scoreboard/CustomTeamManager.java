@@ -58,29 +58,32 @@ public class CustomTeamManager {
         prefix = ChatColor.translateAlternateColorCodes('&', prefix);
         suffix = ChatColor.translateAlternateColorCodes('&', suffix);
 
+        String teamName = Long.toHexString(ThreadLocalRandom.current().nextLong());
+
+        /* Get the first colour code of the prefix if present and add it to the beginning of the team name for tab ordering */
+        int codePos = prefix.indexOf('§');
+        if (codePos != -1) {
+            teamName = prefix.charAt(codePos+1) + teamName;
+        }
+
+        /* Cut the team name so it's 16 long, cut from beginning */
+        if (teamName.length() > 16) {
+            teamName = teamName.substring(0, 16);
+        }
+
+        prefix = removeDuplicateColourCodes(prefix);
+        suffix = removeDuplicateColourCodes(suffix);
+
         /* Put team if not exists */
         Pair<String, String> pair = new Pair<>(prefix, suffix);
         CustomScoreboardTeam team = byPrefix.get(pair);
         if (team == null) {
 
-            String teamName = Long.toHexString(ThreadLocalRandom.current().nextLong());
-
-            /* Get the first colour code of the prefix if present and add it to the beginning of the team name for tab ordering */
-            int codePos = prefix.indexOf('§');
-            if (codePos != -1) {
-                teamName = prefix.charAt(codePos+1) + teamName;
-            }
-
-            /* Cut the team name so it's 16 long, cut from beginning */
-            if (teamName.length() > 16) {
-                teamName = teamName.substring(0, 16);
-            }
-
             team = CustomScoreboardTeam.get(teamName);
 
-            System.out.println("Prefix is " + prefix + " which is " + prefix.length() + " characters long.");
             team.setPrefix(prefix);
             team.setSuffix(suffix);
+
             byPrefix.put(pair, team);
 
             /* Inject into all the players */
@@ -140,5 +143,13 @@ public class CustomTeamManager {
         for (CustomScoreboardTeam team : byPrefix.values()) {
             team.uninject(player.getScoreboard());
         }
+    }
+
+    /**
+     * Removes colour codes that come right after each other and therefore make no difference.
+     * Ex. "&4&5Hello". The &4 is redundant.
+     */
+    private static String removeDuplicateColourCodes(String str) {
+        return str.replaceAll("§[0-9a-fA-F](§[0-9a-fA-F])", "$1");
     }
 }
