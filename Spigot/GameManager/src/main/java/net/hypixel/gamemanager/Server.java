@@ -17,6 +17,7 @@ import net.hypixel.util.TextUtils;
 import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent;
@@ -121,7 +122,6 @@ public abstract class Server<P extends GamePlayer, M extends MapData, MM extends
             }
 
             pl.setOnline(true);
-
             joinServer(pl);
 
             e.setJoinMessage(null);

@@ -25,6 +25,13 @@ public class TextUtils {
         return ChatColor.stripColor(str);
     }
 
+    public static String formatEnumName(Enum<?> en) {
+        String s = en.name();
+        String[] strs = s.split("_");
+        for (int i = 0; i < strs.length; i++)
+            strs[i] = capitalizeFirstLetter(strs[i]);
+        return String.join(" ", strs);
+    }
     public static String capitalizeFirstLetter(String s) {
         String l = s.substring(0, 1).toUpperCase();
         return l + s.substring(1).toLowerCase();

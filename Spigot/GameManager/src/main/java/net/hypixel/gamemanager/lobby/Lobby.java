@@ -11,6 +11,7 @@ import net.hypixel.gamemanager.MasterConnectionManager;
 import net.hypixel.gamemanager.game.Result;
 import net.hypixel.gamemanager.lobby.cmd.CmdDebug;
 import net.hypixel.gamemanager.lobby.cmd.CmdFly;
+import net.hypixel.gamemanager.lobby.cmd.CmdProfile;
 import net.hypixel.gamemanager.lobby.cmd.CmdSpawn;
 import net.hypixel.gamemanager.lobby.listeners.BlockEvents;
 import net.hypixel.gamemanager.lobby.listeners.ChatEvent;
@@ -304,6 +305,8 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
         new CmdSpawn(this).register();
         new CmdDebug(this).register();
         new CmdFly(this).register();
+
+        new CmdProfile(this).register();
     }
 
     protected abstract LobbyMapParser<M> getParser();
