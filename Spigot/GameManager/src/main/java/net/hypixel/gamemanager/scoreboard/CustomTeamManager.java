@@ -77,6 +77,8 @@ public class CustomTeamManager {
             }
 
             team = CustomScoreboardTeam.get(teamName);
+
+            System.out.println("Prefix is " + prefix + " which is " + prefix.length() + " characters long.");
             team.setPrefix(prefix);
             team.setSuffix(suffix);
             byPrefix.put(pair, team);
