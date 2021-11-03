@@ -71,6 +71,11 @@ public class CustomTeamManager {
                 teamName = prefix.charAt(codePos+1) + teamName;
             }
 
+            /* Cut the team name so it's 16 long, cut from beginning */
+            if (teamName.length() > 16) {
+                teamName = teamName.substring(0, 16);
+            }
+
             team = CustomScoreboardTeam.get(teamName);
             team.setPrefix(prefix);
             team.setSuffix(suffix);
