@@ -4,6 +4,7 @@ import net.hypixel.util.collections.pairs.Pair;
 import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
@@ -49,26 +50,40 @@ public class CustomTeamManager {
             }
         }
 
-        if (prefix != null && suffix != null) {
-            /* Put team if not exists */
-            Pair<String, String> pair = new Pair<>(prefix, suffix);
-            CustomScoreboardTeam team = byPrefix.get(pair);
-            if (team == null) {
-                team = CustomScoreboardTeam.get(Integer.toHexString(ThreadLocalRandom.current().nextInt(Integer.MAX_VALUE)));
-                team.setPrefix(prefix);
-                team.setSuffix(suffix);
-                byPrefix.put(pair, team);
+        if (prefix == null || suffix == null) {
+            return;
+        }
 
-                /* Inject into all the players */
-                for (Player bukkitPlayer : Bukkit.getOnlinePlayers()) {
-                    team.inject(bukkitPlayer.getScoreboard());
-                }
+        /* Colour translate the prefix and suffix */
+        prefix = ChatColor.translateAlternateColorCodes('&', prefix);
+        suffix = ChatColor.translateAlternateColorCodes('&', suffix);
+
+        /* Put team if not exists */
+        Pair<String, String> pair = new Pair<>(prefix, suffix);
+        CustomScoreboardTeam team = byPrefix.get(pair);
+        if (team == null) {
+
+            String teamName = Long.toHexString(ThreadLocalRandom.current().nextLong());
+            /* Get the first colour code of the prefix if present and add it to the beginning of the team name */
+            int codePos = prefix.indexOf('§');
+            if (codePos != -1) {
+                teamName = prefix.charAt(codePos+1) + teamName;
             }
 
-            /* Add */
-            team.addPlayer(player);
-            byPlayer.put(player, team);
+            team = CustomScoreboardTeam.get(teamName);
+            team.setPrefix(prefix);
+            team.setSuffix(suffix);
+            byPrefix.put(pair, team);
+
+            /* Inject into all the players */
+            for (Player bukkitPlayer : Bukkit.getOnlinePlayers()) {
+                team.inject(bukkitPlayer.getScoreboard());
+            }
         }
+
+        /* Add */
+        team.addPlayer(player);
+        byPlayer.put(player, team);
     }
 
     /**

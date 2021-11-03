@@ -18,7 +18,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.File;
-import java.io.IOException;
 
 @RequiredArgsConstructor
 public class ServerManager {
@@ -83,17 +82,6 @@ public class ServerManager {
                 }
             }
         }, "Port Scanner").start();
-
-        logger.info("Registering shutdown hook...");
-        Runtime.getRuntime().addShutdownHook(new Thread(() -> {
-            File file = new File("sdokfa"); //TODO remove this.
-            try {
-                file.createNewFile();
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-            managedServers.forEach(ManagedServer::stop);
-        }));
     }
 
     public NonCollapsingList<ManagedServer> getManagedServers() {

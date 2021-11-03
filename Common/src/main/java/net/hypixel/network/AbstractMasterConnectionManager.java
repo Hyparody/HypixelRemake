@@ -57,7 +57,7 @@ public abstract class AbstractMasterConnectionManager<T extends HyConnClient> {
     public void end() {
         this.timer.cancel();
         try {
-            this.client.connection.close();
+            this.client.connection.close(); //TODO send disconnect packet, or make disconnect()
         } catch(Exception e) {
             e.printStackTrace();
         }
