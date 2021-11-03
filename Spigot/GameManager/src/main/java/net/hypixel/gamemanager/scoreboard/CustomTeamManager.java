@@ -64,7 +64,8 @@ public class CustomTeamManager {
         if (team == null) {
 
             String teamName = Long.toHexString(ThreadLocalRandom.current().nextLong());
-            /* Get the first colour code of the prefix if present and add it to the beginning of the team name */
+
+            /* Get the first colour code of the prefix if present and add it to the beginning of the team name for tab ordering */
             int codePos = prefix.indexOf('§');
             if (codePos != -1) {
                 teamName = prefix.charAt(codePos+1) + teamName;
