@@ -58,21 +58,19 @@ public class CustomTeamManager {
         prefix = ChatColor.translateAlternateColorCodes('&', prefix);
         suffix = ChatColor.translateAlternateColorCodes('&', suffix);
 
+        /* Team name can only be 16 characters long */
         String teamName = Long.toHexString(ThreadLocalRandom.current().nextLong());
-
-        /* Get the first colour code of the prefix if present and add it to the beginning of the team name for tab ordering */
-        int codePos = prefix.indexOf('§');
-        if (codePos != -1) {
-            teamName = prefix.charAt(codePos+1) + teamName;
-        }
-
-        /* Cut the team name so it's 16 long, cut from beginning */
-        if (teamName.length() > 16) {
-            teamName = teamName.substring(0, 16);
-        }
 
         prefix = removeDuplicateColourCodes(prefix);
         suffix = removeDuplicateColourCodes(suffix);
+
+        /* Put as much of the prefix as we can into the beginning of the team name, but keep any remaining characters. */
+        if (prefix.length() > 16) {
+            teamName = prefix.substring(0, 16);
+            prefix = prefix.substring(16);
+        } else {
+            teamName = prefix + teamName.substring(prefix.length());
+        }
 
         /* Put team if not exists */
         Pair<String, String> pair = new Pair<>(prefix, suffix);
