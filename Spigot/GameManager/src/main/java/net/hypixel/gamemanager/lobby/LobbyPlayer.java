@@ -7,6 +7,8 @@ import org.bukkit.entity.Player;
 public class LobbyPlayer<L extends Lobby<?, ?>> extends GamePlayer {
     private L parent;
 
+    public boolean visibility = true;
+
     public LobbyPlayer(Player player, L parent) {
         super(player);
         this.parent = parent;
@@ -31,6 +33,14 @@ public class LobbyPlayer<L extends Lobby<?, ?>> extends GamePlayer {
         super.setMColor(str);
 
         parent.updatePrefix(this);
+    }
+
+    public int getMysteryDust() {
+        return getData().get("mystery_dust");
+    }
+
+    public void setMysteryDust(int dust) {
+        getData().set("mystery_dust", dust);
     }
 
     @Override

@@ -1,28 +1,34 @@
 package net.hypixel.gamemanager.lobby.items;
 
+import net.hypixel.gamemanager.GameManager;
+import net.hypixel.gamemanager.lobby.LobbyPlayer;
 import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
+import net.hypixel.util.items.ItemUtils;
 import net.hypixel.util.items.NBTUtils;
 import net.hypixel.util.registry.Registry;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.block.Action;
+import org.bukkit.event.inventory.InventoryAction;
+import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 public class LobbyItem {
-
     public static final String NBT_KEY = "lobby_item";
 
     public static final Registry<String, LobbyItem> REGISTRY = new Registry<>();
 
     private final String identifier;
-    private final ItemStack itemStack;
+    private ItemStack itemStack;
+    private Function<LobbyPlayer<?>, ItemStack> itemGenerator;
     private final boolean nbt;
 
-    private Consumer<Player> action = null;
+    private Consumer<LobbyPlayer<?>> action = null;
 
     public LobbyItem(String identifier, ItemStack itemStack, boolean nbt) {
         this.identifier = identifier;
@@ -32,19 +38,34 @@ public class LobbyItem {
             this.itemStack = itemStack;
         }
         this.nbt = nbt;
+        EventSubscriptions.instance.subscribe(this, LobbyItem.class);
     }
+    public LobbyItem(String identifier, Function<LobbyPlayer<?>, ItemStack> itemGenerator, boolean nbt) {
+        this.identifier = identifier;
+        if (nbt) {
+            this.itemGenerator = pl -> addNBT(itemGenerator.apply(pl), identifier);
+        } else {
+            this.itemGenerator = itemGenerator;
+        }
+        this.nbt = nbt;
+        EventSubscriptions.instance.subscribe(this, LobbyItem.class);
+    }
+
 
     public LobbyItem(String identifier, ItemStack itemStack) {
         this(identifier, itemStack, true);
     }
+    public LobbyItem(String identifier, Function<LobbyPlayer<?>, ItemStack> itemGenerator) {
+        this(identifier, itemGenerator, true);
+    }
 
     // remove for other uses?
-    public LobbyItem setAction(Consumer<Player> action) {
+    public LobbyItem setAction(Consumer<LobbyPlayer<?>> action) {
         this.action = action;
         return this;
     }
 
-    public Consumer<Player> getAction() {
+    public Consumer<LobbyPlayer<?>> getAction() {
         return action;
     }
 
@@ -59,8 +80,12 @@ public class LobbyItem {
         return stack.isSimilar(itemStack);
     }
 
-    public ItemStack getItem() {
-        return itemStack;
+    public ItemStack getItem(LobbyPlayer<?> pl) {
+        return itemStack == null ? itemGenerator.apply(pl) : itemStack;
+    }
+
+    public void updateItem(LobbyPlayer<?> pl) {
+        ItemUtils.updateToMatch(pl.getPlayer().getInventory().getItemInMainHand(), getItem(pl));
     }
 
     public String getIdentifier() {
@@ -81,9 +106,22 @@ public class LobbyItem {
         if (event.getAction() != Action.RIGHT_CLICK_AIR && event.getAction() != Action.RIGHT_CLICK_BLOCK) return;
         if (matches(event.getItem())) {
             if (action != null) {
+                LobbyPlayer<?> pl = GameManager.instance.loadedLobby.getPlayerManager().getPlayer(event.getPlayer());
+
                 event.setCancelled(true);
-                action.accept(event.getPlayer());
+                action.accept(pl);
             }
+        }
+    }
+
+    @EventSubscription
+    private void onInvMove(InventoryClickEvent ev) {
+        if (ev.getAction() == InventoryAction.HOTBAR_SWAP) {
+            if (matches(ev.getCurrentItem()) || matches(ev.getWhoClicked().getOpenInventory().getItem(ev.getRawSlot())))
+                ev.setCancelled(true);
+        } else {
+            if (matches(ev.getCurrentItem()))
+                ev.setCancelled(true);
         }
     }
 

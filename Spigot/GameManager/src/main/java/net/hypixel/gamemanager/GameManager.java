@@ -16,7 +16,7 @@ import java.io.File;
 public class GameManager extends JavaPlugin {
     public static GameManager instance;
 
-    private Lobby<?, ?> loadedLobby;
+    public Lobby<?, ?> loadedLobby;
 
     @Override
     public void onLoad() {

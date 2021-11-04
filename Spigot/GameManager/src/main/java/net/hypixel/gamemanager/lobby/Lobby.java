@@ -13,6 +13,7 @@ import net.hypixel.gamemanager.lobby.cmd.CmdDebug;
 import net.hypixel.gamemanager.lobby.cmd.CmdFly;
 import net.hypixel.gamemanager.lobby.cmd.CmdProfile;
 import net.hypixel.gamemanager.lobby.cmd.CmdSpawn;
+import net.hypixel.gamemanager.lobby.items.LobbyItems;
 import net.hypixel.gamemanager.lobby.listeners.BlockEvents;
 import net.hypixel.gamemanager.lobby.listeners.ChatEvent;
 import net.hypixel.gamemanager.lobby.listeners.DamageEvents;
@@ -282,6 +283,13 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
             player.getPlayer().setAllowFlight(true);
             player.getPlayer().setFlying(true);
         }
+
+        /* Add lobby items to hotbar */
+        player.getPlayer().getInventory().setItem(0, LobbyItems.LOBBY_COMPASS.getItem(player));
+        player.getPlayer().getInventory().setItem(1, LobbyItems.PROFILE.getItem(player));
+        player.getPlayer().getInventory().setItem(4, LobbyItems.COLLECTIBLES.getItem(player));
+        player.getPlayer().getInventory().setItem(7, LobbyItems.VISIBILITY.getItem(player));
+        player.getPlayer().getInventory().setItem(8, LobbyItems.LOBBY_SELECTOR.getItem(player));
 
         /* Set Prefix/Suffix */
         updatePrefix(player);

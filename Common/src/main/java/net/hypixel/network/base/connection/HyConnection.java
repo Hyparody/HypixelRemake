@@ -143,6 +143,10 @@ public class HyConnection {
      * Handle a response.
      */
     private void handleResponse(long id, GravSerializer data) {
+        /* Avoid handling response when none was requested */
+        if (!callbackMap.containsKey(id))
+            return;
+
         Consumer<ConnResponse> callback = callbackMap.remove(id).callback;
 //                        System.out.println("Received response: " + id);
         if (callback == null)
@@ -268,7 +272,6 @@ public class HyConnection {
      * @param packet The packet to send.
      */
     private void send0(String type, long id, Packet packet) {
-
         if (connection.isClosed())
             return;
 

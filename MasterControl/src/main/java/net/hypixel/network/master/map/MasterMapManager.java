@@ -65,7 +65,7 @@ public class MasterMapManager {
      */
     private HypixelMap load(File file) throws IOException {
         JsonMeta meta = JsonMeta.deserialize(new GravSerializer(new FileInputStream(file)));
-        GameMode mode = GameModes.REGISTRY.get(meta.get("mode"));
+        GameMode mode = meta.get("mode") == null ? null : GameModes.REGISTRY.get(meta.get("mode"));
         String name = meta.get("name");
         byte[] data = meta.get("data");
         boolean compressed = meta.get("data_compressed");
