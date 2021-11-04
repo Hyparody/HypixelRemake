@@ -241,9 +241,6 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
 
             joinServer(pl);
 
-            /* Set Prefix/Suffix */
-            updatePrefix(pl);
-
             String joinMessage = null;
             PermissionLevel level = pl.getPermissionLevel();
             if (level == PermissionLevel.MVP_P) {
@@ -284,6 +281,9 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
             player.getPlayer().setAllowFlight(true);
             player.getPlayer().setFlying(true);
         }
+
+        /* Set Prefix/Suffix */
+        updatePrefix(player);
     }
 
     public abstract void enable();

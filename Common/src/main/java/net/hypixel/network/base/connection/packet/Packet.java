@@ -40,6 +40,7 @@ public abstract class Packet implements MetaSerializable  {
         registerPacket("get_server", RequestGetServer.class);
 
         registerPacket("full_shutdown", RequestFullShutdown.class);
+        registerPacket("server_shutdown", RequestServerShutdown.class);
 
         //Balance
         registerPacket("lobby_assignment", RequestLobbyAssignment.class);

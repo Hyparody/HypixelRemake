@@ -1,39 +1,69 @@
 package net.hypixel.util.registry;
 
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.BiFunction;
 
 public class Registry<I, T> {
-    private Map<I, T> identifierToObject = new HashMap<>();
-    private Map<Integer, T> idToObject = new HashMap<>();
-    private Map<T, Integer> objectToId = new HashMap<>();
-    private Map<T, I> objectToIdentifier = new HashMap<>();
+    private final Map<I, T> identifierToObject = new ConcurrentHashMap<>();
+    private final Map<Integer, T> idToObject = new ConcurrentHashMap<>();
+    private final Map<T, Integer> objectToId = new ConcurrentHashMap<>();
+    private final Map<T, I> objectToIdentifier = new ConcurrentHashMap<>();
     private ReentrantLock lock = new ReentrantLock();
 
-    private AtomicInteger idCounter = new AtomicInteger();
+    private final AtomicInteger idCounter = new AtomicInteger();
 
+    private Registry<? super I, ? super T> parent = null;
 
-    public T register(I identifier, T object, int id) {
+    /**
+     * Creates a child registry, which is a registry that is a child of this registry.
+     *
+     * @return the child registry
+     */
+    public <A extends I, L extends T> Registry<A, L> createChild() {
+        Registry<A, L> registry = new Registry<>();
+        registry.parent = this;
+        registry.lock = this.lock;
+        return registry;
+    }
+
+    /**
+     * Registers the object in the registry, with the given identifier.
+     *
+     * @param identifier the identifier
+     * @param object     the object
+     * @return the object
+     */
+    public <B extends T> B register(I identifier, B object, int id) {
         lock.lock();
         try {
             identifierToObject.put(identifier, object);
             idToObject.put(id, object);
             objectToId.put(object, id);
             objectToIdentifier.put(object, identifier);
+
+            if (parent != null) {
+                parent.register(identifier, object);
+            }
         } finally {
             lock.unlock();
         }
         return object;
     }
 
+    /**
+     * Registers the object in the registry, with a new identifier.
+     *
+     * @param object the object
+     * @return the object
+     */
     public <B extends T> B register(I identifier, B object) {
         lock.lock();
         try {
             int id;
-            while(idToObject.containsKey(id = idCounter.getAndIncrement()));
+            while (idToObject.containsKey(id = idCounter.getAndIncrement())) ;
             register(identifier, object, id);
         } finally {
             lock.unlock();
@@ -41,6 +71,12 @@ public class Registry<I, T> {
         return object;
     }
 
+    /**
+     * Gets the object with the given identifier.
+     *
+     * @param identifier the identifier
+     * @return the object
+     */
     public T get(I identifier) {
         lock.lock();
         try {
@@ -50,6 +86,12 @@ public class Registry<I, T> {
         }
     }
 
+    /**
+     * Returns the object with the given id.
+     *
+     * @param id the id of the object to return
+     * @return the object with the given id
+     */
     public T get(int id) {
         lock.lock();
         try {
@@ -59,6 +101,12 @@ public class Registry<I, T> {
         }
     }
 
+    /**
+     * Returns the identifier for the given object.
+     *
+     * @param object the object to return the identifier for
+     * @return the identifier for the given object
+     */
     public I getIdentifier(T object) {
         lock.lock();
         try {
@@ -68,10 +116,117 @@ public class Registry<I, T> {
         }
     }
 
+    /**
+     * Returns the id for the given identifier.
+     *
+     * @param identifier the identifier to return the id for
+     * @return the id for the given identifier
+     */
+    public int getIdByIdentifier(I identifier) {
+        lock.lock();
+        try {
+            return objectToId.get(identifierToObject.get(identifier));
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    /**
+     * Returns the id of the given object.
+     *
+     * @param object the object to return the id for
+     * @return the id of the given object
+     */
+    public int getId(T object) {
+        lock.lock();
+        try {
+            return objectToId.get(object);
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    /**
+     * Assigns the given identifiers to the given objects.
+     *
+     * @param identifierToId a mapping from identifiers to ids
+     */
+    public void assumeIds(Map<I, Integer> identifierToId) {
+        lock.lock();
+        try {
+            Map<T, Integer> objectToIdCopy = new HashMap<>(objectToId);
+            List<T> reAdd = new ArrayList<>();
+            for (Map.Entry<I, Integer> entry : identifierToId.entrySet()) {
+                T o = get(entry.getKey());
+                if (o == null) continue;
+                idToObject.remove(objectToIdCopy.get(o));
+                objectToId.put(o, entry.getValue());
+                T prev = idToObject.put(entry.getValue(), o);
+                if (prev != null) {
+                    reAdd.add(prev);
+                }
+            }
+
+            for (T o : reAdd) {
+                int id;
+                while (idToObject.containsKey(id = idCounter.getAndIncrement())) ;
+                idToObject.put(id, o);
+                objectToId.put(o, id);
+            }
+
+        } finally {
+            lock.unlock();
+        }
+    }
+
+    /**
+     * Returns a collection of all objects.
+     *
+     * @return a collection of all objects
+     */
+    public Collection<T> values() {
+        return idToObject.values();
+    }
+
+    /**
+     * Removes all objects from the object manager.
+     */
+    public void clear() {
+        lock.lock();
+        idCounter.set(0);
+        idToObject.clear();
+        objectToId.clear();
+        identifierToObject.clear();
+        objectToIdentifier.clear();
+        lock.unlock();
+    }
+
+    /**
+     * Returns a map of all identifiers to objects.
+     *
+     * @return a map of all identifiers to objects
+     */
     public Map<I, T> asMap() {
         return new HashMap<>(identifierToObject);
     }
 
+    /**
+     * Returns a map of all ids to identifiers.
+     *
+     * @return a map of all ids to identifiers
+     */
+    public Map<Integer, I> getPalette() {
+        lock.lock();
+        try {
+            Map<Integer, I> palette = new HashMap<>();
+            for (Map.Entry<Integer, T> entry : idToObject.entrySet()) {
+                palette.put(entry.getKey(), objectToIdentifier.get(entry.getValue()));
+            }
+            return palette;
+        } finally {
+            lock.unlock();
+        }
+    }
     public <K, V> Map<K, V> createMultiKeyMap(BiFunction<I, T, K[]> keyGen, BiFunction<I, T, V> valGen) {
         Map<K, V> ret = new HashMap<>();
         for (Map.Entry<I, T> ent : identifierToObject.entrySet()) {

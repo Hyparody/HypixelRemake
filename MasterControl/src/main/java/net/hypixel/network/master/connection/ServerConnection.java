@@ -43,7 +43,7 @@ public class ServerConnection extends HyConnection {
         MasterRequestSubscriptions.getInstance().publish(parent, request);
     }
 
-    public void disconnect(String reason) {
+    public synchronized void disconnect(String reason) {
         if (!connection.isClosed())
             request(new RequestDisconnect(reason));
         disconnect0();

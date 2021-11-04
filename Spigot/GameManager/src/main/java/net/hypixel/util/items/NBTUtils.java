@@ -114,7 +114,7 @@ public class NBTUtils {
 
     public static String getString(ItemStack item, String key) {
         net.minecraft.server.v1_12_R1.ItemStack nmsItem = convertToNMS(item);
-        assert nmsItem.getTag() != null;
+        if (nmsItem.getTag() == null) return null;
         if (!nmsItem.getTag().hasKey(key)) {
             return null;
         }

@@ -1,5 +1,6 @@
 package net.hypixel.network.master.connection;
 
+import net.hypixel.network.base.connection.packet.basic.request.RequestServerShutdown;
 import net.hypixel.network.base.server.ServerInfo;
 import net.hypixel.network.base.server.ServerState;
 
@@ -29,5 +30,10 @@ public abstract class Server {
 
     public int hashCode() {
         return serverInfo.hashCode();
+    }
+
+    public void shutdown(String reason) {
+        connection.request(new RequestServerShutdown(reason));
+        connection.disconnect(reason);
     }
 }

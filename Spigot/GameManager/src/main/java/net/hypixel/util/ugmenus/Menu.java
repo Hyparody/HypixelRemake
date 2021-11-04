@@ -25,6 +25,10 @@ public abstract class Menu {
         this.rows = rows;
     }
 
+    public Menu() {
+        this("", 3);
+    }
+
     public abstract void setup(HumanEntity player);
 
     public void onClose(InventoryCloseEvent event) {
