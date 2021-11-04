@@ -1,4 +1,4 @@
-package net.hypixel.gamemanager.lobby.item;
+package net.hypixel.gamemanager.lobby.items;
 
 import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;

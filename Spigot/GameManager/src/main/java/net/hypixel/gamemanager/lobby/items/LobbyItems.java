@@ -1,4 +1,4 @@
-package net.hypixel.gamemanager.lobby.item;
+package net.hypixel.gamemanager.lobby.items;
 
 import net.hypixel.util.items.ItemBuilder;
 import org.bukkit.Material;

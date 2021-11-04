@@ -1,4 +1,4 @@
-package net.hypixel.gamemanager.lobby.item.gamemenu;
+package net.hypixel.gamemanager.lobby.items;
 
 import net.hypixel.util.ugmenus.Menu;
 import org.bukkit.entity.HumanEntity;
