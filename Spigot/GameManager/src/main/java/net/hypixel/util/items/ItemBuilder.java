@@ -34,6 +34,10 @@ public class ItemBuilder {
         this.item = new ItemStack(m, amount);
     }
 
+    public ItemBuilder(Material m, int amount, int data) {
+        this(m, amount, (byte) data);
+    }
+
     public ItemBuilder(Material m, int amount, byte data) {
         if (m == null) {
             this.item = null;

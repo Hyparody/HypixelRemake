@@ -5,6 +5,8 @@ import lombok.Setter;
 import lombok.ToString;
 import net.hypixel.network.base.player.HypixelPlayer;
 import net.hypixel.util.TextUtils;
+import net.ultragrav.chat.components.Component;
+import net.ultragrav.chat.converters.BungeeTextConverter;
 import net.ultragrav.serializer.JsonMeta;
 import org.bukkit.entity.Player;
 
@@ -34,6 +36,9 @@ public class GamePlayer extends HypixelPlayer {
 
     public void sendMessage(String str) {
         getPlayer().sendMessage(TextUtils.color(str));
+    }
+    public void sendMessage(Component comp) {
+        getPlayer().spigot().sendMessage(BungeeTextConverter.INSTANCE.convert(comp));
     }
 
     public JsonMeta getStats(String game) {
