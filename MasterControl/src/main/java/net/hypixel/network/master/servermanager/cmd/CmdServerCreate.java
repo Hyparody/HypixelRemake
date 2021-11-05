@@ -1,6 +1,7 @@
 package net.hypixel.network.master.servermanager.cmd;
 
 import net.hypixel.network.base.game.GameMode;
+import net.hypixel.network.base.game.GameModes;
 import net.hypixel.network.base.game.GameType;
 import net.hypixel.network.base.game.GameTypes;
 import net.hypixel.network.base.server.ServerCreationSettings;
@@ -12,6 +13,8 @@ import net.hypixel.network.master.key.KeyManager;
 import net.hypixel.network.master.key.MasterKey;
 import net.ultragrav.command.Parameter;
 import net.ultragrav.command.UltraCommand;
+import net.ultragrav.command.provider.EZProvider;
+import net.ultragrav.command.provider.impl.SimpleEnumProvider;
 import net.ultragrav.command.provider.impl.StringProvider;
 import net.ultragrav.command.wrapper.chat.TextUtil;
 
@@ -22,9 +25,9 @@ import java.util.concurrent.ThreadLocalRandom;
 public class CmdServerCreate extends UltraCommand {
     public CmdServerCreate() {
         addAlias("create");
-        addParameter(Parameter.builder(StringProvider.getInstance()).name("server type").build());
-        addParameter(Parameter.builder(StringProvider.getInstance()).name("game type").defaultValue(null).build());
-        addParameter(Parameter.builder(StringProvider.getInstance()).name("game mode").defaultValue(null).build());
+        addParameter(Parameter.builder(new SimpleEnumProvider<>("server type", ServerType.class)).build());
+        parameterBuilder(new EZProvider<>("game type", GameTypes.REGISTRY.asMap())).defaultValue(null).build();
+        parameterBuilder(new EZProvider<>("game mode", GameModes.REGISTRY.asMap())).defaultValue(null).build();
         MasterEvents.getInstance().subscribe(this);
     }
 
@@ -32,13 +35,14 @@ public class CmdServerCreate extends UltraCommand {
     protected void perform() {
         // Generate Key
         MasterKey masterKey = MasterControl.getInstance().keyManager.generate(token(10), 1);
-        GameType gameType = GameTypes.REGISTRY.get(getArgument(1));
-        GameMode gameMode = gameType != null ? gameType.modeRegistry.get(getArgument(2)) : null;
+        ServerType serverType = getArgument(0);
+        GameType gameType = getArgument(1);
+        GameMode gameMode = getArgument(2);
 
         ServerCreationSettings settings = ServerCreationSettings.builder(masterKey.key)
-                .serverType(ServerType.valueOf(getArgument(0)))
-                .gameType(GameTypes.REGISTRY.get(getArgument(1)))
+                .gameType(gameType)
                 .gameMode(gameMode)
+                .serverType(serverType)
                 .build();
 
         tell("Server Queued.");

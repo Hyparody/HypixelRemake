@@ -108,7 +108,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
     }
 
     @Override
-    public void onDisable() {
+    public void disable() {
         gameSettings.disable();
     }
 
@@ -302,7 +302,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
                     new SBElement("Map: &a" + getMapManager().getData().getName()),
                     new SBElement("").setTextGetter(() -> "Players: &a" + getPlayerManager().getPlayers().size() + "/" + getMaxPlayers()),
                     new SBElement(""),
-                    new SBElement("").setTextGetter(() -> getQueueState().getScoreboard()), // TODO
+                    new SBElement("").setTextGetter(() -> getQueueState().getScoreboard()),
                     new SBElement(""),
                     new SBElement("Mode: &a" + config.gameMode.cleanName),
                     new SBElement("Version: &7v1.7")

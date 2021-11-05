@@ -63,7 +63,7 @@
         <dependency>
             <groupId>org.jetbrains</groupId>
             <artifactId>annotations</artifactId>
-            <version>22.0.0</version>
+            <version>LATEST</version>
         </dependency>
         <dependency>
             <groupId>net.ultragrav</groupId>

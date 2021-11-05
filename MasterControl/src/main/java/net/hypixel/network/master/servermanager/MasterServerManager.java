@@ -18,6 +18,7 @@ import net.hypixel.network.master.connection.ServerConnection;
 import net.hypixel.network.master.event.MasterEventHandler;
 import net.hypixel.network.master.event.MasterEvents;
 import net.hypixel.network.master.event.ServerManagerDisconnectEvent;
+import net.hypixel.network.master.servermanager.cmd.CmdReloadjars;
 import net.hypixel.network.master.servermanager.cmd.CmdServer;
 import net.hypixel.util.lists.NonCollapsingList;
 import org.slf4j.Logger;
@@ -33,7 +34,7 @@ import java.util.concurrent.CompletableFuture;
 public class MasterServerManager {
     public Logger logger = LoggerFactory.getLogger("ServerManager");
 
-    private MasterJarManager jarManager;
+    public MasterJarManager jarManager;
 
     private final NonCollapsingList<ServerManager> serverManagers = new NonCollapsingList<>();
 
@@ -48,14 +49,19 @@ public class MasterServerManager {
         this.jarManager = new MasterJarManager();
 
         MasterCommandManager.getInstance().register(new CmdServer());
+        MasterCommandManager.getInstance().register(new CmdReloadjars(this));
     }
 
     private ServerManager findFirstAvailable(ServerType type) {
+        logger.debug("Looking for server of type: " + type);
         for (ServerManager serverManager : serverManagers) {
+            logger.debug("Checking serverManager: " + serverManager);
             if (serverManager.type != type) continue;
+            logger.debug("Same type");
             if (serverManager.capacity > serverManager.servers) {
                 return serverManager;
             }
+            logger.debug("Insufficent capacity: " + serverManager.servers + "/" + serverManager.capacity);
         }
         return null;
     }
@@ -72,6 +78,7 @@ public class MasterServerManager {
      */
     public CompletableFuture<ServerInfo> createServer(ServerCreationSettings settings) {
         ServerManager manager = findFirstAvailable(settings.getServerType());
+        logger.debug("Found servermanager: " + manager);
         if (manager == null) {
             CompletableFuture<ServerInfo> future = new CompletableFuture<>();
             queuedServers.add(new AwaitingServer(settings, future));

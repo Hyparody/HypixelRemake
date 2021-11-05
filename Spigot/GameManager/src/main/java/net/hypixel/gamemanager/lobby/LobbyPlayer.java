@@ -1,7 +1,10 @@
 package net.hypixel.gamemanager.lobby;
 
+import net.hypixel.gamemanager.GameManager;
 import net.hypixel.gamemanager.GamePlayer;
+import net.hypixel.network.api.priv.party.Party;
 import net.hypixel.network.base.player.PermissionLevel;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 public class LobbyPlayer<L extends Lobby<?, ?>> extends GamePlayer {
@@ -36,11 +39,24 @@ public class LobbyPlayer<L extends Lobby<?, ?>> extends GamePlayer {
     }
 
     public int getMysteryDust() {
-        return getData().get("mystery_dust");
+        return getData().getOrSet("mystery_dust", 0);
     }
 
     public void setMysteryDust(int dust) {
         getData().set("mystery_dust", dust);
+    }
+
+    public void toggleVisibility() {
+        this.visibility = !this.visibility;
+
+        Party party = parent.partyManager.byPlayer(getId());
+        for (LobbyPlayer<?> pl : parent.getPlayerManager().getPlayers()) {
+            if (this.visibility || party.players.containsKey(pl.getId())) {
+                getPlayer().showPlayer(GameManager.instance, pl.getPlayer());
+            } else {
+                getPlayer().getPlayer().hidePlayer(GameManager.instance, pl.getPlayer());
+            }
+        }
     }
 
     @Override

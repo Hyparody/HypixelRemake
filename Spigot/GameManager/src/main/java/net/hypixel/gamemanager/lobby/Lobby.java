@@ -28,17 +28,21 @@ import net.hypixel.gamemanager.scoreboard.HypixelBoardManager;
 import net.hypixel.gamemanager.scoreboard.SBElement;
 import net.hypixel.network.api.priv.party.Party;
 import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyLobby;
+import net.hypixel.network.base.connection.packet.basic.request.RequestServerShutdown;
 import net.hypixel.network.base.connection.packet.party.response.ResponsePartyByPlayer;
 import net.hypixel.network.base.map.HypixelMap;
 import net.hypixel.network.base.player.PermissionLevel;
 import net.hypixel.network.base.server.ServerInfo;
 import net.hypixel.network.base.server.ServerState;
+import net.hypixel.network.subscriptions.RequestSubscription;
+import net.hypixel.network.subscriptions.RequestSubscriptions;
 import net.hypixel.util.TextUtils;
 import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
 import net.hypixel.util.tasks.Scheduler;
 import net.ultragrav.serializer.GravSerializer;
 import net.ultragrav.serializer.compressors.StandardCompressor;
+import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventPriority;
@@ -154,6 +158,7 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
         }
 
         EventSubscriptions.instance.subscribe(this);
+        RequestSubscriptions.getInstance().subscribe(this);
 
         Scheduler.scheduleSyncRepeatingTaskT(this::update, 0, 1);
 
@@ -318,4 +323,14 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
     }
 
     protected abstract LobbyMapParser<M> getParser();
+
+    @RequestSubscription
+    public void onShutdown(RequestServerShutdown req) {
+        if (req.force) {
+            Bukkit.shutdown();
+        } else {
+            Bukkit.broadcastMessage("Restarting in 10 seconds");
+            Scheduler.scheduleSyncDelayedTask(Bukkit::shutdown, 10);
+        }
+    }
 }

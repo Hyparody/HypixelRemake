@@ -22,8 +22,8 @@ public class CmdServerDelete extends UltraCommand {
         if (server == null)
             server = MasterControl.getInstance().lobbyManager.getLobby(name);
 
-    if (server != null) {
-        server.shutdown("Shutdown by the hand of God.");
-    }
+        if (server != null) {
+            server.shutdown("Shutdown by the hand of God.");
+        }
     }
 }

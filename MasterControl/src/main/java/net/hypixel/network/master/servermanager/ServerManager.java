@@ -53,4 +53,15 @@ public class ServerManager {
         });
         return future;
     }
+
+    @Override
+    public String toString() {
+        return "ServerManager{" +
+                "type=" + type +
+                ", capacity=" + capacity +
+                ", serverState=" + serverState +
+                ", ip='" + ip + '\'' +
+                ", servers=" + servers +
+                '}';
+    }
 }

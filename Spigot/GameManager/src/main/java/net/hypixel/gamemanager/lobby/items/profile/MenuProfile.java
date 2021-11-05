@@ -54,11 +54,12 @@ public class MenuProfile extends Menu {
                 .build()
         ).setClickHandler(ev -> {
             ev.getWhoClicked().closeInventory();
-            BaseComponent comp = new ChatBuilder("&eRanks, Mystery Boxes, Network Boosters, and more:")
+            BaseComponent comp = new ChatBuilder("&eRanks, Mystery Boxes, Network Boosters, and more:\n")
                     .addText("&b" + StaticConfig.serverStoreFull, ClickUtil.url(StaticConfig.serverStoreFull))
                     .convert(BungeeTextConverter.INSTANCE);
             ev.getWhoClicked().spigot().sendMessage(comp);
         });
+        setElement(22, characterInformation);
 
         MenuElement customizeAppearance = new MenuElement(new ItemBuilder(Material.LEATHER_CHESTPLATE)
                 .setName("&aCustomize Appearances")

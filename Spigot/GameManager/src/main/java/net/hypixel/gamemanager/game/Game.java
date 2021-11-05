@@ -11,10 +11,13 @@ import net.hypixel.gamemanager.map.MapManager;
 import net.hypixel.gamemanager.queue.QueueState;
 import net.hypixel.gamemanager.scoreboard.HypixelBoardManager;
 import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyInstance;
+import net.hypixel.network.base.connection.packet.basic.request.RequestServerShutdown;
 import net.hypixel.network.base.connection.packet.map.response.ResponseMap;
 import net.hypixel.network.base.game.GameState;
 import net.hypixel.network.base.server.ServerInfo;
 import net.hypixel.network.base.server.ServerState;
+import net.hypixel.network.subscriptions.RequestSubscription;
+import net.hypixel.network.subscriptions.RequestSubscriptions;
 import net.hypixel.util.events.EventSubscriptions;
 import net.hypixel.util.tasks.Scheduler;
 import net.hypixel.util.timings.TimingManager;
@@ -50,6 +53,8 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
     @Getter
     private QueueState queueState;
 
+    private boolean restarting = false;
+
     public void onEnable() {
         File configFile = new File("instance.json");
         if (!configFile.exists()) throw new IllegalStateException("No instance.json found!");
@@ -69,6 +74,7 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
         identifyInstance(); // TODO: Move somewhere else?
 
         EventSubscriptions.instance.subscribe(this, Game.class);
+        RequestSubscriptions.getInstance().subscribe(this);
 
         Scheduler.scheduleSyncRepeatingTaskT(this::update, 0, 1);
 
@@ -86,6 +92,19 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
         super.onDisable();
 
         matchMakerExit(); // Leave the matchmaker
+        disable();
+
+        getPlayerManager().flushSaveQueue();
+        getPlayerManager().clear();
+
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            Result res = canJoin(player);
+            if (res.isAllowed()) {
+                getPlayerManager().addPlayer(createPlayer(player));
+            } else {
+                player.kickPlayer(res.getMessage());
+            }
+        }
     }
 
     public void reset() {
@@ -103,6 +122,11 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
             } else {
                 player.kickPlayer(res.getMessage());
             }
+        }
+
+        if (restarting) {
+            Bukkit.shutdown();
+            return;
         }
 
         resetMap();
@@ -180,12 +204,12 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
         connectionManager.controller.exitMatchMaker().queue();
     }
 
-    private void update0() {
+    public void update() {
         if (queueState.getStatus() == QueueState.Status.COUNTING_DOWN) {
             queueState.update();
         }
 
-        update();
+        super.update();
     }
 
     @Override
@@ -271,5 +295,14 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
                         ServerState.ONLINE
                 )
         );
+    }
+
+    @RequestSubscription
+    public void onShutdownRequest(RequestServerShutdown req) {
+        if (req.force) {
+            Bukkit.shutdown();
+        } else {
+            this.restarting = true;
+        }
     }
 }

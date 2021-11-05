@@ -17,6 +17,8 @@ public class DeliveryMan {
         this.npc.spawn(loc);
         ((NPCHuman) this.npc.getEntity()).setHideNameTag(true);
         HologramVirtual hologram = this.npc.createHologram();
+        hologram.addLine("&e&lRIGHT CLICK");
+        hologram.addLine("&bThe Spooky Man");
 //        hologram.addLine("Hytale Trailer").setTextProvider(new Function<Player, String>() {
 //            private boolean color = false;
 //            @Override
@@ -24,7 +26,5 @@ public class DeliveryMan {
 //                return "&" + ((color = !color) ? 'f' : '6') + "Hytale Trailer";
 //            }
 //        }); TODO: Grav
-        hologram.addLine("&bThe Spooky Man");
-        hologram.addLine("&e&lRIGHT CLICK");
     }
 }
