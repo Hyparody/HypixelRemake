@@ -4,7 +4,7 @@ import net.hypixel.gamemanager.GamePlayer;
 import net.hypixel.gamemanager.lobby.Lobby;
 import net.hypixel.gamemanager.lobby.LobbyPlayer;
 import net.hypixel.gamemanager.lobby.items.profile.MenuProfile;
-import net.hypixel.network.base.player.PermissionLevel;
+import net.hypixel.player.PermissionLevel;
 import net.hypixel.util.commands.LobbyCommand;
 import org.bukkit.entity.Player;
 

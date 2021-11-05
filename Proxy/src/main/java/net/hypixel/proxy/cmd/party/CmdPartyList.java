@@ -1,6 +1,6 @@
 package net.hypixel.proxy.cmd.party;
 
-import net.hypixel.network.base.player.BasePlayerInfo;
+import net.hypixel.player.BasePlayerInfo;
 import net.hypixel.proxy.HyProxy;
 import net.ultragrav.command.platform.BungeeCommand;
 

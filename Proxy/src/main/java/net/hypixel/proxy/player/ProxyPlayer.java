@@ -2,7 +2,7 @@ package net.hypixel.proxy.player;
 
 import net.hypixel.network.base.game.GameType;
 import net.hypixel.network.base.game.GameTypes;
-import net.hypixel.network.base.player.HypixelPlayer;
+import net.hypixel.player.HypixelPlayer;
 import net.hypixel.network.base.server.ServerInfo;
 import net.hypixel.proxy.HyProxy;
 import net.md_5.bungee.api.connection.ProxiedPlayer;

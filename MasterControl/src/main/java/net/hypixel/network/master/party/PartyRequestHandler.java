@@ -5,7 +5,7 @@ import net.hypixel.network.api.priv.party.Party;
 import net.hypixel.network.base.connection.ConnRequest;
 import net.hypixel.network.base.connection.packet.party.request.*;
 import net.hypixel.network.base.connection.packet.party.response.*;
-import net.hypixel.network.base.player.BasePlayerInfo;
+import net.hypixel.player.BasePlayerInfo;
 import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.balance.instance.Instance;
 import net.hypixel.network.master.connection.MasterRequestSubscription;

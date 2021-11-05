@@ -11,7 +11,7 @@ import net.hypixel.network.base.connection.packet.playercount.response.ResponseN
 import net.hypixel.network.base.connection.packet.proxy.request.RequestPlayerJoin;
 import net.hypixel.network.base.connection.packet.proxy.request.RequestPlayerJoinBulk;
 import net.hypixel.network.base.connection.packet.proxy.request.RequestPlayerQuit;
-import net.hypixel.network.base.player.BasePlayerInfo;
+import net.hypixel.player.BasePlayerInfo;
 import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.connection.MasterRequestSubscription;
 import net.hypixel.network.master.connection.MasterRequestSubscriptions;

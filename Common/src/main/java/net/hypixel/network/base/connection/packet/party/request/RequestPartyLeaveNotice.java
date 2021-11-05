@@ -1,7 +1,7 @@
 package net.hypixel.network.base.connection.packet.party.request;
 
 import net.hypixel.network.base.connection.ConnRequest;
-import net.hypixel.network.base.player.BasePlayerInfo;
+import net.hypixel.player.BasePlayerInfo;
 import net.ultragrav.serializer.Meta;
 
 //Proxy -> master

@@ -4,14 +4,9 @@ import lombok.Getter;
 import lombok.Setter;
 import net.hypixel.gamemanager.BaseServer;
 import net.hypixel.gamemanager.GamePlayer;
-import net.hypixel.gamemanager.game.Game;
-import net.hypixel.network.base.player.HypixelPlayer;
-import net.hypixel.network.base.player.PermissionLevel;
+import net.hypixel.player.PermissionLevel;
 import net.ultragrav.command.exception.CommandException;
 import net.ultragrav.command.platform.SpigotCommand;
-
-import java.util.UUID;
-import java.util.function.Function;
 
 @Getter
 public abstract class HypixelCommand<T extends GamePlayer> extends SpigotCommand {

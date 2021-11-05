@@ -30,7 +30,12 @@ public class ServerManager {
     }
 
     public ServerInfo getServer(net.hypixel.network.base.server.ServerInfo info) {
-        if (loadedServers.containsKey(info.name)) return loadedServers.get(info.name);
+        if (loadedServers.containsKey(info.name)) {
+            ServerInfo srv = loadedServers.get(info.name);
+            if (srv.getAddress().getHostString().equals(info.ip) && srv.getAddress().getPort() == info.port) {
+                return loadedServers.get(info.name);
+            }
+        }
 
         ServerInfo srv = ProxyServer.getInstance().constructServerInfo(info.name, new InetSocketAddress(info.ip, info.port), "", true);
         loadedServers.put(info.name, srv);

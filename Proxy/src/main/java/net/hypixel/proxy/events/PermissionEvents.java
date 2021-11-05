@@ -1,15 +1,12 @@
 package net.hypixel.proxy.events;
 
-import net.hypixel.network.base.player.PermissionLevel;
+import net.hypixel.player.PermissionLevel;
 import net.hypixel.proxy.HyProxy;
 import net.hypixel.proxy.player.ProxyPlayer;
 import net.md_5.bungee.api.connection.ProxiedPlayer;
 import net.md_5.bungee.api.event.PermissionCheckEvent;
-import net.md_5.bungee.api.event.ServerDisconnectEvent;
 import net.md_5.bungee.api.plugin.Listener;
 import net.md_5.bungee.event.EventHandler;
-
-import java.io.Console;
 
 public class PermissionEvents implements Listener {
     private HyProxy parent;

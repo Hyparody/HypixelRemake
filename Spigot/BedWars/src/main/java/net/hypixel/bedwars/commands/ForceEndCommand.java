@@ -4,7 +4,7 @@ import net.hypixel.bedwars.Bedwars;
 import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.network.base.game.GameState;
 import net.hypixel.util.commands.InstanceCommand;
-import net.hypixel.network.base.player.PermissionLevel;
+import net.hypixel.player.PermissionLevel;
 
 public class ForceEndCommand extends InstanceCommand<BedwarsPlayer, Bedwars> {
     public ForceEndCommand(Bedwars parent) {

@@ -1,6 +1,6 @@
 package net.hypixel.gamemanager;
 
-import net.hypixel.network.base.player.HypixelPlayerManager;
+import net.hypixel.player.HypixelPlayerManager;
 import net.hypixel.util.tasks.Scheduler;
 import org.bukkit.entity.HumanEntity;
 

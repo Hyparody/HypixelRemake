@@ -2,8 +2,8 @@ package net.hypixel.proxy.cmd;
 
 import lombok.Getter;
 import lombok.Setter;
-import net.hypixel.network.base.player.HypixelPlayer;
-import net.hypixel.network.base.player.PermissionLevel;
+import net.hypixel.player.HypixelPlayer;
+import net.hypixel.player.PermissionLevel;
 import net.hypixel.proxy.HyProxy;
 import net.hypixel.proxy.player.ProxyPlayer;
 import net.ultragrav.command.exception.CommandException;

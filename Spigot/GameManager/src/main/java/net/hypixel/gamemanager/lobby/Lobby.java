@@ -31,7 +31,7 @@ import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyL
 import net.hypixel.network.base.connection.packet.basic.request.RequestServerShutdown;
 import net.hypixel.network.base.connection.packet.party.response.ResponsePartyByPlayer;
 import net.hypixel.network.base.map.HypixelMap;
-import net.hypixel.network.base.player.PermissionLevel;
+import net.hypixel.player.PermissionLevel;
 import net.hypixel.network.base.server.ServerInfo;
 import net.hypixel.network.base.server.ServerState;
 import net.hypixel.network.subscriptions.RequestSubscription;

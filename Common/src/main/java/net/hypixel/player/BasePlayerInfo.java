@@ -1,4 +1,4 @@
-package net.hypixel.network.base.player;
+package net.hypixel.player;
 
 import net.ultragrav.serializer.JsonMeta;
 import net.ultragrav.serializer.Meta;

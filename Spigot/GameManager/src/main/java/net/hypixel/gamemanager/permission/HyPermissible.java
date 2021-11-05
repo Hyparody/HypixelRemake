@@ -1,9 +1,8 @@
 package net.hypixel.gamemanager.permission;
 
 import net.hypixel.gamemanager.BaseServer;
-import net.hypixel.gamemanager.Server;
-import net.hypixel.network.base.player.HypixelPlayer;
-import net.hypixel.network.base.player.PermissionLevel;
+import net.hypixel.player.HypixelPlayer;
+import net.hypixel.player.PermissionLevel;
 import org.bukkit.entity.Player;
 import org.bukkit.permissions.PermissibleBase;
 import org.bukkit.permissions.Permission;

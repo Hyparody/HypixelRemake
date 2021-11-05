@@ -1,9 +1,8 @@
 package net.hypixel.proxy.cmd;
 
-import net.hypixel.network.base.connection.packet.balance.response.ResponseQueuePlayer;
 import net.hypixel.network.base.game.GameMode;
 import net.hypixel.network.base.game.GameModes;
-import net.hypixel.network.base.player.PermissionLevel;
+import net.hypixel.player.PermissionLevel;
 import net.hypixel.proxy.HyProxy;
 import net.ultragrav.command.provider.EZProvider;
 import net.ultragrav.command.wrapper.chat.TextUtil;

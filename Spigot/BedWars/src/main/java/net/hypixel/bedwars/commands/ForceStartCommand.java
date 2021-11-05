@@ -3,7 +3,7 @@ package net.hypixel.bedwars.commands;
 import net.hypixel.bedwars.Bedwars;
 import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.network.base.game.GameState;
-import net.hypixel.network.base.player.PermissionLevel;
+import net.hypixel.player.PermissionLevel;
 import net.hypixel.util.commands.InstanceCommand;
 
 public class ForceStartCommand extends InstanceCommand<BedwarsPlayer, Bedwars> {

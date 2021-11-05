@@ -2,10 +2,8 @@ package net.hypixel.gamemanager.cmd;
 
 import net.hypixel.gamemanager.BaseServer;
 import net.hypixel.gamemanager.GamePlayer;
-import net.hypixel.gamemanager.game.Game;
 import net.hypixel.util.commands.HypixelCommand;
-import net.hypixel.util.commands.InstanceCommand;
-import net.hypixel.network.base.player.PermissionLevel;
+import net.hypixel.player.PermissionLevel;
 import net.ultragrav.command.provider.impl.SimpleEnumProvider;
 import net.ultragrav.command.provider.impl.spigot.PlayerProvider;
 import org.bukkit.entity.Player;

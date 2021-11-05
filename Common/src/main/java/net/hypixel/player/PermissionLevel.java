@@ -1,4 +1,4 @@
-package net.hypixel.network.base.player;
+package net.hypixel.player;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

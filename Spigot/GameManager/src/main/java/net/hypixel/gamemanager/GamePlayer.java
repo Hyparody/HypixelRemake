@@ -3,7 +3,7 @@ package net.hypixel.gamemanager;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
-import net.hypixel.network.base.player.HypixelPlayer;
+import net.hypixel.player.HypixelPlayer;
 import net.hypixel.util.TextUtils;
 import net.ultragrav.chat.components.Component;
 import net.ultragrav.chat.converters.BungeeTextConverter;

@@ -3,8 +3,7 @@ package net.hypixel.gamemanager.lobby;
 import net.hypixel.gamemanager.GameManager;
 import net.hypixel.gamemanager.GamePlayer;
 import net.hypixel.network.api.priv.party.Party;
-import net.hypixel.network.base.player.PermissionLevel;
-import org.bukkit.Bukkit;
+import net.hypixel.player.PermissionLevel;
 import org.bukkit.entity.Player;
 
 public class LobbyPlayer<L extends Lobby<?, ?>> extends GamePlayer {
