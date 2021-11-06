@@ -4,6 +4,7 @@ import net.hypixel.network.base.connection.packet.balance.request.*;
 import net.hypixel.network.base.connection.packet.balance.response.ResponseLobbyAssignment;
 import net.hypixel.network.base.connection.packet.balance.response.ResponseQueuePlayer;
 import net.hypixel.network.base.connection.packet.basic.request.*;
+import net.hypixel.network.base.connection.packet.basic.response.ResponseIdentifyLobby;
 import net.hypixel.network.base.connection.packet.basic.response.ResponseIdentifyServerManager;
 import net.hypixel.network.base.connection.packet.database.request.RequestPlayerData;
 import net.hypixel.network.base.connection.packet.database.request.RequestTrackPlayerData;
@@ -80,6 +81,7 @@ public abstract class Packet implements MetaSerializable  {
         registerPacket("identify_instance", RequestIdentifyInstance.class);
         registerPacket("identify_proxy", RequestIdentifyProxy.class);
         registerPacket("identify_lobby", RequestIdentifyLobby.class);
+        registerPacket("identify_lobby_response", ResponseIdentifyLobby.class);
         registerPacket("player_data_get_response", ResponsePlayerData.class);
         registerPacket("player_data_track", RequestTrackPlayerData.class);
         registerPacket("player_data_untrack", RequestUntrackPlayerData.class);

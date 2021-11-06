@@ -4,6 +4,7 @@ import net.hypixel.network.base.connection.packet.balance.request.RequestLobbyAs
 import net.hypixel.network.base.connection.packet.balance.request.RequestUpdatePlayerCount;
 import net.hypixel.network.base.connection.packet.balance.response.ResponseLobbyAssignment;
 import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyLobby;
+import net.hypixel.network.base.connection.packet.basic.response.ResponseIdentifyLobby;
 import net.hypixel.network.base.game.GameType;
 import net.hypixel.network.base.server.ServerType;
 import net.hypixel.network.master.connection.MasterRequestSubscription;
@@ -26,7 +27,7 @@ import java.util.concurrent.locks.ReentrantLock;
 public class MasterLobbyManager {
     public Logger logger = LoggerFactory.getLogger("MasterLobbyManager");
 
-    private final Map<GameType, Set<Lobby>> lobbies = new HashMap<>();
+    private final Map<GameType, LobbyManager> lobbies = new HashMap<>();
     private final Map<String, Lobby> byName = new HashMap<>();
     private final ReentrantLock lock = new ReentrantLock();
 
@@ -35,20 +36,20 @@ public class MasterLobbyManager {
         MasterEvents.getInstance().subscribe(this, MasterLobbyManager.class);
     }
 
-    public void addLobby(Lobby lobby) {
+    public int addLobby(Lobby lobby) {
         lock.lock();
-        lobbies.putIfAbsent(lobby.type, new HashSet<>());
-        lobbies.get(lobby.type).add(lobby);
+        lobbies.putIfAbsent(lobby.type, new LobbyManager(lobby.type));
+        int index = lobbies.get(lobby.type).addLobby(lobby);
         byName.put(lobby.serverInfo.name, lobby);
         lock.unlock();
+        return index;
     }
 
     public void removeLobby(String name) {
         lock.lock();
         Lobby lobby = byName.remove(name);
-        if(lobby != null) {
-            lobbies.putIfAbsent(lobby.type, new HashSet<>());
-            lobbies.get(lobby.type).remove(lobby);
+        if (lobby != null) {
+            getLobbyManager(lobby.type).removeLobby(lobby);
         }
         lock.unlock();
     }
@@ -60,16 +61,12 @@ public class MasterLobbyManager {
         return lobby;
     }
 
-    public Set<Lobby> getLobbies(GameType type) {
+    public LobbyManager getLobbyManager(GameType type) {
         lock.lock();
-        Set<Lobby> set;
-        if (lobbies.get(type) == null) {
-            set = new HashSet<>();
-        } else {
-            set = new HashSet<>(lobbies.get(type));
-        }
+        lobbies.putIfAbsent(type, new LobbyManager(type));
+        LobbyManager manager = lobbies.get(type);
         lock.unlock();
-        return set;
+        return manager;
     }
 
     public Set<Lobby> getLobbies() {
@@ -85,7 +82,8 @@ public class MasterLobbyManager {
 
         Lobby lobby = new Lobby(request.serverInfo, request.type, connection, request.serverState);
         connection.parent = lobby;
-        addLobby(lobby);
+        int id = addLobby(lobby);
+        connection.respond(request.reqId, new ResponseIdentifyLobby(id));
 
         ServerIdentifyEvent event = new ServerIdentifyEvent(ServerType.LOBBY, lobby);
         MasterEvents.getInstance().publish(event);
@@ -104,7 +102,7 @@ public class MasterLobbyManager {
         Lobby minLobby = null;
         int min = Integer.MAX_VALUE;
 
-        for (Lobby lobby : getLobbies(type)) {
+        for (Lobby lobby : getLobbyManager(type).getLobbies()) {
             if (minLobby == null || lobby.capacityManager.getNumPlayers() < min) {
                 minLobby = lobby;
                 min = lobby.capacityManager.getNumPlayers();

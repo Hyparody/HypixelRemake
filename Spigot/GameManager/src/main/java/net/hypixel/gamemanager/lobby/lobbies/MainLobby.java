@@ -19,11 +19,11 @@ public class MainLobby extends Lobby<LobbyPlayer<MainLobby>, LobbyMapData> {
     public void enable() {
         setScoreboardText(
                 new SBElement("").setTextProvider(pl -> "Rank: " + getPlayerManager().getPlayer(pl).getRankName()),
-                new SBElement("Mystery Dust: &a4,522"),
+                new SBElement("").setTextProvider(pl -> "Mystery Dust: &a" + NumberUtils.formatFull(getPlayerManager().getPlayer(pl).getMysteryDust())),
                 new SBElement("Achievements: &a4,480"),
                 new SBElement("Level: &a164"),
                 new SBElement(""),
-                new SBElement("Lobby: &a1"),
+                new SBElement("").setTextGetter(() -> "Lobby: &a" + (lobbyId + 1)),
                 new SBElement("Players: &aLoading...").setTextGetter(() -> "Players: &a" + NumberUtils.formatFull(networkCount)),
                 new SBElement(""),
                 new SBElement("Baskets Found: &a25&f/&a25")

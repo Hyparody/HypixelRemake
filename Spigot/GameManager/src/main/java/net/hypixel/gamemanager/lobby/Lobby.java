@@ -93,6 +93,7 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
 
     public InstancePartyManager partyManager;
 
+    public int lobbyId = -1;
     public LobbyState state = LobbyState.STARTING;
 
     public void onEnable() {
@@ -119,10 +120,10 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
 
         partyManager = new InstancePartyManager();
 
-        connectionManager.request(new RequestIdentifyLobby(
+        connectionManager.controller.identifyLobby(
                 new ServerInfo(config.name, config.ip, config.port),
                 config.gameType, ServerState.ONLINE
-        ));
+        ).queue().thenAccept(res -> lobbyId = res.id);
 
         logger.debug("Starting connection polling loop");
         connectionManager.autoPoll();

@@ -1,5 +1,7 @@
 package net.hypixel.network.base.control;
 
+import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyLobby;
+import net.hypixel.network.base.connection.packet.basic.response.ResponseIdentifyLobby;
 import net.hypixel.network.base.connection.packet.map.request.RequestMap;
 import net.hypixel.network.base.connection.packet.map.response.ResponseMap;
 import net.hypixel.network.base.connection.packet.playercount.request.RequestNetworkCount;
@@ -7,6 +9,7 @@ import net.hypixel.network.base.connection.packet.playercount.response.ResponseN
 import net.hypixel.network.base.connection.packet.proxy.request.RequestPlayerQuit;
 import net.hypixel.network.base.connection.packet.servermanager.request.RequestUpdateServerManager;
 import net.hypixel.network.base.connection.packet.servermanager.response.ResponseUpdateServerManager;
+import net.hypixel.network.base.server.ServerInfo;
 import net.hypixel.network.base.server.ServerState;
 import net.hypixel.network.base.server.ServerType;
 import net.hypixel.network.base.connection.ConnRequest;
@@ -73,6 +76,9 @@ public class MasterController {
 
     public ControlAction<ResponseIdentifyServerManager> identifyServerManager(ServerType type, int capacity, ServerState state) {
         return action(new RequestIdentifyServerManager(type, capacity, state));
+    }
+    public ControlAction<ResponseIdentifyLobby> identifyLobby(ServerInfo info, GameType type, ServerState state) {
+        return action(new RequestIdentifyLobby(info, type, state));
     }
 
     //Player

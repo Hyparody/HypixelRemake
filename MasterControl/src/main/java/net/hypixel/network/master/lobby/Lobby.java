@@ -8,7 +8,6 @@ import net.hypixel.network.master.connection.Server;
 import net.hypixel.network.master.connection.ServerConnection;
 
 public class Lobby extends Server {
-
     public final GameType type;
     public final CapacityManager capacityManager = new CapacityManager();
 
