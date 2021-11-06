@@ -23,6 +23,7 @@
         <module>Proxy</module>
         <module>ServerManager</module>
         <module>Dev</module>
+        <module>Goliath</module>
     </modules>
 
     <build>

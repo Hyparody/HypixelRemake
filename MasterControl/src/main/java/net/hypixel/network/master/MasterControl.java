@@ -15,6 +15,7 @@ import net.hypixel.network.master.console.MasterConsoleSender;
 import net.hypixel.network.master.database.MasterDatabase;
 import net.hypixel.network.master.event.MasterEvents;
 import net.hypixel.network.master.event.ServerConnectEvent;
+import net.hypixel.network.master.goliath.MasterGoliathManager;
 import net.hypixel.network.master.key.KeyManager;
 import net.hypixel.network.master.lobby.Lobby;
 import net.hypixel.network.master.lobby.MasterLobbyManager;
@@ -62,6 +63,7 @@ public class MasterControl {
     public MasterMapManager mapManager;
     public MasterConsole console;
     public MasterCommandManager commandManager;
+    public MasterGoliathManager goliathManager;
 
     //Connection listener listens for connections for proxies, servers, lobbies, etc.
     public MasterConnectionListener connectionListener = new MasterConnectionListener(1144);
@@ -92,6 +94,7 @@ public class MasterControl {
         keyManager = new KeyManager();
         mapManager = new MasterMapManager(new File("maps"));
         console = new MasterConsole();
+        goliathManager = new MasterGoliathManager();
 
         logger.debug("Modules initialized");
 
