@@ -8,4 +8,14 @@
     <listener>
         <listener-class>net.hypixel.goliath.GoliathContextListener</listener-class>
     </listener>
+
+    <servlet>
+        <servlet-name>GoliathSocketServlet</servlet-name>
+        <servlet-class>net.hypixel.goliath.socket.GoliathSocketServlet</servlet-class>
+    </servlet>
+
+    <servlet-mapping>
+        <servlet-name>GoliathSocketServlet</servlet-name>
+        <url-pattern>/socket.io/*</url-pattern>
+    </servlet-mapping>
 </web-app>

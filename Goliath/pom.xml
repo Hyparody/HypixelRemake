@@ -33,6 +33,12 @@
             <artifactId>jstl</artifactId>
             <version>1.1.2</version>
         </dependency>
+
+        <dependency>
+            <groupId>com.codeminders.socketio</groupId>
+            <artifactId>socket-io</artifactId>
+            <version>1.0.10</version>
+        </dependency>
     </dependencies>
 
     <build>
@@ -43,7 +49,7 @@
                 <version>1.7.0.1.1</version>
                 <configuration>
                     <sourceDirectory>${project.basedir}/src/main/less</sourceDirectory>
-                    <outputDirectory>${project.basedir}/web/css</outputDirectory>
+                    <outputDirectory>src/main/web/css</outputDirectory>
                     <compress>true</compress>
                 </configuration>
                 <executions>
@@ -59,7 +65,7 @@
                 <artifactId>maven-war-plugin</artifactId>
                 <version>3.3.1</version>
                 <configuration>
-                    <warSourceDirectory>web</warSourceDirectory>
+                    <warSourceDirectory>src/main/web</warSourceDirectory>
                 </configuration>
             </plugin>
             <plugin>
@@ -67,7 +73,7 @@
                 <artifactId>tomcat6-maven-plugin</artifactId>
                 <version>2.2</version>
                 <configuration>
-                    <warSourceDirectory>web</warSourceDirectory>
+                    <warSourceDirectory>src/main/web</warSourceDirectory>
                 </configuration>
             </plugin>
         </plugins>
