@@ -7,10 +7,23 @@
     }
 %>
 
+<%@ page contentType="text/html;charset=UTF-8" language="java" %>
+
 <%@ page import="net.hypixel.goliath.GoliathMain" %>
 
-<jsp:include page="templates/defaults.jsp" />
-<jsp:include page="templates/navbar.jsp" />
-
-<p><%= GoliathMain.instance.connection.isOpen() %></p>
+<html>
+<head>
+    <jsp:include page="WEB-INF/templates/defaults.jsp"/>
+    <jsp:include page="WEB-INF/templates/navbar.jsp"/>
+</head>
+<body>
+<p><%= GoliathMain.instance.connection.isOpen() %>
+</p>
 <%= sess.loggedIn %>
+
+<jsp:include page="WEB-INF/templates/scripts.jsp">
+    <jsp:param name="scripts" value="home" />
+</jsp:include>
+</body>
+</html>
+

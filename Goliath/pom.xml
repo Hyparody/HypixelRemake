@@ -62,6 +62,36 @@
             </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-antrun-plugin</artifactId>
+                <version>1.8</version>
+                <executions>
+                    <execution>
+                        <id>typescript</id>
+                        <phase>generate-sources</phase>
+                        <configuration>
+                            <failOnError>false</failOnError>
+                            <target>
+                                <exec executable="cmd" dir="${project.basedir}/src/main/typescript" failonerror="true"
+                                    os="Windows 10"
+                                >
+                                    <arg line="/C yarn"/>
+                                </exec>
+                                <exec executable="cmd" dir="${project.basedir}/src/main/typescript" failonerror="true"
+                                      os="Windows 10"
+                                >
+                                    <arg line="/C yarn"/>
+                                    <arg value="build"/>
+                                </exec>
+                            </target>
+                        </configuration>
+                        <goals>
+                            <goal>run</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-war-plugin</artifactId>
                 <version>3.3.1</version>
                 <configuration>
@@ -73,6 +103,7 @@
                 <artifactId>tomcat6-maven-plugin</artifactId>
                 <version>2.2</version>
                 <configuration>
+                    <path>/</path>
                     <warSourceDirectory>src/main/web</warSourceDirectory>
                 </configuration>
             </plugin>

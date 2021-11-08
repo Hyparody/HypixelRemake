@@ -26,8 +26,8 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <html>
 <head>
-    <jsp:include page="templates/defaults.jsp"/>
-    <jsp:include page="templates/form.jsp"/>
+    <jsp:include page="WEB-INF/templates/defaults.jsp" />
+    <jsp:include page="WEB-INF/templates/form.jsp" />
     <link rel="stylesheet" href="css/login.css">
     <title>Goliath Login</title>
 </head>

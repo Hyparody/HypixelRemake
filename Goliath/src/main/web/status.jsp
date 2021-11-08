@@ -1,2 +1,2 @@
-<jsp:include page="templates/defaults.jsp" />
-<jsp:include page="templates/navbar.jsp" />
+<jsp:include page="WEB-INF/templates/defaults.jsp" />
+<jsp:include page="WEB-INF/templates/navbar.jsp" />
