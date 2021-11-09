@@ -1,7 +1,7 @@
 <%@ page import="net.hypixel.goliath.session.GoliathSession" %>
 <%
     GoliathSession sess = GoliathSession.getSession(request);
-    if (!sess.loggedIn) {
+    if (!sess.isLoggedIn()) {
         response.sendRedirect(request.getContextPath() + "/login.jsp");
         return;
     }
@@ -19,7 +19,6 @@
 <body>
 <p><%= GoliathMain.instance.connection.isOpen() %>
 </p>
-<%= sess.loggedIn %>
 
 <jsp:include page="WEB-INF/templates/scripts.jsp">
     <jsp:param name="scripts" value="home" />

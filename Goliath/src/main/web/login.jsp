@@ -10,11 +10,10 @@
             return;
         }
 
-        sess.loggedIn = true;
-        System.out.println("username: " + username + ", password: " + password);
+        sess.login(username, password);
     }
 
-    if (sess.loggedIn) {
+    if (sess.isLoggedIn()) {
         if (request.getParameter("redirect") != null)
             response.sendRedirect(request.getContextPath() + request.getParameter("redirect"));
         else

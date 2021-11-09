@@ -4,14 +4,11 @@ import net.ultragrav.serializer.GravSerializer;
 import net.ultragrav.serializer.JsonMeta;
 import net.ultragrav.serializer.JsonMetaSerializable;
 
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.IOException;
+import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 
-public class GoliathAccount implements JsonMetaSerializable {
+public class GoliathAccount implements JsonMetaSerializable, Serializable {
     private String username;
     private String salt;
     private String hashedPassword;

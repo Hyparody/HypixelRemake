@@ -4,7 +4,8 @@ const webpack = require('webpack')
 module.exports = {
     entry: {
         "io": './src/io.tsx',
-        "home": './src/home.tsx'
+        "home": './src/home.tsx',
+        "chart": './src/chart.tsx'
     },
     module: {
         rules: [
