@@ -1,16 +1,15 @@
 package net.hypixel.network.master.proxymanager;
 
-import net.hypixel.network.base.connection.packet.balance.request.RequestUpdatePlayerCount;
 import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyProxy;
+import net.hypixel.network.base.connection.packet.proxy.request.RequestListProxies;
 import net.hypixel.network.base.connection.packet.proxy.request.RequestMovePlayerPlayer;
 import net.hypixel.network.base.connection.packet.proxy.request.RequestMovePlayerServer;
+import net.hypixel.network.base.connection.packet.proxy.response.ResponseListProxies;
 import net.hypixel.network.base.connection.packet.proxy.response.ResponseMovePlayer;
+import net.hypixel.network.base.server.BasicServerReport;
 import net.hypixel.network.base.server.ServerType;
 import net.hypixel.network.master.MasterControl;
-import net.hypixel.network.master.connection.MasterRequestSubscription;
-import net.hypixel.network.master.connection.MasterRequestSubscriptions;
-import net.hypixel.network.master.connection.Server;
-import net.hypixel.network.master.connection.ServerConnection;
+import net.hypixel.network.master.connection.*;
 import net.hypixel.network.master.event.MasterEventHandler;
 import net.hypixel.network.master.event.MasterEvents;
 import net.hypixel.network.master.event.ServerDisconnectEvent;
@@ -20,7 +19,9 @@ import net.hypixel.network.master.proxymanager.player.PlayerManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -67,10 +68,6 @@ public class MasterProxyManager {
         MasterEvents.getInstance().publish(event);
     }
 
-    @MasterRequestSubscription
-    private void onUpdatePlayerCount(Proxy proxy, RequestUpdatePlayerCount request) {
-        proxy.capacityManager.setNumPlayers(request.count);
-    }
 
     @MasterRequestSubscription
     private void onSend(Server sender, RequestMovePlayerServer request) {
@@ -91,13 +88,21 @@ public class MasterProxyManager {
         if (player == null || player2 == null)
             throw new IllegalStateException("Player or player2 cannot be null. From: " + sender); //possibly change to just return
 
-        player2.getServer().thenAccept(s -> {
-            if (s == null) {
-                sender.getConnection().respond(request.reqId, new ResponseMovePlayer(false));
-                return;
-            }
-            player.send(s, b -> sender.getConnection().respond(request.reqId, new ResponseMovePlayer(b)));
-        });
+        Server server = player2.getServer();
+        if (server == null) {
+            sender.getConnection().respond(request.reqId, new ResponseMovePlayer(false));
+            return;
+        }
+        player.send(server, b -> sender.getConnection().respond(request.reqId, new ResponseMovePlayer(b)));
+    }
+
+    @MasterRequestSubscription
+    private void onListProxies(RequestMaker sender, RequestListProxies request) {
+        List<BasicServerReport> reportList = new ArrayList<>();
+        for (Proxy proxy : proxies.values()) {
+            reportList.add(new BasicServerReport(ServerType.PROXY, proxy.getServerInfo(), proxy.getPlayers().size()));
+        }
+        sender.respond(request.reqId, new ResponseListProxies(reportList));
     }
 
     @MasterEventHandler

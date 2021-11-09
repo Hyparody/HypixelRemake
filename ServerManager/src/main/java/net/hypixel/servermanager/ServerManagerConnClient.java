@@ -4,10 +4,10 @@ import net.hypixel.network.base.connection.ConnRequest;
 import net.hypixel.network.base.connection.HyConnClient;
 import net.hypixel.network.base.connection.packet.servermanager.request.RequestCreateServer;
 import net.hypixel.network.base.connection.packet.servermanager.request.RequestGetCapacity;
-import net.hypixel.network.base.connection.packet.servermanager.request.RequestListServers;
+import net.hypixel.network.base.connection.packet.servermanager.request.RequestServerManagerListServers;
 import net.hypixel.network.base.connection.packet.servermanager.response.ResponseCreateServer;
 import net.hypixel.network.base.connection.packet.servermanager.response.ResponseGetCapacity;
-import net.hypixel.network.base.connection.packet.servermanager.response.ResponseListServers;
+import net.hypixel.network.base.connection.packet.servermanager.response.ResponseServerManagerListServers;
 import net.hypixel.network.base.server.BasicServerReport;
 
 import java.util.ArrayList;
@@ -46,7 +46,7 @@ public class ServerManagerConnClient extends HyConnClient {
 
             respond(request.reqId, new ResponseCreateServer(true, parent.getServerCount(), server.createInfo()));
         }
-        if (request instanceof RequestListServers) {
+        if (request instanceof RequestServerManagerListServers) {
             List<BasicServerReport> reportList = new ArrayList<>();
             for (ManagedServer managedServer : parent.getManagedServers()) {
                 reportList.add(new BasicServerReport(managedServer.getType(),
@@ -55,7 +55,7 @@ public class ServerManagerConnClient extends HyConnClient {
                         managedServer.settings.getGameMode(),
                         managedServer.settings.getMap()));
             }
-            respond(request.reqId, new ResponseListServers(reportList));
+            respond(request.reqId, new ResponseServerManagerListServers(reportList));
         }
     }
 }

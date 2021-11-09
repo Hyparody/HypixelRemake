@@ -24,6 +24,7 @@ import net.hypixel.network.master.party.MasterPartyManager;
 import net.hypixel.network.master.proxymanager.MasterProxyManager;
 import net.hypixel.network.master.proxymanager.Proxy;
 import net.hypixel.network.master.proxymanager.player.MasterPlayer;
+import net.hypixel.network.master.scheduler.MasterScheduler;
 import net.hypixel.network.master.servermanager.MasterServerManager;
 import net.hypixel.util.FileUtil;
 import org.slf4j.Logger;
@@ -53,6 +54,7 @@ public class MasterControl {
     private final List<ServerConnection> connections = new ArrayList<>();
 
     //Modules
+    public MasterScheduler scheduler;
     public MasterBalanceManager balanceManager;
     public MasterProxyManager proxyManager;
     public MasterDatabase database;
@@ -84,6 +86,7 @@ public class MasterControl {
 
         // Instantiate modules
         logger.debug("Initializing modules...");
+        scheduler = new MasterScheduler();
         commandManager = new MasterCommandManager();
         balanceManager = new MasterBalanceManager();
         proxyManager = new MasterProxyManager();
@@ -192,6 +195,8 @@ public class MasterControl {
         }
 
         balanceManager.getMatchMaker().update();
+
+        scheduler.tick();
 
         tick++;
     }

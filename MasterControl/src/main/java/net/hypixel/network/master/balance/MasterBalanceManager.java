@@ -1,27 +1,26 @@
 package net.hypixel.network.master.balance;
 
-import net.hypixel.network.base.connection.packet.balance.request.RequestUpdatePlayerCount;
+import net.hypixel.network.base.connection.packet.balance.request.RequestListInstances;
+import net.hypixel.network.base.connection.packet.balance.response.ResponseListInstances;
 import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyInstance;
 import net.hypixel.network.base.connection.packet.proxy.request.RequestGetPlayerServer;
 import net.hypixel.network.base.connection.packet.proxy.response.ResponseGetPlayerServer;
+import net.hypixel.network.base.map.HypixelMap;
+import net.hypixel.network.base.server.BasicServerReport;
 import net.hypixel.network.base.server.ServerType;
 import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.balance.instance.Instance;
 import net.hypixel.network.master.balance.matchmaker.MasterMatchMaker;
 import net.hypixel.network.master.connection.MasterRequestSubscription;
 import net.hypixel.network.master.connection.MasterRequestSubscriptions;
+import net.hypixel.network.master.connection.RequestMaker;
 import net.hypixel.network.master.connection.ServerConnection;
-import net.hypixel.network.master.event.MasterEventHandler;
-import net.hypixel.network.master.event.MasterEvents;
-import net.hypixel.network.master.event.ServerDisconnectEvent;
-import net.hypixel.network.master.event.ServerIdentifyEvent;
+import net.hypixel.network.master.event.*;
 import net.hypixel.network.master.proxymanager.player.MasterPlayer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Map;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class MasterBalanceManager {
@@ -70,7 +69,8 @@ public class MasterBalanceManager {
 
     @MasterRequestSubscription //On Identify
     private void onIdentify(ServerConnection connection, RequestIdentifyInstance request) {
-        Instance instance = new Instance(request.serverInfo, request.mode, connection, request.gameState, request.serverState);
+        HypixelMap map = MasterControl.getInstance().mapManager.getMap(request.map);
+        Instance instance = new Instance(request.serverInfo, request.mode, connection, request.gameState, request.serverState, map);
         connection.parent = instance;
         addInstance(instance);
 
@@ -82,20 +82,35 @@ public class MasterBalanceManager {
         MasterEvents.getInstance().publish(event);
     }
 
-    @MasterRequestSubscription
-    private void onUpdatePlayerCount(Instance instance, RequestUpdatePlayerCount request) { //Should be sent everytime a player joins (while in matchmaker)
-        instance.getCapacityManager().setNumPlayers(request.count);
-        request.joins.forEach(instance.getCapacityManager()::release);
+    @MasterEventHandler
+    private void onUpdatePlayerCount(PlayerServerSetEvent event) {
+        if (event.getServer() instanceof Instance) {
+            ((Instance) event.getServer()).getMatchHelper().release(event.getPlayer().getUniqueId());
+        }
     }
 
     @MasterRequestSubscription
-    private void onGetServer(Instance instance, RequestGetPlayerServer request) {
+    private void onGetServer(RequestMaker maker, RequestGetPlayerServer request) {
         MasterPlayer player = MasterControl.getInstance().proxyManager.playerManager.getPlayer(request.player);
-        if (player == null) {
-            instance.getConnection().respond(request.reqId, new ResponseGetPlayerServer((String) null));
+        if (player == null || player.getServer() == null) {
+            maker.respond(request.reqId, new ResponseGetPlayerServer((String) null));
             return;
         }
-        player.getServer().thenAccept((s) -> instance.getConnection().respond(request.reqId, new ResponseGetPlayerServer(s.getName())));
+        maker.respond(request.reqId, new ResponseGetPlayerServer(player.getServer().getServerInfo().name));
+    }
+
+    @MasterRequestSubscription
+    private void onListInstances(RequestMaker maker, RequestListInstances request) {
+        List<BasicServerReport> reportList = new ArrayList<>();
+        for (Instance instance : getInstances()) {
+            reportList.add(new BasicServerReport(ServerType.MINI,
+                    instance.getServerInfo(),
+                    instance.getMode().parent,
+                    instance.getMode(),
+                    instance.getMap().name,
+                    instance.getPlayers().size()));
+        }
+        maker.respond(request.reqId, new ResponseListInstances(reportList));
     }
 
     @MasterEventHandler

@@ -1,6 +1,8 @@
 package net.hypixel.network.base.connection.packet;
 
 import net.hypixel.network.base.connection.packet.balance.request.*;
+import net.hypixel.network.base.connection.packet.balance.response.ResponseListInstances;
+import net.hypixel.network.base.connection.packet.balance.response.ResponseListLobbies;
 import net.hypixel.network.base.connection.packet.balance.response.ResponseLobbyAssignment;
 import net.hypixel.network.base.connection.packet.balance.response.ResponseQueuePlayer;
 import net.hypixel.network.base.connection.packet.basic.request.*;
@@ -21,6 +23,7 @@ import net.hypixel.network.base.connection.packet.playercount.request.RequestNet
 import net.hypixel.network.base.connection.packet.playercount.response.ResponseNetworkCount;
 import net.hypixel.network.base.connection.packet.proxy.request.*;
 import net.hypixel.network.base.connection.packet.proxy.response.ResponseGetPlayerServer;
+import net.hypixel.network.base.connection.packet.proxy.response.ResponseListProxies;
 import net.hypixel.network.base.connection.packet.proxy.response.ResponseMovePlayer;
 import net.hypixel.network.base.connection.packet.proxy.response.ResponsePlayerLogin;
 import net.hypixel.network.base.connection.packet.servermanager.request.*;
@@ -47,6 +50,7 @@ public abstract class Packet implements MetaSerializable  {
         //Balance
         registerPacket("lobby_assignment", RequestLobbyAssignment.class);
         registerPacket("lobby_assignment_response", ResponseLobbyAssignment.class);
+        registerPacket("update_player_server", RequestUpdatePlayerServer.class);
 
         //Match maker
         registerPacket("match_maker_enter", RequestEnterMatchMaker.class);
@@ -63,8 +67,17 @@ public abstract class Packet implements MetaSerializable  {
         //Server Manager
         registerPacket("identify_server_manager", RequestIdentifyServerManager.class);
         registerPacket("response_identify_server_manager", ResponseIdentifyServerManager.class);
-        registerPacket("list_servers", RequestListServers.class);
-        registerPacket("list_servers_response", ResponseListServers.class);
+
+        //Server Listing
+        registerPacket("list_servermanager_servers", RequestServerManagerListServers.class);
+        registerPacket("list_servermanager_servers_response", ResponseServerManagerListServers.class);
+        registerPacket("list_proxies", RequestListProxies.class);
+        registerPacket("list_proxies_response", ResponseListProxies.class);
+        registerPacket("list_instances", RequestListInstances.class);
+        registerPacket("list_instances_response", ResponseListInstances.class);
+        registerPacket("list_lobbies", RequestListLobbies.class);
+        registerPacket("list_lobbies_response", ResponseListLobbies.class);
+
 
         registerPacket("create_server", RequestCreateServer.class);
         registerPacket("create_server_response", ResponseCreateServer.class);

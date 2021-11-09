@@ -7,11 +7,11 @@ import net.ultragrav.serializer.Meta;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ResponseListServers extends ConnResponse {
+public class ResponseServerManagerListServers extends ConnResponse {
 
     private final List<BasicServerReport> reportList;
 
-    public ResponseListServers(List<BasicServerReport> reportList) {
+    public ResponseServerManagerListServers(List<BasicServerReport> reportList) {
         this.reportList = reportList;
     }
 
@@ -19,7 +19,7 @@ public class ResponseListServers extends ConnResponse {
         return reportList;
     }
 
-    public ResponseListServers(Meta meta) {
+    public ResponseServerManagerListServers(Meta meta) {
         reportList = new ArrayList<>();
         int size = meta.get("size");
         for (int i = 0; i < size; i++) {

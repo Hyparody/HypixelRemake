@@ -27,7 +27,6 @@ import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 import java.io.File;
-import java.util.Collections;
 
 /**
  * The abstract game class
@@ -178,10 +177,11 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
 
     @Override
     public void joinServer(T player) {
-        if (getGameState() == GameState.QUEUE) {
 
-            //Notify master control of the join.
-            connectionManager.controller.updatePlayerCount(getPlayerManager().getPlayers().size(), Collections.singletonList(player.getId()));
+        //Notify master control of the join
+        connectionManager.controller.updatePlayerServer(player.getId());
+
+        if (getGameState() == GameState.QUEUE) {
 
             broadcast("§7" + player.getName() + "§e has joined (§b" + Bukkit.getOnlinePlayers().size() + "§e/§b" + getMaxPlayers() + "§e)!");
             joinQueue(player);

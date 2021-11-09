@@ -138,4 +138,10 @@ public class KeyManager {
         lock.unlock();
         return masterKey != null && masterKey.uses.get() != 0; //Will only ever be 0 JUST before removal.
     }
+
+    public void addKey(MasterKey key) {
+        lock.lock();
+        keys.put(key.key, key);
+        lock.unlock();
+    }
 }

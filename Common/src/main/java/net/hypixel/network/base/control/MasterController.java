@@ -77,8 +77,14 @@ public class MasterController {
     public ControlAction<ResponseIdentifyServerManager> identifyServerManager(ServerType type, int capacity, ServerState state) {
         return action(new RequestIdentifyServerManager(type, capacity, state));
     }
-    public ControlAction<ResponseIdentifyLobby> identifyLobby(ServerInfo info, GameType type, ServerState state) {
-        return action(new RequestIdentifyLobby(info, type, state));
+    public ControlAction<ResponseIdentifyLobby> identifyLobby(ServerInfo info, GameType type, ServerState state, String map) {
+        return action(new RequestIdentifyLobby(info, type, state, map));
+    }
+    public ControlAction<Void> updatePlayerCount(int playerCount, List<UUID> joins) {
+        return actionNoResponse(new RequestUpdatePlayerCount(playerCount, joins));
+    }
+    public ControlAction<Void> updatePlayerServer(UUID playerId) {
+        return actionNoResponse(new RequestUpdatePlayerServer(playerId));
     }
 
     //Player
@@ -123,9 +129,6 @@ public class MasterController {
     }
     public ControlAction<Void> updateGameState(GameState state) {
         return actionNoResponse(new RequestUpdateGameState(state));
-    }
-    public ControlAction<Void> updatePlayerCount(int playerCount, List<UUID> joins) {
-        return actionNoResponse(new RequestUpdatePlayerCount(playerCount, joins));
     }
     public ControlAction<ResponseQueuePlayer> queuePlayer(UUID player, GameMode mode) {
         return action(new RequestQueuePlayer(player, mode));

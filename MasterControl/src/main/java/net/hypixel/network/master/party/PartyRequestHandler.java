@@ -5,7 +5,6 @@ import net.hypixel.network.api.priv.party.Party;
 import net.hypixel.network.base.connection.ConnRequest;
 import net.hypixel.network.base.connection.packet.party.request.*;
 import net.hypixel.network.base.connection.packet.party.response.*;
-import net.hypixel.player.BasePlayerInfo;
 import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.balance.instance.Instance;
 import net.hypixel.network.master.connection.MasterRequestSubscription;
@@ -13,6 +12,7 @@ import net.hypixel.network.master.connection.MasterRequestSubscriptions;
 import net.hypixel.network.master.connection.Server;
 import net.hypixel.network.master.proxymanager.Proxy;
 import net.hypixel.network.master.proxymanager.player.MasterPlayer;
+import net.hypixel.player.BasePlayerInfo;
 import net.ultragrav.serializer.JsonMeta;
 
 import java.util.*;
@@ -64,10 +64,9 @@ public class PartyRequestHandler {
                 data.set("rank", owner.data.get("rank"));
                 BasePlayerInfo basePlayerInfo = new BasePlayerInfo(owner.id, owner.name, data);
 
-                owner.getServer().thenAccept(s -> {
-                    if (s != null)
-                        s.getConnection().request(new RequestPartyJoinNotice(party.getId(), basePlayerInfo, false));
-                });
+                if (owner.getServer() != null) {
+                    owner.getServer().getConnection().request(new RequestPartyJoinNotice(party.getId(), basePlayerInfo, false));
+                }
 
                 //To owner's proxy
                 owner.proxy.getConnection().request(new RequestPartyJoinNotice(party.getId(), basePlayerInfo, false));
@@ -178,9 +177,10 @@ public class PartyRequestHandler {
 
         RequestPartyJoinNotice notice = new RequestPartyJoinNotice(party.getId(), basePlayerInfo, request.force);
         sendToUniqueProxiesInParty(party, notice);
-        player.getServer().thenAccept((s -> {
-            if (s != null) s.getConnection().request(notice);
-        }));
+
+        if (player.getServer() != null) {
+            player.getServer().getConnection().request(notice);
+        }
 
         //Send result
         sender.getConnection().respond(request.reqId, new ResponsePartyJoin(ResponsePartyJoin.PartyJoinResult.SUCCESS));
@@ -212,9 +212,10 @@ public class PartyRequestHandler {
 
         ConnRequest notice = new RequestPartyLeaveNotice(playerInfo, initiatorInfo, request.kick);
         sendToUniqueProxiesInParty(party, notice);
-        player.getServer().thenAccept((s) -> {
-            if (s != null) s.getConnection().request(notice);
-        });
+
+        if (player.getServer() != null) {
+            player.getServer().getConnection().request(notice);
+        }
     }
 
     /**
@@ -257,14 +258,14 @@ public class PartyRequestHandler {
         Set<Instance> set = new HashSet<>();
 
         for (MasterPlayer player : players) {
-            player.getServer().thenAccept(s -> {
-                if (s == null) return;
+            if (player.getServer() != null) {
                 lock.lock();
-                if (set.add(s)) {
-                    s.getConnection().request(request);
+                try {
+                    player.getServer().getConnection().request(request);
+                } finally {
+                    lock.unlock();
                 }
-                lock.unlock();
-            });
+            }
         }
     }
 

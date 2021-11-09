@@ -11,14 +11,33 @@ public class BasicServerReport implements JsonMetaSerializable {
     private final GameType gameType;
     private final GameMode gameMode;
     private final String map;
+    private final int numPlayers;
 
-    public BasicServerReport(ServerType serverType, ServerInfo serverInfo, GameType gameType, GameMode gameMode, String map) {
+    public BasicServerReport(ServerType serverType, ServerInfo serverInfo, GameType gameType, GameMode gameMode, String map, int numPlayers) {
         this.serverType = serverType;
         this.serverInfo = serverInfo;
         this.gameType = gameType;
         this.gameMode = gameMode;
         this.map = map;
+        this.numPlayers = numPlayers;
     }
+
+    public BasicServerReport(ServerType serverType, ServerInfo serverInfo, GameType gameType, GameMode gameMode, String map) {
+        this(serverType, serverInfo, gameType, gameMode, map, -1);
+    }
+
+    public BasicServerReport(ServerType serverType, ServerInfo serverInfo) {
+        this(serverType, serverInfo, null, null, null);
+    }
+
+    public BasicServerReport(ServerType serverType, ServerInfo serverInfo, int numPlayers) {
+        this(serverType, serverInfo, null, null, null, numPlayers);
+    }
+
+    public int getNumPlayers() {
+        return numPlayers;
+    }
+
     public ServerType getServerType() {
         return serverType;
     }

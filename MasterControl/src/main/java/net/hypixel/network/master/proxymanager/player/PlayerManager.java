@@ -1,5 +1,6 @@
 package net.hypixel.network.master.proxymanager.player;
 
+import net.hypixel.network.base.connection.packet.balance.request.RequestUpdatePlayerServer;
 import net.hypixel.network.base.connection.packet.database.response.ResponsePlayerData;
 import net.hypixel.network.base.connection.packet.player.request.RequestPlayerById;
 import net.hypixel.network.base.connection.packet.player.request.RequestPlayerByIdBulk;
@@ -11,12 +12,14 @@ import net.hypixel.network.base.connection.packet.playercount.response.ResponseN
 import net.hypixel.network.base.connection.packet.proxy.request.RequestPlayerJoin;
 import net.hypixel.network.base.connection.packet.proxy.request.RequestPlayerJoinBulk;
 import net.hypixel.network.base.connection.packet.proxy.request.RequestPlayerQuit;
-import net.hypixel.player.BasePlayerInfo;
 import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.connection.MasterRequestSubscription;
 import net.hypixel.network.master.connection.MasterRequestSubscriptions;
 import net.hypixel.network.master.connection.Server;
+import net.hypixel.network.master.event.*;
 import net.hypixel.network.master.proxymanager.Proxy;
+import net.hypixel.network.master.scheduler.MasterScheduler;
+import net.hypixel.player.BasePlayerInfo;
 import net.ultragrav.serializer.JsonMeta;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,18 +34,18 @@ import java.util.concurrent.locks.ReentrantLock;
 public class PlayerManager {
     private Logger logger = LoggerFactory.getLogger("PlayerManager");
 
-    //Player lookup maps.Z
+    // Player lookup maps
     private final Map<UUID, MasterPlayer> byId = new ConcurrentHashMap<>();
     private final Map<String, MasterPlayer> byName = new ConcurrentHashMap<>();
 
-    //Player currently being loaded.
+    // Player currently being loaded
     private final Map<UUID, CompletableFuture<MasterPlayer>> loading = new ConcurrentHashMap<>();
     private final ExecutorService service = Executors.newCachedThreadPool();
 
-    //Controls atomicity between lookup maps and loading map.
-    private final ReentrantLock playerLoadingLock = new ReentrantLock();
-
-    //
+    // Player / Server Index
+    private final ReentrantLock psIndexLock = new ReentrantLock();
+    private final Map<MasterPlayer, Server> playerServerIndex = new HashMap<>();
+    private final Map<Server, Set<MasterPlayer>> serverPlayerIndex = new HashMap<>();
 
     public PlayerManager() {
         MasterRequestSubscriptions.getInstance().subscribe(this);
@@ -115,14 +118,14 @@ public class PlayerManager {
      * @param id    The UUID of the player.
      * @param name  The name of the player.
      */
-    public void playerJoin(Proxy proxy, UUID id, String name) {
+    public CompletableFuture<MasterPlayer> playerJoin(Proxy proxy, UUID id, String name) {
         CompletableFuture<MasterPlayer> future = new CompletableFuture<>();
         loading.put(id, future);
 
         //Submit a task to load their player data.
         service.submit(() -> {
 
-            logger.debug("Loading playerdata for: " + id);
+            logger.debug("Loading player data for: " + id);
             //Ask the database to load it for us.
             JsonMeta meta = MasterControl.getInstance().database.loadPlayerDataSync(id);
             logger.debug("PlayerData obtained: " + meta.toString());
@@ -130,47 +133,86 @@ public class PlayerManager {
             //Create player.
             MasterPlayer player = new MasterPlayer(id, name, proxy, meta);
 
-            //Ensure atomicity between this operation and player leave events.
-            playerLoadingLock.lock();
-            if (loading.containsKey(player.id)) {
+            MasterScheduler.getInstance().synchronize(() -> {
 
-                //Add to lookup maps BEFORE removing it from loading, as the player must be
-                //findable somewhere at all times.
-                if (byId.putIfAbsent(player.id, player) == null) {
-                    byName.put(player.name, player);
+                if (loading.containsKey(player.id)) {
+
+                    //Add to lookup maps BEFORE removing it from loading, as the player must be
+                    //findable somewhere at all times.
+                    if (byId.putIfAbsent(player.id, player) == null) {
+                        byName.put(player.name, player);
+                    }
+
+                    //Remove from loading.
+                    loading.remove(player.id);
+                    logger.debug("Player creation complete!");
+
+                    //Call Event
+                    PlayerJoinServerEvent event = new PlayerJoinServerEvent(player);
+                    MasterEvents.getInstance().publish(event);
+
                 }
-
-                //Remove from loading.
-                loading.remove(player.id);
-            } //Don't load if it was removed from loading
-            playerLoadingLock.unlock();
-
-            logger.debug("Player creation complete!");
-            future.complete(player);
+                future.complete(player);
+            });
         });
+        return future;
     }
+
+    public void setPlayerServer(MasterPlayer player, Server server) {
+        psIndexLock.lock();
+        try {
+            //Remove from current.
+            Server current = playerServerIndex.get(player);
+            if (current != null) {
+                if (serverPlayerIndex.containsKey(current)) {
+                    serverPlayerIndex.get(current).remove(player);
+                }
+            }
+
+            playerServerIndex.put(player, server);
+            serverPlayerIndex.computeIfAbsent(server, k -> ConcurrentHashMap.newKeySet()).add(player);
+        } finally {
+            psIndexLock.unlock();
+        }
+        //Call event.
+        PlayerServerSetEvent event = new PlayerServerSetEvent(player, server);
+        MasterEvents.getInstance().publish(event);
+    }
+
+    public Server getPlayerServer(MasterPlayer player) {
+        psIndexLock.lock();
+        try {
+            return playerServerIndex.get(player);
+        } finally {
+            psIndexLock.unlock();
+        }
+    }
+
+    public Set<MasterPlayer> getServerPlayers(Server server) {
+        psIndexLock.lock();
+        try {
+            return serverPlayerIndex.getOrDefault(server, Collections.emptySet());
+        } finally {
+            psIndexLock.unlock();
+        }
+    }
+
+
+    //
+    // Events
+    //
 
     @MasterRequestSubscription
     private void playerJoin(Proxy proxy, RequestPlayerJoin request) {
-        //Ensure that the player cannot be removed from loading before we add this callback.
-        playerLoadingLock.lock();
-
         logger.debug("Received player join from proxy: " + proxy.getName() + ", {id=" + request.id + ", name=" + request.name + "}");
-        playerJoin(proxy, request.id, request.name);
-        loading.get(request.id).thenAccept(pl -> {
+        playerJoin(proxy, request.id, request.name).thenAccept(pl -> {
             // Return PlayerData
             proxy.connection.respond(request.reqId, new ResponsePlayerData(pl.data));
 
             // Proxy tracks updates
             pl.trackingUpdates.add(proxy);
         });
-
-        playerLoadingLock.unlock();
     }
-
-    //
-    // Events
-    //
 
     @MasterRequestSubscription
     private void playerJoin(Proxy proxy, RequestPlayerJoinBulk request) {
@@ -179,14 +221,27 @@ public class PlayerManager {
 
     @MasterRequestSubscription
     private void playerLeave(Proxy proxy, RequestPlayerQuit request) {
-        playerLoadingLock.lock();
         MasterPlayer masterPlayer = byId.remove(request.id);
         if (masterPlayer == null) {
             loading.remove(request.id); //Cancel the loading
         } else {
             byName.remove(masterPlayer.name);
+
+            //Call event.
+            PlayerQuitServerEvent event = new PlayerQuitServerEvent(masterPlayer);
+            MasterEvents.getInstance().publish(event);
+
+            //Remove from ps index.
+            psIndexLock.lock();
+            try {
+                Server server = playerServerIndex.remove(masterPlayer);
+                if (server != null) {
+                    serverPlayerIndex.get(server).remove(masterPlayer);
+                }
+            } finally {
+                psIndexLock.unlock();
+            }
         }
-        playerLoadingLock.unlock();
     }
 
     @MasterRequestSubscription
@@ -232,7 +287,33 @@ public class PlayerManager {
     }
 
     @MasterRequestSubscription
+    private void onServerChange(Server server, RequestUpdatePlayerServer request) {
+        MasterPlayer player = getPlayer(request.getPlayerId());
+        if (player == null) {
+            logger.warn("Player not found for player server update: " + request.getPlayerId());
+            return;
+        }
+        setPlayerServer(player, server);
+    }
+
+    @MasterRequestSubscription
     private void networkCount(Server server, RequestNetworkCount request) {
         server.getConnection().respond(request.reqId, new ResponseNetworkCount(byId.size()));
+    }
+
+    @MasterEventHandler
+    private void onServerDisconnect(ServerDisconnectEvent event) {
+        //Remove from ps index.
+        psIndexLock.lock();
+        try {
+            Server server = event.server;
+            Set<MasterPlayer> players = serverPlayerIndex.remove(server);
+            if (players != null) {
+                players.forEach(playerServerIndex::remove);
+            }
+            serverPlayerIndex.remove(server);
+        } finally {
+            psIndexLock.unlock();
+        }
     }
 }

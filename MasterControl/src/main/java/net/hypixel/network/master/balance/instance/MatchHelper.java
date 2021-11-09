@@ -5,16 +5,22 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.function.Supplier;
 
-public class CapacityManager {
+public class MatchHelper {
     private final ReentrantLock lock = new ReentrantLock(true);
     private int capacity = 0;
-    private int numPlayers = 0;
     private final Set<UUID> reserved = new HashSet<>();
+
+    private final Supplier<Integer> playerCountProvider;
+
+    public MatchHelper(Supplier<Integer> playerCountProvider) {
+        this.playerCountProvider = playerCountProvider;
+    }
 
     public boolean reserve(Collection<UUID> ids) {
         lock.lock();
-        if(reserved.size() + numPlayers > capacity) {
+        if(reserved.size() + playerCountProvider.get() > capacity) {
             lock.unlock();
             return false;
         }
@@ -35,30 +41,11 @@ public class CapacityManager {
         lock.unlock();
     }
 
-    public void setNumPlayers(int numPlayers) {
-        lock.lock();
-        this.numPlayers = numPlayers;
-        lock.unlock();
-    }
-
-    public int getVacant() {
-        lock.lock();
-        int num = capacity - numPlayers;
-        lock.unlock();
-        return num;
-    }
 
     public int getCapacity() {
         lock.lock();
         int cap = capacity;
         lock.unlock();
         return cap;
-    }
-
-    public int getNumPlayers() {
-        lock.lock();
-        int num = numPlayers;
-        lock.unlock();
-        return num;
     }
 }

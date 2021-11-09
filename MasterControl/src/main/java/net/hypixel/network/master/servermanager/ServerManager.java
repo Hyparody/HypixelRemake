@@ -1,19 +1,21 @@
 package net.hypixel.network.master.servermanager;
 
 import lombok.AllArgsConstructor;
+import net.hypixel.network.base.connection.ConnResponse;
 import net.hypixel.network.base.connection.packet.servermanager.request.RequestCreateServer;
-import net.hypixel.network.base.connection.packet.servermanager.request.RequestListServers;
+import net.hypixel.network.base.connection.packet.servermanager.request.RequestServerManagerListServers;
 import net.hypixel.network.base.connection.packet.servermanager.response.ResponseCreateServer;
-import net.hypixel.network.base.connection.packet.servermanager.response.ResponseListServers;
+import net.hypixel.network.base.connection.packet.servermanager.response.ResponseServerManagerListServers;
 import net.hypixel.network.base.server.*;
 import net.hypixel.network.master.MasterControl;
+import net.hypixel.network.master.connection.RequestMaker;
 import net.hypixel.network.master.connection.ServerConnection;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
 @AllArgsConstructor
-public class ServerManager {
+public class ServerManager implements RequestMaker {
     public final ServerConnection connection;
 
     public ServerType type;
@@ -43,12 +45,16 @@ public class ServerManager {
         return future;
     }
 
+    public void respond(long requestId, ConnResponse response) {
+        getConnection().respond(requestId, response);
+    }
+
     //Obviously do not wait for this on the main thread.
     public CompletableFuture<List<BasicServerReport>> getServers() {
         CompletableFuture<List<BasicServerReport>> future = new CompletableFuture<>();
-        connection.request(new RequestListServers(), res -> {
-            ResponseListServers responseListServers = (ResponseListServers) res;
-            List<BasicServerReport> reports = responseListServers.getReportList();
+        connection.request(new RequestServerManagerListServers(), res -> {
+            ResponseServerManagerListServers responseServerManagerListServers = (ResponseServerManagerListServers) res;
+            List<BasicServerReport> reports = responseServerManagerListServers.getReportList();
             future.complete(reports);
         });
         return future;
@@ -63,5 +69,10 @@ public class ServerManager {
                 ", ip='" + ip + '\'' +
                 ", servers=" + servers +
                 '}';
+    }
+
+    @Override
+    public ServerConnection getConnection() {
+        return connection;
     }
 }

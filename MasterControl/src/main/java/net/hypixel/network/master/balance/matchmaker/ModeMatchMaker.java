@@ -41,7 +41,7 @@ public class ModeMatchMaker {
             for (Instance modeInstance : modeInstances) {
                 if (modeInstance.getServerState() != ServerState.ONLINE) //This should almost never happen
                     continue;
-                if (modeInstance.getCapacityManager().reserve(players)) {
+                if (modeInstance.getMatchHelper().reserve(players)) {
                     result = modeInstance;
                     break;
                 }
@@ -57,11 +57,11 @@ public class ModeMatchMaker {
                     MasterPlayer masterPlayer = MasterControl.getInstance().proxyManager.playerManager.getPlayer(player);
                     if (masterPlayer != null) {
                         Instance finalResult = result;
-                        masterPlayer.send(result, (r) -> { if (!r) finalResult.getCapacityManager().release(player); }); //If send fails, release the spot
+                        masterPlayer.send(result, (r) -> { if (!r) finalResult.getMatchHelper().release(player); }); //If send fails, release the spot
                         //If the send is successful the instance should send a player count update and it will be released when that happens
                     } else {
                         //Player not online anymore, so release the spot
-                        result.getCapacityManager().release(player);
+                        result.getMatchHelper().release(player);
                     }
                 } catch (IllegalStateException e) {
                     e.printStackTrace();

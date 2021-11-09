@@ -27,15 +27,14 @@ import net.hypixel.gamemanager.scoreboard.CustomTeamManager;
 import net.hypixel.gamemanager.scoreboard.HypixelBoardManager;
 import net.hypixel.gamemanager.scoreboard.SBElement;
 import net.hypixel.network.api.priv.party.Party;
-import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyLobby;
 import net.hypixel.network.base.connection.packet.basic.request.RequestServerShutdown;
 import net.hypixel.network.base.connection.packet.party.response.ResponsePartyByPlayer;
 import net.hypixel.network.base.map.HypixelMap;
-import net.hypixel.player.PermissionLevel;
 import net.hypixel.network.base.server.ServerInfo;
 import net.hypixel.network.base.server.ServerState;
 import net.hypixel.network.subscriptions.RequestSubscription;
 import net.hypixel.network.subscriptions.RequestSubscriptions;
+import net.hypixel.player.PermissionLevel;
 import net.hypixel.util.TextUtils;
 import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
@@ -122,7 +121,7 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
 
         connectionManager.controller.identifyLobby(
                 new ServerInfo(config.name, config.ip, config.port),
-                config.gameType, ServerState.ONLINE
+                config.gameType, ServerState.ONLINE, config.map
         ).queue().thenAccept(res -> lobbyId = res.id);
 
         logger.debug("Starting connection polling loop");
@@ -282,6 +281,10 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
     }
 
     public void joinServer(T player) {
+
+        //Notify master control of the join
+        connectionManager.controller.updatePlayerServer(player.getId());
+
         player.getPlayer().setGameMode(GameMode.ADVENTURE);
         player.getPlayer().teleport(mapManager.getData().getSpawn());
 

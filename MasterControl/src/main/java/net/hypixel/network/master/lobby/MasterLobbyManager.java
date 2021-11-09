@@ -1,16 +1,17 @@
 package net.hypixel.network.master.lobby;
 
+import net.hypixel.network.base.connection.packet.balance.request.RequestListLobbies;
 import net.hypixel.network.base.connection.packet.balance.request.RequestLobbyAssignment;
-import net.hypixel.network.base.connection.packet.balance.request.RequestUpdatePlayerCount;
+import net.hypixel.network.base.connection.packet.balance.response.ResponseListLobbies;
 import net.hypixel.network.base.connection.packet.balance.response.ResponseLobbyAssignment;
 import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyLobby;
 import net.hypixel.network.base.connection.packet.basic.response.ResponseIdentifyLobby;
 import net.hypixel.network.base.game.GameType;
+import net.hypixel.network.base.map.HypixelMap;
+import net.hypixel.network.base.server.BasicServerReport;
 import net.hypixel.network.base.server.ServerType;
-import net.hypixel.network.master.connection.MasterRequestSubscription;
-import net.hypixel.network.master.connection.MasterRequestSubscriptions;
-import net.hypixel.network.master.connection.Server;
-import net.hypixel.network.master.connection.ServerConnection;
+import net.hypixel.network.master.MasterControl;
+import net.hypixel.network.master.connection.*;
 import net.hypixel.network.master.event.MasterEventHandler;
 import net.hypixel.network.master.event.MasterEvents;
 import net.hypixel.network.master.event.ServerDisconnectEvent;
@@ -18,10 +19,7 @@ import net.hypixel.network.master.event.ServerIdentifyEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.locks.ReentrantLock;
 
 public class MasterLobbyManager {
@@ -80,19 +78,15 @@ public class MasterLobbyManager {
     private void onIdentify(ServerConnection connection, RequestIdentifyLobby request) {
         logger.info("Received Lobby identification: " + request.serverInfo + " with type: " + request.type);
 
-        Lobby lobby = new Lobby(request.serverInfo, request.type, connection, request.serverState);
+        HypixelMap map = MasterControl.getInstance().mapManager.getMap(request.map);
+
+        Lobby lobby = new Lobby(request.serverInfo, request.type, connection, request.serverState, map);
         connection.parent = lobby;
         int id = addLobby(lobby);
         connection.respond(request.reqId, new ResponseIdentifyLobby(id));
 
         ServerIdentifyEvent event = new ServerIdentifyEvent(ServerType.LOBBY, lobby);
         MasterEvents.getInstance().publish(event);
-    }
-
-    @MasterRequestSubscription
-    private void onUpdatePlayerCount(Lobby lobby, RequestUpdatePlayerCount request) {
-        logger.debug("Received player count update for " + lobby.serverInfo.name + ": " + request.count);
-        lobby.capacityManager.setNumPlayers(request.count);
     }
 
     @MasterRequestSubscription
@@ -103,13 +97,27 @@ public class MasterLobbyManager {
         int min = Integer.MAX_VALUE;
 
         for (Lobby lobby : getLobbyManager(type).getLobbies()) {
-            if (minLobby == null || lobby.capacityManager.getNumPlayers() < min) {
+            if (minLobby == null || lobby.getPlayers().size() < min) {
                 minLobby = lobby;
-                min = lobby.capacityManager.getNumPlayers();
+                min = lobby.getPlayers().size();
             }
         }
 
         server.getConnection().respond(request.reqId, new ResponseLobbyAssignment(minLobby == null ? null : minLobby.serverInfo));
+    }
+
+    @MasterRequestSubscription
+    private void onListLobbies(RequestMaker maker, RequestListLobbies request) {
+        List<BasicServerReport> reportList = new ArrayList<>();
+        for (Lobby lobby : getLobbies()) {
+            reportList.add(new BasicServerReport(ServerType.LOBBY,
+                    lobby.getServerInfo(),
+                    lobby.type,
+                    null,
+                    lobby.map.name,
+                    lobby.getPlayers().size()));
+        }
+        maker.respond(request.reqId, new ResponseListLobbies(reportList));
     }
 
     @MasterEventHandler
