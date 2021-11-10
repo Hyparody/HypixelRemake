@@ -1,38 +1,21 @@
-package net.hypixel.goliath.account;
+package net.hypixel.network.master.goliath;
 
-import java.io.File;
-import java.io.IOException;
+import net.hypixel.network.master.MasterControl;
+
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class GoliathAccountManager {
     private final Map<String, GoliathAccount> usernameToAccount = new ConcurrentHashMap<>();
 
-    /**
-     * Loads individual accounts from individual files in a folder.
-     */
-    public void loadAccounts(File folder) throws IOException {
+    public void loadAccounts() {
         usernameToAccount.clear();
-        for (File file : Objects.requireNonNull(folder.listFiles())) {
-            try {
-                GoliathAccount account = GoliathAccount.loadFromFile(file);
-                usernameToAccount.put(account.getUsername(), account);
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
+        List<GoliathAccount> accountList = MasterControl.getInstance().database.database.getGoliathAccounts();
+        for (GoliathAccount account : accountList) {
+            usernameToAccount.put(account.getUsername(), account);
         }
-    }
-
-    public void saveAccounts(File folder) throws IOException {
-        for (GoliathAccount account : usernameToAccount.values()) {
-            account.saveToFile(getAccountFile(account.getUsername()));
-        }
-    }
-
-    public File getAccountFile(String username) {
-        return new File(username + ".acc");
     }
 
     /**
@@ -47,23 +30,18 @@ public class GoliathAccountManager {
         GoliathAccount result = usernameToAccount.putIfAbsent(account.getUsername(), account);
         // Save if successful.
         if (result == null) {
-            try {
-                account.saveToFile(getAccountFile(account.getUsername()));
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
+            // Upsert in database.
+            MasterControl.getInstance().database.database.upsertGoliathAccount(account);
         }
         return result == null;
     }
 
     /**
      * Deletes the user account with the specified username.
-     *
-     * @param username The username of the user account to delete.
-     */
-    public void deleteAccount(String username) {
-        usernameToAccount.remove(username);
-        getAccountFile(username).delete();
+      */
+    public void deleteAccount(GoliathAccount account) {
+        usernameToAccount.remove(account.getUsername());
+        MasterControl.getInstance().database.database.removeGoliathAccount(account);
     }
 
     /**

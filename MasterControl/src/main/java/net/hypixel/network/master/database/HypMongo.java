@@ -8,10 +8,13 @@ import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.UpdateOptions;
+import net.hypixel.network.master.goliath.GoliathAccount;
 import net.ultragrav.serializer.JsonMeta;
 import org.bson.Document;
 import org.bson.types.ObjectId;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
@@ -20,6 +23,7 @@ public class HypMongo extends HypixelDatabase {
 
     MongoClient mongoClient;
     public MongoCollection<Document> playerData;
+    public MongoCollection<Document> goliathAccounts;
     private MongoCredential credential;
 
     public HypMongo(MongoCredential credential) {
@@ -34,6 +38,7 @@ public class HypMongo extends HypixelDatabase {
                 .build();
         mongoClient = MongoClients.create(settings);
         playerData = mongoClient.getDatabase("hyparody").getCollection("player_data");
+        goliathAccounts = mongoClient.getDatabase("hyparody").getCollection("goliath_accounts");
     }
 
     @Override
@@ -77,6 +82,36 @@ public class HypMongo extends HypixelDatabase {
 
     private ObjectId uuidToObjectId(UUID id) {
         return new ObjectId(id.toString().replaceAll("-", ""));
+    }
+
+    //Goliath
+
+
+    @Override
+    public void upsertGoliathAccount(GoliathAccount account) {
+        JsonMeta meta = account.serialize();
+        UUID accountId = account.getId();
+        goliathAccounts.updateOne(
+                new BasicDBObject("_id", uuidToObjectId(accountId)),
+                new Document("$set", jsonMetaToDocument(meta).append("_id", uuidToObjectId(accountId))),
+                UPSERT
+        );
+    }
+
+    @Override
+    public List<GoliathAccount> getGoliathAccounts() {
+        List<GoliathAccount> accountList = new ArrayList<>();
+        for (Document doc : goliathAccounts.find()) {
+            JsonMeta serialized = docToJsonMeta(doc);
+            GoliathAccount account = GoliathAccount.deserialize(serialized);
+            accountList.add(account);
+        }
+        return accountList;
+    }
+
+    @Override
+    public void removeGoliathAccount(GoliathAccount account) {
+        goliathAccounts.deleteOne(new BasicDBObject("_id", account.getId()));
     }
 
     @Override

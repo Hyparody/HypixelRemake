@@ -1,17 +1,19 @@
-package net.hypixel.goliath.account;
+package net.hypixel.network.master.goliath;
 
-import net.ultragrav.serializer.GravSerializer;
 import net.ultragrav.serializer.JsonMeta;
 import net.ultragrav.serializer.JsonMetaSerializable;
 
-import java.io.*;
+import java.io.Serializable;
 import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
+import java.util.UUID;
 
 public class GoliathAccount implements JsonMetaSerializable, Serializable {
     private String username;
     private String salt;
     private String hashedPassword;
+    private UUID id = UUID.randomUUID();
+    private JsonMeta data = new JsonMeta();
 
     public GoliathAccount(String username, String salt, String hashedPassword) {
         this.username = username;
@@ -152,33 +154,33 @@ public class GoliathAccount implements JsonMetaSerializable, Serializable {
         return result == 0;
     }
 
+    public UUID getId() {
+        return id;
+    }
+
     @Override
     public JsonMeta serialize() {
         JsonMeta meta = new JsonMeta();
         meta.set("username", username);
         meta.set("salt", salt);
         meta.set("hashedPassword", hashedPassword);
+        meta.set("id", id);
+        meta.set("data", data);
         return meta;
     }
 
     public static GoliathAccount deserialize(JsonMeta meta) {
-        return new GoliathAccount(
+        GoliathAccount account = new GoliathAccount(
                 meta.get("username"),
                 meta.get("salt"),
                 meta.get("hashedPassword")
         );
+        account.id = meta.get("id");
+        account.data = meta.get("data");
+        return account;
     }
 
-    public void saveToFile(File file) throws IOException {
-        JsonMeta meta = serialize();
-        GravSerializer serializer = new GravSerializer();
-        meta.serialize(serializer);
-        serializer.writeToStream(new FileOutputStream(file));
-    }
-
-    public static GoliathAccount loadFromFile(File file) throws IOException {
-        GravSerializer serializer = new GravSerializer(new FileInputStream(file));
-        JsonMeta meta = JsonMeta.deserialize(serializer);
-        return deserialize(meta);
+    public JsonMeta getData() {
+        return data;
     }
 }

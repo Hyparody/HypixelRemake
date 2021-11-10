@@ -14,7 +14,9 @@ import net.hypixel.network.base.connection.packet.database.request.RequestUntrac
 import net.hypixel.network.base.connection.packet.database.request.RequestUpdatePlayerData;
 import net.hypixel.network.base.connection.packet.database.response.ResponsePlayerData;
 import net.hypixel.network.base.connection.packet.database.response.ResponseTrackPlayerData;
+import net.hypixel.network.base.connection.packet.goliath.request.RequestGoliathLogin;
 import net.hypixel.network.base.connection.packet.goliath.request.RequestIdentifyGoliath;
+import net.hypixel.network.base.connection.packet.goliath.response.ResponseGoliathLogin;
 import net.hypixel.network.base.connection.packet.map.request.RequestMap;
 import net.hypixel.network.base.connection.packet.map.response.ResponseMap;
 import net.hypixel.network.base.connection.packet.party.request.*;
@@ -140,6 +142,8 @@ public abstract class Packet implements MetaSerializable  {
 
         // Goliath
         registerPacket("goliath_identify", RequestIdentifyGoliath.class);
+        registerPacket("goliath_login", RequestGoliathLogin.class);
+        registerPacket("goliath_login_response", ResponseGoliathLogin.class);
     }
 
     public static int registerPacket(String name, Class<? extends Packet> c) {
