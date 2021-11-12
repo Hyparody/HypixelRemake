@@ -118,7 +118,6 @@ public class MasterMatchMaker {
         logger.debug("Instance " + instance.serverInfo.name + " entered matchmaker (capacity=" + request.getCapacity() + ", currentPlayers=" + request.getCurrPlayers() + ")");
         ModeMatchMaker matchMaker = getMatchMaker(instance.getMode());
         instance.getMatchHelper().setCapacity(request.getCapacity());
-        instance.getMatchHelper().setNumPlayers(request.getCurrPlayers());
         matchMaker.addInstance(instance);
     }
 

@@ -2,6 +2,8 @@ package net.hypixel.network.base.control;
 
 import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyLobby;
 import net.hypixel.network.base.connection.packet.basic.response.ResponseIdentifyLobby;
+import net.hypixel.network.base.connection.packet.goliath.request.RequestGoliathLogin;
+import net.hypixel.network.base.connection.packet.goliath.response.ResponseGoliathLogin;
 import net.hypixel.network.base.connection.packet.map.request.RequestMap;
 import net.hypixel.network.base.connection.packet.map.response.ResponseMap;
 import net.hypixel.network.base.connection.packet.playercount.request.RequestNetworkCount;
@@ -180,6 +182,11 @@ public class MasterController {
     // Playercount
     public ControlAction<ResponseNetworkCount> networkCount() {
         return action(new RequestNetworkCount());
+    }
+
+    // Goliath
+    public ControlAction<ResponseGoliathLogin> goliathLogin(String username, String password) {
+        return action(new RequestGoliathLogin(username, password));
     }
 
     @SuppressWarnings("unchecked")

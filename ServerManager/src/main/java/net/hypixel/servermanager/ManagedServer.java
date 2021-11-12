@@ -68,6 +68,10 @@ public abstract class ManagedServer {
         logger.debug("Executable created!");
     }
 
+    protected void handleLog(String line) {
+        logger.debug("SERVER > " + line);
+    }
+
     public void start() {
         logger.info("Starting up server...");
         ProcessBuilder builder = new ProcessBuilder("java", "-jar", "-Xmx" + parent.config.serverMemory, "Server.jar")
@@ -86,7 +90,7 @@ public abstract class ManagedServer {
                         String line;
                         while ((line = reader.readLine()) != null) {
                             if (line.isEmpty()) continue;
-                            logger.debug("SERVER > " + line);
+                            handleLog(line);
                         }
                     } catch (Exception e) {
                         logger.error("Error while logging", e);

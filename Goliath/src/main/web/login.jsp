@@ -1,4 +1,5 @@
 <%@ page import="net.hypixel.goliath.session.GoliathSession" %>
+<%@ page import="java.util.UUID" %>
 <%
     GoliathSession sess = GoliathSession.getSession(request);
 
@@ -11,6 +12,8 @@
         }
 
         sess.login(username, password);
+
+        sess.accountId = UUID.randomUUID();
     }
 
     if (sess.isLoggedIn()) {
@@ -37,16 +40,12 @@
             <h1>Goliath</h1>
         </div>
         <div class="login_input">
-            <label for="username">Username</label>
             <input type="text" id="username" name="username" placeholder="Username"/>
         </div>
-        <br/>
         <div class="login_input">
-            <label for="password">Password</label>
             <input type="password" id="password" name="password" placeholder="Password"/>
         </div>
-        <br/>
-        <button type="submit">Log In</button>
+        <button id="login" type="submit">Log In</button>
     </form>
 </div>
 </body>

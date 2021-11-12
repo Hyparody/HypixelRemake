@@ -1,9 +1,7 @@
 package net.hypixel.goliath;
 
-import javax.servlet.ServletContextEvent;
-import javax.servlet.ServletContextListener;
-import java.io.File;
-import java.io.IOException;
+import jakarta.servlet.ServletContextEvent;
+import jakarta.servlet.ServletContextListener;
 
 public class GoliathContextListener implements ServletContextListener {
     @Override

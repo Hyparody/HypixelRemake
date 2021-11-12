@@ -12,6 +12,8 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.sql.PreparedStatement;
 import java.util.Properties;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 public abstract class ManagedSpigot extends ManagedServer {
     private static final String SPIGOT_CONFIG =
@@ -74,6 +76,14 @@ public abstract class ManagedSpigot extends ManagedServer {
             FileUtil.writeString(new File(serverDirectory, "eula.txt"), "eula=true");
         } catch(Exception e) {
             throw new SetupException(e);
+        }
+    }
+
+    @Override
+    protected void handleLog(String line) {
+        super.handleLog(line);
+        if (line.contains("Done") && line.endsWith("! For help, type \"help\" or \"?\"")) {
+            logger.info("Server startup complete!");
         }
     }
 }
