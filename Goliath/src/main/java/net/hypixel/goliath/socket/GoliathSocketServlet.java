@@ -1,20 +1,18 @@
 package net.hypixel.goliath.socket;
 
 import io.socket.engineio.server.EngineIoServer;
-import io.socket.engineio.server.EngineIoServerOptions;
 import io.socket.socketio.server.SocketIoServer;
 import io.socket.socketio.server.SocketIoSocket;
-import jakarta.servlet.Servlet;
 import jakarta.servlet.ServletConfig;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletRequestWrapper;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.websocket.WebSocketContainer;
-import jakarta.websocket.server.ServerEndpoint;
 
 import java.io.IOException;
+import java.util.Timer;
+import java.util.TimerTask;
 
 public class GoliathSocketServlet extends HttpServlet {
     public static GoliathSocketServlet instance;
@@ -26,6 +24,8 @@ public class GoliathSocketServlet extends HttpServlet {
     public void init(ServletConfig config) throws ServletException {
         super.init(config);
 
+        instance = this;
+
         this.eioServer = new EngineIoServer();
         this.sioServer = new SocketIoServer(eioServer);
 
@@ -35,18 +35,24 @@ public class GoliathSocketServlet extends HttpServlet {
         this.sioServer.namespace("/home").on("connect", (objs) -> {
             System.out.println("home websocket");
             SocketIoSocket sock = ((SocketIoSocket) objs[0]);
+            sock.on("testMessage2", (objs2) -> {
+                System.out.println("Yay: " + objs2[0]);
+            });
             System.out.println("Socket: " + sock);
-            sock.send("testMessage", "This is a test!");
         });
     }
 
     @Override
-    protected void service(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
+    protected void service(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         eioServer.handleRequest(new HttpServletRequestWrapper(req) {
             @Override
             public boolean isAsyncSupported() {
                 return false;
             }
         }, resp);
+    }
+
+    public void handleWebSocket(GoliathWebSocket sock) {
+        eioServer.handleWebSocket(sock);
     }
 }
