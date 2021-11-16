@@ -8,7 +8,7 @@ import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.UpdateOptions;
-import net.hypixel.network.master.goliath.GoliathAccount;
+import net.hypixel.goliath.GoliathAccount;
 import net.ultragrav.serializer.JsonMeta;
 import org.bson.Document;
 import org.bson.types.ObjectId;
