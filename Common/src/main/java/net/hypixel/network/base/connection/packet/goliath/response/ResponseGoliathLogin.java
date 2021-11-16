@@ -7,7 +7,7 @@ import net.ultragrav.serializer.Meta;
 public class ResponseGoliathLogin extends ConnResponse {
 
     private final boolean result; //Add message later?
-    private final GoliathAccount account;
+    public final GoliathAccount account;
 
     public ResponseGoliathLogin(boolean result, GoliathAccount account) {
         this.result = result;
