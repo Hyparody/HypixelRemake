@@ -10,11 +10,13 @@ import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.UpdateOptions;
 import net.hypixel.goliath.GoliathAccount;
 import net.ultragrav.serializer.JsonMeta;
+import org.bson.BsonBinarySubType;
 import org.bson.Document;
 import org.bson.UuidRepresentation;
 import org.bson.codecs.UuidCodecProvider;
 import org.bson.codecs.configuration.CodecRegistries;
 import org.bson.codecs.configuration.CodecRegistry;
+import org.bson.types.Binary;
 import org.bson.types.ObjectId;
 
 import java.util.ArrayList;
@@ -50,7 +52,6 @@ public class HypMongo extends HypixelDatabase {
     @Override
     public JsonMeta getPlayerData(UUID player) {
         return docToJsonMeta(playerData.find(new BasicDBObject("_id", player)).first());
-//        return docToJsonMeta(playerData.find(Filters.eq("_id", new ObjectId(player.toString()))).first());
     }
 
     @Override
@@ -79,6 +80,33 @@ public class HypMongo extends HypixelDatabase {
         for (Map.Entry<String, Object> ent : doc.entrySet()) {
             if (ent.getValue() instanceof Document) {
                 ret.set(ent.getKey(), docToJsonMeta((Document) ent.getValue()));
+            } else if (ent.getValue() instanceof Binary) {
+                Binary bin = ((Binary) ent.getValue());
+
+                if (bin.getType() == BsonBinarySubType.UUID_STANDARD.getValue()) {
+                    byte[] bytes = bin.getData();
+                    long x1 = 0L;
+                    x1 |= 255L & (long)bytes[7];
+                    x1 |= (255L & (long)bytes[6]) << 8;
+                    x1 |= (255L & (long)bytes[5]) << 16;
+                    x1 |= (255L & (long)bytes[4]) << 24;
+                    x1 |= (255L & (long)bytes[3]) << 32;
+                    x1 |= (255L & (long)bytes[2]) << 40;
+                    x1 |= (255L & (long)bytes[1]) << 48;
+                    x1 |= (255L & (long)bytes[0]) << 56;
+                    long x2 = 0L;
+                    x2 |= 255L & (long)bytes[15];
+                    x2 |= (255L & (long)bytes[14]) << 8;
+                    x2 |= (255L & (long)bytes[13]) << 16;
+                    x2 |= (255L & (long)bytes[12]) << 24;
+                    x2 |= (255L & (long)bytes[11]) << 32;
+                    x2 |= (255L & (long)bytes[10]) << 40;
+                    x2 |= (255L & (long)bytes[9]) << 48;
+                    x2 |= (255L & (long)bytes[8]) << 56;
+                    ret.set(ent.getKey(), new UUID(x1, x2));
+                } else {
+                    ret.set(ent.getKey(), bin.getData());
+                }
             } else {
                 ret.set(ent.getKey(), ent.getValue());
             }

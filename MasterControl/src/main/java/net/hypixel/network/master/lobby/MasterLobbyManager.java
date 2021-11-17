@@ -97,6 +97,7 @@ public class MasterLobbyManager {
         int min = Integer.MAX_VALUE;
 
         for (Lobby lobby : getLobbyManager(type).getLobbies()) {
+            if (lobby == null) continue; // Ignore gaps in the currently active lobbies
             if (minLobby == null || lobby.getPlayers().size() < min) {
                 minLobby = lobby;
                 min = lobby.getPlayers().size();

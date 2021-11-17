@@ -150,7 +150,6 @@ public class PlayerManager {
                     //Call Event
                     PlayerJoinServerEvent event = new PlayerJoinServerEvent(player);
                     MasterEvents.getInstance().publish(event);
-
                 }
                 future.complete(player);
             });
