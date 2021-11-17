@@ -1,5 +1,6 @@
 package net.hypixel.network.master.goliath;
 
+import net.hypixel.goliath.GoliathAccount;
 import net.hypixel.network.master.MasterControl;
 
 import java.util.Collection;

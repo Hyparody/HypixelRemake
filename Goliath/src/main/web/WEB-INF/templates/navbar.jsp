@@ -1,3 +1,11 @@
+<%@ page import="net.hypixel.goliath.session.GoliathSession" %>
+<%@ page import="net.ultragrav.serializer.JsonMeta" %>
+<%
+    GoliathSession sess = GoliathSession.getSession(request);
+    JsonMeta accountData = sess.accountData;
+%>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="${pageContext.request.contextPath}/css/navbar.css">
 
 <style>
@@ -5,9 +13,38 @@
 </style>
 
 <nav class="navbar">
-    <div><a href="${pageContext.request.contextPath}/index.jsp">Home</a></div>
-    <div><a href="${pageContext.request.contextPath}/userlookup.jsp">User Lookup</a></div>
-    <div><a href="${pageContext.request.contextPath}/punisher.jsp">Punisher</a></div>
-    <div><a href="${pageContext.request.contextPath}/status.jsp">Status</a></div>
-    <div><a href="${pageContext.request.contextPath}/chat.jsp">Chat</a></div>
+    <div>
+        <div><a href="${pageContext.request.contextPath}/index.jsp">Home</a></div>
+        <div><a href="${pageContext.request.contextPath}/userlookup.jsp">User Lookup</a></div>
+        <div><a href="${pageContext.request.contextPath}/punisher.jsp">Punisher</a></div>
+        <div><a href="${pageContext.request.contextPath}/status.jsp">Status</a></div>
+        <div><a href="${pageContext.request.contextPath}/chat.jsp">Chat</a></div>
+    </div>
+    <img id="profile-image" onclick="dropdown()" src="https://cdn.discordapp.com/avatars/766704976390127628/b59ec090a671866698f9570a1152d3af.webp?size=80" alt="Avatar">
 </nav>
+
+<div id="drop" class="dropdown" style="display: none;">
+    <img src="https://cdn.discordapp.com/avatars/766704976390127628/b59ec090a671866698f9570a1152d3af.webp?size=80" alt="Avatar">
+    <p id="name">Blight</p>
+    <p id="mail">admin@hyparody.net</p>
+    <div class="bottom">
+        <button id="profile">Profile</button>
+        <button id="logout">Logout</button>
+    </div>
+</div>
+
+<script>
+    const tar = document.getElementById('drop').style;
+
+    function dropdown() {
+        if (tar.display === 'block') {
+            tar.display = 'none';
+        } else tar.display = 'block';
+    }
+
+    window.onclick = e => {
+        if (!Array.from(e.path).find(n=>n.id === 'drop' || n.id === "profile-image")) {
+            tar.display = 'none';
+        }
+    }
+</script>

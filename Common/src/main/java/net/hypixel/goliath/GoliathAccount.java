@@ -1,4 +1,4 @@
-package net.hypixel.network.master.goliath;
+package net.hypixel.goliath;
 
 import net.ultragrav.serializer.JsonMeta;
 import net.ultragrav.serializer.JsonMetaSerializable;

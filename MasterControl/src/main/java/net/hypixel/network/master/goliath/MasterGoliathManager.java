@@ -1,5 +1,6 @@
 package net.hypixel.network.master.goliath;
 
+import net.hypixel.goliath.GoliathAccount;
 import net.hypixel.network.base.connection.packet.goliath.request.RequestGoliathLogin;
 import net.hypixel.network.base.connection.packet.goliath.request.RequestIdentifyGoliath;
 import net.hypixel.network.base.connection.packet.goliath.response.ResponseGoliathLogin;
@@ -41,19 +42,19 @@ public class MasterGoliathManager {
         String password = login.getPassword();
 
         if (!accountManager.login(username, password)) {
-            ResponseGoliathLogin response = new ResponseGoliathLogin(false, null, null);
+            ResponseGoliathLogin response = new ResponseGoliathLogin(false, null);
             goliath.respond(login.reqId, response);
             return;
         }
 
         GoliathAccount account = accountManager.getAccount(username);
         if (account == null) {
-            ResponseGoliathLogin response = new ResponseGoliathLogin(false, null, null);
+            ResponseGoliathLogin response = new ResponseGoliathLogin(false, null);
             goliath.respond(login.reqId, response);
             return;
         }
 
-        ResponseGoliathLogin response = new ResponseGoliathLogin(true, account.getId(), account.getData());
+        ResponseGoliathLogin response = new ResponseGoliathLogin(true, account);
         goliath.respond(login.reqId, response);
     }
 }

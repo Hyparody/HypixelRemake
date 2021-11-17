@@ -1,6 +1,6 @@
 package net.hypixel.network.master.database;
 
-import net.hypixel.network.master.goliath.GoliathAccount;
+import net.hypixel.goliath.GoliathAccount;
 import net.ultragrav.serializer.JsonMeta;
 
 import java.util.List;
