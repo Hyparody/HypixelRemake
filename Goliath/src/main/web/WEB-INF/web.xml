@@ -18,4 +18,9 @@
         <servlet-name>GoliathSocketServlet</servlet-name>
         <url-pattern>/socket.io/*</url-pattern>
     </servlet-mapping>
+
+    <error-page>
+        <exception-type>java.lang.Throwable</exception-type>
+        <location>/WEB-INF/error/error.jsp</location>
+    </error-page>
 </web-app>
