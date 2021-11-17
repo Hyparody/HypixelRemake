@@ -20,21 +20,27 @@
         <div><a href="${pageContext.request.contextPath}/status.jsp">Status</a></div>
         <div><a href="${pageContext.request.contextPath}/chat.jsp">Chat</a></div>
     </div>
+    <% if (account == null) { %>
+    <a style="display: block;" id="nav-login" href="${pageContext.request.contextPath}/login.jsp">Login</a>
+    <% } else { %>
     <img id="profile-image" onclick="dropdown()"
-         src="https://cdn.discordapp.com/avatars/766704976390127628/b59ec090a671866698f9570a1152d3af.webp?size=80"
+         src="data:image/png;base64,<%= account.getProfileImage() %>"
          alt="Avatar">
+    <% } %>
 </nav>
 
+<% if (account != null) { %>
 <div id="drop" class="dropdown" style="display: none;">
-    <img src="https://cdn.discordapp.com/avatars/766704976390127628/b59ec090a671866698f9570a1152d3af.webp?size=80"
+    <img src="data:image/png;base64,<%= account.getProfileImage() %>"
          alt="Avatar">
-    <p id="name">Blight</p>
-    <p id="mail">admin@hyparody.net</p>
+    <p id="name"><%= account.getUsername() %></p>
+    <!-- <p id="mail">admin@hyparody.net</p> -->
     <div class="bottom">
         <button id="profile">Profile</button>
-        <button id="logout">Logout</button>
+        <button id="logout" onclick="window.location.href = '${pageContext.request.contextPath}/logout.jsp'">Logout</button>
     </div>
 </div>
+<% } %>
 
 <script>
     const tar = document.getElementById('drop').style;

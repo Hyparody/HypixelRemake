@@ -11,6 +11,10 @@ import com.mongodb.client.model.UpdateOptions;
 import net.hypixel.goliath.GoliathAccount;
 import net.ultragrav.serializer.JsonMeta;
 import org.bson.Document;
+import org.bson.UuidRepresentation;
+import org.bson.codecs.UuidCodecProvider;
+import org.bson.codecs.configuration.CodecRegistries;
+import org.bson.codecs.configuration.CodecRegistry;
 import org.bson.types.ObjectId;
 
 import java.util.ArrayList;
@@ -37,22 +41,24 @@ public class HypMongo extends HypixelDatabase {
                 .credential(credential)
                 .build();
         mongoClient = MongoClients.create(settings);
-        playerData = mongoClient.getDatabase("hyparody").getCollection("player_data");
-        goliathAccounts = mongoClient.getDatabase("hyparody").getCollection("goliath_accounts");
+        playerData = mongoClient.getDatabase("hyparody").getCollection("player_data")
+                .withCodecRegistry(codecRegistries());
+        goliathAccounts = mongoClient.getDatabase("hyparody").getCollection("goliath_accounts")
+                .withCodecRegistry(codecRegistries());
     }
 
     @Override
     public JsonMeta getPlayerData(UUID player) {
-        return docToJsonMeta(playerData.find(new BasicDBObject("_id", player.toString())).first());
+        return docToJsonMeta(playerData.find(new BasicDBObject("_id", player)).first());
 //        return docToJsonMeta(playerData.find(Filters.eq("_id", new ObjectId(player.toString()))).first());
     }
 
     @Override
     public void upsertPlayerData(UUID player, JsonMeta meta) {
         playerData.updateOne(
-                new BasicDBObject("_id", player.toString()),
+                new BasicDBObject("_id", player),
                 new Document("$set",
-                        jsonMetaToDocument(meta).append("_id", player.toString())
+                        jsonMetaToDocument(meta).append("_id", player)
                 ),
                 UPSERT
         );
@@ -80,10 +86,6 @@ public class HypMongo extends HypixelDatabase {
         return ret;
     }
 
-    private ObjectId uuidToObjectId(UUID id) {
-        return new ObjectId(id.toString().replaceAll("-", ""));
-    }
-
     //Goliath
 
 
@@ -92,8 +94,8 @@ public class HypMongo extends HypixelDatabase {
         JsonMeta meta = account.serialize();
         UUID accountId = account.getId();
         goliathAccounts.updateOne(
-                new BasicDBObject("_id", accountId.toString()),
-                new Document("$set", jsonMetaToDocument(meta).append("_id", accountId.toString())),
+                new BasicDBObject("_id", accountId),
+                new Document("$set", jsonMetaToDocument(meta).append("_id", accountId)),
                 UPSERT
         );
     }
@@ -111,11 +113,19 @@ public class HypMongo extends HypixelDatabase {
 
     @Override
     public void removeGoliathAccount(GoliathAccount account) {
-        goliathAccounts.deleteOne(new BasicDBObject("_id", account.getId().toString()));
+        goliathAccounts.deleteOne(new BasicDBObject("_id", account.getId()));
     }
 
     @Override
     public void close() {
         mongoClient.close();
+    }
+
+    private CodecRegistry codecRegistries() {
+        return CodecRegistries.fromRegistries(
+                // save uuids as UUID, instead of LUUID
+                CodecRegistries.fromProviders(new UuidCodecProvider(UuidRepresentation.STANDARD)),
+                MongoClientSettings.getDefaultCodecRegistry()
+        );
     }
 }

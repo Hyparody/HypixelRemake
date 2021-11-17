@@ -1,10 +1,10 @@
 <%@ page import="net.hypixel.goliath.session.GoliathSession" %>
 <%
     GoliathSession sess = GoliathSession.getSession(request);
-//    if (!sess.isLoggedIn()) {
-//        response.sendRedirect(request.getContextPath() + "/login.jsp");
-//        return;
-//    }
+    if (!sess.isLoggedIn()) {
+        response.sendRedirect(request.getContextPath() + "/login.jsp");
+        return;
+    }
 %>
 
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>

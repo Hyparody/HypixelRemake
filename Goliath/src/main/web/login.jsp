@@ -15,9 +15,9 @@
 
     if (sess.isLoggedIn()) {
         if (request.getParameter("redirect") != null)
-            response.sendRedirect(request.getContextPath() + request.getParameter("redirect"));
+            response.sendRedirect(request.getContextPath() + "/" + request.getParameter("redirect"));
         else
-            response.sendRedirect(request.getContextPath());
+            response.sendRedirect(request.getContextPath() + "/index.jsp");
         return;
     }
 %>
