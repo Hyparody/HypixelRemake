@@ -1,5 +1,4 @@
 <%@ page import="net.hypixel.goliath.session.GoliathSession" %>
-<%@ page import="java.util.UUID" %>
 <%
     GoliathSession sess = GoliathSession.getSession(request);
 
@@ -11,9 +10,7 @@
             return;
         }
 
-        sess.login(username, password);
-
-        sess.accountId = UUID.randomUUID();
+        sess.login(username, password).join();
     }
 
     if (sess.isLoggedIn()) {

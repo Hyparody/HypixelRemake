@@ -33,8 +33,9 @@ public class GoliathAccountManager {
         if (result == null) {
             // Upsert in database.
             MasterControl.getInstance().database.database.upsertGoliathAccount(account);
+            return true;
         }
-        return result == null;
+        return false;
     }
 
     /**

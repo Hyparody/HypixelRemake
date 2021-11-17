@@ -8,6 +8,7 @@ import net.hypixel.network.master.connection.MasterRequestSubscription;
 import net.hypixel.network.master.connection.MasterRequestSubscriptions;
 import net.hypixel.network.master.connection.ServerConnection;
 import net.hypixel.network.master.event.MasterEvents;
+import net.hypixel.network.master.goliath.cmd.CmdGoliath;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -17,7 +18,7 @@ import java.util.List;
 public class MasterGoliathManager {
     private Logger logger = LoggerFactory.getLogger("MasterProxyManager");
 
-    private GoliathAccountManager accountManager = new GoliathAccountManager();
+    public final GoliathAccountManager accountManager = new GoliathAccountManager();
 
     private List<Goliath> goliaths = new ArrayList<>();
 
@@ -25,6 +26,8 @@ public class MasterGoliathManager {
         MasterRequestSubscriptions.getInstance().subscribe(this);
         MasterEvents.getInstance().subscribe(this, MasterGoliathManager.class);
         accountManager.loadAccounts();
+
+        new CmdGoliath(this).register();
     }
 
     @MasterRequestSubscription

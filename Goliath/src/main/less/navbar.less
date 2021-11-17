@@ -5,17 +5,21 @@
   overflow: hidden;
   background-color: #5561a9;
   display: flex;
-  box-shadow: 0px 0px 76px 0px rgba(87, 45, 255, 0.3);
+  // box-shadow: 0px 0px 76px 0px rgba(87, 45, 255, 0.30);
   height: 60px;
   font-family: 'Inter', sans-serif;
   font-size: larger;
+  user-select: none;
+
   div {
-    flex: 1;
+    flex: 0.8;
     text-align: center;
     height: 48px;
     display: flex;
     align-items: center;
-    padding: 6px;
+    padding: 6px 3px;
+    width: calc(100% - 40px);
+
     a {
       text-decoration: none;
       color: #fff;
@@ -24,12 +28,87 @@
       width: 100%;
       height: 48px;
       line-height: 48px;
+
       &:hover {
         background-color: #4b5694;
       }
+
       &:active {
         background-color: #4b5694;
       }
     }
   }
+
+  img {
+    margin: 7px;
+    border-radius: 50%;
+    margin-left: auto;
+    outline: 0 solid #6767cf;
+    transition: 0.1s;
+    cursor: pointer;
+
+    &:hover {
+      outline: 4px solid #545495;
+    }
+  }
+}
+
+.dropdown {
+  width: 200px;
+  height: 300px;
+  background-color: #5561a9;
+  position: fixed;
+  top: 70px;
+  right: 10px;
+  border-radius: 4px;
+  // box-shadow: 0px 0px 76px 0px rgba(87, 45, 255, 0.30);
+  user-select: none;
+  transition: 1s;
+
+  img {
+    margin: 20px 67px;
+    width: 66px;
+    height: 66px;
+    border-radius: 50%;
+    // box-shadow: 0px 5px 15px 0 rgba(0, 0, 0, 0.10);
+  }
+}
+
+.bottom {
+  display: flex;
+  position: absolute;
+  bottom: 0;
+  width: calc(100% - 12px);
+  margin: 6px;
+
+  button {
+    flex: 1;
+    margin: 6px;
+    border: 0;
+    height: 32px;
+    border-radius: 3px;
+    background-color: #4b5694;
+    color: #fff;
+    cursor: pointer;
+    transition: 0.1s;
+
+    &:hover {
+      background-color: #3d477c;
+    }
+  }
+}
+
+#name {
+  margin: 0;
+  text-align: center;
+  color: #fff;
+  font-size: 14px;
+}
+
+#mail {
+  margin: 0;
+  text-align: center;
+  color: #a3a8e7;
+  font-size: 12px;
+  margin-top: 4px;
 }

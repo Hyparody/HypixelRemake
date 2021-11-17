@@ -92,8 +92,8 @@ public class HypMongo extends HypixelDatabase {
         JsonMeta meta = account.serialize();
         UUID accountId = account.getId();
         goliathAccounts.updateOne(
-                new BasicDBObject("_id", uuidToObjectId(accountId)),
-                new Document("$set", jsonMetaToDocument(meta).append("_id", uuidToObjectId(accountId))),
+                new BasicDBObject("_id", accountId.toString()),
+                new Document("$set", jsonMetaToDocument(meta).append("_id", accountId.toString())),
                 UPSERT
         );
     }
@@ -111,7 +111,7 @@ public class HypMongo extends HypixelDatabase {
 
     @Override
     public void removeGoliathAccount(GoliathAccount account) {
-        goliathAccounts.deleteOne(new BasicDBObject("_id", account.getId()));
+        goliathAccounts.deleteOne(new BasicDBObject("_id", account.getId().toString()));
     }
 
     @Override

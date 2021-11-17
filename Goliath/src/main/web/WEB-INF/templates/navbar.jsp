@@ -1,8 +1,8 @@
 <%@ page import="net.hypixel.goliath.session.GoliathSession" %>
-<%@ page import="net.ultragrav.serializer.JsonMeta" %>
+<%@ page import="net.hypixel.goliath.GoliathAccount" %>
 <%
     GoliathSession sess = GoliathSession.getSession(request);
-    JsonMeta accountData = sess.accountData;
+    GoliathAccount account = sess.account;
 %>
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -20,11 +20,14 @@
         <div><a href="${pageContext.request.contextPath}/status.jsp">Status</a></div>
         <div><a href="${pageContext.request.contextPath}/chat.jsp">Chat</a></div>
     </div>
-    <img id="profile-image" onclick="dropdown()" src="https://cdn.discordapp.com/avatars/766704976390127628/b59ec090a671866698f9570a1152d3af.webp?size=80" alt="Avatar">
+    <img id="profile-image" onclick="dropdown()"
+         src="https://cdn.discordapp.com/avatars/766704976390127628/b59ec090a671866698f9570a1152d3af.webp?size=80"
+         alt="Avatar">
 </nav>
 
 <div id="drop" class="dropdown" style="display: none;">
-    <img src="https://cdn.discordapp.com/avatars/766704976390127628/b59ec090a671866698f9570a1152d3af.webp?size=80" alt="Avatar">
+    <img src="https://cdn.discordapp.com/avatars/766704976390127628/b59ec090a671866698f9570a1152d3af.webp?size=80"
+         alt="Avatar">
     <p id="name">Blight</p>
     <p id="mail">admin@hyparody.net</p>
     <div class="bottom">
@@ -43,7 +46,7 @@
     }
 
     window.onclick = e => {
-        if (!Array.from(e.path).find(n=>n.id === 'drop' || n.id === "profile-image")) {
+        if (!Array.from(e.path).find(n => n.id === 'drop' || n.id === "profile-image")) {
             tar.display = 'none';
         }
     }
