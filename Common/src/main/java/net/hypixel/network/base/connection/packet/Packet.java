@@ -78,6 +78,7 @@ public abstract class Packet implements MetaSerializable  {
         registerPacket("list_instances", RequestListInstances.class);
         registerPacket("list_instances_response", ResponseListInstances.class);
         registerPacket("list_lobbies", RequestListLobbies.class);
+        registerPacket("list_lobbies_type", RequestListLobbiesByType.class);
         registerPacket("list_lobbies_response", ResponseListLobbies.class);
 
 

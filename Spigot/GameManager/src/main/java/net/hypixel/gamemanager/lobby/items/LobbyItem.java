@@ -117,7 +117,7 @@ public class LobbyItem {
     @EventSubscription
     private void onInvMove(InventoryClickEvent ev) {
         if (ev.getAction() == InventoryAction.HOTBAR_SWAP) {
-            if (matches(ev.getCurrentItem()) || matches(ev.getWhoClicked().getOpenInventory().getItem(ev.getRawSlot())))
+            if (matches(ev.getCurrentItem()) || matches(ev.getWhoClicked().getOpenInventory().getItem(ev.getHotbarButton())))
                 ev.setCancelled(true);
         } else {
             if (matches(ev.getCurrentItem()))

@@ -7,7 +7,7 @@ import net.hypixel.player.PermissionLevel;
 import org.bukkit.entity.Player;
 
 public class LobbyPlayer<L extends Lobby<?, ?>> extends GamePlayer {
-    private L parent;
+    public L parent;
 
     public boolean visibility = true;
 

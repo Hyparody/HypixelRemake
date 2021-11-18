@@ -72,5 +72,5 @@ public class LobbyItems {
                             "&7Use this to stay with your friends."
                     )
                     .build()
-    ).setAction(pl -> new MenuLobbySelector().open(pl.getPlayer()));
+    ).setAction(pl -> new MenuLobbySelector(pl).open(pl.getPlayer()));
 }

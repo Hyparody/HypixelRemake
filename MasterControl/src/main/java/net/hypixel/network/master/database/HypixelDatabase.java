@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.UUID;
 
 public abstract class HypixelDatabase {
-
     public abstract void init(String remote, int port);
     public abstract JsonMeta getPlayerData(UUID player);
     public abstract void upsertPlayerData(UUID player, JsonMeta meta);

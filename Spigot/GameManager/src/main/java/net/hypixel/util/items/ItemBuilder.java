@@ -83,7 +83,7 @@ public class ItemBuilder {
         return this;
     }
 
-    private ItemBuilder setType(Material material) {
+    public ItemBuilder setType(Material material) {
         this.item.setType(material);
         return this;
     }

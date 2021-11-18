@@ -1,6 +1,7 @@
 package net.hypixel.network.master.lobby;
 
 import net.hypixel.network.base.connection.packet.balance.request.RequestListLobbies;
+import net.hypixel.network.base.connection.packet.balance.request.RequestListLobbiesByType;
 import net.hypixel.network.base.connection.packet.balance.request.RequestLobbyAssignment;
 import net.hypixel.network.base.connection.packet.balance.response.ResponseListLobbies;
 import net.hypixel.network.base.connection.packet.balance.response.ResponseLobbyAssignment;
@@ -111,6 +112,20 @@ public class MasterLobbyManager {
     private void onListLobbies(RequestMaker maker, RequestListLobbies request) {
         List<BasicServerReport> reportList = new ArrayList<>();
         for (Lobby lobby : getLobbies()) {
+            reportList.add(new BasicServerReport(ServerType.LOBBY,
+                    lobby.getServerInfo(),
+                    lobby.type,
+                    null,
+                    lobby.map.name,
+                    lobby.getPlayers().size()));
+        }
+        maker.respond(request.reqId, new ResponseListLobbies(reportList));
+    }
+
+    @MasterRequestSubscription
+    public void onListLobbiesByType(RequestMaker maker, RequestListLobbiesByType request) {
+        List<BasicServerReport> reportList = new ArrayList<>();
+        for (Lobby lobby : getLobbyManager(request.gameType).getLobbies()) {
             reportList.add(new BasicServerReport(ServerType.LOBBY,
                     lobby.getServerInfo(),
                     lobby.type,

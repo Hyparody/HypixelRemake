@@ -1,5 +1,6 @@
 package net.hypixel.network.base.control;
 
+import net.hypixel.network.base.connection.packet.balance.response.ResponseListLobbies;
 import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyLobby;
 import net.hypixel.network.base.connection.packet.basic.response.ResponseIdentifyLobby;
 import net.hypixel.network.base.connection.packet.goliath.request.RequestGoliathLogin;
@@ -8,7 +9,8 @@ import net.hypixel.network.base.connection.packet.map.request.RequestMap;
 import net.hypixel.network.base.connection.packet.map.response.ResponseMap;
 import net.hypixel.network.base.connection.packet.playercount.request.RequestNetworkCount;
 import net.hypixel.network.base.connection.packet.playercount.response.ResponseNetworkCount;
-import net.hypixel.network.base.connection.packet.proxy.request.RequestPlayerQuit;
+import net.hypixel.network.base.connection.packet.proxy.request.*;
+import net.hypixel.network.base.connection.packet.proxy.response.ResponseMovePlayer;
 import net.hypixel.network.base.connection.packet.servermanager.request.RequestUpdateServerManager;
 import net.hypixel.network.base.connection.packet.servermanager.response.ResponseUpdateServerManager;
 import net.hypixel.network.base.server.ServerInfo;
@@ -36,9 +38,6 @@ import net.hypixel.network.base.connection.packet.player.request.RequestPlayerBy
 import net.hypixel.network.base.connection.packet.player.request.RequestPlayerByName;
 import net.hypixel.network.base.connection.packet.player.response.ResponsePlayer;
 import net.hypixel.network.base.connection.packet.player.response.ResponsePlayerBulk;
-import net.hypixel.network.base.connection.packet.proxy.request.RequestPlayerJoin;
-import net.hypixel.network.base.connection.packet.proxy.request.RequestPlayerJoinBulk;
-import net.hypixel.network.base.connection.packet.proxy.request.RequestPlayerLogin;
 import net.hypixel.network.base.connection.packet.proxy.response.ResponsePlayerLogin;
 import net.hypixel.network.base.connection.packet.servermanager.request.RequestGetJar;
 import net.hypixel.network.base.connection.packet.servermanager.request.RequestVerifyJar;
@@ -112,6 +111,10 @@ public class MasterController {
         return action(new RequestUntrackPlayerData(player));
     }
 
+    public ControlAction<ResponseMovePlayer> movePlayerServer(UUID player, ServerInfo server) {
+        return action(new RequestMovePlayerServer(player, server));
+    }
+
     public ControlAction<ResponsePlayer> playerLookup(UUID player, List<String> requestedValues) {
         return action(new RequestPlayerById(player, requestedValues));
     }
@@ -120,6 +123,11 @@ public class MasterController {
     }
     public ControlAction<ResponsePlayerBulk> playerLookupBulk(List<UUID> players, List<String> requestedValues) {
         return action(new RequestPlayerByIdBulk(players, requestedValues));
+    }
+
+    // Server Listing
+    public ControlAction<ResponseListLobbies> listLobbiesByType(GameType gameType) {
+        return action(new RequestListLobbiesByType(gameType));
     }
 
     //Match making

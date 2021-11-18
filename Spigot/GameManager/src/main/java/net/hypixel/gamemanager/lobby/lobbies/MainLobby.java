@@ -28,11 +28,14 @@ public class MainLobby extends Lobby<LobbyPlayer<MainLobby>, LobbyMapData> {
                 new SBElement(""),
                 new SBElement("Baskets Found: &a25&f/&a25")
         );
+    }
 
-        Scheduler.scheduleSyncRepeatingTask(() ->
-                connectionManager.controller.networkCount().queue().thenAccept(res ->
-                        this.networkCount = res.players),
-                0, 5);
+    @Override
+    public void masterUpdate() {
+        super.masterUpdate();
+
+        connectionManager.controller.networkCount().queue().thenAccept(res ->
+                this.networkCount = res.players);
     }
 
     @Override

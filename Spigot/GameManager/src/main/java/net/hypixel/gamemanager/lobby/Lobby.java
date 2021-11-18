@@ -30,6 +30,7 @@ import net.hypixel.network.api.priv.party.Party;
 import net.hypixel.network.base.connection.packet.basic.request.RequestServerShutdown;
 import net.hypixel.network.base.connection.packet.party.response.ResponsePartyByPlayer;
 import net.hypixel.network.base.map.HypixelMap;
+import net.hypixel.network.base.server.BasicServerReport;
 import net.hypixel.network.base.server.ServerInfo;
 import net.hypixel.network.base.server.ServerState;
 import net.hypixel.network.subscriptions.RequestSubscription;
@@ -94,6 +95,8 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
 
     public int lobbyId = -1;
     public LobbyState state = LobbyState.STARTING;
+
+    public List<BasicServerReport> currentLobbiesOfType = new ArrayList<>();
 
     public void onEnable() {
         // Load the config before calling super.onEnable, since it is required
@@ -165,6 +168,8 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
         registerEvents();
 
         state = LobbyState.ONLINE;
+
+        masterUpdate();
     }
 
     private void registerEvents() {
@@ -176,10 +181,21 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
 
     private int updateTicks = 0;
 
+    int requestTicks = 0;
     public void update() {
         if (boardManager != null && (updateTicks & 1) == 0)
             boardManager.update();
         updateTicks++;
+
+        if (requestTicks++ >= 400) {
+            requestTicks = 0;
+            masterUpdate();
+        }
+    }
+
+    public void masterUpdate() {
+        connectionManager.controller.listLobbiesByType(this.config.gameType)
+                .queue().thenAccept(res -> this.currentLobbiesOfType = res.getReportList());
     }
 
     public String formatChat(T player, String chat) {

@@ -4,7 +4,6 @@ import net.hypixel.network.base.connection.ConnRequest;
 import net.ultragrav.serializer.Meta;
 
 public class RequestListLobbies extends ConnRequest {
-
     public RequestListLobbies() {}
     public RequestListLobbies(Meta meta) {}
 
