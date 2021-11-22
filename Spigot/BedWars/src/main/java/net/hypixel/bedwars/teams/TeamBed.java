@@ -3,6 +3,7 @@ package net.hypixel.bedwars.teams;
 import lombok.Getter;
 import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.bedwars.map.BedwarsMapData;
+import net.hypixel.util.LocationUtil;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.block.Bed;
@@ -12,7 +13,7 @@ import org.bukkit.block.BlockFace;
 public class TeamBed {
     private BedwarsTeam parent;
     @Getter
-    private Location location;            // Foot location\
+    private Location location;            // Foot location
     private Location headLocation;   // Head location
     private BlockFace bedDirection;  // Direction
 
@@ -47,7 +48,7 @@ public class TeamBed {
     }
 
     public boolean blockBroken(Location loc, BedwarsPlayer player) {
-        if (!(loc.equals(location) || loc.equals(headLocation))) return false;
+        if (!(LocationUtil.blockEquals(loc, location) || LocationUtil.blockEquals(loc, headLocation))) return false;
         if (player != null && player.getTeam().equals(parent)) {
             player.sendMessage("&cYou can't destroy your own bed!");
             return false;

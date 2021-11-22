@@ -36,9 +36,9 @@ public class LobbiedMapManager<T extends MapData> extends MapManager<T> {
      */
     public void invalidateLobbySpawnLocation() {
         lobbySpawnLocation = new Location(getWorld().getBukkitWorld(),
-                0,
+                0.5,
                 Game.MAP_HEIGHT + getData().getSchematic().getDimensions().getY() + lobbySchematic.getOrigin().getY(),
-                0);
+                0.5);
     }
 
 

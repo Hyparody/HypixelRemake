@@ -5,6 +5,7 @@ import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.bedwars.message.KillMessages;
 import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
+import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.Sound;

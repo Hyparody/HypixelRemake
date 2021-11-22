@@ -77,6 +77,6 @@ public class MapDataPoint implements GravSerializable {
                 loc.setPitch(Float.parseFloat(strs[4]));
             }
         }
-        return getBukkitLocationCenter();
+        return loc;
     }
 }

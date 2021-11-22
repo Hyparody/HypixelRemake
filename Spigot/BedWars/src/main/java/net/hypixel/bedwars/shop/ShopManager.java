@@ -32,10 +32,10 @@ public class ShopManager extends GameModule {
             teamShops.put(t, new BedwarsTeamShop(game, t));
 
             Location loc = t.getItemShopLocation();
-            itemShops.get(t).createEntity(loc.clone().add(0.5, 0, 0.5));
+            itemShops.get(t).createEntity(loc);
 
             loc = t.getTeamShopLocation();
-            teamShops.get(t).createEntity(loc.clone().add(0.5, 0, 0.5));
+            teamShops.get(t).createEntity(loc);
         });
     }
 
