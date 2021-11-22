@@ -210,7 +210,7 @@ public class BedwarsMapData extends MapData {
             loc = loc.clone();
             if (loc.getWorld() == null)
                 throw new IllegalStateException("You must set the world of the location to generate an item at!");
-            Item it = loc.getWorld().dropItem(loc.add(0.5, 0, 0.5),
+            Item it = loc.getWorld().dropItem(loc,
                     new ItemBuilder(getType().getGenerate()).addNBT("gen", UUID.randomUUID().toString()).build());
             it.setVelocity(new Vector(0, 0, 0));
         }

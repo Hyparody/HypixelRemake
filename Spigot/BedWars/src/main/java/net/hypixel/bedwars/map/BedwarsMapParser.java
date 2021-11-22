@@ -49,7 +49,7 @@ public class BedwarsMapParser extends MapParser<BedwarsMapData> {
                 clonesTeamSubGens.add(new BedwarsMapData.GeneratorData(gd.getType(), gd.getSpawnDelay()));
             }
             AbstractGeneratorData gen = new BedwarsMapData.TeamGeneratorData(team, clonesTeamSubGens);
-            gen.setLocation(dataPoint.getBukkitLocation());
+            gen.setLocation(dataPoint.getBukkitLocationOffset());
             getMapData().getGenerators().add(gen);
         } else if ("bed".equals(dataPoint.getLines()[0])) {
             TeamColor color = TeamColor.valueOf(dataPoint.getLines()[1]);
@@ -63,19 +63,19 @@ public class BedwarsMapParser extends MapParser<BedwarsMapData> {
             if (!getMapData().getTeamInfos().containsKey(color)) {
                 getMapData().getTeamInfos().put(color, new BedwarsMapData.TeamMapData());
             }
-            getMapData().getTeamInfos().get(color).setSpawnPoint(dataPoint.getBukkitLocationOffset(3));
+            getMapData().getTeamInfos().get(color).setSpawnPoint(dataPoint.getBukkitLocationOffset());
         } else if ("itemshop".equals(dataPoint.getLines()[0])) {
             TeamColor color = TeamColor.valueOf(dataPoint.getLines()[1]);
             if (!getMapData().getTeamInfos().containsKey(color)) {
                 getMapData().getTeamInfos().put(color, new BedwarsMapData.TeamMapData());
             }
-            getMapData().getTeamInfos().get(color).setItemShop(dataPoint.getBukkitLocationOffset(3));
+            getMapData().getTeamInfos().get(color).setItemShop(dataPoint.getBukkitLocationOffset());
         } else if ("teamshop".equals(dataPoint.getLines()[0])) {
             TeamColor color = TeamColor.valueOf(dataPoint.getLines()[1]);
             if (!getMapData().getTeamInfos().containsKey(color)) {
                 getMapData().getTeamInfos().put(color, new BedwarsMapData.TeamMapData());
             }
-            getMapData().getTeamInfos().get(color).setTeamShop(dataPoint.getBukkitLocationOffset(3));
+            getMapData().getTeamInfos().get(color).setTeamShop(dataPoint.getBukkitLocationOffset());
         }
     }
 }

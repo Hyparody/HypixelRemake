@@ -28,7 +28,6 @@ public class TeamGenerator extends AbstractGenerator<BedwarsMapData.TeamGenerato
         int forgeLevel = team.getTeamUpgrades().get(TeamUpgradeType.FORGE);
 
         for (BedwarsMapData.GeneratorData g : getData().getSubGens()) {
-
             int spawnDelay = g.getSpawnDelay();
             if (forgeLevel == 1) {
                 spawnDelay /= 1.5;
