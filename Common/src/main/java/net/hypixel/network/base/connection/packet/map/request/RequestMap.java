@@ -1,7 +1,7 @@
 package net.hypixel.network.base.connection.packet.map.request;
 
 import net.hypixel.network.base.connection.ConnRequest;
-import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.JsonMeta;
 
 public class RequestMap extends ConnRequest {
 
@@ -11,13 +11,13 @@ public class RequestMap extends ConnRequest {
         this.mapName = mapName;
     }
 
-    public RequestMap(Meta meta) {
+    public RequestMap(JsonMeta meta) {
         this.mapName = meta.get("name");
     }
 
     @Override
-    public Meta serialize() {
-        Meta meta = new Meta();
+    public JsonMeta serialize() {
+        JsonMeta meta = new JsonMeta();
         meta.set("name", mapName);
         return meta;
     }

@@ -1,7 +1,7 @@
 package net.hypixel.network.base.connection.packet.proxy.request;
 
 import net.hypixel.network.base.connection.ConnRequest;
-import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.JsonMeta;
 
 import java.util.UUID;
 
@@ -17,14 +17,14 @@ public class RequestMovePlayerPlayer extends ConnRequest {
         this.destinationPlayer = destinationPlayer;
     }
 
-    public RequestMovePlayerPlayer(Meta meta) {
+    public RequestMovePlayerPlayer(JsonMeta meta) {
         this.player = meta.get("player");
         this.destinationPlayer = meta.get("player2");
     }
 
     @Override
-    public Meta serialize() {
-        Meta meta = new Meta();
+    public JsonMeta serialize() {
+        JsonMeta meta = new JsonMeta();
         meta.set("player", player);
         meta.set("player2", destinationPlayer);
         return meta;

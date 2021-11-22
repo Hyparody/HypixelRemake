@@ -1,7 +1,7 @@
 package net.hypixel.network.base.connection.packet.party.request;
 
 import net.hypixel.network.base.connection.ConnRequest;
-import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.JsonMeta;
 
 import java.util.UUID;
 
@@ -12,13 +12,13 @@ public class RequestPartyById extends ConnRequest {
         this.id = id;
     }
 
-    public RequestPartyById(Meta meta) {
+    public RequestPartyById(JsonMeta meta) {
         this.id = meta.get("id");
     }
 
     @Override
-    public Meta serialize() {
-        Meta meta = new Meta();
+    public JsonMeta serialize() {
+        JsonMeta meta = new JsonMeta();
         meta.set("id", id);
         return meta;
     }

@@ -4,7 +4,7 @@ import net.hypixel.network.base.server.ServerInfo;
 import net.hypixel.network.base.server.ServerState;
 import net.hypixel.network.base.connection.ConnRequest;
 import net.hypixel.network.base.game.GameType;
-import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.JsonMeta;
 
 public class RequestIdentifyLobby extends ConnRequest {
     public ServerInfo serverInfo;
@@ -19,7 +19,7 @@ public class RequestIdentifyLobby extends ConnRequest {
         this.map = map;
     }
 
-    public RequestIdentifyLobby(Meta meta) {
+    public RequestIdentifyLobby(JsonMeta meta) {
         this.serverInfo = meta.get("server_info");
         this.type = meta.get("type");
         this.serverState = meta.get("server_state");
@@ -27,8 +27,8 @@ public class RequestIdentifyLobby extends ConnRequest {
     }
 
     @Override
-    public Meta serialize() {
-        Meta meta = new Meta();
+    public JsonMeta serialize() {
+        JsonMeta meta = new JsonMeta();
         meta.set("server_info", serverInfo);
         meta.set("type", type);
         meta.set("server_state", serverState);

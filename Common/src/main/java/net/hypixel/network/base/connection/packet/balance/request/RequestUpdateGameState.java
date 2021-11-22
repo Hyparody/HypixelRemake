@@ -2,7 +2,7 @@ package net.hypixel.network.base.connection.packet.balance.request;
 
 import net.hypixel.network.base.connection.ConnRequest;
 import net.hypixel.network.base.game.GameState;
-import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.JsonMeta;
 
 public class RequestUpdateGameState extends ConnRequest {
 
@@ -12,7 +12,7 @@ public class RequestUpdateGameState extends ConnRequest {
         this.gameState = gameState;
     }
 
-    public RequestUpdateGameState(Meta meta) {
+    public RequestUpdateGameState(JsonMeta meta) {
         this.gameState = meta.get("state");
     }
 
@@ -25,8 +25,8 @@ public class RequestUpdateGameState extends ConnRequest {
     }
 
     @Override
-    public Meta serialize() {
-        Meta meta = new Meta();
+    public JsonMeta serialize() {
+        JsonMeta meta = new JsonMeta();
         meta.set("state", gameState);
         return meta;
     }

@@ -1,7 +1,7 @@
 package net.hypixel.network.base.connection.packet.basic.request;
 
 import net.hypixel.network.base.connection.ConnRequest;
-import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.JsonMeta;
 
 public class RequestServerShutdown extends ConnRequest {
     public final boolean force;
@@ -16,7 +16,7 @@ public class RequestServerShutdown extends ConnRequest {
         this.reason = reason;
     }
 
-    public RequestServerShutdown(Meta meta) {
+    public RequestServerShutdown(JsonMeta meta) {
         force = meta.get("force");
         reason = meta.get("reason");
     }
@@ -26,8 +26,8 @@ public class RequestServerShutdown extends ConnRequest {
     }
 
     @Override
-    public Meta serialize() {
-        Meta meta = new Meta();
+    public JsonMeta serialize() {
+        JsonMeta meta = new JsonMeta();
         meta.set("force", force);
         meta.set("reason", reason);
         return meta;

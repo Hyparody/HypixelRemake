@@ -1,17 +1,17 @@
 package net.hypixel.network.base.connection.packet.playercount.request;
 
 import net.hypixel.network.base.connection.ConnRequest;
-import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.JsonMeta;
 
 public class RequestNetworkCount extends ConnRequest {
     public RequestNetworkCount() {
     }
 
-    public RequestNetworkCount(Meta meta) {
+    public RequestNetworkCount(JsonMeta meta) {
     }
 
     @Override
-    public Meta serialize() {
-        return new Meta();
+    public JsonMeta serialize() {
+        return new JsonMeta();
     }
 }

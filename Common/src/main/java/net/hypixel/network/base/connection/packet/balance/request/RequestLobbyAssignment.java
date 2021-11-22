@@ -2,7 +2,7 @@ package net.hypixel.network.base.connection.packet.balance.request;
 
 import net.hypixel.network.base.connection.ConnRequest;
 import net.hypixel.network.base.game.GameType;
-import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.JsonMeta;
 
 public class RequestLobbyAssignment extends ConnRequest {
 
@@ -12,13 +12,13 @@ public class RequestLobbyAssignment extends ConnRequest {
         this.gameType = type;
     }
 
-    public RequestLobbyAssignment(Meta meta) {
+    public RequestLobbyAssignment(JsonMeta meta) {
         this.gameType = meta.get("game_type");
     }
 
     @Override
-    public Meta serialize() {
-        Meta meta = new Meta();
+    public JsonMeta serialize() {
+        JsonMeta meta = new JsonMeta();
         meta.set("game_type", gameType);
         return meta;
     }

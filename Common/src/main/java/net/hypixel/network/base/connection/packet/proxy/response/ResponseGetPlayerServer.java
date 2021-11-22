@@ -1,7 +1,7 @@
 package net.hypixel.network.base.connection.packet.proxy.response;
 
 import net.hypixel.network.base.connection.ConnResponse;
-import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.JsonMeta;
 
 public class ResponseGetPlayerServer extends ConnResponse {
 
@@ -11,13 +11,13 @@ public class ResponseGetPlayerServer extends ConnResponse {
         this.server = server;
     }
 
-    public ResponseGetPlayerServer(Meta meta) {
+    public ResponseGetPlayerServer(JsonMeta meta) {
         this.server = meta.get("server");
     }
 
     @Override
-    public Meta serialize() {
-        Meta meta = new Meta();
+    public JsonMeta serialize() {
+        JsonMeta meta = new JsonMeta();
         meta.set("server", server);
         return meta;
     }

@@ -3,7 +3,7 @@ package net.hypixel.network.base.connection.packet.map.response;
 import net.hypixel.network.base.connection.ConnRequest;
 import net.hypixel.network.base.connection.ConnResponse;
 import net.hypixel.network.base.map.HypixelMap;
-import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.JsonMeta;
 
 public class ResponseMap extends ConnResponse {
 
@@ -13,13 +13,13 @@ public class ResponseMap extends ConnResponse {
         this.map = map;
     }
 
-    public ResponseMap(Meta meta) {
+    public ResponseMap(JsonMeta meta) {
         this.map = meta.get("map");
     }
 
     @Override
-    public Meta serialize() {
-        Meta meta = new Meta();
+    public JsonMeta serialize() {
+        JsonMeta meta = new JsonMeta();
         meta.set("map", map);
         return meta;
     }

@@ -2,7 +2,7 @@ package net.hypixel.network.base.connection.packet.player.response;
 
 import net.hypixel.network.base.connection.ConnResponse;
 import net.hypixel.player.BasePlayerInfo;
-import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.JsonMeta;
 
 public class ResponsePlayer extends ConnResponse {
 
@@ -12,12 +12,12 @@ public class ResponsePlayer extends ConnResponse {
         this.playerInfo = info;
     }
 
-    public ResponsePlayer(Meta meta) {
+    public ResponsePlayer(JsonMeta meta) {
         this.playerInfo = BasePlayerInfo.deserialize(meta);
     }
 
     @Override
-    public Meta serialize() {
+    public JsonMeta serialize() {
         return playerInfo.serialize();
     }
 }

@@ -1,18 +1,18 @@
 package net.hypixel.network.base.connection.packet.basic.request;
 
 import net.hypixel.network.base.connection.ConnRequest;
-import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.JsonMeta;
 
 public class RequestKeepAlive extends ConnRequest {
 
     public RequestKeepAlive() {
     }
 
-    public RequestKeepAlive(Meta meta) {
+    public RequestKeepAlive(JsonMeta meta) {
     }
 
     @Override
-    public Meta serialize() {
-        return new Meta();
+    public JsonMeta serialize() {
+        return new JsonMeta();
     }
 }

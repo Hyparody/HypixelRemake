@@ -1,7 +1,7 @@
 package net.hypixel.network.base.connection.packet.player.request;
 
 import net.hypixel.network.base.connection.ConnRequest;
-import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.JsonMeta;
 
 import java.util.List;
 
@@ -14,14 +14,14 @@ public class RequestPlayerByName extends ConnRequest {
         this.requestedData = requestedData;
     }
 
-    public RequestPlayerByName(Meta meta) {
+    public RequestPlayerByName(JsonMeta meta) {
         this.name = meta.get("name");
         this.requestedData = meta.get("req_data");
     }
 
     @Override
-    public Meta serialize() {
-        Meta meta = new Meta();
+    public JsonMeta serialize() {
+        JsonMeta meta = new JsonMeta();
         meta.set("name", name);
         meta.set("req_data", requestedData);
         return meta;

@@ -3,7 +3,7 @@ package net.hypixel.network.base.connection.packet.balance.request;
 import net.hypixel.network.base.connection.ConnRequest;
 import net.hypixel.network.base.game.GameMode;
 import net.hypixel.network.base.game.GameType;
-import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.JsonMeta;
 
 import java.util.UUID;
 
@@ -16,14 +16,14 @@ public class RequestQueuePlayer extends ConnRequest {
         this.mode = mode;
     }
 
-    public RequestQueuePlayer(Meta meta) {
+    public RequestQueuePlayer(JsonMeta meta) {
         this.player = meta.get("player");
         this.mode = meta.get("mode");
     }
 
     @Override
-    public Meta serialize() {
-        Meta meta = new Meta();
+    public JsonMeta serialize() {
+        JsonMeta meta = new JsonMeta();
         meta.set("player", player);
         meta.set("mode", mode);
         return meta;

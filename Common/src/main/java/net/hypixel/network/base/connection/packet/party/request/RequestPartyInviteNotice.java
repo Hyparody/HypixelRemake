@@ -1,7 +1,7 @@
 package net.hypixel.network.base.connection.packet.party.request;
 
 import net.hypixel.network.base.connection.ConnRequest;
-import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.JsonMeta;
 
 import java.util.UUID;
 
@@ -19,7 +19,7 @@ public class RequestPartyInviteNotice extends ConnRequest {
         this.playerDisplayName = playerDisplayName;
     }
 
-    public RequestPartyInviteNotice(Meta meta) {
+    public RequestPartyInviteNotice(JsonMeta meta) {
         this.inviterDisplayName = meta.get("inviter_display_name");
         this.player = meta.get("player_id");
         this.playerName = meta.get("player_name");
@@ -27,8 +27,8 @@ public class RequestPartyInviteNotice extends ConnRequest {
     }
 
     @Override
-    public Meta serialize() {
-        Meta meta = new Meta();
+    public JsonMeta serialize() {
+        JsonMeta meta = new JsonMeta();
         meta.set("inviter_display_name", inviterDisplayName);
         meta.set("player_id", player);
         meta.set("player_name", playerName);

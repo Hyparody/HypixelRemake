@@ -65,13 +65,13 @@ public class BasicServerReport implements JsonMetaSerializable {
         if (gameType != null) meta.set("gameType", gameType);
         if (gameMode != null) meta.set("gameMode", gameMode);
         if (map != null) meta.set("map", map);
-        meta.set("serverInfo", serverInfo.serialize().toJsonMeta());
+        meta.set("serverInfo", serverInfo.serialize());
         return meta;
     }
 
     public static BasicServerReport deserialize(JsonMeta meta) {
         ServerType serverType = meta.get("serverType");
-        ServerInfo serverInfo = ServerInfo.deserialize(meta.getAsJsonMeta("serverInfo").toMeta());
+        ServerInfo serverInfo = ServerInfo.deserialize(meta.get("serverInfo"));
         GameType gameType = meta.get("gameType");
         GameMode gameMode = meta.get("gameMode");
         String map = meta.get("map");

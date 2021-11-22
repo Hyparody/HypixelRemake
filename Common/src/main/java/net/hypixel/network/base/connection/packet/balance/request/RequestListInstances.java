@@ -1,16 +1,16 @@
 package net.hypixel.network.base.connection.packet.balance.request;
 
 import net.hypixel.network.base.connection.ConnRequest;
-import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.JsonMeta;
 
 public class RequestListInstances extends ConnRequest {
 
     public RequestListInstances() {}
-    public RequestListInstances(Meta meta) {}
+    public RequestListInstances(JsonMeta meta) {}
 
     @Override
-    public Meta serialize() {
-        return new Meta();
+    public JsonMeta serialize() {
+        return new JsonMeta();
     }
 
 }

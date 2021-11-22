@@ -6,18 +6,19 @@ import net.hypixel.network.base.server.ServerType;
 import net.hypixel.network.base.connection.ConnRequest;
 import net.hypixel.network.base.game.GameMode;
 import net.hypixel.network.base.game.GameType;
-import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.JsonMeta;
+import net.ultragrav.serializer.JsonMeta;
 
 @AllArgsConstructor
 public class RequestCreateServer extends ConnRequest {
     public ServerCreationSettings settings;
 
-    public RequestCreateServer(Meta meta) {
+    public RequestCreateServer(JsonMeta meta) {
         settings = ServerCreationSettings.deserialize(meta);
     }
 
     @Override
-    public Meta serialize() {
+    public JsonMeta serialize() {
         return settings.serialize();
     }
 }

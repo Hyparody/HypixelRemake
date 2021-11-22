@@ -3,7 +3,7 @@ package net.hypixel.network.base.connection.packet.basic.request;
 import net.hypixel.network.base.server.ServerState;
 import net.hypixel.network.base.server.ServerType;
 import net.hypixel.network.base.connection.ConnRequest;
-import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.JsonMeta;
 
 public class RequestIdentifyServerManager extends ConnRequest {
     public ServerType type;
@@ -23,7 +23,7 @@ public class RequestIdentifyServerManager extends ConnRequest {
         this.ip = ip;
     }
 
-    public RequestIdentifyServerManager(Meta meta) {
+    public RequestIdentifyServerManager(JsonMeta meta) {
         this.type = meta.get("type");
         this.capacity = meta.get("capacity");
         this.serverState = meta.get("server_state");
@@ -32,8 +32,8 @@ public class RequestIdentifyServerManager extends ConnRequest {
     }
 
     @Override
-    public Meta serialize() {
-        Meta meta = new Meta();
+    public JsonMeta serialize() {
+        JsonMeta meta = new JsonMeta();
         meta.set("type", type);
         meta.set("capacity", capacity);
         meta.set("server_state", serverState);

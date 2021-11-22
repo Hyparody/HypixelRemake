@@ -1,7 +1,7 @@
 package net.hypixel.network.base.connection.packet.basic.request;
 
 import net.hypixel.network.base.connection.packet.Packet;
-import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.JsonMeta;
 
 import java.util.Map;
 
@@ -12,13 +12,13 @@ public class PacketPalette extends Packet {
         this.ids = ids;
     }
 
-    public PacketPalette(Meta meta) {
+    public PacketPalette(JsonMeta meta) {
         this.ids = meta.get("ids");
     }
 
     @Override
-    public Meta serialize() {
-        Meta meta = new Meta();
+    public JsonMeta serialize() {
+        JsonMeta meta = new JsonMeta();
         meta.set("ids", ids);
         return meta;
     }

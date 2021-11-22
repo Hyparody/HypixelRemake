@@ -5,13 +5,15 @@ import lombok.Getter;
 import lombok.Setter;
 import net.hypixel.network.base.game.GameMode;
 import net.hypixel.network.base.game.GameType;
+import net.ultragrav.serializer.JsonMeta;
+import net.ultragrav.serializer.JsonMetaSerializable;
 import net.ultragrav.serializer.Meta;
 import net.ultragrav.serializer.MetaSerializable;
 
 @Getter
 @Setter
 @AllArgsConstructor
-public class ServerCreationSettings implements MetaSerializable {
+public class ServerCreationSettings implements JsonMetaSerializable {
     private ServerType serverType;
     private GameType gameType;
     private GameMode gameMode;
@@ -19,8 +21,8 @@ public class ServerCreationSettings implements MetaSerializable {
     private String apiKey;
 
     @Override
-    public Meta serialize() {
-        Meta meta = new Meta();
+    public JsonMeta serialize() {
+        JsonMeta meta = new JsonMeta();
         meta.set("serverType", serverType);
         meta.set("apiKey", apiKey);
         if (gameType != null) meta.set("gameType", gameType);
@@ -29,7 +31,7 @@ public class ServerCreationSettings implements MetaSerializable {
         return meta;
     }
 
-    public static ServerCreationSettings deserialize(Meta meta) {
+    public static ServerCreationSettings deserialize(JsonMeta meta) {
         return new ServerCreationSettings(
                 meta.get("serverType"),
                 meta.get("gameType"),

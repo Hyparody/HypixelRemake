@@ -5,7 +5,7 @@ import net.hypixel.network.base.server.ServerState;
 import net.hypixel.network.base.connection.ConnRequest;
 import net.hypixel.network.base.game.GameMode;
 import net.hypixel.network.base.game.GameState;
-import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.JsonMeta;
 
 public class RequestIdentifyInstance extends ConnRequest {
     public ServerInfo serverInfo;
@@ -22,7 +22,7 @@ public class RequestIdentifyInstance extends ConnRequest {
         this.serverState = serverState;
     }
 
-    public RequestIdentifyInstance(Meta meta) {
+    public RequestIdentifyInstance(JsonMeta meta) {
         this.serverInfo = meta.get("info");
         this.mode = meta.get("mode");
         this.map = meta.get("map");
@@ -31,8 +31,8 @@ public class RequestIdentifyInstance extends ConnRequest {
     }
 
     @Override
-    public Meta serialize() {
-        Meta meta = new Meta();
+    public JsonMeta serialize() {
+        JsonMeta meta = new JsonMeta();
         meta.set("info", serverInfo);
         meta.set("mode", mode);
         meta.set("map", map);

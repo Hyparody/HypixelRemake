@@ -1,7 +1,7 @@
 package net.hypixel.network.base.connection.packet.goliath.request;
 
 import net.hypixel.network.base.connection.ConnRequest;
-import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.JsonMeta;
 
 public class RequestGoliathLogin extends ConnRequest {
     private final String username;
@@ -20,14 +20,14 @@ public class RequestGoliathLogin extends ConnRequest {
         return password;
     }
 
-    public RequestGoliathLogin(Meta meta) {
+    public RequestGoliathLogin(JsonMeta meta) {
         this.username = meta.get("username");
         this.password = meta.get("password");;
     }
 
     @Override
-    public Meta serialize() {
-        Meta meta = new Meta();
+    public JsonMeta serialize() {
+        JsonMeta meta = new JsonMeta();
         meta.set("username", username);
         meta.set("password", password);
         return meta;

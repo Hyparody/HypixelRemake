@@ -2,7 +2,7 @@ package net.hypixel.network.base.connection.packet.goliath.response;
 
 import net.hypixel.goliath.GoliathAccount;
 import net.hypixel.network.base.connection.ConnResponse;
-import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.JsonMeta;
 
 public class ResponseGoliathLogin extends ConnResponse {
 
@@ -14,7 +14,7 @@ public class ResponseGoliathLogin extends ConnResponse {
         this.account = account;
     }
 
-    public ResponseGoliathLogin(Meta meta) {
+    public ResponseGoliathLogin(JsonMeta meta) {
         this.result = meta.get("result");
         this.account = meta.get("account");
     }
@@ -24,8 +24,8 @@ public class ResponseGoliathLogin extends ConnResponse {
     }
 
     @Override
-    public Meta serialize() {
-        Meta meta = new Meta();
+    public JsonMeta serialize() {
+        JsonMeta meta = new JsonMeta();
         meta.set("result", result);
         meta.set("account", account);
         return meta;

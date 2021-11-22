@@ -1,7 +1,7 @@
 package net.hypixel.network.base.connection.packet.balance.request;
 
 import net.hypixel.network.base.connection.ConnRequest;
-import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.JsonMeta;
 
 /**
  * Usually sent from instance to master control (balance manager) requesting to enter the match maker
@@ -15,7 +15,7 @@ public class RequestEnterMatchMaker extends ConnRequest  {
         this.currPlayers = currPlayers;
     }
 
-    public RequestEnterMatchMaker(Meta meta) {
+    public RequestEnterMatchMaker(JsonMeta meta) {
         this.capacity = meta.get("capacity");
         this.currPlayers = meta.get("players");
     }
@@ -37,8 +37,8 @@ public class RequestEnterMatchMaker extends ConnRequest  {
     }
 
     @Override
-    public Meta serialize() {
-        Meta meta = new Meta();
+    public JsonMeta serialize() {
+        JsonMeta meta = new JsonMeta();
         meta.set("capacity", capacity);
         meta.set("players", currPlayers);
         return meta;

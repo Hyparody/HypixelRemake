@@ -2,19 +2,19 @@ package net.hypixel.network.base.connection.packet.servermanager.response;
 
 import lombok.AllArgsConstructor;
 import net.hypixel.network.base.connection.ConnResponse;
-import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.JsonMeta;
 
 @AllArgsConstructor
 public class ResponseGetJar extends ConnResponse {
     public final byte[] data;
 
-    public ResponseGetJar(Meta meta) {
+    public ResponseGetJar(JsonMeta meta) {
         this.data = meta.get("data");
     }
 
     @Override
-    public Meta serialize() {
-        Meta meta = new Meta();
+    public JsonMeta serialize() {
+        JsonMeta meta = new JsonMeta();
         meta.set("data", this.data);
         return meta;
     }

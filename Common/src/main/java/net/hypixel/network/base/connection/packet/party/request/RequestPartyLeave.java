@@ -1,7 +1,7 @@
 package net.hypixel.network.base.connection.packet.party.request;
 
 import net.hypixel.network.base.connection.ConnRequest;
-import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.JsonMeta;
 
 import java.util.UUID;
 
@@ -17,15 +17,15 @@ public class RequestPartyLeave extends ConnRequest {
         this.kick = kick;
     }
 
-    public RequestPartyLeave(Meta meta) {
+    public RequestPartyLeave(JsonMeta meta) {
         this.player = meta.get("player");
         this.initiator = meta.get("initiator");
         this.kick = meta.get("kick");
     }
 
     @Override
-    public Meta serialize() {
-        Meta meta = new Meta();
+    public JsonMeta serialize() {
+        JsonMeta meta = new JsonMeta();
         meta.set("player", player);
         meta.set("initiator", initiator);
         meta.set("kick", kick);

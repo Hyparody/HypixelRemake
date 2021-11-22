@@ -3,7 +3,7 @@ package net.hypixel.network.base.connection.packet.balance.response;
 import net.hypixel.network.base.connection.ConnResponse;
 import net.hypixel.network.base.server.BasicServerReport;
 import net.ultragrav.serializer.JsonMeta;
-import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.JsonMeta;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -13,11 +13,10 @@ public class ResponseListInstances extends ConnResponse {
     public ResponseListInstances(List<BasicServerReport> reportList) {
         this.reportList = reportList;
     }
-    public ResponseListInstances(Meta meta) {
+    public ResponseListInstances(JsonMeta meta) {
         this.reportList = new ArrayList<>();
-        JsonMeta jsonMeta = meta.toJsonMeta();
-        for (String key : jsonMeta.getKeys()) {
-            JsonMeta data = jsonMeta.get(key);
+        for (String key : meta.getKeys()) {
+            JsonMeta data = meta.get(key);
             BasicServerReport report = BasicServerReport.deserialize(data);
             reportList.add(report);
         }
@@ -27,12 +26,12 @@ public class ResponseListInstances extends ConnResponse {
         return reportList;
     }
 
-    public Meta serialize() {
-        JsonMeta jsonMeta = new JsonMeta();
+    public JsonMeta serialize() {
+        JsonMeta meta = new JsonMeta();
         for (int i = 0; i < reportList.size(); i++) {
             BasicServerReport report = reportList.get(i);
-            jsonMeta.set(i + "", report.serialize());
+            meta.set(i + "", report.serialize());
         }
-        return jsonMeta.toMeta();
+        return meta;
     }
 }

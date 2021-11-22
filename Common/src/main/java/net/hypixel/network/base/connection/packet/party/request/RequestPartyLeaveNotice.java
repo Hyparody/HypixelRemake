@@ -2,7 +2,7 @@ package net.hypixel.network.base.connection.packet.party.request;
 
 import net.hypixel.network.base.connection.ConnRequest;
 import net.hypixel.player.BasePlayerInfo;
-import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.JsonMeta;
 
 //Proxy -> master
 public class RequestPartyLeaveNotice extends ConnRequest {
@@ -19,15 +19,15 @@ public class RequestPartyLeaveNotice extends ConnRequest {
         this.kick = kick;
     }
 
-    public RequestPartyLeaveNotice(Meta meta) {
+    public RequestPartyLeaveNotice(JsonMeta meta) {
         this.player = meta.get("player");
         this.initiator = meta.get("initiator");
         this.kick = meta.get("kick");
     }
 
     @Override
-    public Meta serialize() {
-        Meta meta = new Meta();
+    public JsonMeta serialize() {
+        JsonMeta meta = new JsonMeta();
         meta.set("player", player);
         meta.set("initiator", initiator);
         meta.set("kick", kick);

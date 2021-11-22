@@ -1,7 +1,7 @@
 package net.hypixel.network.base.connection.packet.proxy.request;
 
 import net.hypixel.network.base.connection.ConnRequest;
-import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.JsonMeta;
 
 import java.util.UUID;
 
@@ -15,7 +15,7 @@ public class RequestSendPlayerMessage extends ConnRequest {
         this.message = message;
     }
 
-    public RequestSendPlayerMessage(Meta meta) {
+    public RequestSendPlayerMessage(JsonMeta meta) {
         this.player = meta.get("player");
         this.message = meta.get("msg");
     }
@@ -25,8 +25,8 @@ public class RequestSendPlayerMessage extends ConnRequest {
     }
 
     @Override
-    public Meta serialize() {
-        Meta meta = new Meta();
+    public JsonMeta serialize() {
+        JsonMeta meta = new JsonMeta();
         meta.set("player", player);
         meta.set("msg", message);
         return meta;

@@ -3,7 +3,7 @@ package net.hypixel.network.base.connection.packet.basic.request;
 import net.hypixel.network.base.server.ServerInfo;
 import net.hypixel.network.base.server.ServerState;
 import net.hypixel.network.base.connection.ConnRequest;
-import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.JsonMeta;
 
 public class RequestIdentifyProxy extends ConnRequest {
     public ServerInfo serverInfo;
@@ -14,14 +14,14 @@ public class RequestIdentifyProxy extends ConnRequest {
         this.serverState = serverState;
     }
 
-    public RequestIdentifyProxy(Meta meta) {
+    public RequestIdentifyProxy(JsonMeta meta) {
         this.serverInfo = meta.get("info");
         this.serverState = meta.get("server_state");
     }
 
     @Override
-    public Meta serialize() {
-        Meta meta = new Meta();
+    public JsonMeta serialize() {
+        JsonMeta meta = new JsonMeta();
         meta.set("info", serverInfo);
         meta.set("server_state", serverState);
         return meta;

@@ -1,7 +1,7 @@
 package net.hypixel.network.base.connection.packet.proxy.request;
 
 import net.hypixel.network.base.connection.ConnRequest;
-import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.JsonMeta;
 
 import java.util.Map;
 import java.util.UUID;
@@ -17,13 +17,13 @@ public class RequestPlayerJoinBulk extends ConnRequest {
         this.players = players;
     }
 
-    public RequestPlayerJoinBulk(Meta meta) {
+    public RequestPlayerJoinBulk(JsonMeta meta) {
         this.players = meta.get("players");
     }
 
     @Override
-    public Meta serialize() {
-        Meta meta = new Meta();
+    public JsonMeta serialize() {
+        JsonMeta meta = new JsonMeta();
         meta.set("players", players);
         return meta;
     }

@@ -2,7 +2,7 @@ package net.hypixel.network.base.connection.packet.party.request;
 
 import net.hypixel.network.base.connection.ConnRequest;
 import net.hypixel.player.BasePlayerInfo;
-import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.JsonMeta;
 
 import java.util.UUID;
 
@@ -19,15 +19,15 @@ public class RequestPartyJoinNotice extends ConnRequest {
         this.force = force;
     }
 
-    public RequestPartyJoinNotice(Meta meta) {
+    public RequestPartyJoinNotice(JsonMeta meta) {
         this.partyId = meta.get("party_id");
         this.player = meta.get("player");
         this.force = meta.get("force");
     }
 
     @Override
-    public Meta serialize() {
-        Meta meta = new Meta();
+    public JsonMeta serialize() {
+        JsonMeta meta = new JsonMeta();
         meta.set("party_id", partyId);
         meta.set("player", player);
         meta.set("force", force);

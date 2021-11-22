@@ -5,17 +5,17 @@ import net.hypixel.network.base.game.GameMode;
 import net.hypixel.network.base.game.GameState;
 import net.hypixel.network.base.server.ServerInfo;
 import net.hypixel.network.base.server.ServerState;
-import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.JsonMeta;
 
 /**
  * Shut down the entire network including MasterControl
  */
 public class RequestFullShutdown extends ConnRequest {
-    public RequestFullShutdown(Meta meta) {
+    public RequestFullShutdown(JsonMeta meta) {
     }
 
     @Override
-    public Meta serialize() {
-        return new Meta();
+    public JsonMeta serialize() {
+        return new JsonMeta();
     }
 }

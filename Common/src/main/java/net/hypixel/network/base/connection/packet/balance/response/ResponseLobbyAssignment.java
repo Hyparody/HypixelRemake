@@ -2,7 +2,7 @@ package net.hypixel.network.base.connection.packet.balance.response;
 
 import net.hypixel.network.base.server.ServerInfo;
 import net.hypixel.network.base.connection.ConnResponse;
-import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.JsonMeta;
 
 public class ResponseLobbyAssignment extends ConnResponse {
 
@@ -12,13 +12,13 @@ public class ResponseLobbyAssignment extends ConnResponse {
         this.serverInfo = serverInfo;
     }
 
-    public ResponseLobbyAssignment(Meta meta) {
+    public ResponseLobbyAssignment(JsonMeta meta) {
         this.serverInfo = meta.get("info");
     }
 
     @Override
-    public Meta serialize() {
-        Meta meta = new Meta();
+    public JsonMeta serialize() {
+        JsonMeta meta = new JsonMeta();
         meta.set("info", serverInfo);
         return meta;
     }

@@ -1,7 +1,7 @@
 package net.hypixel.network.base.connection.packet.balance.request;
 
 import net.hypixel.network.base.connection.ConnRequest;
-import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.JsonMeta;
 
 import java.util.List;
 import java.util.UUID;
@@ -16,14 +16,14 @@ public class RequestUpdatePlayerCount extends ConnRequest {
         this.joins = joins;
     }
 
-    public RequestUpdatePlayerCount(Meta meta) {
+    public RequestUpdatePlayerCount(JsonMeta meta) {
         this.count = meta.get("count");
         this.joins = meta.get("joins");
     }
 
     @Override
-    public Meta serialize() {
-        Meta meta = new Meta();
+    public JsonMeta serialize() {
+        JsonMeta meta = new JsonMeta();
         meta.set("count", count);
         meta.set("joins", joins);
         return meta;

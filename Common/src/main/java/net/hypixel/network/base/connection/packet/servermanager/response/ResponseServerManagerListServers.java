@@ -2,7 +2,7 @@ package net.hypixel.network.base.connection.packet.servermanager.response;
 
 import net.hypixel.network.base.connection.ConnResponse;
 import net.hypixel.network.base.server.BasicServerReport;
-import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.JsonMeta;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,7 +19,7 @@ public class ResponseServerManagerListServers extends ConnResponse {
         return reportList;
     }
 
-    public ResponseServerManagerListServers(Meta meta) {
+    public ResponseServerManagerListServers(JsonMeta meta) {
         reportList = new ArrayList<>();
         int size = meta.get("size");
         for (int i = 0; i < size; i++) {
@@ -28,8 +28,8 @@ public class ResponseServerManagerListServers extends ConnResponse {
     }
 
     @Override
-    public Meta serialize() {
-        Meta meta = new Meta();
+    public JsonMeta serialize() {
+        JsonMeta meta = new JsonMeta();
         meta.set("size", reportList.size());
         for (int i = 0; i < reportList.size(); i++) {
             meta.set("" + i, reportList.get(i).serialize());

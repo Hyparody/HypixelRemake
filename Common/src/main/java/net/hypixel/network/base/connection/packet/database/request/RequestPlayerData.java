@@ -2,7 +2,7 @@ package net.hypixel.network.base.connection.packet.database.request;
 
 import lombok.AllArgsConstructor;
 import net.hypixel.network.base.connection.ConnRequest;
-import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.JsonMeta;
 
 import java.util.UUID;
 
@@ -15,14 +15,14 @@ public class RequestPlayerData extends ConnRequest {
         this.player = player;
     }
 
-    public RequestPlayerData(Meta meta) {
+    public RequestPlayerData(JsonMeta meta) {
         this.player = meta.get("player");
         this.track = meta.getOrSet("track", true);
     }
 
     @Override
-    public Meta serialize() {
-        Meta meta = new Meta();
+    public JsonMeta serialize() {
+        JsonMeta meta = new JsonMeta();
         meta.set("player", player);
         meta.set("track", track);
         return meta;

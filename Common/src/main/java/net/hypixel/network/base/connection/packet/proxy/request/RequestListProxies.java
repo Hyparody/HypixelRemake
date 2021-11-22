@@ -1,7 +1,7 @@
 package net.hypixel.network.base.connection.packet.proxy.request;
 
 import net.hypixel.network.base.connection.ConnRequest;
-import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.JsonMeta;
 
 /**
  * Requests a list of all connected proxies.
@@ -9,10 +9,10 @@ import net.ultragrav.serializer.Meta;
 public class RequestListProxies extends ConnRequest {
 
     public RequestListProxies() {}
-    public RequestListProxies(Meta meta) {}
+    public RequestListProxies(JsonMeta meta) {}
 
     @Override
-    public Meta serialize() {
-        return new Meta();
+    public JsonMeta serialize() {
+        return new JsonMeta();
     }
 }

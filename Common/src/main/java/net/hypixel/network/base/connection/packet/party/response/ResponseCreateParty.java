@@ -1,7 +1,7 @@
 package net.hypixel.network.base.connection.packet.party.response;
 
 import net.hypixel.network.base.connection.ConnResponse;
-import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.JsonMeta;
 
 public class ResponseCreateParty extends ConnResponse {
 
@@ -11,13 +11,13 @@ public class ResponseCreateParty extends ConnResponse {
         this.result = result;
     }
 
-    public ResponseCreateParty(Meta meta) {
+    public ResponseCreateParty(JsonMeta meta) {
         this.result = meta.get("result");
     }
 
     @Override
-    public Meta serialize() {
-        Meta meta = new Meta();
+    public JsonMeta serialize() {
+        JsonMeta meta = new JsonMeta();
         meta.set("result", result);
         return meta;
     }

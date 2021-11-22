@@ -2,7 +2,7 @@ package net.hypixel.network.base.connection.packet.proxy.request;
 
 import net.hypixel.network.base.connection.ConnRequest;
 import net.hypixel.network.base.server.ServerInfo;
-import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.JsonMeta;
 
 import java.util.UUID;
 
@@ -13,13 +13,13 @@ public class RequestAfkPlayer extends ConnRequest {
         this.player = player;
     }
 
-    public RequestAfkPlayer(Meta meta) {
+    public RequestAfkPlayer(JsonMeta meta) {
         this.player = meta.get("player");
     }
 
     @Override
-    public Meta serialize() {
-        Meta meta = new Meta();
+    public JsonMeta serialize() {
+        JsonMeta meta = new JsonMeta();
         meta.set("player", player);
         return meta;
     }

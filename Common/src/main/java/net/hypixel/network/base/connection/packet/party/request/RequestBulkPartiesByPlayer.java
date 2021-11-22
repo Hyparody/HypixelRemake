@@ -1,7 +1,7 @@
 package net.hypixel.network.base.connection.packet.party.request;
 
 import net.hypixel.network.base.connection.ConnRequest;
-import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.JsonMeta;
 
 /**
  * Maybe implement?
@@ -9,7 +9,7 @@ import net.ultragrav.serializer.Meta;
  */
 public class RequestBulkPartiesByPlayer extends ConnRequest {
     @Override
-    public Meta serialize() {
+    public JsonMeta serialize() {
         return null;
     }
 }

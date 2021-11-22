@@ -31,11 +31,9 @@ import net.hypixel.network.base.connection.packet.proxy.response.ResponsePlayerL
 import net.hypixel.network.base.connection.packet.servermanager.request.*;
 import net.hypixel.network.base.connection.packet.servermanager.response.*;
 import net.hypixel.network.util.Registry;
-import net.ultragrav.serializer.GravSerializer;
-import net.ultragrav.serializer.Meta;
-import net.ultragrav.serializer.MetaSerializable;
+import net.ultragrav.serializer.*;
 
-public abstract class Packet implements MetaSerializable  {
+public abstract class Packet implements JsonMetaSerializable {
     public static volatile Registry<String, Class<? extends Packet>> REGISTRY = new Registry<>();
 
     static {
@@ -159,7 +157,7 @@ public abstract class Packet implements MetaSerializable  {
         return REGISTRY.getIdentifier(this.getClass());
     }
 
-    public abstract Meta serialize();
+    public abstract JsonMeta serialize();
 
     public static void serialize(GravSerializer serializer, Packet packet) {
         serialize(serializer, packet, false);
@@ -180,11 +178,11 @@ public abstract class Packet implements MetaSerializable  {
         boolean useName = serializer.readBoolean();
         Class<? extends Packet> c = useName ? REGISTRY.get(serializer.readString()) : REGISTRY.get(serializer.readInt());
         if (c == null) {
-            new Meta(serializer); // Read packet data but ignore it
+            JsonMeta.deserialize(serializer); // Read packet data but ignore it
             return null; // Don't load packets that don't exist yet
         }
         try {
-            return (T) c.getConstructor(Meta.class).newInstance(new Meta(serializer));
+            return (T) c.getConstructor(JsonMeta.class).newInstance(JsonMeta.deserialize(serializer));
         } catch (Exception e) {
             throw new RuntimeException("Couldn't deserialize packet.", e);
         }

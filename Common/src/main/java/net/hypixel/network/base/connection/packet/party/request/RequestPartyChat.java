@@ -1,7 +1,7 @@
 package net.hypixel.network.base.connection.packet.party.request;
 
 import net.hypixel.network.base.connection.ConnRequest;
-import net.ultragrav.serializer.Meta;
+import net.ultragrav.serializer.JsonMeta;
 
 import java.util.UUID;
 
@@ -18,7 +18,7 @@ public class RequestPartyChat extends ConnRequest {
         this.msg = msg;
     }
 
-    public RequestPartyChat(Meta meta) {
+    public RequestPartyChat(JsonMeta meta) {
         this.player = meta.get("player");
         this.name = meta.get("name");
         this.displayName = meta.get("display_name");
@@ -26,8 +26,8 @@ public class RequestPartyChat extends ConnRequest {
     }
 
     @Override
-    public Meta serialize() {
-        Meta meta = new Meta();
+    public JsonMeta serialize() {
+        JsonMeta meta = new JsonMeta();
         meta.set("player", player);
         meta.set("name", name);
         meta.set("display_name", displayName);
