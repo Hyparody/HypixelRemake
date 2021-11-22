@@ -6,6 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.File;
+import java.io.IOException;
 
 public class GoliathMain {
     public Logger logger = LoggerFactory.getLogger("GoliathMain");
@@ -23,7 +24,15 @@ public class GoliathMain {
     public void startup() {
         logger.debug("Starting up...");
         File configFile = new File("config.json");
-        if (!configFile.exists()) throw new IllegalStateException("No config.json found!");
+        if (!configFile.exists()) {
+            try {
+                configFile.createNewFile();
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+
+            throw new IllegalStateException("No config.json found! " + configFile.getAbsolutePath());
+        }
         // Load the config before calling super.onEnable, since it is required
         this.config = GoliathConfig.fromFile(configFile);
         logger.debug("Config loaded!");
