@@ -31,6 +31,8 @@ public abstract class HypixelPlayer {
                 manager.queueSave(this);
             }
         });
+
+        updateFields(data);
     }
 
     public UUID getId() {

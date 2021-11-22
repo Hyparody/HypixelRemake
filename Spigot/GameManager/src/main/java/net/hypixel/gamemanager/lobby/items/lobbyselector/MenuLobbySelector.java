@@ -76,7 +76,7 @@ public class MenuLobbySelector extends Menu {
         boolean isCurrent = num == player.parent.lobbyId;
         boolean canJoin = !isCurrent && report.getNumPlayers() < 120;
 
-        ItemBuilder item = new ItemBuilder(Material.QUARTZ);
+        ItemBuilder item = new ItemBuilder(Material.QUARTZ_BLOCK);
         if (isCurrent)
             item.setType(Material.STAINED_CLAY)
                     .setDurability((short) 14);
