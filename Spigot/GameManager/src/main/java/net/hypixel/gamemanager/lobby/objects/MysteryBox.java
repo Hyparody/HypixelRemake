@@ -30,7 +30,7 @@ public class MysteryBox {
         state.update();
 
         this.hologram = HologramManager.instance.createUpdatableHologram(location.clone().add(0, 2, 0), (pl, holo) -> {
-            char color = holo.ticker % 20 < 10 ? 'c' : 'f';
+            char color = holo.ticker % 40 < 20 ? 'c' : 'f';
             holo.setLine(1, "&" + color + "6 Available!");
         }, 20);
         this.hologram.setLine(0, null); // Only shown right after opening, shows reward obtained

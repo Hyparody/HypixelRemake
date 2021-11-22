@@ -27,7 +27,7 @@ public class MenuProfile extends Menu {
                 .setName(player.getPrefix() + player.getDisplayName())
                 .setSkullOwner(player.getPlayer())
                 .addLore(
-                        "&7Hypixel Level: &6TODO",
+                        "&7Hypixel Level: &6" + NumberUtils.formatFull(player.getNetworkLevel()),
                         "&7Achievement Points: &eTODO",
                         "&7Guild: &bTODO",
                         ""
@@ -42,7 +42,7 @@ public class MenuProfile extends Menu {
                 .addLore(
                         "&7Rank: " + player.getRankName(), // TODO: MVP++ expiry
                         "",
-                        "&7Level: &6TODO",
+                        "&7Level: &6" + NumberUtils.formatFull(player.getNetworkLevel()),
                         "&7Experience until next Level: &6TODO",
                         "&7Mystery Dust: &b" + NumberUtils.formatFull(player.getMysteryDust()),
                         "&7Quests Completed: &6TODO",

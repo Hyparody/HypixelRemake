@@ -179,7 +179,7 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
     public void joinServer(T player) {
 
         //Notify master control of the join
-        connectionManager.controller.updatePlayerServer(player.getId());
+        connectionManager.controller.updatePlayerServer(player.getId()).queue();
 
         if (getGameState() == GameState.QUEUE) {
 

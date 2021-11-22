@@ -22,6 +22,7 @@ import org.slf4j.LoggerFactory;
 
 import java.util.*;
 import java.util.concurrent.locks.ReentrantLock;
+import java.util.stream.Collectors;
 
 public class MasterLobbyManager {
     public Logger logger = LoggerFactory.getLogger("MasterLobbyManager");
@@ -131,7 +132,7 @@ public class MasterLobbyManager {
                     lobby.type,
                     null,
                     lobby.map.name,
-                    lobby.getPlayers().size() // TODO: Always returns 0
+                    lobby.getPlayers().size()
             ));
         }
         maker.respond(request.reqId, new ResponseListLobbies(reportList));

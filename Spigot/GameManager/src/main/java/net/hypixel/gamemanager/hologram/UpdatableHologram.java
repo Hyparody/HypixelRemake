@@ -10,10 +10,12 @@ public class UpdatableHologram extends HologramImpl {
     public int ticker = 0;
 
     private BiConsumer<Player, UpdatableHologram> updater;
+    private int updateInterval;
 
     public UpdatableHologram(Location location, BiConsumer<Player, UpdatableHologram> updater, int updateInterval) {
         super(location);
         this.updater = updater;
+        this.updateInterval = updateInterval;
     }
 
     /**

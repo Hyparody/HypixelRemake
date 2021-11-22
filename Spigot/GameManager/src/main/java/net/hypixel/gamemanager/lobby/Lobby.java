@@ -187,7 +187,7 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
             boardManager.update();
         updateTicks++;
 
-        if (requestTicks++ >= 400) {
+        if (requestTicks++ >= 100) {
             requestTicks = 0;
             masterUpdate();
         }
@@ -299,7 +299,7 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
     public void joinServer(T player) {
 
         //Notify master control of the join
-        connectionManager.controller.updatePlayerServer(player.getId());
+        connectionManager.controller.updatePlayerServer(player.getId()).queue();
 
         player.getPlayer().setGameMode(GameMode.ADVENTURE);
         player.getPlayer().teleport(mapManager.getData().getSpawn());

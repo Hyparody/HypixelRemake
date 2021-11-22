@@ -1,6 +1,7 @@
 package net.hypixel.player;
 
 import lombok.Getter;
+import net.hypixel.player.levelling.HypixelLevel;
 import net.ultragrav.chat.formatting.TextColor;
 import net.ultragrav.serializer.JsonMeta;
 
@@ -104,5 +105,12 @@ public abstract class HypixelPlayer {
         return permissionLevel.getPrefix()
                 .replaceAll("#m#", "&" + TextColor.valueOf(getMColor()).getCode())
                 .replaceAll("#p#", "&" + TextColor.valueOf(getPlusColor()).getCode());
+    }
+
+    public long getNetworkExp() {
+        return this.data.getOrSet("networkExp", 0L);
+    }
+    public int getNetworkLevel() {
+        return HypixelLevel.levelFromExp(getNetworkExp());
     }
 }
