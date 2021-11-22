@@ -131,7 +131,8 @@ public class MasterLobbyManager {
                     lobby.type,
                     null,
                     lobby.map.name,
-                    lobby.getPlayers().size()));
+                    lobby.getPlayers().size() // TODO: Always returns 0
+            ));
         }
         maker.respond(request.reqId, new ResponseListLobbies(reportList));
     }

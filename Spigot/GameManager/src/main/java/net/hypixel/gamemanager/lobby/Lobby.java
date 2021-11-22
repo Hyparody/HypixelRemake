@@ -180,8 +180,8 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
     }
 
     private int updateTicks = 0;
+    private int requestTicks = 0;
 
-    int requestTicks = 0;
     public void update() {
         if (boardManager != null && (updateTicks & 1) == 0)
             boardManager.update();

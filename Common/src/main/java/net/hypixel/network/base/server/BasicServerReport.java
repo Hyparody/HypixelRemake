@@ -77,6 +77,6 @@ public class BasicServerReport implements JsonMetaSerializable {
         GameMode gameMode = meta.get("gameMode");
         String map = meta.get("map");
         int numPlayers = meta.getOrSet("numPlayers", -1);
-        return new BasicServerReport(serverType, serverInfo, gameType, gameMode, map);
+        return new BasicServerReport(serverType, serverInfo, gameType, gameMode, map, numPlayers);
     }
 }

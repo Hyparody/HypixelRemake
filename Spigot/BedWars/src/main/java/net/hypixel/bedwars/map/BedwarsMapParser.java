@@ -40,7 +40,7 @@ public class BedwarsMapParser extends MapParser<BedwarsMapData> {
             BedwarsMapData.GeneratorType gentype = BedwarsMapData.GeneratorType.valueOf(dataPoint.getLines()[1]);
             int genSpawnDelay = Integer.parseInt(dataPoint.getLines()[2]);
             AbstractGeneratorData gen = new BedwarsMapData.GeneratorData(gentype, genSpawnDelay);
-            gen.setLocation(dataPoint.getBukkitLocation());
+            gen.setLocation(dataPoint.getBukkitLocationOffset());
             getMapData().getGenerators().add(gen);
         } else if ("teamgen".equals(type)) {
             TeamColor team = TeamColor.valueOf(dataPoint.getLines()[1]);

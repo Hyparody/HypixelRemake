@@ -54,6 +54,13 @@ public class ManagedMini extends ManagedSpigot {
 
         // Download additional files
         try {
+            byte[] dat = parent.jarManager.getAdditional("mini");
+            if (dat != null)
+                extractAdditional(dat);
+        } catch (Exception e) {
+            throw new SetupException(e);
+        }
+        try {
             byte[] dat = parent.jarManager.getAdditional("mini/" + config.gameType.dbName);
             if (dat != null)
                 extractAdditional(dat);
