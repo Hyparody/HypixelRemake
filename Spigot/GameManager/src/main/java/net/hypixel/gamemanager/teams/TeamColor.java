@@ -10,7 +10,7 @@ import org.bukkit.DyeColor;
 public enum TeamColor {
     RED("Red", 0xFF0000, ChatColor.RED, DyeColor.RED),
     BLUE("Blue", 0x0000FF, ChatColor.BLUE, DyeColor.BLUE),
-    GREEN("Green", 0x008000, ChatColor.GREEN, DyeColor.GREEN),
+    GREEN("Green", 0x008000, ChatColor.GREEN, DyeColor.LIME),
     YELLOW("Yellow", 0xFFFF00, ChatColor.YELLOW, DyeColor.YELLOW),
     AQUA("Aqua", 0x00FFFF, ChatColor.AQUA, DyeColor.LIGHT_BLUE),
     WHITE("White", 0xFFFFFF, ChatColor.WHITE, DyeColor.WHITE),

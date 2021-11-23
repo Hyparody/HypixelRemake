@@ -19,6 +19,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.ItemStack;
 
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.Set;
 
 public class ItemDreamDefender extends DynamicItemHandler {
@@ -81,10 +82,19 @@ public class ItemDreamDefender extends DynamicItemHandler {
     }
 
     public void update() {
-        for (Triplet<BedwarsPlayer, IronGolem, ArmorStand> pair : spawned) {
+        Iterator<Triplet<BedwarsPlayer, IronGolem, ArmorStand>> iterator = spawned.iterator();
+        while (iterator.hasNext()) {
+            Triplet<BedwarsPlayer, IronGolem, ArmorStand> pair = iterator.next();
+
             BedwarsPlayer pl = pair.getA();
             IronGolem golem = pair.getB();
             ArmorStand stand = pair.getC();
+
+            if (golem == null || golem.isDead()) {
+                stand.remove();
+                iterator.remove();
+                continue;
+            }
 
             char col = golem.getCustomName().charAt(1);
             double max = golem.getMaxHealth();
