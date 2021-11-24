@@ -7,6 +7,7 @@ import net.ultragrav.serializer.JsonMeta;
 
 import java.util.UUID;
 
+@PacketInfo(name = "afk_player")
 public class RequestAfkPlayer extends ConnRequest {
     public UUID player;
 

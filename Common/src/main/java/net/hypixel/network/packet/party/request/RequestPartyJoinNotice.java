@@ -1,12 +1,14 @@
 package net.hypixel.network.packet.party.request;
 
 import net.hypixel.network.base.connection.ConnRequest;
+import net.hypixel.network.packet.PacketInfo;
 import net.hypixel.player.BasePlayerInfo;
 import net.ultragrav.serializer.JsonMeta;
 
 import java.util.UUID;
 
 //Proxy -> master & master -> proxy
+@PacketInfo(name = "party_join_notice")
 public class RequestPartyJoinNotice extends ConnRequest {
 
     public UUID partyId;

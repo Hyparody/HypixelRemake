@@ -1,11 +1,13 @@
 package net.hypixel.network.packet.proxy.request;
 
 import net.hypixel.network.base.connection.ConnRequest;
+import net.hypixel.network.packet.PacketInfo;
 import net.ultragrav.serializer.JsonMeta;
 
 import java.util.UUID;
 
 //Notification
+@PacketInfo(name = "player_join")
 public class RequestPlayerJoin extends ConnRequest {
     public UUID id;
     public String name;

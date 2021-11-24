@@ -1,6 +1,7 @@
 package net.hypixel.network.packet.proxy.request;
 
 import net.hypixel.network.base.connection.ConnRequest;
+import net.hypixel.network.packet.PacketInfo;
 import net.ultragrav.serializer.JsonMeta;
 
 import java.util.Map;
@@ -9,6 +10,7 @@ import java.util.UUID;
 /**
  * Probably used when a proxy that already contains players connects
  */
+@PacketInfo(name = "player_join_bulk")
 public class RequestPlayerJoinBulk extends ConnRequest {
 
     public Map<UUID, String> players;

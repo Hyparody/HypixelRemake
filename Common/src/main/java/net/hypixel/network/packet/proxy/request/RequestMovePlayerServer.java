@@ -1,11 +1,14 @@
 package net.hypixel.network.packet.proxy.request;
 
+import lombok.experimental.PackagePrivate;
 import net.hypixel.network.base.connection.ConnRequest;
 import net.hypixel.network.base.server.ServerInfo;
+import net.hypixel.network.packet.PacketInfo;
 import net.ultragrav.serializer.JsonMeta;
 
 import java.util.UUID;
 
+@PacketInfo(name = "move_ps")
 public class RequestMovePlayerServer extends ConnRequest {
     public UUID player;
     public ServerInfo server;

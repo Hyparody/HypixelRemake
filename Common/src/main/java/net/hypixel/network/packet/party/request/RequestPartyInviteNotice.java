@@ -1,10 +1,12 @@
 package net.hypixel.network.packet.party.request;
 
 import net.hypixel.network.base.connection.ConnRequest;
+import net.hypixel.network.packet.PacketInfo;
 import net.ultragrav.serializer.JsonMeta;
 
 import java.util.UUID;
 
+@PacketInfo(name = "party_invite_notice")
 public class RequestPartyInviteNotice extends ConnRequest {
 
     public String inviterDisplayName;

@@ -5,8 +5,10 @@ import net.hypixel.network.base.server.ServerState;
 import net.hypixel.network.base.connection.ConnRequest;
 import net.hypixel.network.base.game.GameMode;
 import net.hypixel.network.base.game.GameState;
+import net.hypixel.network.packet.PacketInfo;
 import net.ultragrav.serializer.JsonMeta;
 
+@PacketInfo(name = "identify_instance")
 public class RequestIdentifyInstance extends ConnRequest {
     public ServerInfo serverInfo;
     public GameMode mode;

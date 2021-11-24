@@ -1,8 +1,10 @@
 package net.hypixel.network.packet.map.request;
 
 import net.hypixel.network.base.connection.ConnRequest;
+import net.hypixel.network.packet.PacketInfo;
 import net.ultragrav.serializer.JsonMeta;
 
+@PacketInfo(name = "get_map")
 public class RequestMap extends ConnRequest {
 
     public final String mapName;

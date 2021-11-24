@@ -8,6 +8,7 @@ import net.ultragrav.serializer.JsonMeta;
 import java.util.UUID;
 import java.util.function.Consumer;
 
+@PacketInfo(name = "player_server_get")
 public class RequestGetPlayerServer extends ConnRequest {
 
     public UUID player;

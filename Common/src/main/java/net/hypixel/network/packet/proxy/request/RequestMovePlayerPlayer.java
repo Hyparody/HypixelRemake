@@ -1,6 +1,7 @@
 package net.hypixel.network.packet.proxy.request;
 
 import net.hypixel.network.base.connection.ConnRequest;
+import net.hypixel.network.packet.PacketInfo;
 import net.ultragrav.serializer.JsonMeta;
 
 import java.util.UUID;
@@ -8,6 +9,7 @@ import java.util.UUID;
 /**
  * Response to RequestMovePlayerServer and RequestMovePlayerPlayer
  */
+@PacketInfo(name = "move_pp")
 public class RequestMovePlayerPlayer extends ConnRequest {
     public UUID player;
     public UUID destinationPlayer;

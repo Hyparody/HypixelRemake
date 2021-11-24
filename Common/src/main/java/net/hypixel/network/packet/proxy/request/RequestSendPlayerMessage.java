@@ -1,11 +1,13 @@
 package net.hypixel.network.packet.proxy.request;
 
 import net.hypixel.network.base.connection.ConnRequest;
+import net.hypixel.network.packet.PacketInfo;
 import net.ultragrav.chat.components.Component;
 import net.ultragrav.serializer.JsonMeta;
 
 import java.util.UUID;
 
+@PacketInfo(name = "player_message")
 public class RequestSendPlayerMessage extends ConnRequest {
     private final UUID player;
     private final Component message;

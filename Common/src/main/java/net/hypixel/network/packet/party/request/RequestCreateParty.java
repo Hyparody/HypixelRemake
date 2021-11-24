@@ -1,10 +1,12 @@
 package net.hypixel.network.packet.party.request;
 
 import net.hypixel.network.base.connection.ConnRequest;
+import net.hypixel.network.packet.PacketInfo;
 import net.ultragrav.serializer.JsonMeta;
 
 import java.util.UUID;
 
+@PacketInfo(name = "party_create")
 public class RequestCreateParty extends ConnRequest {
     public UUID initialPlayer;
     public UUID initialInvite;

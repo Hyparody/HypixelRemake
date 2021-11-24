@@ -1,11 +1,13 @@
 package net.hypixel.network.packet.balance.request;
 
 import net.hypixel.network.base.connection.ConnRequest;
+import net.hypixel.network.packet.PacketInfo;
 import net.ultragrav.serializer.JsonMeta;
 
 import java.util.List;
 import java.util.UUID;
 
+@PacketInfo(name = "player_count")
 public class RequestUpdatePlayerCount extends ConnRequest {
     public int count;
 

@@ -1,8 +1,10 @@
 package net.hypixel.network.packet.goliath.request;
 
 import net.hypixel.network.base.connection.ConnRequest;
+import net.hypixel.network.packet.PacketInfo;
 import net.ultragrav.serializer.JsonMeta;
 
+@PacketInfo(name = "goliath_login")
 public class RequestGoliathLogin extends ConnRequest {
     private final String username;
     private final String password;

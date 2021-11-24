@@ -1,10 +1,12 @@
 package net.hypixel.network.packet.database.request;
 
 import net.hypixel.network.base.connection.ConnRequest;
+import net.hypixel.network.packet.PacketInfo;
 import net.ultragrav.serializer.JsonMeta;
 
 import java.util.UUID;
 
+@PacketInfo(name = "player_data_track")
 public class RequestTrackPlayerData extends ConnRequest {
     public UUID player;
 

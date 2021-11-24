@@ -1,8 +1,10 @@
 package net.hypixel.network.packet.balance.response;
 
 import net.hypixel.network.base.connection.ConnResponse;
+import net.hypixel.network.packet.PacketInfo;
 import net.ultragrav.serializer.JsonMeta;
 
+@PacketInfo(name = "queue_player_response")
 public class ResponseQueuePlayer extends ConnResponse {
     // TODO: Add server info if success
 

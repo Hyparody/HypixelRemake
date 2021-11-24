@@ -1,8 +1,10 @@
 package net.hypixel.network.packet.proxy.response;
 
 import net.hypixel.network.base.connection.ConnResponse;
+import net.hypixel.network.packet.PacketInfo;
 import net.ultragrav.serializer.JsonMeta;
 
+@PacketInfo(name = "player_login_response")
 public class ResponsePlayerLogin extends ConnResponse {
     public int result; // 0 - allowed, 1 - disallowed
     public String msg = "";

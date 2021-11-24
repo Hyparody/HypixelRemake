@@ -2,12 +2,14 @@ package net.hypixel.network.packet.balance.response;
 
 import net.hypixel.network.base.connection.ConnResponse;
 import net.hypixel.network.base.server.BasicServerReport;
+import net.hypixel.network.packet.PacketInfo;
 import net.ultragrav.serializer.JsonMeta;
 import net.ultragrav.serializer.JsonMeta;
 
 import java.util.ArrayList;
 import java.util.List;
 
+@PacketInfo(name = "list_instances_response")
 public class ResponseListInstances extends ConnResponse {
     private final List<BasicServerReport> reportList;
     public ResponseListInstances(List<BasicServerReport> reportList) {

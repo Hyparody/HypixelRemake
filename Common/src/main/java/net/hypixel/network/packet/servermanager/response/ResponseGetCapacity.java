@@ -4,6 +4,7 @@ import net.hypixel.network.base.connection.ConnResponse;
 import net.hypixel.network.packet.PacketInfo;
 import net.ultragrav.serializer.JsonMeta;
 
+@PacketInfo(name = "server_capacity_response")
 public class ResponseGetCapacity extends ConnResponse {
     public int serverCount;
     public int maxCapacity;

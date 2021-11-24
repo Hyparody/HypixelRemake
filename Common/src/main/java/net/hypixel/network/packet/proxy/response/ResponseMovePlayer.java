@@ -1,8 +1,10 @@
 package net.hypixel.network.packet.proxy.response;
 
 import net.hypixel.network.base.connection.ConnResponse;
+import net.hypixel.network.packet.PacketInfo;
 import net.ultragrav.serializer.JsonMeta;
 
+@PacketInfo(name = "move_response")
 public class ResponseMovePlayer extends ConnResponse {
 
     public boolean result;

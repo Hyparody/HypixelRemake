@@ -1,11 +1,13 @@
 package net.hypixel.network.packet.party.request;
 
 import net.hypixel.network.base.connection.ConnRequest;
+import net.hypixel.network.packet.PacketInfo;
 import net.ultragrav.serializer.JsonMeta;
 
 import java.util.UUID;
 
 //Proxy -> master
+@PacketInfo(name = "party_leave")
 public class RequestPartyLeave extends ConnRequest {
     public UUID player;
     public UUID initiator;

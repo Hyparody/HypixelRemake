@@ -2,8 +2,10 @@ package net.hypixel.network.packet.goliath.response;
 
 import net.hypixel.goliath.GoliathAccount;
 import net.hypixel.network.base.connection.ConnResponse;
+import net.hypixel.network.packet.PacketInfo;
 import net.ultragrav.serializer.JsonMeta;
 
+@PacketInfo(name = "goliath_login_response")
 public class ResponseGoliathLogin extends ConnResponse {
 
     private final boolean result; //Add message later?

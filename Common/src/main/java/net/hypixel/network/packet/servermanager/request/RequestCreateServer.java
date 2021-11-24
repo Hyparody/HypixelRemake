@@ -7,6 +7,7 @@ import net.hypixel.network.packet.PacketInfo;
 import net.ultragrav.serializer.JsonMeta;
 
 @AllArgsConstructor
+@PacketInfo(name = "create_server")
 public class RequestCreateServer extends ConnRequest {
     public ServerCreationSettings settings;
 

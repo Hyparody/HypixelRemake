@@ -3,10 +3,12 @@ package net.hypixel.network.packet.balance.request;
 import net.hypixel.network.base.connection.ConnRequest;
 import net.hypixel.network.base.game.GameMode;
 import net.hypixel.network.base.game.GameType;
+import net.hypixel.network.packet.PacketInfo;
 import net.ultragrav.serializer.JsonMeta;
 
 import java.util.UUID;
 
+@PacketInfo(name = "queue_player")
 public class RequestQueuePlayer extends ConnRequest {
     public UUID player;
     public GameMode mode;

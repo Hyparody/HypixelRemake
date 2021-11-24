@@ -11,6 +11,7 @@ import java.util.List;
 /**
  * Reply to RequestProxyList with a list of server reports.
  */
+@PacketInfo(name = "list_proxies_response")
 public class ResponseListProxies extends ConnResponse {
     private final List<BasicServerReport> reportList;
     public ResponseListProxies(List<BasicServerReport> reportList) {

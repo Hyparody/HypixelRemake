@@ -3,8 +3,10 @@ package net.hypixel.network.packet.basic.request;
 import net.hypixel.network.base.server.ServerInfo;
 import net.hypixel.network.base.server.ServerState;
 import net.hypixel.network.base.connection.ConnRequest;
+import net.hypixel.network.packet.PacketInfo;
 import net.ultragrav.serializer.JsonMeta;
 
+@PacketInfo(name = "identify_proxy")
 public class RequestIdentifyProxy extends ConnRequest {
     public ServerInfo serverInfo;
     public ServerState serverState;

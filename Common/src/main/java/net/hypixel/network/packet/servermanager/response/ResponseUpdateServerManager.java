@@ -2,9 +2,11 @@ package net.hypixel.network.packet.servermanager.response;
 
 import lombok.AllArgsConstructor;
 import net.hypixel.network.base.connection.ConnResponse;
+import net.hypixel.network.packet.PacketInfo;
 import net.ultragrav.serializer.JsonMeta;
 
 @AllArgsConstructor
+@PacketInfo(name = "update_server_manager_response")
 public class ResponseUpdateServerManager extends ConnResponse {
     public boolean update;
     public final byte[] data;
