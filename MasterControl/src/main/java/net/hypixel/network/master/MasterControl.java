@@ -79,9 +79,6 @@ public class MasterControl {
         logger.info("Starting MasterControl...");
         instance = this;
 
-        logger.debug("Loading extra serializers...");
-        ComponentSerialization.init();
-
         logger.debug("Starting up events...");
         //These two classes are for handling events, one is for requests from servers
         //and the other is for master-control specific events.

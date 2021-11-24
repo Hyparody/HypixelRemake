@@ -89,4 +89,12 @@ public class ManagedProxy extends ManagedServer {
                 "log_pings: false\n" +
                 "ip_forward: true\n";
     }
+
+    @Override
+    protected void handleLog(String line) {
+        super.handleLog(line);
+        if (line.contains("Listening on /") && line.endsWith("" + port)) {
+            logger.info("Server startup complete!");
+        }
+    }
 }

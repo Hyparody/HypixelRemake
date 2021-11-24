@@ -19,6 +19,7 @@ import net.hypixel.proxy.player.ProxyPlayer;
 import net.hypixel.proxy.player.ProxyPlayerManager;
 import net.hypixel.proxy.server.ServerManager;
 import net.md_5.bungee.api.plugin.Plugin;
+import net.ultragrav.chat.serialization.ComponentSerialization;
 
 import java.io.File;
 import java.util.concurrent.TimeUnit;

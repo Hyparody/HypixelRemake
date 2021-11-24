@@ -1,6 +1,7 @@
 package net.hypixel.network.packet;
 
 import net.hypixel.network.util.Registry;
+import net.ultragrav.chat.serialization.ComponentSerialization;
 import net.ultragrav.serializer.GravSerializer;
 import net.ultragrav.serializer.JsonMeta;
 import net.ultragrav.serializer.JsonMetaSerializable;
@@ -12,6 +13,9 @@ public abstract class Packet implements JsonMetaSerializable {
     public static volatile Registry<String, Class<? extends Packet>> REGISTRY = new Registry<>();
 
     static {
+        // Initialize here since this is required for some packets
+        ComponentSerialization.init();
+
         Reflections reflections = new Reflections("net.hypixel.network.packet");
         Set<Class<?>> packets = reflections.getTypesAnnotatedWith(PacketInfo.class);
         for (Class<?> packet : packets) {
