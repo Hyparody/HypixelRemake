@@ -68,7 +68,7 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
         super.onEnable();
         System.out.println("Enabling Game Plugin");
 
-        boardManager = new HypixelBoardManager(config, config.gameType.cleanName.toUpperCase());
+        boardManager = new HypixelBoardManager<>(this, config.gameType.cleanName.toUpperCase());
 
         identifyInstance(); // TODO: Move somewhere else?
 

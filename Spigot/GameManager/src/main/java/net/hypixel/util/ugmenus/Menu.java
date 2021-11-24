@@ -1,6 +1,8 @@
 package net.hypixel.util.ugmenus;
 
+import lombok.Setter;
 import net.hypixel.util.TextUtils;
+import net.hypixel.util.tasks.Scheduler;
 import net.hypixel.util.tasks.Synchronizer;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.HumanEntity;
@@ -9,9 +11,7 @@ import org.bukkit.event.inventory.InventoryCloseEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.Inventory;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public abstract class Menu {
     private MenuHandlerHolder handler = new MenuHandlerHolder();
@@ -19,6 +19,9 @@ public abstract class Menu {
     private String title;
     private int rows;
     private Map<Integer, MenuElement> elements = new HashMap<>();
+
+    private int taskId = -1;
+    private List<UUID> viewers = new ArrayList<>();
 
     public Menu(String title, int rows) {
         this.title = title;
@@ -32,6 +35,10 @@ public abstract class Menu {
     public abstract void setup(HumanEntity player);
 
     public void onClose(InventoryCloseEvent event) {
+        viewers.remove(event.getPlayer().getUniqueId());
+        if (viewers.isEmpty() && taskId != -1) {
+            Bukkit.getScheduler().cancelTask(taskId);
+        }
     }
 
     /**
@@ -65,7 +72,17 @@ public abstract class Menu {
         setup(player);
 
         Inventory inv = createInventory();
+        viewers.add(player.getUniqueId());
+        if (taskId == -1) {
+            // We only do updates 10 times per second since more is unnecessary
+            taskId = Scheduler.scheduleSyncRepeatingTask(this::update, 2, 2);
+        }
         Synchronizer.synchronize(() -> player.openInventory(inv));
+    }
+
+    private void update() {
+        for (MenuElement element : this.elements.values())
+            element.update();
     }
 
     /**

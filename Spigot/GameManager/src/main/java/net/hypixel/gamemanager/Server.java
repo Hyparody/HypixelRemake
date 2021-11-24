@@ -120,6 +120,7 @@ public abstract class Server<P extends GamePlayer, M extends MapData, MM extends
             }
 
             pl.setOnline(true);
+            boardManager.onJoin(pl);
             joinServer(pl);
 
             e.setJoinMessage(null);

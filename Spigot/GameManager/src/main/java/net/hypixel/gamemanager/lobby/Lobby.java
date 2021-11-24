@@ -132,7 +132,7 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
 
         logger.info("Enabling Lobby Plugin");
 
-        this.boardManager = new HypixelBoardManager<>(config, config.gameType == null ? StaticConfig.serverName.toUpperCase() : config.gameType.cleanName.toUpperCase());
+        this.boardManager = new HypixelBoardManager<>(this, config.gameType == null ? StaticConfig.serverName.toUpperCase() : config.gameType.cleanName.toUpperCase());
 
         HypixelMap map = connectionManager.controller.getMap(config.map).complete().map;
         byte[] mapBytes = StandardCompressor.instance.decompress(map.map);
@@ -262,6 +262,7 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
 
             pl.setOnline(true);
 
+            boardManager.onJoin(pl);
             joinServer(pl);
 
             String joinMessage = null;

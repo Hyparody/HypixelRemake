@@ -26,9 +26,10 @@ public class BoardManager<T extends GamePlayer> {
     @Getter
     private SBoard<T> defaultBoard;
 
-    public BoardManager(SBoard<T> defaultBoard) {
+    public BoardManager(BaseServer<T> server, SBoard<T> defaultBoard) {
         instance = this;
 
+        this.server = server;
         this.defaultBoard = defaultBoard;
         EventSubscriptions.instance.subscribe(this);
         invalidatePlayers();
@@ -67,9 +68,8 @@ public class BoardManager<T extends GamePlayer> {
         return this.loaded;
     }
 
-    @EventSubscription(priority = EventPriority.LOW)
-    private void onJoin(PlayerJoinEvent event) {
-        SBPlayer<T> player = new SBPlayer<>(server.getPlayerManager().getPlayer(event.getPlayer()));
+    public void onJoin(T pl) {
+        SBPlayer<T> player = new SBPlayer<>(pl);
         players.remove(player.getPlayer().getId());
         players.put(player.getPlayer().getId(), player);
         if (defaultBoard != null)

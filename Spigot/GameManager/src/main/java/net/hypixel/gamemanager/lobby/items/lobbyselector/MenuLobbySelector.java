@@ -97,6 +97,15 @@ public class MenuLobbySelector extends Menu {
                 ev.getWhoClicked().closeInventory();
             });
         }
+        ret.updateInterval(50).updater(el -> {
+            BasicServerReport newReport = player.parent.currentLobbiesOfType.get(num);
+            boolean newIsCurrent = num == player.parent.lobbyId;
+            boolean newCanJoin = !isCurrent && newReport.getNumPlayers() < 120;
+
+            el.setName((newCanJoin ? "&a" : "&c") + gameType + " Lobby #" + (num + 1))
+                    .setLoreLine(0, "&7Players: " + newReport.getNumPlayers() + "/120")
+                    .setLoreLine(2, newIsCurrent ? "&cAlready connected!" : (newCanJoin ? "&eClick to connect!" : "&cFull!"));
+        });
         return ret;
     }
 }

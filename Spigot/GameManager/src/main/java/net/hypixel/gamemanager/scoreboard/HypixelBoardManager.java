@@ -2,6 +2,7 @@ package net.hypixel.gamemanager.scoreboard;
 
 import net.hypixel.StaticConfig;
 import net.hypixel.config.server.ServerConfig;
+import net.hypixel.gamemanager.BaseServer;
 import net.hypixel.gamemanager.GamePlayer;
 
 import java.text.DateFormat;
@@ -14,8 +15,8 @@ public class HypixelBoardManager<T extends GamePlayer> extends BoardManager<T> {
     private final String name;
     private final ServerConfig config;
 
-    public HypixelBoardManager(ServerConfig config, String name) {
-        super(new SBoard<>("main", new SBElement<>(name)));
+    public HypixelBoardManager(BaseServer<T> server, String name) {
+        super(server, new SBoard<>("main", new SBElement<>(name)));
         this.name = name;
         SBElement<T> titleElement = getDefaultBoard().getTitle();
         titleElement.setTextGetter(() -> {
@@ -29,7 +30,7 @@ public class HypixelBoardManager<T extends GamePlayer> extends BoardManager<T> {
             }
             return null;
         });
-        this.config = config;
+        this.config = server.config();
     }
 
     @SafeVarargs

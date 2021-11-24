@@ -10,6 +10,9 @@ import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryView;
 
+import java.util.ArrayList;
+import java.util.List;
+
 public class MenuManager {
     public static final MenuManager instance = new MenuManager();
 
