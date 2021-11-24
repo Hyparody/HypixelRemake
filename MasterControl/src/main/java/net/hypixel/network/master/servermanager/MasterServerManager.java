@@ -48,8 +48,8 @@ public class MasterServerManager {
         logger.debug("Creating JarManager");
         this.jarManager = new MasterJarManager();
 
-        MasterCommandManager.getInstance().register(new CmdServer());
-        MasterCommandManager.getInstance().register(new CmdReloadjars(this));
+        new CmdServer().register();
+        new CmdReloadjars(this).register();
     }
 
     private ServerManager findFirstAvailable(ServerType type) {
@@ -139,9 +139,7 @@ public class MasterServerManager {
 
                     logger.debug("Posting queued server: " + server.settings);
                     serverManager.createServer(server.settings)
-                            .thenAccept(info -> {
-                                server.future.complete(info);
-                            });
+                            .thenAccept(info -> server.future.complete(info));
                     iterator.remove();
                 }
             }

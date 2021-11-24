@@ -3,6 +3,8 @@ package net.hypixel.network.master.proxymanager.player;
 import net.hypixel.network.packet.balance.request.RequestUpdatePlayerServer;
 import net.hypixel.network.packet.database.response.ResponsePlayerData;
 import net.hypixel.network.packet.master.request.RequestMasterCommand;
+import net.hypixel.network.packet.master.request.RequestMasterCommandTabComplete;
+import net.hypixel.network.packet.master.response.ResponseMasterCommandTabComplete;
 import net.hypixel.network.packet.player.request.RequestPlayerById;
 import net.hypixel.network.packet.player.request.RequestPlayerByIdBulk;
 import net.hypixel.network.packet.player.request.RequestPlayerByName;
@@ -305,6 +307,12 @@ public class PlayerManager {
     private void masterCommand(Server server, RequestMasterCommand request) {
         MasterPlayer pl = getPlayer(request.player);
         MasterControl.getInstance().commandManager.processCommand(pl, request.command);
+    }
+
+    @MasterRequestSubscription
+    private void masterCommandTabComplete(Server server, RequestMasterCommandTabComplete request) {
+        MasterPlayer pl = getPlayer(request.player);
+        server.connection.respond(request.reqId, new ResponseMasterCommandTabComplete(MasterControl.getInstance().commandManager.tabComplete(pl, request.command)));
     }
 
     @MasterEventHandler

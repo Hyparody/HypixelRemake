@@ -8,6 +8,8 @@ import net.hypixel.network.packet.goliath.response.ResponseGoliathLogin;
 import net.hypixel.network.packet.map.request.RequestMap;
 import net.hypixel.network.packet.map.response.ResponseMap;
 import net.hypixel.network.packet.master.request.RequestMasterCommand;
+import net.hypixel.network.packet.master.request.RequestMasterCommandTabComplete;
+import net.hypixel.network.packet.master.response.ResponseMasterCommandTabComplete;
 import net.hypixel.network.packet.playercount.request.RequestNetworkCount;
 import net.hypixel.network.packet.playercount.response.ResponseNetworkCount;
 import net.hypixel.network.packet.proxy.request.*;
@@ -201,6 +203,9 @@ public class MasterController {
     // Mater
     public ControlAction<Void> masterCommand(UUID player, String cmd) {
         return actionNoResponse(new RequestMasterCommand(player, cmd));
+    }
+    public ControlAction<ResponseMasterCommandTabComplete> masterCommandTabComplete(UUID player, String cmd) {
+        return action(new RequestMasterCommandTabComplete(player, cmd));
     }
 
     @SuppressWarnings("unchecked")

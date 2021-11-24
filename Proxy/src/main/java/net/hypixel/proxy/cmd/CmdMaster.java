@@ -3,6 +3,7 @@ package net.hypixel.proxy.cmd;
 import net.hypixel.player.PermissionLevel;
 import net.hypixel.proxy.HyProxy;
 import net.ultragrav.command.provider.impl.StringProvider;
+import net.ultragrav.command.wrapper.sender.UltraSender;
 
 import java.util.List;
 
@@ -22,6 +23,11 @@ public class CmdMaster extends HypixelCommand {
     protected void perform() {
         List<String> cmd = getArgument(0);
 
-        getProxy().connection.controller.masterCommand(getSender().getUniqueId(), String.join(" ", cmd));
+        getProxy().connection.controller.masterCommand(getSender().getUniqueId(), String.join(" ", cmd)).queue();
+    }
+
+    @Override
+    public List<String> getTabCompletions(UltraSender sender, List<String> args) {
+        return getProxy().connection.controller.masterCommandTabComplete(sender.getUniqueId(), String.join(" ", args)).queue().join().completions;
     }
 }
