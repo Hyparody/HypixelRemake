@@ -100,6 +100,12 @@ public class VirtualEntity<T extends Entity> {
         ((CraftPlayer) player).getHandle().playerConnection.sendPacket(packet);
     }
 
+    /**
+     * Teleport this virtual entity for one specific player
+     *
+     * @param player   Player
+     * @param location Location
+     */
     public void sendTeleport(Player player, Location location) {
         sendTeleport(player, location, false);
     }
@@ -301,8 +307,8 @@ public class VirtualEntity<T extends Entity> {
 
     public static long toLong(double var0) {
         var0 *= 4096.0;
-        long var2 = (long)var0;
-        return var0 < (double)var2 ? var2 - 1L : var2;
+        long var2 = (long) var0;
+        return var0 < (double) var2 ? var2 - 1L : var2;
     }
 
     private Packet<?> getTeleportPacket(Location location) {

@@ -9,7 +9,6 @@ import net.hypixel.gamemanager.lobby.map.LobbyMapParser;
 import net.hypixel.gamemanager.lobby.map.MainLobbyMapParser;
 import net.hypixel.gamemanager.scoreboard.SBElement;
 import net.hypixel.util.math.NumberUtils;
-import net.hypixel.util.tasks.Scheduler;
 import org.bukkit.entity.Player;
 
 public class MainLobby extends Lobby<LobbyPlayer<MainLobby>, LobbyMapData> {
@@ -18,15 +17,15 @@ public class MainLobby extends Lobby<LobbyPlayer<MainLobby>, LobbyMapData> {
     @Override
     public void enable() {
         setScoreboardText(
-                new SBElement("").setTextProvider(pl -> "Rank: " + getPlayerManager().getPlayer(pl).getRankName()),
-                new SBElement("").setTextProvider(pl -> "Mystery Dust: &a" + NumberUtils.formatFull(getPlayerManager().getPlayer(pl).getMysteryDust())),
-                new SBElement("Achievements: &a4,480"),
-                new SBElement("Level: &a164"),
-                new SBElement(""),
-                new SBElement("").setTextGetter(() -> "Lobby: &a" + (lobbyId + 1)),
-                new SBElement("Players: &aLoading...").setTextGetter(() -> "Players: &a" + NumberUtils.formatFull(networkCount)),
-                new SBElement(""),
-                new SBElement("Baskets Found: &a25&f/&a25")
+                new SBElement<LobbyPlayer<MainLobby>>("").setTextProvider(pl -> "Rank: " + pl.getRankName()),
+                new SBElement<LobbyPlayer<MainLobby>>("").setTextProvider(pl -> "Mystery Dust: &a" + NumberUtils.formatFull(pl.getMysteryDust())),
+                new SBElement<>("Achievements: &a4,480"),
+                new SBElement<LobbyPlayer<MainLobby>>("").setTextProvider(pl -> "Level: &a" + NumberUtils.formatFull(pl.getNetworkLevel())),
+                new SBElement<>(""),
+                new SBElement<LobbyPlayer<MainLobby>>("").setTextGetter(() -> "Lobby: &a" + (lobbyId + 1)),
+                new SBElement<LobbyPlayer<MainLobby>>("Players: &aLoading...").setTextGetter(() -> "Players: &a" + NumberUtils.formatFull(networkCount)),
+                new SBElement<>(""),
+                new SBElement<>("Baskets Found: &a25&f/&a25")
         );
     }
 

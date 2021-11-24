@@ -1,52 +1,44 @@
 package net.hypixel.gamemanager.scoreboard;
 
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
-import org.bukkit.entity.Player;
+import net.hypixel.gamemanager.GamePlayer;
 import org.bukkit.scoreboard.Scoreboard;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 @Getter
-public class SBPlayer {
-    private List<SBoard> boards = new ArrayList<>();
-    private UUID id;
+@EqualsAndHashCode
+public class SBPlayer<T extends GamePlayer> {
+    private final List<SBoard<T>> boards = new ArrayList<>();
+    private final T player;
     @Setter
     private Scoreboard currentScoreboardObject;
-    private String name;
+    private final String name;
 
-    public SBPlayer(Player player) {
-        this.id = player.getUniqueId();
+    public SBPlayer(T player) {
+        this.player = player;
         this.name = player.getName();
     }
 
-    public SBoard getCurrentBoard() {
+    public SBoard<T> getCurrentBoard() {
         if(boards.isEmpty())
             return null;
         return boards.get(boards.size()-1);
     }
 
-    public void addBoard(SBoard board) {
+    public void addBoard(SBoard<T> board) {
         if (!containsBoard(board))
             boards.add(board);
     }
 
-    public void removeBoard(SBoard board) {
+    public void removeBoard(SBoard<T> board) {
         boards.remove(board);
     }
 
-    public boolean containsBoard(SBoard board) {
+    public boolean containsBoard(SBoard<T> board) {
         return boards.contains(board);
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        if(obj == this)
-            return true;
-        if(obj instanceof SBPlayer)
-            return ((SBPlayer) obj).id.equals(this.id);
-        return false;
     }
 }

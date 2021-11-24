@@ -2,6 +2,8 @@ package net.hypixel.gamemanager.scoreboard;
 
 import com.google.common.collect.Lists;
 import lombok.Getter;
+import net.hypixel.gamemanager.GamePlayer;
+import net.hypixel.player.HypixelPlayer;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
@@ -15,21 +17,21 @@ import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
 
-public class SBoard {
+public class SBoard<T extends GamePlayer> {
     @Getter
-    private List<SBElement> elements = new ArrayList<>();
+    private List<SBElement<T>> elements = new ArrayList<>();
     @Getter
-    private SBElement title;
+    private SBElement<T> title;
 
-    private ArrayList<Consumer<Player>> playerSpecificHandlers = new ArrayList<>();
+    private ArrayList<Consumer<T>> playerSpecificHandlers = new ArrayList<>();
     private ArrayList<Consumer<Scoreboard>> handlers = new ArrayList<>();
 
     public void clear() {
         elements.clear();
     }
 
-    public static Scoreboard validateScoreboard(SBPlayer sbPlayer) {
-        Player player = Bukkit.getPlayer(sbPlayer.getId());
+    public static Scoreboard validateScoreboard(SBPlayer<?> sbPlayer) {
+        Player player = Bukkit.getPlayer(sbPlayer.getPlayer().getId());
         if (player == null)
             return null;
 
@@ -42,8 +44,8 @@ public class SBoard {
         return board;
     }
 
-    public void update(SBPlayer sbPlayer) {
-        Player player = Bukkit.getPlayer(sbPlayer.getId());
+    public void update(SBPlayer<T> sbPlayer) {
+        T player = sbPlayer.getPlayer();
         if (player == null)
             return;
 
@@ -70,7 +72,7 @@ public class SBoard {
         // that don't have a corresponding element
 
         int i = elements.size();
-        for (SBElement element : elements) {
+        for (SBElement<T> element : elements) {
             String text = ChatColor.translateAlternateColorCodes('&', element.getText(player));
 
             //Process text
@@ -78,7 +80,7 @@ public class SBoard {
             String prefix = processedText[0], name = processedText[1], suffix = processedText[2];
 
             //Get team
-            String currName = element.names.get(player.getUniqueId());
+            String currName = element.names.get(player.getId());
             Team team = currName != null ? board.getTeam(currName) : null;
 
             boolean l = !name.equals(currName) && team != null;
@@ -93,7 +95,7 @@ public class SBoard {
             if (team == null) {
                 team = board.registerNewTeam(name);
             }
-            element.names.put(player.getUniqueId(), name); //Set the element's name (element not team)
+            element.names.put(player.getId(), name); //Set the element's name (element not team)
 
 
             if (!Objects.equals(team.getPrefix(), prefix))
@@ -113,14 +115,13 @@ public class SBoard {
 
         Objective finalObjective = objective;
 
-        Scoreboard finalBoard = board;
         Lists.newArrayList(board.getEntries()).forEach(entry -> { //Get rid of lines that aren't supposed to be there
             if (finalObjective.getScore(entry).isScoreSet()) {
                 if (!foundValidElements.contains(entry)) {
-                    finalBoard.resetScores(entry);
-                    if (finalBoard.getTeam(entry) != null) {
+                    board.resetScores(entry);
+                    if (board.getTeam(entry) != null) {
                         try {
-                            finalBoard.getTeam(entry).unregister();
+                            board.getTeam(entry).unregister();
                         } catch (Exception ignored) {
                         }
                     }
@@ -132,9 +133,8 @@ public class SBoard {
     }
 
     public String[] processText(String text, int line) {
-        int i = line;
         String prefix;
-        String name = ChatColor.values()[i].toString();
+        String name = ChatColor.values()[line].toString();
         String suffix = "";
 
         //Process text
@@ -194,7 +194,7 @@ public class SBoard {
 
     private String name;
 
-    public SBoard(String name, SBElement title) {
+    public SBoard(String name, SBElement<T> title) {
         this.title = title;
         this.name = name;
     }
@@ -203,7 +203,7 @@ public class SBoard {
         return this.name;
     }
 
-    public void addPlayerSpecificHandler(Consumer<Player> handler) {
+    public void addPlayerSpecificHandler(Consumer<T> handler) {
         this.playerSpecificHandlers.add(handler);
     }
 
@@ -216,7 +216,7 @@ public class SBoard {
      *
      * @param title The title to set to
      */
-    public void setTitle(SBElement title) {
+    public void setTitle(SBElement<T> title) {
         this.title = title;
     }
 
@@ -227,7 +227,7 @@ public class SBoard {
      * @param element The element to add
      * @return True if it was added, false if this scoreboard has reached the max elements possible (15)
      */
-    public boolean addElement(SBElement element) {
+    public boolean addElement(SBElement<T> element) {
         if (elements.size() >= 15) {
             return false;
         }

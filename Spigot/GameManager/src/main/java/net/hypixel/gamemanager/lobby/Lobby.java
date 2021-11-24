@@ -87,7 +87,7 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
     private MapManager<M> mapManager;
     @Getter
     private LobbyMap<?, M> map;
-    private HypixelBoardManager boardManager;
+    private HypixelBoardManager<T> boardManager;
 
     public volatile MasterConnectionManager connectionManager;
 
@@ -132,7 +132,7 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
 
         logger.info("Enabling Lobby Plugin");
 
-        this.boardManager = new HypixelBoardManager(config, config.gameType == null ? StaticConfig.serverName.toUpperCase() : config.gameType.cleanName.toUpperCase());
+        this.boardManager = new HypixelBoardManager<>(config, config.gameType == null ? StaticConfig.serverName.toUpperCase() : config.gameType.cleanName.toUpperCase());
 
         HypixelMap map = connectionManager.controller.getMap(config.map).complete().map;
         byte[] mapBytes = StandardCompressor.instance.decompress(map.map);
@@ -330,7 +330,8 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
 
     public abstract LobbyMap<?, M> createMap(M mapData);
 
-    protected void setScoreboardText(SBElement... elements) {
+    @SafeVarargs
+    protected final void setScoreboardText(SBElement<T>... elements) {
         boardManager.setScoreboardLines(elements);
     }
 

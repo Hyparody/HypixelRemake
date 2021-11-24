@@ -29,6 +29,7 @@ import net.hypixel.util.TextUtils;
 import net.ultragrav.asyncworld.schematics.Schematic;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
+import org.bukkit.block.Bed;
 import org.bukkit.entity.Player;
 
 import java.io.FileInputStream;
@@ -48,7 +49,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
     private final GeneratorManager generatorManager = new GeneratorManager(this);
     private final BedwarsGameEventManager gameEventManager = new BedwarsGameEventManager(this);
 
-    private final SBElement infoSBElementText = new SBElement("");
+    private final SBElement<BedwarsPlayer> infoSBElementText = new SBElement<>("");
 
     private final List<Runnable> updaters = new ArrayList<>();
 
@@ -140,7 +141,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
         setScoreboardInfoText((p) -> text);
     }
 
-    public void setScoreboardInfoText(SBTextGetter textGetter) {
+    public void setScoreboardInfoText(SBTextGetter<BedwarsPlayer> textGetter) {
         infoSBElementText.setTextProvider(textGetter);
     }
 
@@ -259,7 +260,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
         getGameEventManager().eventQueue.add(new BedwarsGameEventDiamondII());
 
         //Enable coloured names
-        for (SBPlayer player : getBoardManager().getPlayers()) {
+        for (SBPlayer<BedwarsPlayer> player : getBoardManager().getPlayers()) {
             SBoard.validateScoreboard(player);
             for (BedwarsTeam team : getTeamManager().getTeams()) {
                 team.sbTeam.inject(player.getCurrentScoreboardObject());
@@ -275,7 +276,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
         shopManager.destroyShops();
         generatorManager.destroyGenerators();
 
-        for (SBPlayer player : getBoardManager().getPlayers()) {
+        for (SBPlayer<BedwarsPlayer> player : getBoardManager().getPlayers()) {
             SBoard.validateScoreboard(player);
             for (BedwarsTeam team : getTeamManager().getTeams()) {
                 team.sbTeam.uninject(player.getCurrentScoreboardObject());
@@ -296,42 +297,40 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
     /**
      * Setup the scoreboard for a specific game state
      */
+    @SuppressWarnings("unchecked")
     public void setScoreboard(GameState state) {
         if (state == GameState.QUEUE) {
             setScoreboardText(
-                    new SBElement("Map: &a" + getMapManager().getData().getName()),
-                    new SBElement("").setTextGetter(() -> "Players: &a" + getPlayerManager().getPlayers().size() + "/" + getMaxPlayers()),
-                    new SBElement(""),
-                    new SBElement("").setTextGetter(() -> getQueueState().getScoreboard()),
-                    new SBElement(""),
-                    new SBElement("Mode: &a" + config.gameMode.cleanName),
-                    new SBElement("Version: &7v1.7")
+                    new SBElement<>("Map: &a" + getMapManager().getData().getName()),
+                    new SBElement<BedwarsPlayer>("").setTextGetter(() -> "Players: &a" + getPlayerManager().getPlayers().size() + "/" + getMaxPlayers()),
+                    new SBElement<>(""),
+                    new SBElement<BedwarsPlayer>("").setTextGetter(() -> getQueueState().getScoreboard()),
+                    new SBElement<>(""),
+                    new SBElement<>("Mode: &a" + config.gameMode.cleanName),
+                    new SBElement<>("Version: &7v1.7")
             );
         } else if (state == GameState.GAME) { //If the state is becoming GameState.GAME
-            List<SBElement> els = new ArrayList<>();
+            List<SBElement<BedwarsPlayer>> els = new ArrayList<>();
             els.add(infoSBElementText);
-            els.add(new SBElement(""));
+            els.add(new SBElement<>(""));
 
             //Bed status elements
-            getTeamManager().getTeams().forEach(team -> {
-                els.add(new SBElement("").setTextProvider((player) -> {
-                    BedwarsPlayer bedwarsPlayer = getPlayerManager().getPlayer(player.getUniqueId());
-                    int count = (int) team.getPlayers().stream()
-                            .filter((bp) -> bp.getState() != BedwarsPlayer.PlayerState.DEAD).count();
-                    return "&" + team.getTeamColor().getColorChar() + "&l" + team.getTeamColor().getName().charAt(0)
-                            + " &f" + team.getTeamColor().getName() + " " + (team.getBed().isBroken() ? (count != 0 ? "&a" + count : "&c&l✘") : "&a&l✓") +
-                            (bedwarsPlayer == null ? "" : (bedwarsPlayer.getTeam().equals(team) ? " &7YOU" : ""));
-                }));
-            });
+            getTeamManager().getTeams().forEach(team -> els.add(new SBElement<BedwarsPlayer>("").setTextProvider((player) -> {
+                int count = (int) team.getPlayers().stream()
+                        .filter((bp) -> bp.getState() != BedwarsPlayer.PlayerState.DEAD).count();
+                return "&" + team.getTeamColor().getColorChar() + "&l" + team.getTeamColor().getName().charAt(0)
+                        + " &f" + team.getTeamColor().getName() + " " + (team.getBed().isBroken() ? (count != 0 ? "&a" + count : "&c&l✘") : "&a&l✓") +
+                        (player == null ? "" : (player.getTeam().equals(team) ? " &7YOU" : ""));
+            })));
 
             //Player stats elements TODO: Verify that these are stats for this game only, not overall
-            els.add(new SBElement(""));
-            els.add(new SBElement("").setTextProvider((p) -> "Kills:&a " +
-                    getPlayerManager().getPlayer(p.getUniqueId()).stats.kills.get()));
-            els.add(new SBElement("").setTextProvider((p) -> "Final Kills:&a " +
-                    getPlayerManager().getPlayer(p.getUniqueId()).stats.finalKills.get()));
-            els.add(new SBElement("").setTextProvider((p) -> "Beds Broken:&a " +
-                    getPlayerManager().getPlayer(p.getUniqueId()).stats.bedsBroken.get()));
+            els.add(new SBElement<>(""));
+            els.add(new SBElement<BedwarsPlayer>("").setTextProvider((p) -> "Kills:&a " +
+                    p.stats.kills.get()));
+            els.add(new SBElement<BedwarsPlayer>("").setTextProvider((p) -> "Final Kills:&a " +
+                    p.stats.finalKills.get()));
+            els.add(new SBElement<BedwarsPlayer>("").setTextProvider((p) -> "Beds Broken:&a " +
+                    p.stats.bedsBroken.get()));
 
             setScoreboardText(els.toArray(new SBElement[0]));
 

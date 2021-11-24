@@ -36,7 +36,7 @@ public abstract class Server<P extends GamePlayer, M extends MapData, MM extends
     public InstancePartyManager partyManager;
 
     @Getter
-    protected HypixelBoardManager boardManager;
+    protected HypixelBoardManager<P> boardManager;
 
     @Getter
     @Setter
@@ -137,7 +137,8 @@ public abstract class Server<P extends GamePlayer, M extends MapData, MM extends
         leaveServer(pl);
     }
 
-    protected void setScoreboardText(SBElement... elements) {
+    @SafeVarargs
+    protected final void setScoreboardText(SBElement<P>... elements) {
         this.boardManager.setScoreboardLines(elements);
     }
 
