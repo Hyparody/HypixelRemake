@@ -1,6 +1,6 @@
 package net.hypixel.proxy.cmd.party;
 
-import net.hypixel.network.base.connection.packet.party.response.ResponsePartyInvite;
+import net.hypixel.network.packet.party.response.ResponsePartyInvite;
 import net.hypixel.proxy.HyProxy;
 import net.ultragrav.command.Parameter;
 import net.ultragrav.command.platform.BungeeCommand;

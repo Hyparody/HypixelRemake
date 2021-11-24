@@ -1,12 +1,12 @@
 package net.hypixel.network.master.database;
 
 import com.mongodb.MongoCredential;
-import net.hypixel.network.base.connection.packet.database.request.RequestPlayerData;
-import net.hypixel.network.base.connection.packet.database.request.RequestTrackPlayerData;
-import net.hypixel.network.base.connection.packet.database.request.RequestUntrackPlayerData;
-import net.hypixel.network.base.connection.packet.database.request.RequestUpdatePlayerData;
-import net.hypixel.network.base.connection.packet.database.response.ResponsePlayerData;
-import net.hypixel.network.base.connection.packet.database.response.ResponseTrackPlayerData;
+import net.hypixel.network.packet.database.request.RequestPlayerData;
+import net.hypixel.network.packet.database.request.RequestTrackPlayerData;
+import net.hypixel.network.packet.database.request.RequestUntrackPlayerData;
+import net.hypixel.network.packet.database.request.RequestUpdatePlayerData;
+import net.hypixel.network.packet.database.response.ResponsePlayerData;
+import net.hypixel.network.packet.database.response.ResponseTrackPlayerData;
 import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.connection.MasterRequestSubscription;
 import net.hypixel.network.master.connection.MasterRequestSubscriptions;

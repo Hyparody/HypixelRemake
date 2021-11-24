@@ -2,12 +2,12 @@ package net.hypixel.servermanager;
 
 import net.hypixel.network.base.connection.ConnRequest;
 import net.hypixel.network.base.connection.HyConnClient;
-import net.hypixel.network.base.connection.packet.servermanager.request.RequestCreateServer;
-import net.hypixel.network.base.connection.packet.servermanager.request.RequestGetCapacity;
-import net.hypixel.network.base.connection.packet.servermanager.request.RequestServerManagerListServers;
-import net.hypixel.network.base.connection.packet.servermanager.response.ResponseCreateServer;
-import net.hypixel.network.base.connection.packet.servermanager.response.ResponseGetCapacity;
-import net.hypixel.network.base.connection.packet.servermanager.response.ResponseServerManagerListServers;
+import net.hypixel.network.packet.servermanager.request.RequestCreateServer;
+import net.hypixel.network.packet.servermanager.request.RequestGetCapacity;
+import net.hypixel.network.packet.servermanager.request.RequestServerManagerListServers;
+import net.hypixel.network.packet.servermanager.response.ResponseCreateServer;
+import net.hypixel.network.packet.servermanager.response.ResponseGetCapacity;
+import net.hypixel.network.packet.servermanager.response.ResponseServerManagerListServers;
 import net.hypixel.network.base.server.BasicServerReport;
 
 import java.util.ArrayList;

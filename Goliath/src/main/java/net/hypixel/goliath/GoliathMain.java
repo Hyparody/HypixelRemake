@@ -1,7 +1,7 @@
 package net.hypixel.goliath;
 
 import net.hypixel.config.GoliathConfig;
-import net.hypixel.network.base.connection.packet.goliath.request.RequestIdentifyGoliath;
+import net.hypixel.network.packet.goliath.request.RequestIdentifyGoliath;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 

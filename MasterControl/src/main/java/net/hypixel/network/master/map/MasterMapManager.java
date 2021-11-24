@@ -1,7 +1,7 @@
 package net.hypixel.network.master.map;
 
-import net.hypixel.network.base.connection.packet.map.request.RequestMap;
-import net.hypixel.network.base.connection.packet.map.response.ResponseMap;
+import net.hypixel.network.packet.map.request.RequestMap;
+import net.hypixel.network.packet.map.response.ResponseMap;
 import net.hypixel.network.base.game.GameMode;
 import net.hypixel.network.base.game.GameModes;
 import net.hypixel.network.base.map.HypixelMap;

@@ -1,11 +1,10 @@
 package net.hypixel.network.master.proxymanager;
 
 import lombok.Getter;
-import net.hypixel.network.base.connection.packet.proxy.request.RequestMovePlayerServer;
-import net.hypixel.network.base.connection.packet.proxy.response.ResponseMovePlayer;
+import net.hypixel.network.packet.proxy.request.RequestMovePlayerServer;
+import net.hypixel.network.packet.proxy.response.ResponseMovePlayer;
 import net.hypixel.network.base.server.ServerInfo;
 import net.hypixel.network.base.server.ServerState;
-import net.hypixel.network.master.balance.instance.MatchHelper;
 import net.hypixel.network.master.connection.Server;
 import net.hypixel.network.master.connection.ServerConnection;
 import net.hypixel.network.master.proxymanager.player.MasterPlayer;

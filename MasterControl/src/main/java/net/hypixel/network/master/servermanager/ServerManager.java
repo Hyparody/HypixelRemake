@@ -2,10 +2,10 @@ package net.hypixel.network.master.servermanager;
 
 import lombok.AllArgsConstructor;
 import net.hypixel.network.base.connection.ConnResponse;
-import net.hypixel.network.base.connection.packet.servermanager.request.RequestCreateServer;
-import net.hypixel.network.base.connection.packet.servermanager.request.RequestServerManagerListServers;
-import net.hypixel.network.base.connection.packet.servermanager.response.ResponseCreateServer;
-import net.hypixel.network.base.connection.packet.servermanager.response.ResponseServerManagerListServers;
+import net.hypixel.network.packet.servermanager.request.RequestCreateServer;
+import net.hypixel.network.packet.servermanager.request.RequestServerManagerListServers;
+import net.hypixel.network.packet.servermanager.response.ResponseCreateServer;
+import net.hypixel.network.packet.servermanager.response.ResponseServerManagerListServers;
 import net.hypixel.network.base.server.*;
 import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.connection.RequestMaker;

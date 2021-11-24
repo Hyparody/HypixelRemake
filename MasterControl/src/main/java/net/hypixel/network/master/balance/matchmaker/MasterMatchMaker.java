@@ -2,11 +2,11 @@ package net.hypixel.network.master.balance.matchmaker;
 
 import net.hypixel.network.api.priv.party.ManagedParty;
 import net.hypixel.network.api.priv.party.Party;
-import net.hypixel.network.base.connection.packet.balance.request.RequestDequeuePlayer;
-import net.hypixel.network.base.connection.packet.balance.request.RequestEnterMatchMaker;
-import net.hypixel.network.base.connection.packet.balance.request.RequestExitMatchMaker;
-import net.hypixel.network.base.connection.packet.balance.request.RequestQueuePlayer;
-import net.hypixel.network.base.connection.packet.balance.response.ResponseQueuePlayer;
+import net.hypixel.network.packet.balance.request.RequestDequeuePlayer;
+import net.hypixel.network.packet.balance.request.RequestEnterMatchMaker;
+import net.hypixel.network.packet.balance.request.RequestExitMatchMaker;
+import net.hypixel.network.packet.balance.request.RequestQueuePlayer;
+import net.hypixel.network.packet.balance.response.ResponseQueuePlayer;
 import net.hypixel.network.base.game.GameMode;
 import net.hypixel.network.base.game.GameTypes;
 import net.hypixel.network.master.MasterControl;

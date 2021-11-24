@@ -1,6 +1,6 @@
 package net.hypixel.network.base.connection;
 
-import net.hypixel.network.base.connection.packet.Packet;
+import net.hypixel.network.packet.Packet;
 
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Consumer;

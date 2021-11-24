@@ -1,7 +1,7 @@
 package net.hypixel.proxy.events;
 
 import net.hypixel.StaticConfig;
-import net.hypixel.network.base.connection.packet.database.response.ResponsePlayerData;
+import net.hypixel.network.packet.database.response.ResponsePlayerData;
 import net.hypixel.network.base.game.GameType;
 import net.hypixel.network.base.server.ServerInfo;
 import net.hypixel.proxy.HyProxy;

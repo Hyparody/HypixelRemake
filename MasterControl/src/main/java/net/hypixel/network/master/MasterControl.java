@@ -1,9 +1,9 @@
 package net.hypixel.network.master;
 
-import net.hypixel.network.base.connection.packet.basic.request.RequestFullShutdown;
-import net.hypixel.network.base.connection.packet.basic.request.RequestGetServer;
-import net.hypixel.network.base.connection.packet.basic.request.RequestUpdateServerState;
-import net.hypixel.network.base.connection.packet.basic.response.ResponseGetServer;
+import net.hypixel.network.packet.basic.request.RequestFullShutdown;
+import net.hypixel.network.packet.basic.request.RequestGetServer;
+import net.hypixel.network.packet.basic.request.RequestUpdateServerState;
+import net.hypixel.network.packet.basic.response.ResponseGetServer;
 import net.hypixel.network.base.game.GameTypes;
 import net.hypixel.network.base.server.ServerCreationSettings;
 import net.hypixel.network.master.balance.MasterBalanceManager;

@@ -1,13 +1,13 @@
 package net.hypixel.network.master.servermanager;
 
-import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyServerManager;
-import net.hypixel.network.base.connection.packet.basic.response.ResponseIdentifyServerManager;
-import net.hypixel.network.base.connection.packet.servermanager.request.RequestGetJar;
-import net.hypixel.network.base.connection.packet.servermanager.request.RequestUpdateServerManager;
-import net.hypixel.network.base.connection.packet.servermanager.request.RequestVerifyJar;
-import net.hypixel.network.base.connection.packet.servermanager.response.ResponseGetJar;
-import net.hypixel.network.base.connection.packet.servermanager.response.ResponseUpdateServerManager;
-import net.hypixel.network.base.connection.packet.servermanager.response.ResponseVerifyJar;
+import net.hypixel.network.packet.basic.request.RequestIdentifyServerManager;
+import net.hypixel.network.packet.basic.response.ResponseIdentifyServerManager;
+import net.hypixel.network.packet.servermanager.request.RequestGetJar;
+import net.hypixel.network.packet.servermanager.request.RequestUpdateServerManager;
+import net.hypixel.network.packet.servermanager.request.RequestVerifyJar;
+import net.hypixel.network.packet.servermanager.response.ResponseGetJar;
+import net.hypixel.network.packet.servermanager.response.ResponseUpdateServerManager;
+import net.hypixel.network.packet.servermanager.response.ResponseVerifyJar;
 import net.hypixel.network.base.server.ServerCreationSettings;
 import net.hypixel.network.base.server.ServerInfo;
 import net.hypixel.network.base.server.ServerType;

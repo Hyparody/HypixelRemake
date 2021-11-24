@@ -1,12 +1,12 @@
 package net.hypixel.network.master.lobby;
 
-import net.hypixel.network.base.connection.packet.balance.request.RequestListLobbies;
-import net.hypixel.network.base.connection.packet.balance.request.RequestListLobbiesByType;
-import net.hypixel.network.base.connection.packet.balance.request.RequestLobbyAssignment;
-import net.hypixel.network.base.connection.packet.balance.response.ResponseListLobbies;
-import net.hypixel.network.base.connection.packet.balance.response.ResponseLobbyAssignment;
-import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyLobby;
-import net.hypixel.network.base.connection.packet.basic.response.ResponseIdentifyLobby;
+import net.hypixel.network.packet.balance.request.RequestListLobbies;
+import net.hypixel.network.packet.balance.request.RequestListLobbiesByType;
+import net.hypixel.network.packet.balance.request.RequestLobbyAssignment;
+import net.hypixel.network.packet.balance.response.ResponseListLobbies;
+import net.hypixel.network.packet.balance.response.ResponseLobbyAssignment;
+import net.hypixel.network.packet.basic.request.RequestIdentifyLobby;
+import net.hypixel.network.packet.basic.response.ResponseIdentifyLobby;
 import net.hypixel.network.base.game.GameType;
 import net.hypixel.network.base.map.HypixelMap;
 import net.hypixel.network.base.server.BasicServerReport;

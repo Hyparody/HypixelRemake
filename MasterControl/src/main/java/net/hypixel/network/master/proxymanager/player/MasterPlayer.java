@@ -1,10 +1,9 @@
 package net.hypixel.network.master.proxymanager.player;
 
-import net.hypixel.network.base.connection.packet.proxy.request.RequestSendPlayerMessage;
+import net.hypixel.network.packet.proxy.request.RequestSendPlayerMessage;
 import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.balance.group.IdentifiedQueuedGroup;
 import net.hypixel.network.master.balance.group.QueuedGroup;
-import net.hypixel.network.master.command.MasterCommandSender;
 import net.hypixel.network.master.connection.Server;
 import net.hypixel.network.master.proxymanager.Proxy;
 import net.hypixel.network.master.proxymanager.command.MasterPlayerSender;

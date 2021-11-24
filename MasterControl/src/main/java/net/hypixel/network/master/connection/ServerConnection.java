@@ -2,8 +2,8 @@ package net.hypixel.network.master.connection;
 
 import net.hypixel.network.base.connection.ConnRequest;
 import net.hypixel.network.base.connection.HyConnection;
-import net.hypixel.network.base.connection.packet.basic.request.RequestDisconnect;
-import net.hypixel.network.base.connection.packet.basic.request.RequestKeepAlive;
+import net.hypixel.network.packet.basic.request.RequestDisconnect;
+import net.hypixel.network.packet.basic.request.RequestKeepAlive;
 import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.event.MasterEvents;
 import net.hypixel.network.master.event.ServerDisconnectEvent;

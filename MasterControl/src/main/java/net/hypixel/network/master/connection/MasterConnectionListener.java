@@ -1,7 +1,7 @@
 package net.hypixel.network.master.connection;
 
-import net.hypixel.network.base.connection.packet.Packet;
-import net.hypixel.network.base.connection.packet.basic.request.PacketPalette;
+import net.hypixel.network.packet.Packet;
+import net.hypixel.network.packet.basic.request.PacketPalette;
 import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.util.SecuredTCPConnection;
 import net.hypixel.network.util.SecuredTCPServer;

@@ -3,7 +3,7 @@ package net.hypixel.gamemanager;
 import net.hypixel.network.ServerMasterConnectionManager;
 import net.hypixel.network.base.connection.ConnRequest;
 import net.hypixel.network.base.connection.HyConnClient;
-import net.hypixel.network.base.connection.packet.basic.request.RequestKeepAlive;
+import net.hypixel.network.packet.basic.request.RequestKeepAlive;
 import net.hypixel.util.events.EventSubscriptions;
 
 public class MasterConnectionManager extends ServerMasterConnectionManager<HyConnClient> {

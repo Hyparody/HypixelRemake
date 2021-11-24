@@ -2,9 +2,9 @@ package net.hypixel.proxy;
 
 import lombok.Getter;
 import net.hypixel.config.server.ProxyConfig;
-import net.hypixel.network.base.connection.packet.proxy.request.RequestAfkPlayer;
-import net.hypixel.network.base.connection.packet.proxy.request.RequestMovePlayerServer;
-import net.hypixel.network.base.connection.packet.proxy.response.ResponseMovePlayer;
+import net.hypixel.network.packet.proxy.request.RequestAfkPlayer;
+import net.hypixel.network.packet.proxy.request.RequestMovePlayerServer;
+import net.hypixel.network.packet.proxy.response.ResponseMovePlayer;
 import net.hypixel.network.subscriptions.RequestSubscription;
 import net.hypixel.network.subscriptions.RequestSubscriptions;
 import net.hypixel.proxy.cmd.CmdLobby;
@@ -21,7 +21,6 @@ import net.hypixel.proxy.server.ServerManager;
 import net.md_5.bungee.api.plugin.Plugin;
 
 import java.io.File;
-import java.net.Proxy;
 import java.util.concurrent.TimeUnit;
 
 @Getter

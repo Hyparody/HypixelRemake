@@ -1,9 +1,9 @@
 package net.hypixel.network.master.goliath;
 
 import net.hypixel.goliath.GoliathAccount;
-import net.hypixel.network.base.connection.packet.goliath.request.RequestGoliathLogin;
-import net.hypixel.network.base.connection.packet.goliath.request.RequestIdentifyGoliath;
-import net.hypixel.network.base.connection.packet.goliath.response.ResponseGoliathLogin;
+import net.hypixel.network.packet.goliath.request.RequestGoliathLogin;
+import net.hypixel.network.packet.goliath.request.RequestIdentifyGoliath;
+import net.hypixel.network.packet.goliath.response.ResponseGoliathLogin;
 import net.hypixel.network.master.connection.MasterRequestSubscription;
 import net.hypixel.network.master.connection.MasterRequestSubscriptions;
 import net.hypixel.network.master.connection.ServerConnection;

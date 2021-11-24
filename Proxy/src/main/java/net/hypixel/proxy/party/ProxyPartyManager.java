@@ -2,7 +2,7 @@ package net.hypixel.proxy.party;
 
 import net.hypixel.network.api.priv.party.ManagedParty;
 import net.hypixel.network.api.priv.party.PartyManager;
-import net.hypixel.network.base.connection.packet.party.request.RequestPartyJoinNotice;
+import net.hypixel.network.packet.party.request.RequestPartyJoinNotice;
 import net.hypixel.network.subscriptions.RequestSubscription;
 
 import java.util.UUID;

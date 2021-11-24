@@ -1,6 +1,5 @@
 package net.hypixel.gamemanager;
 
-import io.netty.handler.logging.LogLevel;
 import lombok.Getter;
 import lombok.Setter;
 import net.hypixel.config.server.ServerConfig;
@@ -12,12 +11,11 @@ import net.hypixel.gamemanager.party.InstancePartyManager;
 import net.hypixel.gamemanager.scoreboard.HypixelBoardManager;
 import net.hypixel.gamemanager.scoreboard.SBElement;
 import net.hypixel.network.api.priv.party.Party;
-import net.hypixel.network.base.connection.packet.party.response.ResponsePartyByPlayer;
+import net.hypixel.network.packet.party.response.ResponsePartyByPlayer;
 import net.hypixel.util.TextUtils;
 import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
 import org.bukkit.Bukkit;
-import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.player.AsyncPlayerPreLoginEvent;

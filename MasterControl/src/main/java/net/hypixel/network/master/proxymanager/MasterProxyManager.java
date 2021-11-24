@@ -1,11 +1,11 @@
 package net.hypixel.network.master.proxymanager;
 
-import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyProxy;
-import net.hypixel.network.base.connection.packet.proxy.request.RequestListProxies;
-import net.hypixel.network.base.connection.packet.proxy.request.RequestMovePlayerPlayer;
-import net.hypixel.network.base.connection.packet.proxy.request.RequestMovePlayerServer;
-import net.hypixel.network.base.connection.packet.proxy.response.ResponseListProxies;
-import net.hypixel.network.base.connection.packet.proxy.response.ResponseMovePlayer;
+import net.hypixel.network.packet.basic.request.RequestIdentifyProxy;
+import net.hypixel.network.packet.proxy.request.RequestListProxies;
+import net.hypixel.network.packet.proxy.request.RequestMovePlayerPlayer;
+import net.hypixel.network.packet.proxy.request.RequestMovePlayerServer;
+import net.hypixel.network.packet.proxy.response.ResponseListProxies;
+import net.hypixel.network.packet.proxy.response.ResponseMovePlayer;
 import net.hypixel.network.base.server.BasicServerReport;
 import net.hypixel.network.base.server.ServerType;
 import net.hypixel.network.master.MasterControl;

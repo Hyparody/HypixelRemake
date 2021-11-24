@@ -2,11 +2,9 @@ package net.hypixel.gamemanager.party;
 
 import net.hypixel.network.api.priv.party.ManagedParty;
 import net.hypixel.network.api.priv.party.PartyManager;
-import net.hypixel.network.base.connection.packet.party.request.RequestPartyJoinNotice;
+import net.hypixel.network.packet.party.request.RequestPartyJoinNotice;
 import net.hypixel.network.subscriptions.RequestSubscription;
 import net.hypixel.network.subscriptions.RequestSubscriptions;
-import net.hypixel.util.events.EventSubscription;
-import net.hypixel.util.events.EventSubscriptions;
 
 import java.util.UUID;
 

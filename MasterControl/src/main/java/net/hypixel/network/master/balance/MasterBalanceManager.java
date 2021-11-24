@@ -1,10 +1,10 @@
 package net.hypixel.network.master.balance;
 
-import net.hypixel.network.base.connection.packet.balance.request.RequestListInstances;
-import net.hypixel.network.base.connection.packet.balance.response.ResponseListInstances;
-import net.hypixel.network.base.connection.packet.basic.request.RequestIdentifyInstance;
-import net.hypixel.network.base.connection.packet.proxy.request.RequestGetPlayerServer;
-import net.hypixel.network.base.connection.packet.proxy.response.ResponseGetPlayerServer;
+import net.hypixel.network.packet.balance.request.RequestListInstances;
+import net.hypixel.network.packet.balance.response.ResponseListInstances;
+import net.hypixel.network.packet.basic.request.RequestIdentifyInstance;
+import net.hypixel.network.packet.proxy.request.RequestGetPlayerServer;
+import net.hypixel.network.packet.proxy.response.ResponseGetPlayerServer;
 import net.hypixel.network.base.map.HypixelMap;
 import net.hypixel.network.base.server.BasicServerReport;
 import net.hypixel.network.base.server.ServerType;

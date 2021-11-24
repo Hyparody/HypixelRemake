@@ -1,7 +1,7 @@
 package net.hypixel.network.master.connection;
 
 import net.hypixel.network.base.connection.ConnResponse;
-import net.hypixel.network.base.connection.packet.basic.request.RequestServerShutdown;
+import net.hypixel.network.packet.basic.request.RequestServerShutdown;
 import net.hypixel.network.base.server.ServerInfo;
 import net.hypixel.network.base.server.ServerState;
 import net.hypixel.network.master.MasterControl;

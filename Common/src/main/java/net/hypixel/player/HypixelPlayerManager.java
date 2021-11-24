@@ -2,8 +2,8 @@ package net.hypixel.player;
 
 import lombok.Getter;
 import net.hypixel.network.ServerMasterConnectionManager;
-import net.hypixel.network.base.connection.packet.database.request.RequestUpdatePlayerData;
-import net.hypixel.network.base.connection.packet.database.response.ResponsePlayerData;
+import net.hypixel.network.packet.database.request.RequestUpdatePlayerData;
+import net.hypixel.network.packet.database.response.ResponsePlayerData;
 import net.hypixel.network.subscriptions.RequestSubscription;
 import net.hypixel.network.subscriptions.RequestSubscriptions;
 import net.ultragrav.serializer.JsonMeta;
