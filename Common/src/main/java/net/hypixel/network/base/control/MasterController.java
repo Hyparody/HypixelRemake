@@ -7,6 +7,7 @@ import net.hypixel.network.base.connection.packet.goliath.request.RequestGoliath
 import net.hypixel.network.base.connection.packet.goliath.response.ResponseGoliathLogin;
 import net.hypixel.network.base.connection.packet.map.request.RequestMap;
 import net.hypixel.network.base.connection.packet.map.response.ResponseMap;
+import net.hypixel.network.base.connection.packet.master.request.RequestMasterCommand;
 import net.hypixel.network.base.connection.packet.playercount.request.RequestNetworkCount;
 import net.hypixel.network.base.connection.packet.playercount.response.ResponseNetworkCount;
 import net.hypixel.network.base.connection.packet.proxy.request.*;
@@ -195,6 +196,11 @@ public class MasterController {
     // Goliath
     public ControlAction<ResponseGoliathLogin> goliathLogin(String username, String password) {
         return action(new RequestGoliathLogin(username, password));
+    }
+
+    // Mater
+    public ControlAction<Void> masterCommand(UUID player, String cmd) {
+        return actionNoResponse(new RequestMasterCommand(player, cmd));
     }
 
     @SuppressWarnings("unchecked")

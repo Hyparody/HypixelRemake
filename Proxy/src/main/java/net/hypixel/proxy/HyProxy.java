@@ -8,6 +8,7 @@ import net.hypixel.network.base.connection.packet.proxy.response.ResponseMovePla
 import net.hypixel.network.subscriptions.RequestSubscription;
 import net.hypixel.network.subscriptions.RequestSubscriptions;
 import net.hypixel.proxy.cmd.CmdLobby;
+import net.hypixel.proxy.cmd.CmdMaster;
 import net.hypixel.proxy.cmd.CmdPlay;
 import net.hypixel.proxy.cmd.CmdServer;
 import net.hypixel.proxy.events.DisconnectEvent;
@@ -74,6 +75,7 @@ public class HyProxy extends Plugin {
         new CmdLobby(this).register();
         new CmdPlay(this).register();
         new CmdServer(this).register();
+        new CmdMaster(this).register();
     }
 
     @RequestSubscription

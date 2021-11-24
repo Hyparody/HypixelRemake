@@ -7,6 +7,7 @@ import net.hypixel.network.master.balance.group.QueuedGroup;
 import net.hypixel.network.master.command.MasterCommandSender;
 import net.hypixel.network.master.connection.Server;
 import net.hypixel.network.master.proxymanager.Proxy;
+import net.hypixel.network.master.proxymanager.command.MasterPlayerSender;
 import net.ultragrav.chat.components.Component;
 import net.ultragrav.chat.components.TextComponent;
 import net.ultragrav.serializer.JsonMeta;
@@ -17,7 +18,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 
-public class MasterPlayer implements MasterCommandSender {
+public class MasterPlayer implements MasterPlayerSender {
     public final UUID id;
     public final String name;
     public final Proxy proxy;
@@ -59,8 +60,7 @@ public class MasterPlayer implements MasterCommandSender {
 
         TextComponent text = (TextComponent) component;
 
-        //TODO make Component either JsonMeta or Meta serializable.
-        RequestSendPlayerMessage packet = new RequestSendPlayerMessage(id, text.getText());
+        RequestSendPlayerMessage packet = new RequestSendPlayerMessage(id, text);
         proxy.getConnection().request(packet);
     }
 

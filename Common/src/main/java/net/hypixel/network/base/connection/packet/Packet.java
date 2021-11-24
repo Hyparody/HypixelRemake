@@ -19,6 +19,7 @@ import net.hypixel.network.base.connection.packet.goliath.request.RequestIdentif
 import net.hypixel.network.base.connection.packet.goliath.response.ResponseGoliathLogin;
 import net.hypixel.network.base.connection.packet.map.request.RequestMap;
 import net.hypixel.network.base.connection.packet.map.response.ResponseMap;
+import net.hypixel.network.base.connection.packet.master.request.RequestMasterCommand;
 import net.hypixel.network.base.connection.packet.party.request.*;
 import net.hypixel.network.base.connection.packet.party.response.*;
 import net.hypixel.network.base.connection.packet.playercount.request.RequestNetworkCount;
@@ -143,8 +144,15 @@ public abstract class Packet implements JsonMetaSerializable {
         registerPacket("goliath_identify", RequestIdentifyGoliath.class);
         registerPacket("goliath_login", RequestGoliathLogin.class);
         registerPacket("goliath_login_response", ResponseGoliathLogin.class);
+
+        // Master
+        registerPacket(RequestMasterCommand.class);
     }
 
+    public static int registerPacket(Class<? extends Packet> c) {
+        PacketInfo info = c.getAnnotation(PacketInfo.class);
+        return registerPacket(info.name(), c);
+    }
     public static int registerPacket(String name, Class<? extends Packet> c) {
         REGISTRY.register(name, c);
         return REGISTRY.getId(c);

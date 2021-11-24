@@ -1,16 +1,16 @@
 package net.hypixel.network.base.connection.packet.proxy.request;
 
 import net.hypixel.network.base.connection.ConnRequest;
+import net.ultragrav.chat.components.Component;
 import net.ultragrav.serializer.JsonMeta;
 
 import java.util.UUID;
 
 public class RequestSendPlayerMessage extends ConnRequest {
-
     private final UUID player;
-    private final String message;
+    private final Component message;
 
-    public RequestSendPlayerMessage(UUID player, String message) {
+    public RequestSendPlayerMessage(UUID player, Component message) {
         this.player = player;
         this.message = message;
     }
@@ -20,7 +20,7 @@ public class RequestSendPlayerMessage extends ConnRequest {
         this.message = meta.get("msg");
     }
 
-    public String getMessage() {
+    public Component getMessage() {
         return message;
     }
 
