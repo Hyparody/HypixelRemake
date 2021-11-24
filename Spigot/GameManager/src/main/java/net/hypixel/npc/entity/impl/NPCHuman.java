@@ -32,7 +32,7 @@ public class NPCHuman extends SkinnableNPCEntity {
 
     public NPCHuman(NPC parent) {
         super(parent);
-        this.name = "[NPC] " + TextUtils.token(10);
+        this.name = TextUtils.token(10);
     }
 
     public boolean isHideNameTag() {
@@ -65,9 +65,9 @@ public class NPCHuman extends SkinnableNPCEntity {
             parent.setId(uuid);
         }
 
-        final GameProfile profile = new GameProfile(uuid, name); // TODO: Change name
-        String testProfile = "ewogICJ0aW1lc3RhbXAiIDogMTYzMzk3ODM5NzU4MCwKICAicHJvZmlsZUlkIiA6ICI5N2QyYzVkYzViZGI0MzBiOWZmNTAzMzU2MDRlMmRmZSIsCiAgInByb2ZpbGVOYW1lIiA6ICJDVE1NTU1NTU1NIiwKICAic2lnbmF0dXJlUmVxdWlyZWQiIDogdHJ1ZSwKICAidGV4dHVyZXMiIDogewogICAgIlNLSU4iIDogewogICAgICAidXJsIiA6ICJodHRwOi8vdGV4dHVyZXMubWluZWNyYWZ0Lm5ldC90ZXh0dXJlLzRhMjA2M2Q1ZmU5M2E2NjdlNTY4YjE3ZTI5ZmU3ZTI4NTk0NzZlNzMyNDZmNjkxZTIyMzIxMGNlMDg0YjU0ODgiCiAgICB9CiAgfQp9";
-        String signature = "CUxH9A8DI8kjg+3FBDHC3VJlRI/W13tQdWh+UfgBXpr+f8pR8XZyZRHYqL2PWfoCM3+w3jGh3/pLs+uVvYifqW26+GDGy6DdOEIneL1+LdrlzTC5GlPxiouOtQwThZR4MEJfzGRGu2cqymdrF0mXN7c2CtK/K+FJ0dEVd1E0aSaNt995gFNxrIuLk4zUEoNVAWKXyrSI2SJC7KsucujJXzR4ADi9PspZ3E/Qc02FV6BTrixAB4z/g21hqeAq7y+j2lyhIJwcJmz4HVZm6KtLC4azOBWLtYSh6ARXviIPLO6R7TauH6kQDyp4Cll3ISQ7lUNQmuVcfMfnc+ybYO2Lu2mzxp0pHxhfbcinMib4jqLT18AHA2vqdEm+Cjp61M0cJve6s4DA5G4TjYiSHDRxt6CCIx+czZtU9Idp3mXD+JBdir8T7yv3670jlEfPGeDKrOHkudyzPz3pXCYLa6DcIVN0tr3ZwOwox8f/0jnM27UbxRPTUy0fVcgNkPnMemOUTFyXc4wASEoIuIc6AafUQZsGsG1EPvzPITnX38X+WhEepN5ej1MWyE6Xu/YbZloG4iGYbLHewJquCg8mHKB8yShqsYpSAcPKs/BgchCoA9zTphcU8w+sVeO1v+LbNvwN1t6T998s9sjrHNKvzNCecQE+xIVd1ObonlTBbynh5RM=";
+        final GameProfile profile = new GameProfile(uuid, name);
+        String testProfile = "eyJ0aW1lc3RhbXAiOjE0MzQ2MjAwMjczOTcsInByb2ZpbGVJZCI6ImU0MDE1NTBiZjNkNzRlMThiMzYxNWQzNDNjNTliMjA3IiwicHJvZmlsZU5hbWUiOiJaZWFsb2NrIiwiaXNQdWJsaWMiOnRydWUsInRleHR1cmVzIjp7IlNLSU4iOnsidXJsIjoiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS9jMTYxNGMyN2NhYTRkYTJlNzhkZTBkNThjMTM0YTUzZGVjZTQ0Mjk5YzZkYTgyMmY4OTI4YTMyZDNlYmI0OCIsIm1ldGFkYXRhIjp7Im1vZGVsIjoic2xpbSJ9fX19";
+        String signature = "h+R5ILhbCgqqSZWtq53ovhNN1cuEIwoMLysbXr2HOvMyu25/BTDBukzBaAJIASLHhrCvD9R3FN4kLNY5E35G2rSPvIWOZmMq26ExD+A9CQ/eujfgpgpuFjpxW3bg3dGML0QrhoXpCT3VbQhFbSTfjn8LtKIdxhK/iET72v1exETFzz5hETnBc+x3C+ahIOvA4ZaL8wzOCQOd97eLoVJu8GuwF58SL0WVm94kK7U3Nq+52IHV5mUeC+GnN5A2JSWxQ8IG7kSBI8lgnQ3LVtLNrljwEWTkHLDl6VNlAef5anDaPWbpBW1ixTH4j2xtRIfzoXHsf1Jktg6/G5KkYzmBRN1ip1aP4ry9Ei+6YbQOg0Tuv1AjonfYUiROoGwcHbtLGjJLrkQw9n9L7PZ2/5Njh4urgF5NzNwRW7Bp9p4TaN51AN8arUewRs1+mh0Q/O8xByXM+0eDsznb/D7ml5YVm54drmPACoPHJ1Tl9AFiUwwH9wxfGoMSL5ja5wvU+HK1HX51vwPqxLxdKdQdoZXdNWapuhxV/N5iyOx4t1u59GoC2eSNbKFZuDECaBuJB6TxDqUs1izBi1xR8kqUDTsTHduFl/pdERfwuDOnrb6lZkcSN02841iPkiYYjArY8gjs2T+AdGmoybNC9mOEs2o+uaUK6cjM3G+Olvw9BYgxhJ0=";
         profile.getProperties().removeAll("textures");
         profile.getProperties().put("textures", new Property("textures", testProfile, signature));
 

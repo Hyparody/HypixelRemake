@@ -4,16 +4,19 @@ import net.hypixel.gamemanager.hologram.Hologram;
 import net.hypixel.gamemanager.hologram.HologramVirtual;
 import net.hypixel.npc.NPC;
 import net.hypixel.npc.NPCManager;
+import net.hypixel.npc.Skin;
+import net.hypixel.npc.SkinnableNPC;
 import net.hypixel.npc.entity.impl.NPCHuman;
 import org.bukkit.Location;
 
 public class DeliveryMan {
-    private NPC npc;
+    private SkinnableNPC npc;
     private Hologram hologram;
 
     public DeliveryMan(Location loc) {
-        this.npc = NPCManager.createNPC(NPCHuman.class);
+        this.npc = (SkinnableNPC) NPCManager.createNPC(NPCHuman.class);
         this.npc.onInteract(pl -> new MenuDeliveryMan().open(pl));
+//        this.npc.setSkin(new Skin());
         this.npc.spawn(loc);
         ((NPCHuman) this.npc.getEntity()).setHideNameTag(true);
         HologramVirtual hologram = this.npc.createHologram();
