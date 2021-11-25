@@ -9,8 +9,8 @@ import java.util.UUID;
 
 @PacketInfo(name = "player_message")
 public class RequestSendPlayerMessage extends ConnRequest {
-    private final UUID player;
-    private final Component message;
+    public final UUID player;
+    public final Component message;
 
     public RequestSendPlayerMessage(UUID player, Component message) {
         this.player = player;
@@ -20,10 +20,6 @@ public class RequestSendPlayerMessage extends ConnRequest {
     public RequestSendPlayerMessage(JsonMeta meta) {
         this.player = meta.get("player");
         this.message = meta.get("msg");
-    }
-
-    public Component getMessage() {
-        return message;
     }
 
     @Override

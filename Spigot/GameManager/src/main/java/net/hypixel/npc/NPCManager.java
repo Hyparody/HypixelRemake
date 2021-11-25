@@ -3,14 +3,15 @@ package net.hypixel.npc;
 import net.hypixel.npc.entity.NPCEntity;
 import net.hypixel.npc.entity.SkinnableNPCEntity;
 import net.hypixel.npc.entity.impl.NPCHuman;
+import net.hypixel.npc.tablist.SkinPacketTracker;
+import net.hypixel.npc.tablist.TablistRemover;
 import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
 import net.hypixel.util.tasks.Scheduler;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 public class NPCManager {
     public static final NPCManager instance = new NPCManager();
@@ -37,6 +38,19 @@ public class NPCManager {
         for (NPC value : npcMap.values()) {
             value.tick();
         }
+    }
+
+    @EventSubscription
+    public void onJoin(PlayerJoinEvent ev) {
+        Scheduler.scheduleSyncDelayedTaskT(() -> {
+            List<NPCHuman> toRemove = new ArrayList<>();
+            for (NPC value : npcMap.values()) {
+                NPCEntity ent = value.getEntity();
+                if (ent instanceof NPCHuman) {
+                    ((NPCHuman) ent).getSkinTracker().updateViewerNoSpawn(ev.getPlayer());
+                }
+            }
+        }, 20);
     }
 
     @EventSubscription

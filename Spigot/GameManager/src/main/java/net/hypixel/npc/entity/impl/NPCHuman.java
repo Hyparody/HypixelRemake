@@ -2,9 +2,11 @@ package net.hypixel.npc.entity.impl;
 
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
-import com.mojang.util.UUIDTypeAdapter;
+import lombok.Getter;
 import net.hypixel.npc.NPC;
+import net.hypixel.npc.Skin;
 import net.hypixel.npc.entity.SkinnableNPCEntity;
+import net.hypixel.npc.tablist.SkinPacketTracker;
 import net.hypixel.util.TextUtils;
 import net.minecraft.server.v1_12_R1.*;
 import org.bukkit.Bukkit;
@@ -13,16 +15,14 @@ import org.bukkit.craftbukkit.v1_12_R1.CraftWorld;
 import org.bukkit.craftbukkit.v1_12_R1.entity.CraftPlayer;
 import org.bukkit.entity.Player;
 
-import javax.net.ssl.HttpsURLConnection;
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.net.URL;
 import java.util.*;
 
 public class NPCHuman extends SkinnableNPCEntity {
-    EntityPlayer player = null;
+    public EntityPlayer player = null;
     private String name;
+
+    @Getter
+    private SkinPacketTracker skinTracker;
 
     private boolean hideNameTag = false;
 
@@ -33,6 +33,8 @@ public class NPCHuman extends SkinnableNPCEntity {
     public NPCHuman(NPC parent) {
         super(parent);
         this.name = TextUtils.token(10);
+
+        this.skinTracker = new SkinPacketTracker(this);
     }
 
     public boolean isHideNameTag() {
@@ -90,18 +92,20 @@ public class NPCHuman extends SkinnableNPCEntity {
         nmsWorld.addEntity(handle);
         nmsWorld.players.remove(handle);
 
+        // Untrack the player
+        nmsWorld.tracker.untrackEntity(handle);
+
         player = handle;
+
+        this.skinTracker.onSpawnNPC();
     }
 
-    public void sendSpawn(Player player) {
+    public void sendFullSpawn(Player player) {
         //Send spawn packets.
-        PacketPlayOutPlayerInfo info = new PacketPlayOutPlayerInfo(PacketPlayOutPlayerInfo.EnumPlayerInfoAction.ADD_PLAYER, this.player);
         PacketPlayOutNamedEntitySpawn spawn = new PacketPlayOutNamedEntitySpawn(this.player);
-        PacketPlayOutPlayerInfo infoRemove = new PacketPlayOutPlayerInfo(PacketPlayOutPlayerInfo.EnumPlayerInfoAction.REMOVE_PLAYER, this.player);
 
-        ((CraftPlayer) player).getHandle().playerConnection.sendPacket(info);
+        sendTabAdd(player);
         ((CraftPlayer) player).getHandle().playerConnection.sendPacket(spawn);
-        ((CraftPlayer) player).getHandle().playerConnection.sendPacket(infoRemove);
     }
 
     @Override
@@ -125,6 +129,18 @@ public class NPCHuman extends SkinnableNPCEntity {
         ((CraftPlayer) player).getHandle().playerConnection.sendPacket(destroy);
     }
 
+    public void sendTabAdd(Player player) {
+        PacketPlayOutPlayerInfo info = new PacketPlayOutPlayerInfo(PacketPlayOutPlayerInfo.EnumPlayerInfoAction.ADD_PLAYER, this.player);
+
+        ((CraftPlayer) player).getHandle().playerConnection.sendPacket(info);
+    }
+
+    public void sendTabRemove(Player player) {
+        PacketPlayOutPlayerInfo infoRemove = new PacketPlayOutPlayerInfo(PacketPlayOutPlayerInfo.EnumPlayerInfoAction.REMOVE_PLAYER, this.player);
+
+        ((CraftPlayer) player).getHandle().playerConnection.sendPacket(infoRemove);
+    }
+
     @Override
     public void teleport(Location location) {
         //Might need to send packets?
@@ -142,36 +158,11 @@ public class NPCHuman extends SkinnableNPCEntity {
         return this.player.getBukkitEntity().getEyeLocation();
     }
 
-    /**
-     * Sets the skin of the npc to the player with the given UUID.
-     *
-     * @param uuid The UUID of the player that has the skin to set.
-     */
-    public void setSkin(UUID uuid) {
+    public void setSkin(Skin skin) {
         GameProfile profile = player.getProfile();
-        try {
-            HttpsURLConnection connection = (HttpsURLConnection) new URL(String.format("https://sessionserver.mojang.com/session/minecraft/profile/%s?unsigned=false", UUIDTypeAdapter.fromUUID(uuid))).openConnection();
+        profile.getProperties().removeAll("textures");
+        profile.getProperties().put("textures", new Property("textures", skin.textures, skin.signature));
 
-            if (connection.getResponseCode() == HttpsURLConnection.HTTP_OK) {
-                BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream()));
-                StringBuilder reply = new StringBuilder();
-                while (reader.ready()) {
-                    reply.append(reader.readLine());
-                    reply.append("\n");
-                }
-                reader.close();
-                String skin = reply.toString().split("\"value\" : \"")[1].split("\"")[0];
-                String signature = reply.toString().split("\"signature\" : \"")[1].split("\"")[0];
-
-                profile.getProperties().removeAll("textures");
-                profile.getProperties().put("textures", new Property("textures", skin, signature));
-            } else {
-                System.out.println("Connection could not be opened (Response code " + connection.getResponseCode() + ", " + connection.getResponseMessage() + ")");
-                return;
-            }
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
 
         PacketPlayOutPlayerInfo info = new PacketPlayOutPlayerInfo(PacketPlayOutPlayerInfo.EnumPlayerInfoAction.ADD_PLAYER, player);
         PacketPlayOutPlayerInfo infoRemove = new PacketPlayOutPlayerInfo(PacketPlayOutPlayerInfo.EnumPlayerInfoAction.REMOVE_PLAYER, player);
@@ -189,29 +180,30 @@ public class NPCHuman extends SkinnableNPCEntity {
 
     @Override
     public void tick() {
-        Set<UUID> inRange = new HashSet<>();
+        Set<Player> inRange = new HashSet<>();
 
         //Find players in range. (There will only ever be <180 players in a single server and they'll
         // all be close together anyways, so this should be fine.
         for (Player otherPlayer : player.getWorld().getWorld().getPlayers()) {
             double distance = player.getBukkitEntity().getLocation().distanceSquared(otherPlayer.getLocation());
-            if (distance <= TRACKING_RANGE_SQUARED) inRange.add(otherPlayer.getUniqueId());
+            if (distance <= TRACKING_RANGE_SQUARED) inRange.add(otherPlayer);
         }
 
         // Send spawn packets to those that are new.
-        for (UUID otherPlayer : inRange) {
-            if (!trackedPlayers.contains(otherPlayer)) {
-                sendSpawn(Bukkit.getPlayer(otherPlayer));
-                setHideNameTag(Bukkit.getPlayer(otherPlayer), hideNameTag);
-                trackedPlayers.add(otherPlayer);
+        for (Player otherPlayer : inRange) {
+            if (!trackedPlayers.contains(otherPlayer.getUniqueId())) {
+//                sendFullSpawn(Bukkit.getPlayer(otherPlayer));
+                skinTracker.updateViewer(otherPlayer);
+                setHideNameTag(otherPlayer, hideNameTag);
+                trackedPlayers.add(otherPlayer.getUniqueId());
             }
         }
 
         Iterator<UUID> iterator = trackedPlayers.iterator();
         while (iterator.hasNext()) {
             UUID otherPlayer = iterator.next();
-            if (!inRange.contains(otherPlayer)) {
-                Player p = Bukkit.getPlayer(otherPlayer);
+            Player p = Bukkit.getPlayer(otherPlayer);
+            if (!inRange.contains(p)) {
                 if (p != null) {
                     sendDespawn(p);
                     destroyTeam(p);

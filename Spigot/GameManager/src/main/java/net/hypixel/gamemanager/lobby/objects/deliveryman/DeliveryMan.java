@@ -10,8 +10,8 @@ import net.hypixel.npc.entity.impl.NPCHuman;
 import org.bukkit.Location;
 
 public class DeliveryMan {
-    private SkinnableNPC npc;
-    private Hologram hologram;
+    public SkinnableNPC npc;
+    public Hologram hologram;
 
     public DeliveryMan(Location loc) {
         this.npc = (SkinnableNPC) NPCManager.createNPC(NPCHuman.class);

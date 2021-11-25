@@ -6,6 +6,7 @@ import net.hypixel.util.events.EventSubscriptions;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
@@ -117,11 +118,11 @@ public class CustomTeamManager {
         }
     }
 
-    @EventSubscription
+    @EventSubscription(priority = EventPriority.HIGH)
     private void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
 
-        SBPlayer sbPlayer = BoardManager.instance.getPlayer(event.getPlayer().getUniqueId());
+        SBPlayer<?> sbPlayer = BoardManager.instance.getPlayer(event.getPlayer().getUniqueId());
         SBoard.validateScoreboard(sbPlayer);
 
         /* Inject all teams */

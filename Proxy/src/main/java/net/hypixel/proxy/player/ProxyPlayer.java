@@ -6,9 +6,11 @@ import net.hypixel.player.HypixelPlayer;
 import net.hypixel.network.base.server.ServerInfo;
 import net.hypixel.proxy.HyProxy;
 import net.md_5.bungee.api.connection.ProxiedPlayer;
+import net.ultragrav.chat.components.Component;
 import net.ultragrav.chat.converters.BungeeConverter;
 import net.ultragrav.command.wrapper.chat.TextUtil;
 import net.ultragrav.serializer.JsonMeta;
+import org.w3c.dom.Text;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -26,7 +28,10 @@ public class ProxyPlayer extends HypixelPlayer {
     }
 
     public void sendMessage(String str) {
-        player.sendMessage(BungeeConverter.INSTANCE.convert(TextUtil.comp(str)));
+        sendMessage(TextUtil.comp(str));
+    }
+    public void sendMessage(Component comp) {
+        player.sendMessage(BungeeConverter.INSTANCE.convert(comp));
     }
 
     public GameType getLastLobby() {

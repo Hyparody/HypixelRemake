@@ -12,7 +12,7 @@ public abstract class SkinnableNPCEntity extends NPCEntity {
             throw new IllegalArgumentException("Tried to create SkinnableNPCEntity for non-skinnable NPC");
     }
 
-    protected Skin getSkin() {
+    public Skin getSkin() {
         return ((SkinnableNPC) parent).getSkin();
     }
 }

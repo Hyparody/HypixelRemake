@@ -17,7 +17,7 @@ public class LobbyMap<L extends Lobby<?, ?>, M extends LobbyMapData> {
     private M mapData;
 
     private List<MysteryBox> mysteryBoxes;
-    private DeliveryMan deliveryMan;
+    public DeliveryMan deliveryMan;
 
     public LobbyMap(L lobby, M mapData) {
         this.lobby = lobby;
