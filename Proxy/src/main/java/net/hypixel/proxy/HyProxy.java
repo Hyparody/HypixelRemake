@@ -8,10 +8,7 @@ import net.hypixel.network.packet.proxy.request.RequestSendPlayerMessage;
 import net.hypixel.network.packet.proxy.response.ResponseMovePlayer;
 import net.hypixel.network.subscriptions.RequestSubscription;
 import net.hypixel.network.subscriptions.RequestSubscriptions;
-import net.hypixel.proxy.cmd.CmdLobby;
-import net.hypixel.proxy.cmd.CmdMaster;
-import net.hypixel.proxy.cmd.CmdPlay;
-import net.hypixel.proxy.cmd.CmdServer;
+import net.hypixel.proxy.cmd.*;
 import net.hypixel.proxy.events.DisconnectEvent;
 import net.hypixel.proxy.events.JoinEvent;
 import net.hypixel.proxy.events.PermissionEvents;
@@ -77,6 +74,7 @@ public class HyProxy extends Plugin {
         new CmdPlay(this).register();
         new CmdServer(this).register();
         new CmdMaster(this).register();
+        new CmdMapedit(this).register();
     }
 
     @RequestSubscription

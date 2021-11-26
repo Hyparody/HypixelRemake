@@ -55,6 +55,7 @@ public class ItemInvisPot extends DynamicItemHandler {
         super(null);
         ItemStack stack = new ItemStack(Material.POTION);
         PotionMeta meta = (PotionMeta) stack.getItemMeta();
+        meta.setDisplayName("Invisibility Potion (30 seconds)");
         meta.setBasePotionData(new PotionData(PotionType.INVISIBILITY));
         meta.addItemFlags(ItemFlag.HIDE_POTION_EFFECTS);
         stack.setItemMeta(meta);

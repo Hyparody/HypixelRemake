@@ -19,8 +19,8 @@ public enum ShopCategory {
     ARMOR(new ItemBuilder(Material.CHAINMAIL_BOOTS).setName("&aArmor").build(), CHAIN_ARMOR, IRON_ARMOR, DIAMOND_ARMOR),
     TOOLS(new ItemBuilder(Material.STONE_PICKAXE).setName("&aTools").build(), SHEARS, PICKAXE, AXE),
     RANGED(new ItemBuilder(Material.BOW).setName("&aRanged").build(), ARROW, BOW, BOW_POWER_I, BOW_POWER_I_PUNCH_I),
-    POTIONS(new ItemBuilder(Material.BREWING_STAND_ITEM).setName("&aPotions").build(), INVIS_POT),
-    UTILITY(new ItemBuilder(Material.TNT).setName("&aUtility").build(), GOLDEN_APPLE, FIREBALL, TNT, ENDER_PEARL, WATER_BUCKET),
+    POTIONS(new ItemBuilder(Material.BREWING_STAND_ITEM).setName("&aPotions").build(), INVIS_POT, SPEED_POT, JUMP_POT),
+    UTILITY(new ItemBuilder(Material.TNT).setName("&aUtility").build(), GOLDEN_APPLE, FIREBALL, TNT, ENDER_PEARL, WATER_BUCKET, MAGIC_MILK),
     COMPASS(new ItemBuilder(Material.COMPASS).setName("&aCompass").build());
 
     private final ItemStack display;

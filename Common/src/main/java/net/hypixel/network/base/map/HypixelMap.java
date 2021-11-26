@@ -8,7 +8,7 @@ import net.ultragrav.serializer.compressors.StandardCompressor;
 import org.jetbrains.annotations.Nullable;
 
 public class HypixelMap implements MetaSerializable {
-    public final byte[] map; //Compressed
+    public byte[] map; //Compressed
     public final String name;
     public final String displayName;
     @Nullable

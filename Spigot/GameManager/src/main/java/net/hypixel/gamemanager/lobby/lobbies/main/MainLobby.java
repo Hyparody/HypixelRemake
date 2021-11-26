@@ -1,8 +1,8 @@
-package net.hypixel.gamemanager.lobby.lobbies;
+package net.hypixel.gamemanager.lobby.lobbies.main;
 
 import net.hypixel.gamemanager.cmd.map.CmdMapdata;
 import net.hypixel.gamemanager.lobby.Lobby;
-import net.hypixel.gamemanager.lobby.LobbyMap;
+import net.hypixel.gamemanager.lobby.map.LobbyMap;
 import net.hypixel.gamemanager.lobby.LobbyPlayer;
 import net.hypixel.gamemanager.lobby.map.LobbyMapData;
 import net.hypixel.gamemanager.lobby.map.LobbyMapParser;
@@ -11,7 +11,7 @@ import net.hypixel.gamemanager.scoreboard.SBElement;
 import net.hypixel.util.math.NumberUtils;
 import org.bukkit.entity.Player;
 
-public class MainLobby extends Lobby<LobbyPlayer<MainLobby>, LobbyMapData> {
+public class MainLobby extends Lobby<LobbyPlayer<MainLobby>, MainLobbyMapData> {
     int networkCount = 0;
 
     @Override
@@ -23,9 +23,7 @@ public class MainLobby extends Lobby<LobbyPlayer<MainLobby>, LobbyMapData> {
                 new SBElement<LobbyPlayer<MainLobby>>("").setTextProvider(pl -> "Level: &a" + NumberUtils.formatFull(pl.getNetworkLevel())),
                 new SBElement<>(""),
                 new SBElement<LobbyPlayer<MainLobby>>("").setTextGetter(() -> "Lobby: &a" + (lobbyId + 1)),
-                new SBElement<LobbyPlayer<MainLobby>>("Players: &aLoading...").setTextGetter(() -> "Players: &a" + NumberUtils.formatFull(networkCount)),
-                new SBElement<>(""),
-                new SBElement<>("Baskets Found: &a25&f/&a25")
+                new SBElement<LobbyPlayer<MainLobby>>("Players: &aLoading...").setTextGetter(() -> "Players: &a" + NumberUtils.formatFull(networkCount))
         );
     }
 
@@ -47,7 +45,7 @@ public class MainLobby extends Lobby<LobbyPlayer<MainLobby>, LobbyMapData> {
     }
 
     @Override
-    protected LobbyMapParser<LobbyMapData> getParser() {
+    protected LobbyMapParser<MainLobbyMapData> getParser() {
         return new MainLobbyMapParser();
     }
 
@@ -57,7 +55,7 @@ public class MainLobby extends Lobby<LobbyPlayer<MainLobby>, LobbyMapData> {
     }
 
     @Override
-    public LobbyMap<?, LobbyMapData> createMap(LobbyMapData mapData) {
-        return new LobbyMap<>(this, mapData);
+    public LobbyMap<?, MainLobbyMapData> createMap(MainLobbyMapData mapData) {
+        return new MainLobbyMap(this, mapData);
     }
 }

@@ -42,8 +42,8 @@ public enum TeamUpgradeType {
             "All players on your team\npermanently gain Haste.",
             (team, lvl) -> {
                 team.getPlayers().stream().filter(BedwarsPlayer::isOnline).forEach(p -> {
-                    p.getPlayer().removePotionEffect(PotionEffectType.FAST_DIGGING);
-                    p.getPlayer().addPotionEffect(new PotionEffect(PotionEffectType.FAST_DIGGING, 20 * 3, lvl - 1, false, false));
+//                    p.getPlayer().removePotionEffect(PotionEffectType.FAST_DIGGING);
+                    p.getPlayer().addPotionEffect(new PotionEffect(PotionEffectType.FAST_DIGGING, 100000, lvl - 1, false, false));
                 });
             }),
 

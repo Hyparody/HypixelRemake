@@ -73,7 +73,7 @@ public class JarManager {
      * @param path Path to jar
      * @return bytes of jar, or null if no such jar exists
      */
-    private byte[] getJar(String path) {
+    public byte[] getJar(String path) {
         logger.debug("Looking for jar: " + path);
         if (awaitingJars.containsKey(path)) {
             return awaitingJars.get(path).join();

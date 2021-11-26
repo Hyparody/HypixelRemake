@@ -2,10 +2,13 @@ package net.hypixel.network.base.control;
 
 import net.hypixel.network.packet.balance.response.ResponseListLobbies;
 import net.hypixel.network.packet.basic.request.RequestIdentifyLobby;
+import net.hypixel.network.packet.basic.response.EmptyResponse;
 import net.hypixel.network.packet.basic.response.ResponseIdentifyLobby;
 import net.hypixel.network.packet.goliath.request.RequestGoliathLogin;
 import net.hypixel.network.packet.goliath.response.ResponseGoliathLogin;
 import net.hypixel.network.packet.map.request.RequestMap;
+import net.hypixel.network.packet.map.request.RequestMapEdit;
+import net.hypixel.network.packet.map.request.RequestSaveMap;
 import net.hypixel.network.packet.map.response.ResponseMap;
 import net.hypixel.network.packet.master.request.RequestMasterCommand;
 import net.hypixel.network.packet.master.request.RequestMasterCommandTabComplete;
@@ -206,6 +209,14 @@ public class MasterController {
     }
     public ControlAction<ResponseMasterCommandTabComplete> masterCommandTabComplete(UUID player, String cmd) {
         return action(new RequestMasterCommandTabComplete(player, cmd));
+    }
+
+    // Map
+    public ControlAction<Void> mapEdit(String map, UUID player) {
+        return actionNoResponse(new RequestMapEdit(map, player));
+    }
+    public ControlAction<EmptyResponse> saveMap(String mapName, byte[] mapData) {
+        return action(new RequestSaveMap(mapName, mapData));
     }
 
     @SuppressWarnings("unchecked")

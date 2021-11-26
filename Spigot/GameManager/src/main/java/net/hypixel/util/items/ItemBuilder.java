@@ -10,7 +10,11 @@ import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.LeatherArmorMeta;
+import org.bukkit.inventory.meta.PotionMeta;
 import org.bukkit.inventory.meta.SkullMeta;
+import org.bukkit.potion.PotionData;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -183,6 +187,20 @@ public class ItemBuilder {
         for (String str : s) {
             addLore(str);
         }
+        return this;
+    }
+
+    public ItemBuilder setBasePotionEffect(PotionData eff) {
+        PotionMeta meta = (PotionMeta) item.getItemMeta();
+        meta.setBasePotionData(eff);
+        item.setItemMeta(meta);
+        return this;
+    }
+
+    public ItemBuilder addPotionEffect(PotionEffect eff) {
+        PotionMeta meta = (PotionMeta) item.getItemMeta();
+        meta.addCustomEffect(eff, true);
+        item.setItemMeta(meta);
         return this;
     }
 

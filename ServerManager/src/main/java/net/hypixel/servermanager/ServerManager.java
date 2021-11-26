@@ -8,6 +8,7 @@ import net.hypixel.network.packet.servermanager.response.ResponseUpdateServerMan
 import net.hypixel.network.base.server.ServerCreationSettings;
 import net.hypixel.network.base.server.ServerState;
 import net.hypixel.servermanager.servers.ManagedLobby;
+import net.hypixel.servermanager.servers.ManagedMapedit;
 import net.hypixel.servermanager.servers.ManagedMini;
 import net.hypixel.servermanager.servers.ManagedProxy;
 import net.hypixel.servermanager.util.AvailablePortFinder;
@@ -116,6 +117,7 @@ public class ServerManager {
             case PROXY -> new ManagedProxy(this, settings);
             case LOBBY -> new ManagedLobby(this, settings);
             case MINI -> new ManagedMini(this, settings);
+            case MAP_EDIT -> new ManagedMapedit(this, settings);
         };
 
         managedServers.addElement(server);

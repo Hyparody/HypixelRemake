@@ -26,24 +26,24 @@ public class BedwarsMapParser extends MapParser<BedwarsMapData> {
         // Team sub gens to be used for this map
         // These must be loaded first in order for team gens
         // to be correctly loaded.
-        if ("teamsubgen".equals(dataPoint.getLines()[0])) {
-            BedwarsMapData.GeneratorType type = BedwarsMapData.GeneratorType.valueOf(dataPoint.getLines()[1]);
-            int spawnDelay = Integer.parseInt(dataPoint.getLines()[2]);
+        if ("teamsubgen".equals(dataPoint.lines[0])) {
+            BedwarsMapData.GeneratorType type = BedwarsMapData.GeneratorType.valueOf(dataPoint.lines[1]);
+            int spawnDelay = Integer.parseInt(dataPoint.lines[2]);
             teamSubGens.add(new BedwarsMapData.GeneratorData(type, spawnDelay));
         }
     }
 
     @Override
     public void handle(MapDataPoint dataPoint) {
-        String type = dataPoint.getLines()[0];
+        String type = dataPoint.lines[0];
         if ("gen".equals(type)) {
-            BedwarsMapData.GeneratorType gentype = BedwarsMapData.GeneratorType.valueOf(dataPoint.getLines()[1]);
-            int genSpawnDelay = Integer.parseInt(dataPoint.getLines()[2]);
+            BedwarsMapData.GeneratorType gentype = BedwarsMapData.GeneratorType.valueOf(dataPoint.lines[1]);
+            int genSpawnDelay = Integer.parseInt(dataPoint.lines[2]);
             AbstractGeneratorData gen = new BedwarsMapData.GeneratorData(gentype, genSpawnDelay);
             gen.setLocation(dataPoint.getBukkitLocationOffset());
             getMapData().getGenerators().add(gen);
         } else if ("teamgen".equals(type)) {
-            TeamColor team = TeamColor.valueOf(dataPoint.getLines()[1]);
+            TeamColor team = TeamColor.valueOf(dataPoint.lines[1]);
             List<BedwarsMapData.GeneratorData> clonesTeamSubGens = new ArrayList<>();
             for (BedwarsMapData.GeneratorData gd : teamSubGens) {
                 clonesTeamSubGens.add(new BedwarsMapData.GeneratorData(gd.getType(), gd.getSpawnDelay()));
@@ -51,27 +51,27 @@ public class BedwarsMapParser extends MapParser<BedwarsMapData> {
             AbstractGeneratorData gen = new BedwarsMapData.TeamGeneratorData(team, clonesTeamSubGens);
             gen.setLocation(dataPoint.getBukkitLocationOffset());
             getMapData().getGenerators().add(gen);
-        } else if ("bed".equals(dataPoint.getLines()[0])) {
-            TeamColor color = TeamColor.valueOf(dataPoint.getLines()[1]);
+        } else if ("bed".equals(dataPoint.lines[0])) {
+            TeamColor color = TeamColor.valueOf(dataPoint.lines[1]);
             if (!getMapData().getTeamInfos().containsKey(color)) {
                 getMapData().getTeamInfos().put(color, new BedwarsMapData.TeamMapData());
             }
             getMapData().getTeamInfos().get(color).setBed(dataPoint.getBukkitLocation());
             getMapData().getTeamInfos().get(color).setBedDirection(dataPoint.getBlockFace());
-        } else if ("spawn".equals(dataPoint.getLines()[0])) {
-            TeamColor color = TeamColor.valueOf(dataPoint.getLines()[1]);
+        } else if ("spawn".equals(dataPoint.lines[0])) {
+            TeamColor color = TeamColor.valueOf(dataPoint.lines[1]);
             if (!getMapData().getTeamInfos().containsKey(color)) {
                 getMapData().getTeamInfos().put(color, new BedwarsMapData.TeamMapData());
             }
             getMapData().getTeamInfos().get(color).setSpawnPoint(dataPoint.getBukkitLocationOffset());
-        } else if ("itemshop".equals(dataPoint.getLines()[0])) {
-            TeamColor color = TeamColor.valueOf(dataPoint.getLines()[1]);
+        } else if ("itemshop".equals(dataPoint.lines[0])) {
+            TeamColor color = TeamColor.valueOf(dataPoint.lines[1]);
             if (!getMapData().getTeamInfos().containsKey(color)) {
                 getMapData().getTeamInfos().put(color, new BedwarsMapData.TeamMapData());
             }
             getMapData().getTeamInfos().get(color).setItemShop(dataPoint.getBukkitLocationOffset());
-        } else if ("teamshop".equals(dataPoint.getLines()[0])) {
-            TeamColor color = TeamColor.valueOf(dataPoint.getLines()[1]);
+        } else if ("teamshop".equals(dataPoint.lines[0])) {
+            TeamColor color = TeamColor.valueOf(dataPoint.lines[1]);
             if (!getMapData().getTeamInfos().containsKey(color)) {
                 getMapData().getTeamInfos().put(color, new BedwarsMapData.TeamMapData());
             }

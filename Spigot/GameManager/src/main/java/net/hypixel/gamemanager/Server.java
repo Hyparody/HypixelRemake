@@ -40,7 +40,7 @@ public abstract class Server<P extends GamePlayer, M extends MapData, MM extends
 
     @Getter
     @Setter
-    private MM mapManager;
+    public MM mapManager;
 
     @Override
     public void onEnable() {

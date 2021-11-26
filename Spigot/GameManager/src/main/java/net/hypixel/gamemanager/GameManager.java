@@ -3,7 +3,7 @@ package net.hypixel.gamemanager;
 import net.hypixel.config.server.LobbyConfig;
 import net.hypixel.gamemanager.cmd.CmdSetrank;
 import net.hypixel.gamemanager.lobby.Lobby;
-import net.hypixel.gamemanager.lobby.lobbies.MainLobby;
+import net.hypixel.gamemanager.lobby.lobbies.main.MainLobby;
 import net.hypixel.gamemanager.packet.PacketListener;
 import net.hypixel.gamemanager.permission.PermOverride;
 import net.hypixel.util.events.EventSubscriptions;
