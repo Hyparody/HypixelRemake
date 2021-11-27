@@ -154,18 +154,42 @@ public class Registry<I, T> {
     public void assumeIds(Map<I, Integer> identifierToId) {
         lock.lock();
         try {
+
+            // Create a copy of the object to id map.
             Map<T, Integer> objectToIdCopy = new HashMap<>(objectToId);
+
+            // Create a list of objects to reassign.
             List<T> reAdd = new ArrayList<>();
+
+            // Loop.
             for (Map.Entry<I, Integer> entry : identifierToId.entrySet()) {
                 T o = get(entry.getKey());
                 if (o == null) continue;
-                idToObject.remove(objectToIdCopy.get(o));
+
+                System.out.println();
+
+                // We have that object.
+
+                // Remove the current id of the object from id to object map.
+                if (idToObject.get(objectToIdCopy.get(o)) == o) { // Only if it is still mapped to itself.
+                    idToObject.remove(objectToIdCopy.get(o));
+                }
+
+                // Set the object's new id.
                 objectToId.put(o, entry.getValue());
+
+                // Replace the id in the id to object map.
                 T prev = idToObject.put(entry.getValue(), o);
-                if (prev != null) {
+                if (prev != null && prev != o) {
                     reAdd.add(prev);
                 }
+
+                // Remove it because we have put it back in.
+                reAdd.remove(o);
             }
+
+            // Set idCounter to the highest id+1 in the map.
+            idCounter.set(Collections.max(idToObject.keySet())+1);
 
             for (T o : reAdd) {
                 int id;
@@ -178,6 +202,7 @@ public class Registry<I, T> {
             lock.unlock();
         }
     }
+
 
     /**
      * Returns a collection of all objects.
@@ -242,5 +267,37 @@ public class Registry<I, T> {
             ret.put(keyGen.apply(ent.getKey(), ent.getValue()), valGen.apply(ent.getKey(), ent.getValue()));
         }
         return ret;
+    }
+
+    // Test case.
+    public static void main(String[] args) {
+        Registry<String, String> registry = new Registry<>();
+        registry.register("a", "C");
+        registry.register("b", "B");
+        registry.register("c", "D");
+        registry.register("d", "H");
+        registry.register("e", "F");
+        registry.register("f", "L");
+
+        Registry<String, String> registry2 = new Registry<>();
+        registry2.register("l", "s");
+        registry2.register("a", "C");
+        registry2.register("b", "B");
+        registry2.register("d", "H");
+        registry2.register("e", "F");
+        registry2.register("f", "L");
+
+        // Print out the idToObject map for each registry.
+        System.out.println("registry: " + registry.idToObject);
+        System.out.println("registry2: " + registry2.idToObject);
+
+        Map<String, Integer> palette = new HashMap<>();
+        registry2.getPalette().forEach(
+                (id, identifier) -> palette.put(identifier, id));
+        registry.assumeIds(palette);
+
+        // Print out the idToObject map for each registry.
+        System.out.println("registry: " + registry.idToObject);
+        System.out.println("registry2: " + registry2.idToObject);
     }
 }

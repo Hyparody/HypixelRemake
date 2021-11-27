@@ -158,7 +158,12 @@ public class ObjectSubscriptions<A extends Annotation> {
             for (Class<?> key : schema.methods.keySet()) {
                 eventToObjects.computeIfAbsent(key, (k) -> new ArrayList<>()).removeIf(s -> {
                     Object r = s.reference.get();
-                    return r == null || Objects.equals(r, o);
+                    if (r == null) return true;
+                    if (Objects.equals(o, r)) {
+                        s.subscribedClasses.remove(clazz);
+                        return s.subscribedClasses.isEmpty();
+                    }
+                    return false;
                 });
             }
         } finally {

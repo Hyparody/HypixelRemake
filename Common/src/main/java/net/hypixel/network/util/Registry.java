@@ -153,18 +153,42 @@ public class Registry<I, T> {
     public void assumeIds(Map<I, Integer> identifierToId) {
         lock.lock();
         try {
+
+            // Create a copy of the object to id map.
             Map<T, Integer> objectToIdCopy = new HashMap<>(objectToId);
+
+            // Create a list of objects to reassign.
             List<T> reAdd = new ArrayList<>();
+
+            // Loop.
             for (Map.Entry<I, Integer> entry : identifierToId.entrySet()) {
                 T o = get(entry.getKey());
                 if (o == null) continue;
-                idToObject.remove(objectToIdCopy.get(o));
+
+                System.out.println();
+
+                // We have that object.
+
+                // Remove the current id of the object from id to object map.
+                if (idToObject.get(objectToIdCopy.get(o)) == o) { // Only if it is still mapped to itself.
+                    idToObject.remove(objectToIdCopy.get(o));
+                }
+
+                // Set the object's new id.
                 objectToId.put(o, entry.getValue());
+
+                // Replace the id in the id to object map.
                 T prev = idToObject.put(entry.getValue(), o);
-                if (prev != null) {
+                if (prev != null && prev != o) {
                     reAdd.add(prev);
                 }
+
+                // Remove it because we have put it back in.
+                reAdd.remove(o);
             }
+
+            // Set idCounter to the highest id+1 in the map.
+            idCounter.set(Collections.max(idToObject.keySet())+1);
 
             for (T o : reAdd) {
                 int id;

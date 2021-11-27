@@ -32,6 +32,7 @@ public abstract class Packet implements JsonMetaSerializable {
     public int getPacketId() {
         return REGISTRY.getId(this.getClass());
     }
+
     public String getName() {
         return REGISTRY.getIdentifier(this.getClass());
     }
@@ -44,7 +45,7 @@ public abstract class Packet implements JsonMetaSerializable {
 
     public static void serialize(GravSerializer serializer, Packet packet, boolean useName) {
         serializer.writeBoolean(useName);
-        if(useName) {
+        if (useName) {
             serializer.writeString(packet.getName());
         } else {
             serializer.writeInt(packet.getPacketId());
@@ -55,7 +56,16 @@ public abstract class Packet implements JsonMetaSerializable {
     @SuppressWarnings("unchecked")
     public static <T extends Packet> T deserialize(GravSerializer serializer) {
         boolean useName = serializer.readBoolean();
-        Class<? extends Packet> c = useName ? REGISTRY.get(serializer.readString()) : REGISTRY.get(serializer.readInt());
+        String name = null;
+        int i = -1;
+        Class<? extends Packet> c = useName ? REGISTRY.get((name = serializer.readString())) : REGISTRY.get((i = serializer.readInt()));
+
+        if (useName) {
+            System.out.println("Using name: " + name);
+        } else {
+            System.out.println("Using id: " + i);
+        }
+
         if (c == null) {
             JsonMeta.deserialize(serializer); // Read packet data but ignore it
             return null; // Don't load packets that don't exist yet

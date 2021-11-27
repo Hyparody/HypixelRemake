@@ -90,7 +90,7 @@ public class NPCHuman extends SkinnableNPCEntity {
         nmsWorld.addEntity(handle);
         nmsWorld.players.remove(handle);
 
-        // Untrack the player
+        // Un track the player
         nmsWorld.tracker.untrackEntity(handle);
 
         player = handle;

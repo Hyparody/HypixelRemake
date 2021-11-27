@@ -14,8 +14,4 @@ public class GameTypes {
                     new GameMode("bedwars_two_four", "4v4").maxPartySize(4)
                     // TODO: Dreams modes
             ));
-
-    public static final GameType MAP_EDIT = REGISTRY.register("map_edit",
-            new GameType("map_edit", "Map Edit")
-    );
 }
