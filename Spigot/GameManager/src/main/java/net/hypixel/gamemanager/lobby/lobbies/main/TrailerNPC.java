@@ -16,6 +16,8 @@ public class TrailerNPC {
     public SkinnableNPC trailerNPC;
 
     public TrailerNPC(Location location) {
+        System.out.println("Trailer NPC location: " + location);
+
         this.trailerNPC = (SkinnableNPC) NPCManager.createNPC(NPCHuman.class);
         this.trailerNPC.setSkin(new Skin(
                 "eyJ0aW1lc3RhbXAiOjE1NDQzODMwNzg3MDksInByb2ZpbGVJZCI6ImY3Yzc3ZDk5OWYxNTRhNjZhODdkYzRhNTFlZjMwZDE5IiwicHJvZmlsZU5hbWUiOiJoeXBpeGVsIiwic2lnbmF0dXJlUmVxdWlyZWQiOnRydWUsInRleHR1cmVzIjp7IlNLSU4iOnsidXJsIjoiaHR0cDovL3RleHR1cmVzLm1pbmVjcmFmdC5uZXQvdGV4dHVyZS8yNDdjMDU4ODQ1ZjNiNmQwMzQ4YWFlNTZiNmFhMWE2MWM0NjlkODRjYmFiYTA0ODE2NDA1MGExZDMzNWQ2ZWEwIn19fQ==",

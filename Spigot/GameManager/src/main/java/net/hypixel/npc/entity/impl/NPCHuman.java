@@ -146,6 +146,12 @@ public class NPCHuman extends SkinnableNPCEntity {
         player.setHeadRotation(location.getYaw());
     }
 
+    public void sendLocation(Player player) {
+        PacketPlayOutEntityTeleport packet = new PacketPlayOutEntityTeleport(this.player);
+
+        ((CraftPlayer) player).getHandle().playerConnection.sendPacket(packet);
+    }
+
     @Override
     public Location getLocation() {
         return this.player.getBukkitEntity().getLocation();
