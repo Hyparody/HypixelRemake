@@ -13,6 +13,6 @@ public class MainLobbyMap extends LobbyMap<MainLobby, MainLobbyMapData> {
     public void create() {
         super.create();
 
-//        this.trailerNPC = new TrailerNPC(mapData.trailerNPC);
+        this.trailerNPC = new TrailerNPC(mapData.trailerNPC);
     }
 }

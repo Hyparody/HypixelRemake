@@ -11,6 +11,7 @@ import net.hypixel.gamemanager.party.InstancePartyManager;
 import net.hypixel.gamemanager.scoreboard.HypixelBoardManager;
 import net.hypixel.gamemanager.scoreboard.SBElement;
 import net.hypixel.network.api.priv.party.Party;
+import net.hypixel.network.packet.basic.request.RequestDisconnect;
 import net.hypixel.network.packet.party.response.ResponsePartyByPlayer;
 import net.hypixel.util.TextUtils;
 import net.hypixel.util.events.EventSubscription;
@@ -67,6 +68,8 @@ public abstract class Server<P extends GamePlayer, M extends MapData, MM extends
     @Override
     public void onDisable() {
         super.onDisable();
+
+        connectionManager.request(new RequestDisconnect("server.shutdown"));
     }
 
     public abstract MM createMapManager(MapFile mapFile);

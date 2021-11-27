@@ -10,7 +10,9 @@ import net.hypixel.network.master.connection.MasterRequestSubscription;
 import net.hypixel.network.master.connection.MasterRequestSubscriptions;
 import net.hypixel.network.master.connection.Server;
 import net.hypixel.network.master.connection.ServerConnection;
+import net.hypixel.network.master.event.MasterEventHandler;
 import net.hypixel.network.master.event.MasterEvents;
+import net.hypixel.network.master.event.ServerDisconnectEvent;
 import net.hypixel.network.master.event.ServerIdentifyEvent;
 import net.hypixel.network.master.key.MasterKey;
 import net.hypixel.network.packet.basic.request.RequestIdentifyMapedit;
@@ -94,7 +96,7 @@ public class MasterMapManager {
         if (map.mode != null)
             meta.set("mode", map.mode.dbName);
         meta.set("name", map.name);
-        meta.set("data", StandardCompressor.instance.compress(map.map));
+        meta.set("data", map.map);
         meta.set("data_compressed", true);
         GravSerializer ser = new GravSerializer();
         meta.serialize(ser);
@@ -214,5 +216,15 @@ public class MasterMapManager {
 
         ServerIdentifyEvent event = new ServerIdentifyEvent(ServerType.MAP_EDIT, mapEditServer);
         MasterEvents.getInstance().publish(event);
+    }
+
+    @MasterEventHandler
+    public void onServerDisconnect(ServerDisconnectEvent ev) {
+        if (ev.server instanceof MapEditServer) {
+            logger.debug("MapEdit disconnected " + ev.server.serverInfo.name);
+            lock.lock();
+            mapEditByName.remove(ev.server.serverInfo.name);
+            lock.unlock();
+        }
     }
 }

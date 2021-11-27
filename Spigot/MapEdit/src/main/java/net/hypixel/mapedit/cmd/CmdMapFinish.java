@@ -11,6 +11,7 @@ import net.ultragrav.asyncworld.schematics.Schematic;
 import net.ultragrav.command.platform.SpigotCommand;
 import net.ultragrav.command.provider.impl.StringProvider;
 import net.ultragrav.serializer.GravSerializer;
+import net.ultragrav.serializer.compressors.StandardCompressor;
 import net.ultragrav.utils.CuboidRegion;
 import net.ultragrav.utils.IntVector3D;
 import org.bukkit.Location;
@@ -33,6 +34,7 @@ public class CmdMapFinish extends SpigotCommand {
     @Override
     protected void perform() {
         new Thread(() -> {
+            tell("&aCreating schematic...");
             World world = parent.mapManager.getWorld().getBukkitWorld();
             Location pos1 = new Location(world, -250, 0, -250);
             Location pos2 = new Location(world, 250, 255, 250);
@@ -50,7 +52,7 @@ public class CmdMapFinish extends SpigotCommand {
 
             //Tell the user it's done parsing.
             tell("&aParsed map! Pushing to MasterControl ...");
-            parent.connectionManager.controller.saveMap(parent.mapName, serializer.toByteArray())
+            parent.connectionManager.controller.saveMap(parent.mapName, StandardCompressor.instance.compress(serializer.toByteArray()))
                     .queue().thenAccept(res -> tell("&aSaved map! Done!"));
         }).start();
 
