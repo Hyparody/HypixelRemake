@@ -8,4 +8,19 @@ public class LocationUtil {
                 && loc1.getBlockY() == loc2.getBlockY()
                 && loc1.getBlockZ() == loc2.getBlockZ();
     }
+
+    public static Location face(Location origin, Location destination) {
+        double dx = destination.getX() - origin.getX();
+        double dy = destination.getY() - origin.getY();
+        double dz = destination.getZ() - origin.getZ();
+        double len = Math.sqrt(dx*dx + dy*dy + dz*dz);
+
+        double yaw = -Math.atan2(dx, dz) + Math.PI;
+        double pitch = -Math.asin(dy / len);
+
+        Location ret = origin.clone();
+        ret.setYaw((float) (yaw * 57.29577951308232));
+        ret.setPitch((float) (pitch * 57.29577951308232));
+        return ret;
+    }
 }
