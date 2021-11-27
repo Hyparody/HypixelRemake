@@ -25,29 +25,7 @@ public class LobbyMapData extends MapData {
     public Location statsNPC;
     public Location deliveryMan;
     public Location questMaster;
-    public List<Pair<Location, BlockFace>> mysteryBoxes = new ArrayList<>(); // TODO: Facing direction
-
-    public LobbyMapData(Meta meta) {
-        super(meta);
-
-        this.spawn = meta.get("spawn");
-        this.statsNPC = meta.get("statsNPC");
-        this.deliveryMan = meta.get("deliveryMan");
-        this.questMaster = meta.get("questMaster");
-        this.mysteryBoxes = meta.get("mysteryBoxes");
-    }
-
-    public Meta serialize() {
-        Meta meta = super.serialize();
-
-        meta.set("spawn", spawn);
-        meta.set("statsNPC", statsNPC);
-        meta.set("deliveryMan", deliveryMan);
-        meta.set("questMaster", questMaster);
-        meta.set("mysteryBoxes", mysteryBoxes);
-
-        return meta;
-    }
+    public List<Pair<Location, BlockFace>> mysteryBoxes = new ArrayList<>();
 
     @Override
     protected void init(World world, int mapHeight) {

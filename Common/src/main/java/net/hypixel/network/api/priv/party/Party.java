@@ -1,6 +1,7 @@
 package net.hypixel.network.api.priv.party;
 
 import net.ultragrav.serializer.JsonMeta;
+import net.ultragrav.serializer.JsonMetaSerializable;
 import net.ultragrav.serializer.Meta;
 import net.ultragrav.serializer.MetaSerializable;
 
@@ -59,7 +60,7 @@ public abstract class Party {
     public abstract JsonMeta toJsonMeta();
 
 
-    public static class Member implements MetaSerializable {
+    public static class Member implements JsonMetaSerializable {
         public volatile Title title = Title.MEMBER;
         public final UUID id;
 
@@ -67,15 +68,15 @@ public abstract class Party {
             this.id = id;
         }
 
-        public static Member deserialize(Meta meta) {
+        public static Member deserialize(JsonMeta meta) {
             Member member = new Member(meta.get("id"));
             member.title = meta.get("title");
             return member;
         }
 
         @Override
-        public Meta serialize() {
-            Meta meta = new Meta();
+        public JsonMeta serialize() {
+            JsonMeta meta = new JsonMeta();
             meta.set("id", id);
             meta.set("title", title);
             return meta;

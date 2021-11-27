@@ -1,9 +1,7 @@
 package net.hypixel.gamemanager.cmd.map;
 
-import net.hypixel.gamemanager.map.MapData;
 import net.hypixel.gamemanager.map.creator.MapCreator;
 import net.hypixel.gamemanager.map.creator.MapDataCreator;
-import net.hypixel.gamemanager.map.creator.MapParser;
 import net.hypixel.util.SchemUtil;
 import net.ultragrav.asyncworld.AsyncWorld;
 import net.ultragrav.asyncworld.SpigotAsyncWorld;
@@ -20,7 +18,6 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.util.List;
-import java.util.function.Function;
 
 public class CmdMapFinish extends SpigotCommand {
     public CmdMapFinish() {

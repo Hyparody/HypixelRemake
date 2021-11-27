@@ -11,7 +11,7 @@ public abstract class LobbyMapParser<T extends LobbyMapData> extends MapParser<T
 
     @Override
     public void handle(MapDataPoint dataPoint) {
-        String type = dataPoint.getLines()[0];
+        String type = dataPoint.lines[0];
         if ("spawn".equals(type)) {
             getMapData().setSpawn(dataPoint.getBukkitLocationOffset());
         } else if ("stats".equals(type)) {

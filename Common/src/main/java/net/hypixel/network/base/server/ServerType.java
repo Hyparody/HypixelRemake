@@ -1,5 +1,5 @@
 package net.hypixel.network.base.server;
 
 public enum ServerType {
-    PROXY, LOBBY, MINI
+    PROXY, LOBBY, MINI, MAP_EDIT
 }

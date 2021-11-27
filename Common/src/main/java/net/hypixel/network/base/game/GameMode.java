@@ -4,7 +4,7 @@ import lombok.RequiredArgsConstructor;
 import net.ultragrav.serializer.*;
 
 @RequiredArgsConstructor
-public class GameMode implements MetaSerializable {
+public class GameMode implements JsonMetaSerializable {
     public GameType parent;
     public final String dbName;
     public final String cleanName;
@@ -15,20 +15,16 @@ public class GameMode implements MetaSerializable {
         return this;
     }
 
-    public static GameMode deserialize(Meta meta) {
-        GameType type = GameType.deserialize(meta.getMeta("game_type"));
+    public static GameMode deserialize(JsonMeta meta) {
+        GameType type = meta.get("game_type");
         if (type == null) return null;
         return type.modeRegistry.get(meta.get("game_mode"));
     }
 
-    public static GameMode deserialize(JsonMeta meta) {
-        return deserialize(meta.toMeta());
-    }
-
     @Override
-    public Meta serialize() {
-        Meta meta = new Meta();
-        meta.set("game_type", parent.serialize());
+    public JsonMeta serialize() {
+        JsonMeta meta = new JsonMeta();
+        meta.set("game_type", parent);
         meta.set("game_mode", dbName);
         return meta;
     }

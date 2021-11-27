@@ -1,5 +1,6 @@
 package net.hypixel.network.master;
 
+import net.hypixel.network.master.map.MapEditServer;
 import net.hypixel.network.packet.basic.request.RequestFullShutdown;
 import net.hypixel.network.packet.basic.request.RequestGetServer;
 import net.hypixel.network.packet.basic.request.RequestUpdateServerState;
@@ -109,11 +110,11 @@ public class MasterControl {
                 .gameType(null)
                 .map("mainlobby")
                 .build()); // Main lobby
-        serverManager.createServer(ServerCreationSettings.builder(keyManager.generate("lobbytest", 1).key)
+        serverManager.createServer(ServerCreationSettings.builder(keyManager.generate("lobbytest2", 1).key)
                 .gameType(null)
                 .map("mainlobby")
                 .build()); // Main lobby
-        serverManager.createServer(ServerCreationSettings.builder(keyManager.generate("lobbytest", 1).key)
+        serverManager.createServer(ServerCreationSettings.builder(keyManager.generate("lobbytest3", 1).key)
                 .gameType(null)
                 .map("mainlobby")
                 .build()); // Main lobby
@@ -243,6 +244,12 @@ public class MasterControl {
         Proxy proxy = proxyManager.getProxy(request.name);
         if (proxy != null) {
             server.connection.respond(request.reqId, new ResponseGetServer(proxy.serverInfo));
+            return;
+        }
+        MapEditServer mapEditServer = mapManager.getMapEdit(request.name);
+        if (mapEditServer != null) {
+            server.connection.respond(request.reqId, new ResponseGetServer(mapEditServer.serverInfo));
+            return;
         }
     }
 

@@ -54,24 +54,6 @@ public class BedwarsMapData extends MapData {
         super(name, null);
     }
 
-    // Create a Meta deserialization constructor.
-    public BedwarsMapData(Meta meta) {
-        super(meta);
-
-        this.teamInfos = meta.get("teamInfos");
-        this.generators = meta.get("generators");
-    }
-
-    @Override
-    public Meta serialize() {
-        Meta meta = super.serialize();
-
-        meta.set("teamInfos", this.teamInfos);
-        meta.set("generators", this.generators);
-
-        return meta;
-    }
-
     /**
      * Initialize this mapdata with a world
      * and mapHeight

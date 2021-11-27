@@ -40,8 +40,10 @@ public class InstanceConfig extends ServerConfig {
     public JsonMeta serialize() {
         JsonMeta meta = super.serialize();
 
-        meta.set("gameType", this.gameType.dbName);
-        meta.set("gameMode", this.gameMode.dbName);
+        if (this.gameType != null)
+            meta.set("gameType", this.gameType.dbName);
+        if (this.gameMode != null)
+            meta.set("gameMode", this.gameMode.dbName);
         meta.set("mapName", this.map);
         if (mapSetup) meta.set("mapSetup", true);
 

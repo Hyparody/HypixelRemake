@@ -15,6 +15,7 @@ import net.hypixel.gamemanager.lobby.listeners.BlockEvents;
 import net.hypixel.gamemanager.lobby.listeners.ChatEvent;
 import net.hypixel.gamemanager.lobby.listeners.DamageEvents;
 import net.hypixel.gamemanager.lobby.listeners.NoHungerEvent;
+import net.hypixel.gamemanager.lobby.map.LobbyMap;
 import net.hypixel.gamemanager.lobby.map.LobbyMapData;
 import net.hypixel.gamemanager.lobby.map.LobbyMapParser;
 import net.hypixel.gamemanager.map.MapFile;

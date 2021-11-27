@@ -71,7 +71,11 @@ public class MasterJarManager {
     }
 
     public void pullUpdates() {
+        // ServerManager
         pullUpdate("ServerManager", "servermanager");
+
+        // MapEdit
+        pullUpdate("MapEdit", "map_edit");
 
         // Cores
         pullUpdate("GameManager", "core/gamemanager");
@@ -95,7 +99,7 @@ public class MasterJarManager {
 
         File file = new File("servermanager/" + path + ".jar");
         if (!file.exists())
-            throw new IllegalStateException("Could not find jar at: " + path);
+            return null;
 
         reloadJar(path);
         return loadedJars.get(path);

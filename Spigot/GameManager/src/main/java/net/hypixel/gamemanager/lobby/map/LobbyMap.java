@@ -1,5 +1,6 @@
-package net.hypixel.gamemanager.lobby;
+package net.hypixel.gamemanager.lobby.map;
 
+import net.hypixel.gamemanager.lobby.Lobby;
 import net.hypixel.gamemanager.lobby.map.LobbyMapData;
 import net.hypixel.gamemanager.lobby.objects.MysteryBox;
 import net.hypixel.gamemanager.lobby.objects.deliveryman.DeliveryMan;
@@ -13,8 +14,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class LobbyMap<L extends Lobby<?, ?>, M extends LobbyMapData> {
-    private L lobby;
-    private M mapData;
+    protected L lobby;
+    protected M mapData;
 
     private List<MysteryBox> mysteryBoxes;
     public DeliveryMan deliveryMan;

@@ -1,0 +1,5 @@
+name: MapEdit
+version: ${project.version}
+main: net.hypixel.mapedit.MapEdit
+depend: [GameManager]
+authors: [Grav, UltraDev]

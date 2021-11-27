@@ -18,7 +18,7 @@ import java.lang.reflect.Parameter;
  */
 @Setter
 @NoArgsConstructor
-public abstract class MapData implements MetaSerializable {
+public abstract class MapData {
     @Getter
     String name;
     @Getter
@@ -31,25 +31,6 @@ public abstract class MapData implements MetaSerializable {
 
     public MapData(String name) {
         this.name = name;
-    }
-
-    public MapData(Meta meta) {
-        this.name = meta.get("name");
-        this.schematic = meta.get("schematic");
-    }
-
-    @Override
-    public Meta serialize() {
-        Meta meta = new Meta();
-        meta.set("name", name);
-        meta.set("schematic", schematic);
-        return meta;
-    }
-
-    @Override
-    public void serialize(GravSerializer serializer) {
-        serializer.writeString(getClass().getName());
-        serialize().serialize(serializer);
     }
 
     @SuppressWarnings("unchecked")

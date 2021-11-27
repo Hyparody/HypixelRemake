@@ -10,12 +10,11 @@ import org.bukkit.Location;
 import org.bukkit.block.BlockFace;
 import org.bukkit.util.Vector;
 
-@Getter
 @AllArgsConstructor
 public class MapDataPoint implements GravSerializable {
     public IntVector3D pos;
-    private int direction;
-    private String[] lines;
+    public int direction;
+    public String[] lines;
 
     public MapDataPoint(GravSerializer serializer) {
         this.pos = serializer.readObject();
