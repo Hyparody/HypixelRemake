@@ -24,8 +24,6 @@ import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.potion.PotionEffect;
-import org.bukkit.potion.PotionEffectType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -134,16 +132,29 @@ public class BedwarsPlayer extends TeamPlayer<Bedwars> {
         int sharp = getTeam().getTeamUpgrades().getOrDefault(TeamUpgradeType.SHARPNESS, 0);
 
         boolean found = false;
+        int wsword = -1;
         for (int i = 0; i < contents.length; i++) {
             if (contents[i] == null) continue;
             if (ItemUtils.isSword(contents[i].getType())) {
-                if (contents[i].getType() == Material.WOOD_SWORD && found)
-                    contents[i] = null;
+                boolean changed = false;
+                if (contents[i].getType() == Material.WOOD_SWORD) {
+                    if (found) {
+                        changed = true;
+                        contents[i] = null;
+                    } else {
+                        wsword = i;
+                    }
+                } else {
+                    if (wsword != -1)
+                        getPlayer().getInventory().setItem(wsword, null);
+                }
                 found = true;
                 if (contents[i] != null && contents[i].getEnchantmentLevel(Enchantment.DAMAGE_ALL) != sharp) {
                     contents[i] = new ItemBuilder(contents[i]).addEnchantment(Enchantment.DAMAGE_ALL, sharp).build();
+                    changed = true;
                 }
-                getPlayer().getInventory().setItem(i, contents[i]);
+                if (changed)
+                    getPlayer().getInventory().setItem(i, contents[i]);
             }
         }
         if (getPlayer().getItemOnCursor() != null && ItemUtils.isSword(getPlayer().getItemOnCursor().getType()))

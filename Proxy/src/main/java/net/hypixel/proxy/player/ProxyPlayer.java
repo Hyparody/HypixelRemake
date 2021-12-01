@@ -39,14 +39,22 @@ public class ProxyPlayer extends HypixelPlayer {
         return lastGame == null ? null : GameTypes.REGISTRY.get(lastGame);
     }
 
+    public CompletableFuture<ServerInfo> assignLobby(GameType type) {
+        CompletableFuture<ServerInfo> future = new CompletableFuture<>();
+        parent.connection.controller.assignLobby(type).queue().thenAccept(srv -> {
+            future.complete(srv.serverInfo);
+        });
+        return future;
+    }
+
     public CompletableFuture<Boolean> sendToLobby(GameType type) {
         CompletableFuture<Boolean> future = new CompletableFuture<>();
-        parent.connection.controller.assignLobby(type).queue().thenAccept(srv -> {
-            if (srv.serverInfo == null) {
+        assignLobby(type).thenAccept(info -> {
+            if (info == null) {
                 future.complete(false);
                 return;
             }
-            sendToServer(srv.serverInfo);
+            sendToServer(info);
             future.complete(true);
         });
         return future;

@@ -60,11 +60,11 @@ public abstract class Packet implements JsonMetaSerializable {
         int i = -1;
         Class<? extends Packet> c = useName ? REGISTRY.get((name = serializer.readString())) : REGISTRY.get((i = serializer.readInt()));
 
-        if (useName) {
-            System.out.println("Using name: " + name);
-        } else {
-            System.out.println("Using id: " + i);
-        }
+//        if (useName) {
+//            System.out.println("Using name: " + name);
+//        } else {
+//            System.out.println("NPCHuman: " + i);
+//        }
 
         if (c == null) {
             JsonMeta.deserialize(serializer); // Read packet data but ignore it

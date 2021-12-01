@@ -42,8 +42,15 @@ public enum TeamUpgradeType {
             "All players on your team\npermanently gain Haste.",
             (team, lvl) -> {
                 team.getPlayers().stream().filter(BedwarsPlayer::isOnline).forEach(p -> {
-//                    p.getPlayer().removePotionEffect(PotionEffectType.FAST_DIGGING);
-                    p.getPlayer().addPotionEffect(new PotionEffect(PotionEffectType.FAST_DIGGING, 100000, lvl - 1, false, false));
+                    if (lvl == 0) {
+                        if (p.getPlayer().hasPotionEffect(PotionEffectType.FAST_DIGGING))
+                            p.getPlayer().removePotionEffect(PotionEffectType.FAST_DIGGING);
+                    } else {
+                        PotionEffect eff = p.getPlayer().getPotionEffect(PotionEffectType.FAST_DIGGING);
+                        if (eff == null || eff.getAmplifier() != lvl - 1) {
+                            p.getPlayer().addPotionEffect(new PotionEffect(PotionEffectType.FAST_DIGGING, 100000, lvl - 1, false, false));
+                        }
+                    }
                 });
             }),
 
@@ -76,9 +83,14 @@ public enum TeamUpgradeType {
             "Creates a Regeneration field\naround your base!",
             (team, lvl) -> {
                 team.getPlayers().forEach(pl -> {
-                    pl.getPlayer().removePotionEffect(PotionEffectType.REGENERATION);
-                    if (pl.getPlayer().getLocation().distanceSquared(team.getBed().getLocation()) < 144) {
-                        pl.getPlayer().addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 20 * 3, 0, false, false));
+                    if (pl.getPlayer().getLocation().distanceSquared(team.getBed().getLocation()) < 144 && lvl > 0) {
+                        PotionEffect eff = pl.getPlayer().getPotionEffect(PotionEffectType.REGENERATION);
+                        if (eff == null || eff.getAmplifier() != lvl - 1) {
+                            pl.getPlayer().addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, 100000, lvl - 1, false, false));
+                        }
+                    } else {
+                        if (pl.getPlayer().hasPotionEffect(PotionEffectType.FAST_DIGGING))
+                            pl.getPlayer().removePotionEffect(PotionEffectType.FAST_DIGGING);
                     }
                 });
             }

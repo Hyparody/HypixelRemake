@@ -1,10 +1,5 @@
 package net.hypixel.network.master.balance;
 
-import net.hypixel.network.packet.balance.request.RequestListInstances;
-import net.hypixel.network.packet.balance.response.ResponseListInstances;
-import net.hypixel.network.packet.basic.request.RequestIdentifyInstance;
-import net.hypixel.network.packet.proxy.request.RequestGetPlayerServer;
-import net.hypixel.network.packet.proxy.response.ResponseGetPlayerServer;
 import net.hypixel.network.base.map.HypixelMap;
 import net.hypixel.network.base.server.BasicServerReport;
 import net.hypixel.network.base.server.ServerType;
@@ -17,6 +12,11 @@ import net.hypixel.network.master.connection.RequestMaker;
 import net.hypixel.network.master.connection.ServerConnection;
 import net.hypixel.network.master.event.*;
 import net.hypixel.network.master.proxymanager.player.MasterPlayer;
+import net.hypixel.network.packet.balance.request.RequestListInstances;
+import net.hypixel.network.packet.balance.response.ResponseListInstances;
+import net.hypixel.network.packet.basic.request.RequestIdentifyInstance;
+import net.hypixel.network.packet.proxy.request.RequestGetPlayerServer;
+import net.hypixel.network.packet.proxy.response.ResponseGetPlayerServer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -60,7 +60,9 @@ public class MasterBalanceManager {
      * Remove an instance by name
      */
     public void removeInstance(String name) {
-        this.instances.remove(name);
+        Instance inst = this.instances.remove(name);
+        if (inst != null)
+            this.matchMaker.getMatchMaker(inst.getMode()).removeInstance(inst); // Remove instance from matchmaker in case it never sends exit request
     }
 
     public Collection<Instance> getInstances() {

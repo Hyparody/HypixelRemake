@@ -165,7 +165,7 @@ public class Registry<I, T> {
                 T o = get(entry.getKey());
                 if (o == null) continue;
 
-                System.out.println();
+//                System.out.println();
 
                 // We have that object.
 

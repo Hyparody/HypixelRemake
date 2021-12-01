@@ -123,6 +123,7 @@ public class MasterMatchMaker {
 
     @MasterRequestSubscription
     private void onRequestExitMatchMaker(Instance instance, RequestExitMatchMaker request) {
+        logger.debug("Instance " + instance.serverInfo.name + " left matchmaker");
         ModeMatchMaker matchMaker = getMatchMaker(instance.getMode());
         matchMaker.removeInstance(instance);
     }
