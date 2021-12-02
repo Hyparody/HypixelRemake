@@ -2,24 +2,16 @@ package net.hypixel.bedwars.shop.menus;
 
 import net.hypixel.bedwars.Bedwars;
 import net.hypixel.bedwars.BedwarsPlayer;
-import net.hypixel.bedwars.items.BedwarsResource;
-import net.hypixel.bedwars.shop.*;
+import net.hypixel.bedwars.shop.HotbarSettings;
+import net.hypixel.bedwars.shop.ShopCategory;
 import net.hypixel.util.TextUtils;
-import net.hypixel.util.items.InvUtils;
 import net.hypixel.util.items.ItemBuilder;
 import net.hypixel.util.ugmenus.Menu;
 import net.hypixel.util.ugmenus.MenuElement;
 import org.bukkit.Material;
-import org.bukkit.Sound;
 import org.bukkit.entity.HumanEntity;
-import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryCloseEvent;
-import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
 
 public class MenuEditHotbar extends Menu {
     private Bedwars game;
