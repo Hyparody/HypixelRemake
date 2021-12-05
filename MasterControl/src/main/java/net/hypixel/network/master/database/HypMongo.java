@@ -67,11 +67,7 @@ public class HypMongo extends HypixelDatabase {
 
     private Document jsonMetaToDocument(JsonMeta meta) {
         if (meta == null) return null;
-        return new Document(meta.asMap());
-    }
-
-    private Document jsonMetaToDocumentUpdate(JsonMeta meta) {
-        return new Document(meta.reduce().asMap());
+        return new Document(meta.asFlatMap());
     }
 
     private JsonMeta docToJsonMeta(Document doc) {

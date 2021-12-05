@@ -25,6 +25,7 @@ public class MasterConsole extends Thread {
         try {
             while (scanner.hasNextLine() && !isInterrupted()) {
                 String line = scanner.nextLine();
+                if (line.isEmpty()) continue; // Ignore empty input
                 //Process the lines.
                 MasterCommandManager.getInstance().processCommand(MasterControl.getInstance().consoleSender, line);
             }

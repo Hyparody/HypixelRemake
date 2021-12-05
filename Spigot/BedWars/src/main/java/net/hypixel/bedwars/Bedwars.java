@@ -350,7 +350,7 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
         TeamColor col = player.getTeam().getTeamColor();
         int lvl = player.getBedwarsLevel();
         BedwarsLevel.BedwarsPrestige prestige = BedwarsLevel.getPrestigeForLevel(lvl);
-        return prestige.color + "&l[" + lvl + "✫] " + col.getChatColor() + "[" + col.getName() + "] " + super.getChatDisplayName(player);
+        return prestige.color + "[" + lvl + "✫] " + super.getChatDisplayName(player);
     }
 
     public void addUpdateCallback(Runnable updater) {

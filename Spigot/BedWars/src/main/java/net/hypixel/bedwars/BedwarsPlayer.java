@@ -291,7 +291,7 @@ public class BedwarsPlayer extends TeamPlayer<Bedwars> {
     }
 
     public long getBedwarsExp() {
-        return getStats("Bedwars").getOrSet("Experience", 500L); // TODO: Check if this is true
+        return getStats("Bedwars").getOrSet("Experience", 500L);
     }
     public int getBedwarsLevel() {
         return BedwarsLevel.getLevelForExp(getBedwarsExp());

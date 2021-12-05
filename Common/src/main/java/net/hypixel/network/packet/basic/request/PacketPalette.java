@@ -15,7 +15,7 @@ public class PacketPalette extends Packet {
     }
 
     public PacketPalette(JsonMeta meta) {
-        this.ids = meta.get("ids");
+        this.ids = meta.getMap("ids");
     }
 
     @Override
