@@ -23,8 +23,10 @@ import net.hypixel.gamemanager.scoreboard.SBElement;
 import net.hypixel.gamemanager.scoreboard.SBPlayer;
 import net.hypixel.gamemanager.scoreboard.SBTextGetter;
 import net.hypixel.gamemanager.scoreboard.SBoard;
+import net.hypixel.gamemanager.teams.TeamColor;
 import net.hypixel.gamemanager.teams.TeamManager;
 import net.hypixel.network.base.game.GameState;
+import net.hypixel.player.levelling.BedwarsLevel;
 import net.hypixel.util.TextUtils;
 import net.ultragrav.asyncworld.schematics.Schematic;
 import org.bukkit.Bukkit;
@@ -339,6 +341,16 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
                 return event != null ? "&f" + event.displayName + " in &a" + TextUtils.formatSeconds(event.countDown / 20) : "&7No events";
             });
         }
+    }
+
+    @Override
+    public String getChatDisplayName(BedwarsPlayer player) {
+        if (getGameState() != GameState.GAME)
+            return super.getChatDisplayName(player);
+        TeamColor col = player.getTeam().getTeamColor();
+        int lvl = player.getBedwarsLevel();
+        BedwarsLevel.BedwarsPrestige prestige = BedwarsLevel.getPrestigeForLevel(lvl);
+        return prestige.color + "&l[" + lvl + "✫] " + col.getChatColor() + "[" + col.getName() + "] " + super.getChatDisplayName(player);
     }
 
     public void addUpdateCallback(Runnable updater) {

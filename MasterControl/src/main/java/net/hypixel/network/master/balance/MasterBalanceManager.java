@@ -118,6 +118,7 @@ public class MasterBalanceManager {
     @MasterEventHandler
     private void onDisconnect(ServerDisconnectEvent event) {
         if (event.server instanceof Instance) {
+            logger.debug("Instance disconnected " + event.server.serverInfo.name);
             removeInstance(event.server.serverInfo.name);
         }
     }

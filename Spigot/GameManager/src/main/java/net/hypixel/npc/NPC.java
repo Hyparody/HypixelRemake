@@ -1,6 +1,5 @@
 package net.hypixel.npc;
 
-import com.sun.tools.attach.VirtualMachine;
 import lombok.Getter;
 import net.hypixel.gamemanager.hologram.HologramManager;
 import net.hypixel.gamemanager.hologram.HologramVirtual;
@@ -13,7 +12,9 @@ import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 @Getter
 public class NPC {
@@ -21,7 +22,7 @@ public class NPC {
 
     private NPCEntity entity;
 
-    private List<Consumer<Player>> interactListeners = new ArrayList<>();
+    private List<Function<Player, Boolean>> interactListeners = new ArrayList<>();
 
     private HologramVirtual hologram = null;
 
@@ -52,7 +53,13 @@ public class NPC {
     }
 
     public void onInteract(Consumer<Player> consumer) {
-        this.interactListeners.add(consumer);
+        onInteractCancel(pl -> {
+            consumer.accept(pl);
+            return false;
+        });
+    }
+    public void onInteractCancel(Function<Player, Boolean> interactListener) {
+        this.interactListeners.add(interactListener);
     }
 
     /**
@@ -76,7 +83,13 @@ public class NPC {
     }
 
     public void interact(PlayerInteractEntityEvent ev) {
-        this.interactListeners.forEach(l -> l.accept(ev.getPlayer()));
+        AtomicBoolean cancel = new AtomicBoolean(false);
+        this.interactListeners.forEach(l -> {
+            if (l.apply(ev.getPlayer()))
+                cancel.set(true);
+        });
+        if (cancel.get())
+            ev.setCancelled(true);
     }
 
     public void tick() {

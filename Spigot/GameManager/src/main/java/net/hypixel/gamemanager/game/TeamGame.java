@@ -5,9 +5,12 @@ import lombok.Setter;
 import net.hypixel.gamemanager.map.MapData;
 import net.hypixel.gamemanager.map.MapManager;
 import net.hypixel.gamemanager.teams.Team;
+import net.hypixel.gamemanager.teams.TeamColor;
 import net.hypixel.gamemanager.teams.TeamManager;
 import net.hypixel.gamemanager.teams.TeamPlayer;
 import net.hypixel.network.api.priv.party.Party;
+import net.hypixel.network.base.game.GameState;
+import net.ultragrav.chat.components.Component;
 
 import java.util.Collection;
 import java.util.HashSet;
@@ -40,5 +43,26 @@ public abstract class TeamGame<P extends TeamPlayer<? extends TeamGame<P, T, M, 
                 });
             }
         }
+    }
+
+    @Override
+    public void doChat(P player, String chat) {
+        if (getGameState() != GameState.GAME) {
+            super.doChat(player, chat);
+            return;
+        }
+
+        // Team chat
+        Component comp = formatChat(player, chat);
+        Team<?, ?> team = player.getTeam();
+        team.getPlayers().forEach(pl -> pl.sendMessage(comp));
+    }
+
+    @Override
+    public String getChatDisplayName(P player) {
+        if (getGameState() != GameState.GAME)
+            return super.getChatDisplayName(player);
+        TeamColor col = player.getTeam().getTeamColor();
+        return col.getChatColor() + "[" + col.getName() + "] " + super.getChatDisplayName(player);
     }
 }

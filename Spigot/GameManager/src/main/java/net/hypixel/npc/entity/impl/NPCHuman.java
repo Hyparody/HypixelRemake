@@ -24,7 +24,7 @@ public class NPCHuman extends SkinnableNPCEntity {
     @Getter
     private SkinPacketTracker skinTracker;
 
-    private boolean hideNameTag = false;
+    private boolean hideNameTag = true;
 
     private final Set<UUID> trackedPlayers = new HashSet<>();
     public static final int TRACKING_RANGE = 48;
@@ -96,6 +96,8 @@ public class NPCHuman extends SkinnableNPCEntity {
         player = handle;
 
         this.skinTracker.onSpawnNPC();
+
+        this.setHideNameTag(this.hideNameTag);
     }
 
     public void sendFullSpawn(Player player) {

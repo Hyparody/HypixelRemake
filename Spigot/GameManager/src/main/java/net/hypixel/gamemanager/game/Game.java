@@ -10,12 +10,12 @@ import net.hypixel.gamemanager.map.MapFile;
 import net.hypixel.gamemanager.map.MapManager;
 import net.hypixel.gamemanager.queue.QueueState;
 import net.hypixel.gamemanager.scoreboard.HypixelBoardManager;
-import net.hypixel.network.packet.basic.request.RequestIdentifyInstance;
-import net.hypixel.network.packet.basic.request.RequestServerShutdown;
-import net.hypixel.network.packet.map.response.ResponseMap;
 import net.hypixel.network.base.game.GameState;
 import net.hypixel.network.base.server.ServerInfo;
 import net.hypixel.network.base.server.ServerState;
+import net.hypixel.network.packet.basic.request.RequestIdentifyInstance;
+import net.hypixel.network.packet.basic.request.RequestServerShutdown;
+import net.hypixel.network.packet.map.response.ResponseMap;
 import net.hypixel.network.subscriptions.RequestSubscription;
 import net.hypixel.network.subscriptions.RequestSubscriptions;
 import net.hypixel.util.events.EventSubscriptions;
@@ -95,15 +95,6 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
 
         getPlayerManager().flushSaveQueue();
         getPlayerManager().clear();
-
-        for (Player player : Bukkit.getOnlinePlayers()) {
-            Result res = canJoin(player);
-            if (res.isAllowed()) {
-                getPlayerManager().addPlayer(createPlayer(player));
-            } else {
-                player.kickPlayer(res.getMessage());
-            }
-        }
     }
 
     public void reset() {
@@ -243,7 +234,7 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
     public abstract void startGame();
 
     public void startLobby() {
-        queueState = new QueueState(20 * 20, (getMaxPlayers() * 7)/8, () -> {
+        queueState = new QueueState(20 * 20, (getMaxPlayers() * 7) / 8, () -> {
             matchMakerExit();
             startGame();
         });

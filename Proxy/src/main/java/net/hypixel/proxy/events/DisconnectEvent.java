@@ -30,8 +30,12 @@ public class DisconnectEvent implements Listener {
         }
 
         player.sendToLobby(player.getLastLobby()).thenAccept(success -> {
-            if (!success)
-                pl.connectToLimbo(null);
+            if (!success) {
+                player.sendMessage("&cA kick occurred in your connection, so you have been routed to limbo!");
+                pl.sendMessage(ev.getKickReasonComponent());
+
+                player.sendToLimbo();
+            }
         });
     }
 }

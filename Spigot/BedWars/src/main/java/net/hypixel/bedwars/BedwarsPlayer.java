@@ -11,6 +11,8 @@ import net.hypixel.bedwars.teams.TeamUpgradeType;
 import net.hypixel.bedwars.teams.trap.TeamTrap;
 import net.hypixel.gamemanager.teams.TeamPlayer;
 import net.hypixel.network.base.game.GameState;
+import net.hypixel.player.levelling.BedwarsLevel;
+import net.hypixel.player.levelling.HypixelLevel;
 import net.hypixel.util.collections.pairs.Pair;
 import net.hypixel.util.events.EventSubscriptions;
 import net.hypixel.util.items.InvUtils;
@@ -286,6 +288,16 @@ public class BedwarsPlayer extends TeamPlayer<Bedwars> {
     @Override
     public BedwarsTeam getTeam() {
         return (BedwarsTeam) super.getTeam();
+    }
+
+    public long getBedwarsExp() {
+        return getStats("Bedwars").getOrSet("Experience", 500L); // TODO: Check if this is true
+    }
+    public int getBedwarsLevel() {
+        return BedwarsLevel.getLevelForExp(getBedwarsExp());
+    }
+    public BedwarsLevel.BedwarsPrestige getBedwarsPrestige() {
+        return BedwarsLevel.getPrestigeForExp(getBedwarsExp());
     }
 
     public enum PlayerState {

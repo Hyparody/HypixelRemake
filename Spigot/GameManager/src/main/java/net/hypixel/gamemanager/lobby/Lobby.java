@@ -12,7 +12,7 @@ import net.hypixel.gamemanager.game.Result;
 import net.hypixel.gamemanager.lobby.cmd.*;
 import net.hypixel.gamemanager.lobby.items.LobbyItems;
 import net.hypixel.gamemanager.lobby.listeners.BlockEvents;
-import net.hypixel.gamemanager.lobby.listeners.ChatEvent;
+import net.hypixel.gamemanager.listeners.ChatEvent;
 import net.hypixel.gamemanager.lobby.listeners.DamageEvents;
 import net.hypixel.gamemanager.lobby.listeners.NoHungerEvent;
 import net.hypixel.gamemanager.lobby.map.LobbyMap;
@@ -172,7 +172,6 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
 
     private void registerEvents() {
         keepReferencesToThese.add(new DamageEvents(this));
-        keepReferencesToThese.add(new ChatEvent<>(this));
         keepReferencesToThese.add(new BlockEvents(this));
         keepReferencesToThese.add(new NoHungerEvent(this));
     }
@@ -194,10 +193,6 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
     public void masterUpdate() {
         connectionManager.controller.listLobbiesByType(this.config.gameType)
                 .queue().thenAccept(res -> this.currentLobbiesOfType = res.getReportList());
-    }
-
-    public String formatChat(T player, String chat) {
-        return TextUtils.color(player.getPrefix() + player.getName() + "&f: " + (player.getPermissionLevel() == PermissionLevel.DEFAULT ? "&7" : "&f")) + chat;
     }
 
     protected Result canLogin(UUID id) {

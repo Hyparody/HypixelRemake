@@ -1,12 +1,5 @@
 package net.hypixel.network.master.lobby;
 
-import net.hypixel.network.packet.balance.request.RequestListLobbies;
-import net.hypixel.network.packet.balance.request.RequestListLobbiesByType;
-import net.hypixel.network.packet.balance.request.RequestLobbyAssignment;
-import net.hypixel.network.packet.balance.response.ResponseListLobbies;
-import net.hypixel.network.packet.balance.response.ResponseLobbyAssignment;
-import net.hypixel.network.packet.basic.request.RequestIdentifyLobby;
-import net.hypixel.network.packet.basic.response.ResponseIdentifyLobby;
 import net.hypixel.network.base.game.GameType;
 import net.hypixel.network.base.map.HypixelMap;
 import net.hypixel.network.base.server.BasicServerReport;
@@ -17,12 +10,18 @@ import net.hypixel.network.master.event.MasterEventHandler;
 import net.hypixel.network.master.event.MasterEvents;
 import net.hypixel.network.master.event.ServerDisconnectEvent;
 import net.hypixel.network.master.event.ServerIdentifyEvent;
+import net.hypixel.network.packet.balance.request.RequestListLobbies;
+import net.hypixel.network.packet.balance.request.RequestListLobbiesByType;
+import net.hypixel.network.packet.balance.request.RequestLobbyAssignment;
+import net.hypixel.network.packet.balance.response.ResponseListLobbies;
+import net.hypixel.network.packet.balance.response.ResponseLobbyAssignment;
+import net.hypixel.network.packet.basic.request.RequestIdentifyLobby;
+import net.hypixel.network.packet.basic.response.ResponseIdentifyLobby;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.*;
 import java.util.concurrent.locks.ReentrantLock;
-import java.util.stream.Collectors;
 
 public class MasterLobbyManager {
     public Logger logger = LoggerFactory.getLogger("MasterLobbyManager");
@@ -127,13 +126,16 @@ public class MasterLobbyManager {
     public void onListLobbiesByType(RequestMaker maker, RequestListLobbiesByType request) {
         List<BasicServerReport> reportList = new ArrayList<>();
         for (Lobby lobby : getLobbyManager(request.gameType).getLobbies()) {
-            reportList.add(new BasicServerReport(ServerType.LOBBY,
-                    lobby.getServerInfo(),
-                    lobby.type,
-                    null,
-                    lobby.map.name,
-                    lobby.getPlayers().size()
-            ));
+            if (lobby == null)
+                reportList.add(null);
+            else
+                reportList.add(new BasicServerReport(ServerType.LOBBY,
+                        lobby.getServerInfo(),
+                        lobby.type,
+                        null,
+                        lobby.map.name,
+                        lobby.getPlayers().size()
+                ));
         }
         maker.respond(request.reqId, new ResponseListLobbies(reportList));
     }

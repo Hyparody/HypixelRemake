@@ -18,10 +18,12 @@ public class HotbarSettings {
         }
     }
 
-    public int getSlot(ItemStack[] inv, ShopCategory cat) {
+    public int getSlot(ItemStack[] inv, ShopCategory cat, ItemStack item) {
         for (int i = 0; i < hotbarSettings.length; i++) {
             if (hotbarSettings[i] != cat) continue;
-            if (inv[i] == null || inv[i].getType() == Material.AIR) return i;
+            if (inv[i] == null || inv[i].getType() == Material.AIR ||
+                    (inv[i].isSimilar(item) && inv[i].getAmount() + item.getAmount() < item.getMaxStackSize()))
+                return i;
             ShopCategory itCat = ShopCategory.lookup(inv[i].getType());
             if (itCat != cat) return i;
         }
@@ -30,7 +32,7 @@ public class HotbarSettings {
 
     public void addItem(Player player, ItemStack item) {
         ShopCategory cat = ShopCategory.lookup(item.getType());
-        int slot = getSlot(player.getInventory().getContents(), cat);
+        int slot = getSlot(player.getInventory().getContents(), cat, item);
         if (slot != -1) {
             InvUtils.replaceItem(player, slot, item);
         } else {

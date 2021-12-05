@@ -2,6 +2,7 @@ package net.hypixel.gamemanager;
 
 import net.hypixel.config.server.LobbyConfig;
 import net.hypixel.gamemanager.cmd.CmdSetrank;
+import net.hypixel.gamemanager.listeners.ChatEvent;
 import net.hypixel.gamemanager.lobby.Lobby;
 import net.hypixel.gamemanager.lobby.lobbies.main.MainLobby;
 import net.hypixel.gamemanager.packet.PacketListener;
@@ -12,9 +13,13 @@ import net.ultragrav.asyncworld.GlobalChunkQueue;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
 
 public class GameManager extends JavaPlugin {
     public static GameManager instance;
+
+    private final List<Object> keepReferencesToThese = new ArrayList<>();
 
     public Lobby<?, ?> loadedLobby;
 
@@ -48,6 +53,8 @@ public class GameManager extends JavaPlugin {
         new PermOverride(server);
 
         new CmdSetrank(server).register();
+
+        keepReferencesToThese.add(new ChatEvent<>(server));
     }
 
     @Override

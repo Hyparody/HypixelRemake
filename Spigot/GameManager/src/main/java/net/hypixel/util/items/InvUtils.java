@@ -273,8 +273,19 @@ public class InvUtils {
             return;
         }
         ItemStack prev = player.getInventory().getItem(slot);
-        player.getInventory().setItem(slot, item);
-        if (prev != null)
-            player.getInventory().addItem(prev);
+        if (item.isSimilar(prev)) {
+            int newAm = prev.getAmount() + item.getAmount();
+            if (newAm > item.getMaxStackSize()) {
+                prev.setAmount(item.getMaxStackSize());
+                item.setAmount(newAm - item.getMaxStackSize());
+                player.getInventory().addItem(item);
+            } else {
+                prev.setAmount(newAm);
+            }
+        } else {
+            player.getInventory().setItem(slot, item);
+            if (prev != null)
+                player.getInventory().addItem(prev);
+        }
     }
 }

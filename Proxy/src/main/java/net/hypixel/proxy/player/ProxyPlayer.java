@@ -67,6 +67,13 @@ public class ProxyPlayer extends HypixelPlayer {
         return ret;
     }
 
+    public void sendToLimbo() {
+        sendMessage("&cYou were spawned in Limbo.");
+        sendMessage("&b/limbo for more information.");
+
+        player.connectToLimbo(null);
+    }
+
     public void afk() {
         player.connectToLimbo(() -> sendToLobby(getLastLobby()));
         // TODO: Title/Subtitle

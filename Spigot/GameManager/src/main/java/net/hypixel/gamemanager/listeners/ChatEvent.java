@@ -1,16 +1,18 @@
-package net.hypixel.gamemanager.lobby.listeners;
+package net.hypixel.gamemanager.listeners;
 
+import net.hypixel.gamemanager.BaseServer;
+import net.hypixel.gamemanager.GamePlayer;
 import net.hypixel.gamemanager.lobby.Lobby;
 import net.hypixel.gamemanager.lobby.LobbyPlayer;
 import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
 
-public class ChatEvent<T extends LobbyPlayer<? extends Lobby<T, ?>>> {
-    Lobby<T, ?> parent;
+public class ChatEvent<T extends GamePlayer> {
+    BaseServer<T> parent;
 
-    public ChatEvent(Lobby<T, ?> lobby) {
-        this.parent = lobby;
+    public ChatEvent(BaseServer<T> server) {
+        this.parent = server;
         EventSubscriptions.instance.subscribe(this, ChatEvent.class);
     }
 
@@ -23,6 +25,7 @@ public class ChatEvent<T extends LobbyPlayer<? extends Lobby<T, ?>>> {
             return;
         }
 
-        ev.setFormat(parent.formatChat(player, ev.getMessage()));
+        ev.setCancelled(true);
+        parent.doChat(player, ev.getMessage());
     }
 }

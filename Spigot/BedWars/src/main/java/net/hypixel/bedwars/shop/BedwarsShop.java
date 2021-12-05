@@ -5,12 +5,14 @@ import lombok.Setter;
 import net.hypixel.bedwars.Bedwars;
 import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.bedwars.shop.menus.MenuShop;
-import net.hypixel.util.entity.EntityRef;
+import net.hypixel.gamemanager.hologram.HologramVirtual;
+import net.hypixel.npc.NPC;
+import net.hypixel.npc.NPCManager;
+import net.hypixel.npc.entity.impl.NPCVillager;
 import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
-import org.bukkit.ChatColor;
 import org.bukkit.Location;
-import org.bukkit.entity.*;
+import org.bukkit.entity.Villager;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.inventory.ItemStack;
 
@@ -26,11 +28,22 @@ public class BedwarsShop {
 
     private List<Section> sectionList = new ArrayList<>();
 
-    private EntityRef<Villager> entity = new EntityRef<>(null);
-    private EntityRef<ArmorStand> entity2 = new EntityRef<>(null);
+    private NPC npc;
 
     public BedwarsShop(Bedwars game) {
         this.game = game;
+
+        this.npc = NPCManager.createNPC(NPCVillager.class);
+        this.npc.onInteractCancel(pl -> {
+            BedwarsPlayer bedwarsPlayer = game.getPlayerManager().getPlayer(pl);
+            if (bedwarsPlayer == null)
+                return true;
+            if (bedwarsPlayer.getState() != BedwarsPlayer.PlayerState.PLAYING)
+                return true;
+            MenuShop menu = new MenuShop(game, this);
+            menu.open(pl);
+            return true;
+        });
 
         for (int i = 0; i < ShopCategory.values().length; i++) {
             ShopCategory category = ShopCategory.values()[i];
@@ -56,37 +69,20 @@ public class BedwarsShop {
      * Creates the entities associated with the shop
      */
     public void createEntity(Location location) {
-        EventSubscriptions.instance.subscribe(this);
         despawnEntity();
-        Villager v;
-        entity = new EntityRef<>((v = (Villager) location.getWorld().spawnEntity(location, EntityType.VILLAGER)));
-        v.setAI(false);
-        v.setInvulnerable(true);
-        v.setCustomNameVisible(true);
-        v.setProfession(Villager.Profession.BLACKSMITH);
-        v.setCustomName(ChatColor.YELLOW + "" + ChatColor.BOLD + "RIGHT CLICK");
-        v.setCollidable(false);
-        v.setSilent(true);
 
-        ArmorStand stand;
-        entity2 = new EntityRef<>((stand = (ArmorStand) location.getWorld().spawnEntity(location.add(0, 2.3, 0), EntityType.ARMOR_STAND)));
-        stand.setVisible(false);
-        stand.setMarker(true);
-        stand.setGravity(false);
-        stand.setCustomNameVisible(true);
-        stand.setCustomName(ChatColor.AQUA + "ITEM SHOP");
+        this.npc.spawn(location);
+        HologramVirtual holo = this.npc.createHologram();
+        holo.addLine("&e&lRIGHT CLICK");
+        holo.addLine("&bITEM SHOP");
     }
 
     /**
      * Destroys the entities associated with the shop
      */
     public void despawnEntity() {
-        Entity e = entity.get();
-        if (e != null)
-            e.remove();
-        e = entity2.get();
-        if(e != null)
-            e.remove();
+        if (this.npc != null)
+            this.npc.destroy();
     }
 
     public static void main(String[] args) {
@@ -95,24 +91,6 @@ public class BedwarsShop {
         i1 = i1 >> 4;
         i = i >> 4;
         System.out.println(i + " " + i1);
-    }
-
-    @EventSubscription
-    private void onClick(PlayerInteractEntityEvent event) {
-        Villager v = entity.get();
-        if (v == null)
-            return;
-        if (event.getRightClicked().getUniqueId().equals(v.getUniqueId())) {
-            event.setCancelled(true);
-            Player player = event.getPlayer();
-            BedwarsPlayer bedwarsPlayer = game.getPlayerManager().getPlayer(player);
-            if(bedwarsPlayer == null)
-                return;
-            if(bedwarsPlayer.getState() != BedwarsPlayer.PlayerState.PLAYING)
-                return;
-            MenuShop menu = new MenuShop(game, this);
-            menu.open(event.getPlayer());
-        }
     }
 
     @Getter
