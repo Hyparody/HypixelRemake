@@ -166,10 +166,6 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
         return new Result(true, null);
     }
 
-    public void joinGame(BedwarsPlayer player) {
-        player.die();
-    }
-
     @Override
     public void joinQueue(BedwarsPlayer player) {
         player.getPlayer().getInventory().clear();

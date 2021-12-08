@@ -119,7 +119,6 @@ public class BedwarsPlayer extends TeamPlayer<Bedwars> {
                 }
             }
 
-            // Die at the end so other codes doesn't run before state change
             if (getPlayer().getLocation().getY() < Bedwars.VOID_HEIGHT) {
                 game.broadcast("&" + getTeam().getTeamColor().getColorChar() + getPlayer().getName() + "&7 fell into the void." +
                         (getTeam().getBed().isBroken() ? " &b&lFINAL KILL" : ""));
@@ -238,12 +237,13 @@ public class BedwarsPlayer extends TeamPlayer<Bedwars> {
      * Rejoin the game
      */
     public void rejoin() {
+        super.rejoin();
         if (getTeam().getBed().isBroken()) {
             setState(PlayerState.DEAD);
             // TODO: You are dead message, etc.
         } else {
-            setState(PlayerState.RESPAWNING); // TODO: If has bed, respawning, else dead
-            setRespawnTimer(5);
+            setState(PlayerState.RESPAWNING);
+            setRespawnTimer(10);
             setLastDamager(null);
             getPlayer().setGameMode(GameMode.SPECTATOR);
             getPlayer().teleport(new Location(getPlayer().getWorld(), 0, 100, 0));

@@ -6,14 +6,16 @@ import net.hypixel.gamemanager.scoreboard.CustomScoreboardTeam;
 import org.bukkit.ChatColor;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 @Getter
 public class Team<P extends TeamPlayer<T>, T extends TeamGame<P, ?, ?, ?>> {
     private final T game;
     private final int maxSize;
     private final TeamColor teamColor;
-    private final List<P> players = new ArrayList<>();
+    private final Set<P> players = new HashSet<>();
 
     public CustomScoreboardTeam sbTeam;
 
@@ -32,6 +34,10 @@ public class Team<P extends TeamPlayer<T>, T extends TeamGame<P, ?, ?, ?>> {
     public void addPlayer(P player) {
         players.add(player);
         player.setTeam(this);
+        this.sbTeam.addPlayer(player.getName());
+    }
+
+    public void rejoinPlayer(TeamPlayer<T> player) {
         this.sbTeam.addPlayer(player.getName());
     }
 

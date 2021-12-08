@@ -4,6 +4,7 @@ import net.hypixel.network.base.game.GameMode;
 import net.hypixel.network.base.game.GameModes;
 import net.hypixel.network.base.game.GameType;
 import net.hypixel.network.base.game.GameTypes;
+import net.hypixel.network.base.map.HypixelMap;
 import net.hypixel.network.base.server.ServerCreationSettings;
 import net.hypixel.network.base.server.ServerType;
 import net.hypixel.network.master.MasterControl;
@@ -11,6 +12,7 @@ import net.hypixel.network.master.event.MasterEventHandler;
 import net.hypixel.network.master.event.MasterEvents;
 import net.hypixel.network.master.key.KeyManager;
 import net.hypixel.network.master.key.MasterKey;
+import net.hypixel.network.master.map.MasterMapManager;
 import net.ultragrav.command.Parameter;
 import net.ultragrav.command.UltraCommand;
 import net.ultragrav.command.provider.EZProvider;
@@ -28,6 +30,7 @@ public class CmdServerCreate extends UltraCommand {
         addParameter(Parameter.builder(new SimpleEnumProvider<>("server type", ServerType.class)).build());
         parameterBuilder(new EZProvider<>("game type", GameTypes.REGISTRY.asMap())).defaultValue(null).build();
         parameterBuilder(new EZProvider<>("game mode", GameModes.REGISTRY.asMap())).defaultValue(null).build();
+        parameterBuilder(new EZProvider<>("map", pl -> MasterControl.getInstance().mapManager.byName)).defaultValue(null).build();
         MasterEvents.getInstance().subscribe(this);
     }
 
@@ -38,10 +41,12 @@ public class CmdServerCreate extends UltraCommand {
         ServerType serverType = getArgument(0);
         GameType gameType = getArgument(1);
         GameMode gameMode = getArgument(2);
+        HypixelMap map = getArgument(3);
 
         ServerCreationSettings settings = ServerCreationSettings.builder(masterKey.key)
                 .gameType(gameType)
                 .gameMode(gameMode)
+                .map(map == null ? null : map.name)
                 .serverType(serverType)
                 .build();
 

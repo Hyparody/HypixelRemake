@@ -15,6 +15,11 @@ public abstract class TeamPlayer<T extends TeamGame<?, ?, ?, ?>> extends GamePla
         super(player);
     }
 
+    public void rejoin() {
+        if (team != null)
+            team.rejoinPlayer(this);
+    }
+
     public String getDisplayName() {
         String name = getPlayer().getName();
         if (team != null) {

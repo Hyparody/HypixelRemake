@@ -46,6 +46,11 @@ public abstract class TeamGame<P extends TeamPlayer<? extends TeamGame<P, T, M, 
     }
 
     @Override
+    public void joinGame(P player) {
+        player.rejoin();
+    }
+
+    @Override
     public void doChat(P player, String chat) {
         if (getGameState() != GameState.GAME) {
             super.doChat(player, chat);

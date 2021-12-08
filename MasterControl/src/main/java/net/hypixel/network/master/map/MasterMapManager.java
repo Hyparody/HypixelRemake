@@ -38,7 +38,7 @@ public class MasterMapManager {
     public Logger logger = LoggerFactory.getLogger("MasterMapManager");
 
     private final ReentrantLock lock = new ReentrantLock();
-    private final Map<String, HypixelMap> byName = new HashMap<>();
+    public final Map<String, HypixelMap> byName = new HashMap<>();
 
     private final ExecutorService service = Executors.newCachedThreadPool();
 
