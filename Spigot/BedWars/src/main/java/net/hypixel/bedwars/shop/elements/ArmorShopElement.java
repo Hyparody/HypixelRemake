@@ -15,7 +15,7 @@ public class ArmorShopElement extends PermanentItemElement {
      * @param armor Tier of armor
      */
     public ArmorShopElement(BedwarsArmor armor) {
-        super(new ItemBuilder(armor.getBoots()).build(), "", armor.getRes(), armor.getCost(), p -> p.setArmor(armor), p -> {
+        super(new ItemBuilder(armor.getBoots()).build(), "", armor.getRes(), armor.getCost(), armor.getCost(), p -> p.setArmor(armor), p -> {
             if (p.getArmor() == armor) {
                 return new ShopResult(false, "&aUNLOCKED", "&cYou've already purchased this item!");
             }

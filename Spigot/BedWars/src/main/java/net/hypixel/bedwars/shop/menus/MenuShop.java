@@ -1,6 +1,7 @@
 package net.hypixel.bedwars.shop.menus;
 
 import net.hypixel.bedwars.Bedwars;
+import net.hypixel.bedwars.BedwarsMode;
 import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.bedwars.event.BedwarsPlayerBuyItemEvent;
 import net.hypixel.bedwars.items.BedwarsResource;
@@ -41,6 +42,8 @@ public class MenuShop extends Menu {
     @Override
     public void setup(HumanEntity player) {
         clear();
+
+        BedwarsMode mode = game.getMode();
         BedwarsPlayer bedwarsPlayer = game.getPlayerManager().getPlayer(player);
 
         if (bedwarsPlayer == null) {
@@ -101,13 +104,14 @@ public class MenuShop extends Menu {
             ShopItemData data = i.getData(bedwarsPlayer);
             boolean hasDescription = data.getDescription() != null && !data.getDescription().isEmpty();
 
-            int resourceDiff = data.getCost() - countedResources[data.getResource().ordinal()];
+            int cost = data.getCost(mode);
+            int resourceDiff = cost - countedResources[data.getResource().ordinal()];
             boolean canBuy = data.getBuyable().isAllowed() && resourceDiff <= 0;
 
             elementList.add(new MenuElement(new ItemBuilder(data.getItem())
                     .setName((canBuy ? "&a" : "&c") + data.getName())
-                    .addLore("&7Cost: &" + data.getResource().getColorChar() + data.getCost() + " " +
-                            (data.getCost() != 1 ? data.getResource().getNamePlural() : data.getResource().getName()))
+                    .addLore("&7Cost: &" + data.getResource().getColorChar() + cost + " " +
+                            (cost != 1 ? data.getResource().getNamePlural() : data.getResource().getName()))
                     .addLore(hasDescription ? "" : null)
                     .addLore(hasDescription ? addToAllIn("&7", data.getDescription().split("\n")) : new String[0])//TODO give BedwarsResource a display name
                     .addLore("")
@@ -142,7 +146,7 @@ public class MenuShop extends Menu {
                 }
 
                 int missing;
-                if ((missing = removeFromInventory(e.getWhoClicked().getInventory(), new ItemStack(currentData.getResource().getMaterial()), currentData.getCost())) != 0) {
+                if ((missing = removeFromInventory(e.getWhoClicked().getInventory(), new ItemStack(currentData.getResource().getMaterial()), currentData.getCost(mode))) != 0) {
                     setup(player);
                     ((Player) e.getWhoClicked()).playSound(e.getWhoClicked().getLocation(), Sound.ENTITY_ENDERMEN_TELEPORT, 0.5f, 1f);
                     e.getWhoClicked().sendMessage(ChatColor.RED + "You don't have enough " + data.getResource().getNamePlural() + "! Need " + missing + " more!");

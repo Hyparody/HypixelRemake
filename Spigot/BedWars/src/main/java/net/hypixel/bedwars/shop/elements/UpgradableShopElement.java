@@ -42,7 +42,7 @@ public class UpgradableShopElement implements ShopElement {
 
         return new ShopItemData(player, incr.getItem(),
                 "This is an upgradable item.\nIt will lose 1 tier upon death!\n\nYou will permanently respawn\nwith at least the lowest tier.",
-                res, incr.getCostResource(), incr.getCost(), () -> {
+                res, incr.getCostResource(), incr.getCost(), incr.getCost(), () -> {
             Player player1 = player.getPlayer();
             if (player1 != null) {
                 incr.apply(player);

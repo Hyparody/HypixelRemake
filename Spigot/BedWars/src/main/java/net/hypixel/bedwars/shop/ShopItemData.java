@@ -2,6 +2,7 @@ package net.hypixel.bedwars.shop;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import net.hypixel.bedwars.BedwarsMode;
 import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.bedwars.items.BedwarsResource;
 import net.hypixel.util.items.ItemUtils;
@@ -22,7 +23,8 @@ public class ShopItemData {
     private final String description;
     private final ShopResult buyable;
     private final BedwarsResource resource;
-    private final int cost;
+    private final int eightTeamsCost;
+    private final int fourTeamsCost;
     private final Runnable buyCallback;
 
     public String getName() {
@@ -33,5 +35,12 @@ public class ShopItemData {
         }
         if (ecs.isEmpty()) return nmsName;
         return nmsName + " (" + String.join(", ", ecs) + ")";
+    }
+
+    public int getCost(BedwarsMode mode) {
+        return switch (mode) {
+            case BEDWARS_EIGHT_ONE, BEDWARS_EIGHT_TWO -> eightTeamsCost;
+            case BEDWARS_FOUR_THREE, BEDWARS_FOUR_FOUR, BEDWARS_TWO_FOUR -> fourTeamsCost;
+        };
     }
 }

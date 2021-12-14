@@ -20,15 +20,17 @@ public class PermanentItemElement implements ShopElement {
     public final ItemStack stack;
     public final String description;
     public final BedwarsResource resource;
-    public final int cost;
+    public final int eightTeamsCost;
+    public final int fourTeamsCost;
     public final Consumer<BedwarsPlayer> applier;
     public final Function<BedwarsPlayer, ShopResult> condition;
 
-    public PermanentItemElement(ItemStack stack, String description, BedwarsResource resource, int cost, Consumer<BedwarsPlayer> applier, Function<BedwarsPlayer, ShopResult> condition) {
+    public PermanentItemElement(ItemStack stack, String description, BedwarsResource resource, int eightTeamsCost, int fourTeamsCost, Consumer<BedwarsPlayer> applier, Function<BedwarsPlayer, ShopResult> condition) {
         this.stack = stack;
         this.description = description;
         this.resource = resource;
-        this.cost = cost;
+        this.eightTeamsCost = eightTeamsCost;
+        this.fourTeamsCost = fourTeamsCost;
         this.applier = applier;
         this.condition = condition;
         EventSubscriptions.instance.subscribe(this);
@@ -74,6 +76,6 @@ public class PermanentItemElement implements ShopElement {
 
     @Override
     public ShopItemData getData(BedwarsPlayer player) {
-        return new ShopItemData(player, stack, description, condition.apply(player), resource, cost, () -> applier.accept(player));
+        return new ShopItemData(player, stack, description, condition.apply(player), resource, eightTeamsCost, fourTeamsCost, () -> applier.accept(player));
     }
 }

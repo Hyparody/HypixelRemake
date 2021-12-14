@@ -7,7 +7,6 @@ import net.hypixel.bedwars.shop.*;
 import net.hypixel.util.items.ItemBuilder;
 import net.hypixel.util.items.ItemUtils;
 import org.bukkit.Material;
-import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 @AllArgsConstructor
@@ -20,7 +19,8 @@ public class TeamColoredShopElement implements ShopElement {
     public final String description;
 
     public final BedwarsResource costResource;
-    public final int cost;
+    public final int eightTeamsCost;
+    public final int fourTeamsCost;
 
     @Override
     public ShopItemData getData(BedwarsPlayer player) {
@@ -29,7 +29,7 @@ public class TeamColoredShopElement implements ShopElement {
             res = new ShopResult(false, "&cInventory Full!", "&cPurchase Failed! Your inventory is full!");
         }
         return new ShopItemData(player, new ItemBuilder(material, amount).setName(name).build(),
-                description, res, costResource, cost,
+                description, res, costResource, eightTeamsCost, fourTeamsCost,
                 () -> {
                     ItemStack item = new ItemBuilder(ItemUtils.getStained(material), amount, player.getTeam().getTeamColor().getDyeColor().getWoolData())
                             .setName(displayName)

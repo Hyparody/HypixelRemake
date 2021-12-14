@@ -1,6 +1,7 @@
 package net.hypixel.bedwars.shop.menus;
 
 import net.hypixel.bedwars.Bedwars;
+import net.hypixel.bedwars.BedwarsMode;
 import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.bedwars.items.BedwarsResource;
 import net.hypixel.bedwars.shop.QuickAccessSection;
@@ -37,6 +38,8 @@ public class MenuEditQuickbuy extends Menu {
 
     @Override
     public void setup(HumanEntity player) {
+        BedwarsMode mode = game.getMode();
+
         BedwarsPlayer bedwarsPlayer = game.getPlayerManager().getPlayer(player);
 
         if (bedwarsPlayer == null) {
@@ -55,13 +58,16 @@ public class MenuEditQuickbuy extends Menu {
         int[] countedResources = InvUtils.count(bedwarsPlayer.getPlayer(), resources);
 
         ShopItemData eldata = element.getData(bedwarsPlayer);
-        int elresourceDiff = eldata.getCost() - countedResources[eldata.getResource().ordinal()];
+
+        int elcost = eldata.getCost(mode);
+
+        int elresourceDiff = elcost - countedResources[eldata.getResource().ordinal()];
         boolean elcanBuy = eldata.getBuyable().isAllowed() && elresourceDiff <= 0;
         boolean elhasDescription = eldata.getDescription() != null && !eldata.getDescription().isEmpty();
         setElement(4, new MenuElement(new ItemBuilder(eldata.getItem())
                 .setName((elcanBuy ? "&a" : "&c") + eldata.getName())
-                .addLore("&7Cost: &" + eldata.getResource().getColorChar() + eldata.getCost() + " " +
-                        eldata.getResource().getName(eldata.getCost()))
+                .addLore("&7Cost: &" + eldata.getResource().getColorChar() + elcost + " " +
+                        eldata.getResource().getName(elcost))
                 .addLore(elhasDescription ? "" : null)
                 .addLore(elhasDescription ? addToAllIn("&7", eldata.getDescription().split("\n")) : new String[0])
                 .addLore("")
@@ -95,7 +101,8 @@ public class MenuEditQuickbuy extends Menu {
             }
             ShopItemData data = i.getData(bedwarsPlayer);
 
-            int resourceDiff = data.getCost() - countedResources[data.getResource().ordinal()];
+            int cost = data.getCost(mode);
+            int resourceDiff = cost - countedResources[data.getResource().ordinal()];
             boolean canBuy = data.getBuyable().isAllowed() && resourceDiff <= 0;
 
             elementList.add(new MenuElement(new ItemBuilder(data.getItem())

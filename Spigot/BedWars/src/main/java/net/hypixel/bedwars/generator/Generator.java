@@ -17,11 +17,11 @@ import org.bukkit.inventory.ItemStack;
 public class Generator extends AbstractGenerator<BedwarsMapData.GeneratorData> {
 
     private int ticker = 0;
-    private EntityRef<ArmorStand> stand = new EntityRef<>((ArmorStand) null);
+    private EntityRef<ArmorStand> stand = new EntityRef<>(null);
 
-    private EntityRef<ArmorStand> timerStand = new EntityRef<>((ArmorStand) null);
-    private EntityRef<ArmorStand> typeStand = new EntityRef<>((ArmorStand) null);
-    private EntityRef<ArmorStand> tierStand = new EntityRef<>((ArmorStand) null);
+    private EntityRef<ArmorStand> timerStand = new EntityRef<>(null);
+    private EntityRef<ArmorStand> typeStand = new EntityRef<>(null);
+    private EntityRef<ArmorStand> tierStand = new EntityRef<>(null);
 
     public static final int[] DELAY_DIAMOND = {30, 23, 12};
     public static final int[] DELAY_EMERALD = {65, 50, 35};
@@ -89,22 +89,22 @@ public class Generator extends AbstractGenerator<BedwarsMapData.GeneratorData> {
      */
     public void createStand() {
         despawnStand();
-        ArmorStand s = (ArmorStand) getGame().getMapManager().getWorld().getBukkitWorld().spawnEntity(getGenerationLocation().add(0.5, 1.75, 0.5), EntityType.ARMOR_STAND);
+        ArmorStand s = (ArmorStand) getGame().getMapManager().getWorld().getBukkitWorld().spawnEntity(getGenerationLocation().add(0, 1.75, 0), EntityType.ARMOR_STAND);
         stand = new EntityRef<>(s);
         setupStand(s);
         s.setHelmet(new ItemStack(getData().getType().getArmorStandDisplay()));
 
-        s = (ArmorStand) getGame().getMapManager().getWorld().getBukkitWorld().spawnEntity(getGenerationLocation().add(0.5, 4, 0.5), EntityType.ARMOR_STAND);
+        s = (ArmorStand) getGame().getMapManager().getWorld().getBukkitWorld().spawnEntity(getGenerationLocation().add(0, 4, 0), EntityType.ARMOR_STAND);
         timerStand = new EntityRef<>(s);
         setupStand(s);
         s.setCustomNameVisible(true);
 
-        s = (ArmorStand) getGame().getMapManager().getWorld().getBukkitWorld().spawnEntity(getGenerationLocation().add(0.5, 4.3, 0.5), EntityType.ARMOR_STAND);
+        s = (ArmorStand) getGame().getMapManager().getWorld().getBukkitWorld().spawnEntity(getGenerationLocation().add(0, 4.3, 0), EntityType.ARMOR_STAND);
         typeStand = new EntityRef<>(s);
         setupStand(s);
         s.setCustomNameVisible(true);
 
-        s = (ArmorStand) getGame().getMapManager().getWorld().getBukkitWorld().spawnEntity(getGenerationLocation().add(0.5, 4.6, 0.5), EntityType.ARMOR_STAND);
+        s = (ArmorStand) getGame().getMapManager().getWorld().getBukkitWorld().spawnEntity(getGenerationLocation().add(0, 4.6, 0), EntityType.ARMOR_STAND);
         tierStand = new EntityRef<>(s);
         setupStand(s);
         s.setCustomNameVisible(true);

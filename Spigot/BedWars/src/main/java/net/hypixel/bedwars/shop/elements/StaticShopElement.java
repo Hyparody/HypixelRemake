@@ -14,7 +14,8 @@ public class StaticShopElement implements ShopElement {
     public ItemStack item;
     public String description;
     public BedwarsResource resource;
-    public int cost;
+    public int eightTeamsCost;
+    public int fourTeamsCost;
 
     @Override
     public ShopItemData getData(BedwarsPlayer player) {
@@ -22,7 +23,7 @@ public class StaticShopElement implements ShopElement {
         if (player.getPlayer().getInventory().firstEmpty() == -1) {
             res = new ShopResult(false, "&cInventory Full!", "&cPurchase Failed! Your inventory is full!");
         }
-        return new ShopItemData(player, item, description, res, resource, cost,
+        return new ShopItemData(player, item, description, res, resource, eightTeamsCost, fourTeamsCost,
                 () -> new HotbarSettings(player).addItem(player.getPlayer(), item));
     }
 }

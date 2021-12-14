@@ -20,7 +20,7 @@ public class SwordShopElement implements ShopElement {
         if (player.getPlayer().getInventory().firstEmpty() == -1) {
             res = new ShopResult(false, "&cInventory Full!", "&cPurchase Failed! Your inventory is full!");
         }
-        return new ShopItemData(player, type.getItem(), "", res, type.getRes(), type.getCost(),
+        return new ShopItemData(player, type.getItem(), "", res, type.getRes(), type.getCost(), type.getCost(),
                 () -> {
                     ItemStack[] contents = player.getPlayer().getInventory().getStorageContents();
                     for (int i = 0; i < contents.length; i++) {
