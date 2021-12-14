@@ -20,6 +20,7 @@ public class NPCVillager extends NPCEntity {
         parent.setId(this.villager.getUniqueId());
 
         this.villager.setAI(false);
+        this.villager.setSilent(true);
         this.villager.setInvulnerable(true);
     }
 
