@@ -19,11 +19,21 @@ public class Instance extends Server {
     @Getter
     private HypixelMap map;
 
+    private int gameNum = 0;
+
     public Instance(ServerInfo serverInfo, GameMode mode, ServerConnection connection, GameState gameState, ServerState serverState, HypixelMap map) {
         super(connection, serverInfo, serverState);
         this.mode = mode;
         this.gameState = gameState;
         this.map = map;
+    }
+
+    public void incrementGameNum() {
+        gameNum++;
+    }
+
+    public int getGameNum() {
+        return gameNum;
     }
 
     public String getName() {

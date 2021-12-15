@@ -1,9 +1,8 @@
 package net.hypixel.proxy.events;
 
 import net.hypixel.StaticConfig;
-import net.hypixel.network.packet.database.response.ResponsePlayerData;
-import net.hypixel.network.base.game.GameType;
 import net.hypixel.network.base.server.ServerInfo;
+import net.hypixel.network.packet.proxy.response.ResponsePlayerJoin;
 import net.hypixel.proxy.HyProxy;
 import net.hypixel.proxy.player.ProxyPlayer;
 import net.md_5.bungee.api.event.LoginEvent;
@@ -30,10 +29,10 @@ public class JoinEvent implements Listener {
         UUID id = ev.getConnection().getUniqueId();
         String name = ev.getConnection().getName();
 
-        CompletableFuture<ResponsePlayerData> playerDataFuture = parent.connection.controller.
+        CompletableFuture<ResponsePlayerJoin> playerDataFuture = parent.connection.controller.
                 playerJoin(id, name).queue();
 
-        JsonMeta data = playerDataFuture.join().data;
+        JsonMeta data = playerDataFuture.join().getData();
         parent.getPlayerManager().getLoadedData().put(id, data);
     }
 
@@ -60,8 +59,7 @@ public class JoinEvent implements Listener {
             ProxyPlayer player = new ProxyPlayer(parent, ev.getPlayer(), data);
             parent.getPlayerManager().addPlayer(player);
 
-            GameType type = player.getLastLobby();
-            ServerInfo info = parent.connection.controller.assignLobby(type).queue().join().serverInfo;
+            ServerInfo info = parent.connection.controller.assignJoinServer(player.getId()).queue().join().getServerInfo();
 
             if (info == null) {
                 ev.setCancelled(true);

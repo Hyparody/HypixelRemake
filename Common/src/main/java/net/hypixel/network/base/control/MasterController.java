@@ -1,9 +1,32 @@
 package net.hypixel.network.base.control;
 
+import net.hypixel.network.base.connection.ConnRequest;
+import net.hypixel.network.base.connection.ConnResponse;
+import net.hypixel.network.base.connection.HyConnection;
+import net.hypixel.network.base.control.action.ControlAction;
+import net.hypixel.network.base.game.GameMode;
+import net.hypixel.network.base.game.GameState;
+import net.hypixel.network.base.game.GameType;
+import net.hypixel.network.base.server.ServerInfo;
+import net.hypixel.network.base.server.ServerState;
+import net.hypixel.network.base.server.ServerType;
+import net.hypixel.network.packet.balance.request.*;
+import net.hypixel.network.packet.balance.response.ResponseAssignJoinServer;
 import net.hypixel.network.packet.balance.response.ResponseListLobbies;
+import net.hypixel.network.packet.balance.response.ResponseLobbyAssignment;
+import net.hypixel.network.packet.balance.response.ResponseQueuePlayer;
+import net.hypixel.network.packet.basic.request.RequestGetServer;
 import net.hypixel.network.packet.basic.request.RequestIdentifyLobby;
+import net.hypixel.network.packet.basic.request.RequestIdentifyServerManager;
 import net.hypixel.network.packet.basic.response.EmptyResponse;
+import net.hypixel.network.packet.basic.response.ResponseGetServer;
 import net.hypixel.network.packet.basic.response.ResponseIdentifyLobby;
+import net.hypixel.network.packet.basic.response.ResponseIdentifyServerManager;
+import net.hypixel.network.packet.database.request.RequestPlayerData;
+import net.hypixel.network.packet.database.request.RequestTrackPlayerData;
+import net.hypixel.network.packet.database.request.RequestUntrackPlayerData;
+import net.hypixel.network.packet.database.response.ResponsePlayerData;
+import net.hypixel.network.packet.database.response.ResponseTrackPlayerData;
 import net.hypixel.network.packet.goliath.request.RequestGoliathLogin;
 import net.hypixel.network.packet.goliath.response.ResponseGoliathLogin;
 import net.hypixel.network.packet.map.request.RequestMap;
@@ -13,30 +36,6 @@ import net.hypixel.network.packet.map.response.ResponseMap;
 import net.hypixel.network.packet.master.request.RequestMasterCommand;
 import net.hypixel.network.packet.master.request.RequestMasterCommandTabComplete;
 import net.hypixel.network.packet.master.response.ResponseMasterCommandTabComplete;
-import net.hypixel.network.packet.playercount.request.RequestNetworkCount;
-import net.hypixel.network.packet.playercount.response.ResponseNetworkCount;
-import net.hypixel.network.packet.proxy.request.*;
-import net.hypixel.network.packet.proxy.response.ResponseMovePlayer;
-import net.hypixel.network.packet.servermanager.request.RequestUpdateServerManager;
-import net.hypixel.network.packet.servermanager.response.ResponseUpdateServerManager;
-import net.hypixel.network.base.server.ServerInfo;
-import net.hypixel.network.base.server.ServerState;
-import net.hypixel.network.base.server.ServerType;
-import net.hypixel.network.base.connection.ConnRequest;
-import net.hypixel.network.base.connection.ConnResponse;
-import net.hypixel.network.base.connection.HyConnection;
-import net.hypixel.network.packet.balance.request.*;
-import net.hypixel.network.packet.balance.response.ResponseLobbyAssignment;
-import net.hypixel.network.packet.balance.response.ResponseQueuePlayer;
-import net.hypixel.network.packet.basic.request.RequestGetServer;
-import net.hypixel.network.packet.basic.request.RequestIdentifyServerManager;
-import net.hypixel.network.packet.basic.response.ResponseGetServer;
-import net.hypixel.network.packet.basic.response.ResponseIdentifyServerManager;
-import net.hypixel.network.packet.database.request.RequestPlayerData;
-import net.hypixel.network.packet.database.request.RequestTrackPlayerData;
-import net.hypixel.network.packet.database.request.RequestUntrackPlayerData;
-import net.hypixel.network.packet.database.response.ResponsePlayerData;
-import net.hypixel.network.packet.database.response.ResponseTrackPlayerData;
 import net.hypixel.network.packet.party.request.*;
 import net.hypixel.network.packet.party.response.*;
 import net.hypixel.network.packet.player.request.RequestPlayerById;
@@ -44,15 +43,18 @@ import net.hypixel.network.packet.player.request.RequestPlayerByIdBulk;
 import net.hypixel.network.packet.player.request.RequestPlayerByName;
 import net.hypixel.network.packet.player.response.ResponsePlayer;
 import net.hypixel.network.packet.player.response.ResponsePlayerBulk;
+import net.hypixel.network.packet.playercount.request.RequestNetworkCount;
+import net.hypixel.network.packet.playercount.response.ResponseNetworkCount;
+import net.hypixel.network.packet.proxy.request.*;
+import net.hypixel.network.packet.proxy.response.ResponseMovePlayer;
+import net.hypixel.network.packet.proxy.response.ResponsePlayerJoin;
 import net.hypixel.network.packet.proxy.response.ResponsePlayerLogin;
 import net.hypixel.network.packet.servermanager.request.RequestGetJar;
+import net.hypixel.network.packet.servermanager.request.RequestUpdateServerManager;
 import net.hypixel.network.packet.servermanager.request.RequestVerifyJar;
 import net.hypixel.network.packet.servermanager.response.ResponseGetJar;
+import net.hypixel.network.packet.servermanager.response.ResponseUpdateServerManager;
 import net.hypixel.network.packet.servermanager.response.ResponseVerifyJar;
-import net.hypixel.network.base.control.action.ControlAction;
-import net.hypixel.network.base.game.GameMode;
-import net.hypixel.network.base.game.GameState;
-import net.hypixel.network.base.game.GameType;
 
 import java.util.List;
 import java.util.Map;
@@ -69,6 +71,9 @@ public class MasterController {
     // Balance
     public ControlAction<ResponseLobbyAssignment> assignLobby(GameType type) {
         return action(new RequestLobbyAssignment(type));
+    }
+    public ControlAction<ResponseAssignJoinServer> assignJoinServer(UUID playerId) {
+        return action(new RequestAssignJoinServer(playerId));
     }
 
     //Map data
@@ -98,7 +103,7 @@ public class MasterController {
     public ControlAction<ResponsePlayerLogin> canPlayerLogin(UUID playerId, String name) {
         return action(new RequestPlayerLogin(playerId, name));
     }
-    public ControlAction<ResponsePlayerData> playerJoin(UUID playerId, String name) {
+    public ControlAction<ResponsePlayerJoin> playerJoin(UUID playerId, String name) {
         return action(new RequestPlayerJoin(playerId, name));
     }
     public ControlAction<Void> playerQuit(UUID playerId) {

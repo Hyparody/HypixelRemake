@@ -119,6 +119,9 @@ public class MasterMatchMaker {
         ModeMatchMaker matchMaker = getMatchMaker(instance.getMode());
         instance.getMatchHelper().setCapacity(request.getCapacity());
         matchMaker.addInstance(instance);
+
+        // TODO move? maybe make a packet for when instance ends the game?
+        instance.incrementGameNum();
     }
 
     @MasterRequestSubscription

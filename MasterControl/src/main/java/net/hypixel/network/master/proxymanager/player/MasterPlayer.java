@@ -1,12 +1,15 @@
 package net.hypixel.network.master.proxymanager.player;
 
-import net.hypixel.network.packet.proxy.request.RequestSendPlayerMessage;
+import net.hypixel.network.base.game.GameType;
+import net.hypixel.network.base.game.GameTypes;
 import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.balance.group.IdentifiedQueuedGroup;
 import net.hypixel.network.master.balance.group.QueuedGroup;
+import net.hypixel.network.master.balance.instance.Instance;
 import net.hypixel.network.master.connection.Server;
 import net.hypixel.network.master.proxymanager.Proxy;
 import net.hypixel.network.master.proxymanager.command.MasterPlayerSender;
+import net.hypixel.network.packet.proxy.request.RequestSendPlayerMessage;
 import net.ultragrav.chat.components.Component;
 import net.ultragrav.chat.components.TextComponent;
 import net.ultragrav.serializer.JsonMeta;
@@ -70,6 +73,24 @@ public class MasterPlayer implements MasterPlayerSender {
 
     @Override
     public UUID getUniqueId() {
-        return null;
+        return id;
     }
+
+    public Instance getLastMiniAssigned() {
+        String last = data.get("priv.last_mini");
+        int gameNumber = data.get("priv.last_mini_game_num");
+        Instance instance = MasterControl.getInstance().balanceManager.getInstance(last);
+        return instance.getGameNum() != gameNumber ? null : instance;
+    }
+
+    public void setLastMiniAssigned(Instance instance) {
+        data.set("priv.last_mini", instance.getName());
+        data.set("priv.last_mini_game_num", instance.getGameNum());
+    }
+
+    public GameType getLastLobby() {
+        String lastGame = data.get("mostRecentGameType");
+        return lastGame == null ? null : GameTypes.REGISTRY.get(lastGame);
+    }
+
 }

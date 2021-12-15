@@ -82,7 +82,7 @@ public class VirtualEntity<T extends Entity> {
      * @param player Player to send packet to.
      */
     public void sendMeta(Player player) {
-        PacketPlayOutEntityMetadata packet = new PacketPlayOutEntityMetadata(entity.getId(), entity.getDataWatcher(), false);
+        PacketPlayOutEntityMetadata packet = new PacketPlayOutEntityMetadata(entity.getId(), entity.getDataWatcher(), true);
         //Send packet to player.
         ((CraftPlayer) player).getHandle().playerConnection.sendPacket(packet);
     }
@@ -238,7 +238,7 @@ public class VirtualEntity<T extends Entity> {
      * Sends the armor stand's metadata packet to all players within range (players that have the spawn location in their chunk map)
      */
     public void sendMeta() {
-        PacketPlayOutEntityMetadata packet = new PacketPlayOutEntityMetadata(entity.getId(), entity.getDataWatcher(), false);
+        PacketPlayOutEntityMetadata packet = new PacketPlayOutEntityMetadata(entity.getId(), entity.getDataWatcher(), true);
         //Send packet to all players within range.
         WorldServer worldServer = (WorldServer) entity.world;
         PlayerChunk chunk = worldServer.getPlayerChunkMap().getChunk((int) entity.locX >> 4, (int) entity.locZ >> 4);

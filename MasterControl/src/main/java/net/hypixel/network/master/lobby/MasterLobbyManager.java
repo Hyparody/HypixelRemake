@@ -75,6 +75,21 @@ public class MasterLobbyManager {
         return set;
     }
 
+    public Lobby getLobbyAssignment(GameType type) {
+        Lobby minLobby = null;
+        int min = Integer.MAX_VALUE;
+
+        for (Lobby lobby : getLobbyManager(type).getLobbies()) {
+            if (lobby == null) continue; // Ignore gaps in the currently active lobbies
+            if (minLobby == null || lobby.getPlayers().size() < min) {
+                minLobby = lobby;
+                min = lobby.getPlayers().size();
+            }
+        }
+
+        return minLobby;
+    }
+
     @MasterRequestSubscription
     private void onIdentify(ServerConnection connection, RequestIdentifyLobby request) {
         logger.info("Received Lobby identification: " + request.serverInfo + " with type: " + request.type);
@@ -94,16 +109,7 @@ public class MasterLobbyManager {
     private void onRequestLobbyAssignment(Server server, RequestLobbyAssignment request) {
         GameType type = request.gameType;
 
-        Lobby minLobby = null;
-        int min = Integer.MAX_VALUE;
-
-        for (Lobby lobby : getLobbyManager(type).getLobbies()) {
-            if (lobby == null) continue; // Ignore gaps in the currently active lobbies
-            if (minLobby == null || lobby.getPlayers().size() < min) {
-                minLobby = lobby;
-                min = lobby.getPlayers().size();
-            }
-        }
+        Lobby minLobby = getLobbyAssignment(type);
 
         server.getConnection().respond(request.reqId, new ResponseLobbyAssignment(minLobby == null ? null : minLobby.serverInfo));
     }

@@ -1,7 +1,16 @@
 package net.hypixel.network.master.proxymanager.player;
 
+import net.hypixel.network.master.MasterControl;
+import net.hypixel.network.master.connection.MasterRequestSubscription;
+import net.hypixel.network.master.connection.MasterRequestSubscriptions;
+import net.hypixel.network.master.connection.RequestMaker;
+import net.hypixel.network.master.connection.Server;
+import net.hypixel.network.master.event.*;
+import net.hypixel.network.master.proxymanager.Proxy;
+import net.hypixel.network.master.scheduler.MasterScheduler;
+import net.hypixel.network.packet.balance.request.RequestAssignJoinServer;
 import net.hypixel.network.packet.balance.request.RequestUpdatePlayerServer;
-import net.hypixel.network.packet.database.response.ResponsePlayerData;
+import net.hypixel.network.packet.balance.response.ResponseAssignJoinServer;
 import net.hypixel.network.packet.master.request.RequestMasterCommand;
 import net.hypixel.network.packet.master.request.RequestMasterCommandTabComplete;
 import net.hypixel.network.packet.master.response.ResponseMasterCommandTabComplete;
@@ -15,13 +24,7 @@ import net.hypixel.network.packet.playercount.response.ResponseNetworkCount;
 import net.hypixel.network.packet.proxy.request.RequestPlayerJoin;
 import net.hypixel.network.packet.proxy.request.RequestPlayerJoinBulk;
 import net.hypixel.network.packet.proxy.request.RequestPlayerQuit;
-import net.hypixel.network.master.MasterControl;
-import net.hypixel.network.master.connection.MasterRequestSubscription;
-import net.hypixel.network.master.connection.MasterRequestSubscriptions;
-import net.hypixel.network.master.connection.Server;
-import net.hypixel.network.master.event.*;
-import net.hypixel.network.master.proxymanager.Proxy;
-import net.hypixel.network.master.scheduler.MasterScheduler;
+import net.hypixel.network.packet.proxy.response.ResponsePlayerJoin;
 import net.hypixel.player.BasePlayerInfo;
 import net.ultragrav.serializer.JsonMeta;
 import org.slf4j.Logger;
@@ -208,12 +211,36 @@ public class PlayerManager {
     private void playerJoin(Proxy proxy, RequestPlayerJoin request) {
         logger.debug("Received player join from proxy: " + proxy.getName() + ", {id=" + request.id + ", name=" + request.name + "}");
         playerJoin(proxy, request.id, request.name).thenAccept(pl -> {
+
+            // Find a good server.
+            Server assignedServer = pl.getLastMiniAssigned();
+
+            if (assignedServer == null) {
+                assignedServer = MasterControl.getInstance().lobbyManager.getLobbyAssignment(pl.getLastLobby());
+            }
+
             // Return PlayerData
-            proxy.connection.respond(request.reqId, new ResponsePlayerData(pl.data));
+            proxy.connection.respond(request.reqId, new ResponsePlayerJoin(pl.data, assignedServer.getServerInfo()));
 
             // Proxy tracks updates
             pl.trackingUpdates.add(proxy);
         });
+    }
+
+    @MasterRequestSubscription
+    private void onAssignJoinServer(RequestMaker sender, RequestAssignJoinServer request) {
+        MasterPlayer player = getPlayer(request.getId());
+        if (player == null) {
+            logger.warn("Received assign join server request for unknown player: " + request.getName());
+            return;
+        }
+
+        Server assignedServer = player.getLastMiniAssigned();
+        if (assignedServer == null) {
+            assignedServer = MasterControl.getInstance().lobbyManager.getLobbyAssignment(player.getLastLobby());
+        }
+
+        sender.respond(request.reqId, new ResponseAssignJoinServer(assignedServer.getServerInfo()));
     }
 
     @MasterRequestSubscription

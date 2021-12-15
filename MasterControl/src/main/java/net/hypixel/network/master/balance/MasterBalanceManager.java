@@ -13,7 +13,9 @@ import net.hypixel.network.master.connection.ServerConnection;
 import net.hypixel.network.master.event.*;
 import net.hypixel.network.master.proxymanager.player.MasterPlayer;
 import net.hypixel.network.packet.balance.request.RequestListInstances;
+import net.hypixel.network.packet.balance.request.RequestSendLastMini;
 import net.hypixel.network.packet.balance.response.ResponseListInstances;
+import net.hypixel.network.packet.balance.response.ResponseSendLastMini;
 import net.hypixel.network.packet.basic.request.RequestIdentifyInstance;
 import net.hypixel.network.packet.proxy.request.RequestGetPlayerServer;
 import net.hypixel.network.packet.proxy.response.ResponseGetPlayerServer;
@@ -121,5 +123,25 @@ public class MasterBalanceManager {
             logger.debug("Instance disconnected " + event.server.serverInfo.name);
             removeInstance(event.server.serverInfo.name);
         }
+    }
+
+    @MasterRequestSubscription
+    private void onSendLastMini(RequestMaker maker, RequestSendLastMini request) {
+        MasterPlayer player = MasterControl.getInstance().getPlayer(request.getPlayerId());
+
+        if (player == null) {
+            maker.respond(request.reqId, new ResponseSendLastMini(false, "Player not found."));
+            return;
+        }
+
+        Instance instance = player.getLastMiniAssigned();
+        if (instance == null) {
+            maker.respond(request.reqId, new ResponseSendLastMini(false, "No last mini assigned."));
+            return;
+        }
+
+        player.send(instance);
+
+        maker.respond(request.reqId, new ResponseSendLastMini(true, instance.getServerInfo().name));
     }
 }
