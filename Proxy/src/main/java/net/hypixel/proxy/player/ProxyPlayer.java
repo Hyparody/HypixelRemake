@@ -34,11 +34,6 @@ public class ProxyPlayer extends HypixelPlayer {
         player.sendMessage(BungeeConverter.INSTANCE.convert(comp));
     }
 
-    public GameType getLastLobby() {
-        String lastGame = getData().get("mostRecentGameType");
-        return lastGame == null ? null : GameTypes.REGISTRY.get(lastGame);
-    }
-
     public CompletableFuture<ServerInfo> assignLobby(GameType type) {
         CompletableFuture<ServerInfo> future = new CompletableFuture<>();
         parent.connection.controller.assignLobby(type).queue().thenAccept(srv -> {

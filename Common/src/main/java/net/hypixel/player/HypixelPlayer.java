@@ -1,6 +1,8 @@
 package net.hypixel.player;
 
 import lombok.Getter;
+import net.hypixel.network.base.game.GameType;
+import net.hypixel.network.base.game.GameTypes;
 import net.hypixel.player.levelling.HypixelLevel;
 import net.ultragrav.chat.formatting.TextColor;
 import net.ultragrav.serializer.JsonMeta;
@@ -112,5 +114,11 @@ public abstract class HypixelPlayer {
     }
     public int getNetworkLevel() {
         return HypixelLevel.levelFromExp(getNetworkExp());
+    }
+
+
+    public GameType getLastLobby() {
+        String lastGame = getData().get("mostRecentGameType");
+        return lastGame == null ? null : GameTypes.REGISTRY.get(lastGame);
     }
 }
