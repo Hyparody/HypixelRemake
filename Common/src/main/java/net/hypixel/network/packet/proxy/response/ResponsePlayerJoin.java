@@ -7,12 +7,8 @@ import net.ultragrav.serializer.JsonMeta;
 
 @PacketInfo(name = "player_join_response")
 public class ResponsePlayerJoin extends ConnResponse {
-
     private JsonMeta data;
     private ServerInfo joinServer;
-
-    public ResponsePlayerJoin() {
-    }
 
     public JsonMeta getData() {
         return data;
@@ -22,14 +18,22 @@ public class ResponsePlayerJoin extends ConnResponse {
         return joinServer;
     }
 
-    public ResponsePlayerJoin(JsonMeta meta, ServerInfo info) {
+    public ResponsePlayerJoin(JsonMeta meta) {
         this.data = meta.get("data");
-        this.joinServer = ServerInfo.deserialize(meta.get("join_server"));
+        JsonMeta m = meta.get("join_server");
+        this.joinServer = m == null ? null : ServerInfo.deserialize(m);
+
+    }
+
+    public ResponsePlayerJoin(JsonMeta meta, ServerInfo info) {
+        this.data = meta;
         this.joinServer = info;
     }
 
     @Override
     public JsonMeta serialize() {
-        return new JsonMeta().set("data", data).set("join_server", joinServer.serialize());
+        return new JsonMeta()
+                .set("data", data)
+                .set("join_server", joinServer == null ? null : joinServer.serialize());
     }
 }

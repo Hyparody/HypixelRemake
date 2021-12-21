@@ -11,10 +11,7 @@ import net.hypixel.network.base.server.ServerInfo;
 import net.hypixel.network.base.server.ServerState;
 import net.hypixel.network.base.server.ServerType;
 import net.hypixel.network.packet.balance.request.*;
-import net.hypixel.network.packet.balance.response.ResponseAssignJoinServer;
-import net.hypixel.network.packet.balance.response.ResponseListLobbies;
-import net.hypixel.network.packet.balance.response.ResponseLobbyAssignment;
-import net.hypixel.network.packet.balance.response.ResponseQueuePlayer;
+import net.hypixel.network.packet.balance.response.*;
 import net.hypixel.network.packet.basic.request.RequestGetServer;
 import net.hypixel.network.packet.basic.request.RequestIdentifyLobby;
 import net.hypixel.network.packet.basic.request.RequestIdentifyServerManager;
@@ -29,6 +26,7 @@ import net.hypixel.network.packet.database.response.ResponsePlayerData;
 import net.hypixel.network.packet.database.response.ResponseTrackPlayerData;
 import net.hypixel.network.packet.goliath.request.RequestGoliathLogin;
 import net.hypixel.network.packet.goliath.response.ResponseGoliathLogin;
+import net.hypixel.network.packet.instance.request.RequestUpdateGameState;
 import net.hypixel.network.packet.map.request.RequestMap;
 import net.hypixel.network.packet.map.request.RequestMapEdit;
 import net.hypixel.network.packet.map.request.RequestSaveMap;
@@ -74,6 +72,9 @@ public class MasterController {
     }
     public ControlAction<ResponseAssignJoinServer> assignJoinServer(UUID playerId) {
         return action(new RequestAssignJoinServer(playerId));
+    }
+    public ControlAction<ResponseSendLastMini> sendLastMini(UUID player) {
+        return action(new RequestSendLastMini(player));
     }
 
     //Map data

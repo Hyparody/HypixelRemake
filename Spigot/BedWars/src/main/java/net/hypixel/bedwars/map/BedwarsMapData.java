@@ -42,12 +42,6 @@ public class BedwarsMapData extends MapData {
     private List<AbstractGeneratorData> generators = new ArrayList<>();
 
     /**
-     * Version of the Map schema, this allows loading older maps
-     * if there are version differences
-     */
-    private static final int SCHEMA_VERSION = 1;
-
-    /**
      * Create a blank BedwarsMapData
      */
     public BedwarsMapData(String name) {

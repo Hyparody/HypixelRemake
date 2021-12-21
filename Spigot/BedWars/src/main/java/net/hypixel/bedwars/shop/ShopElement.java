@@ -4,8 +4,8 @@ import net.hypixel.bedwars.BedwarsPlayer;
 import net.hypixel.bedwars.items.*;
 import net.hypixel.bedwars.items.dynamic.DynamicItem;
 import net.hypixel.bedwars.shop.elements.*;
+import net.hypixel.network.util.Registry;
 import net.hypixel.util.items.ItemBuilder;
-import net.hypixel.util.registry.Registry;
 import org.bukkit.Material;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemStack;
@@ -13,9 +13,6 @@ import org.bukkit.potion.PotionData;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.potion.PotionType;
-
-import java.util.HashMap;
-import java.util.Map;
 
 public interface ShopElement {
 
@@ -88,14 +85,14 @@ public interface ShopElement {
             new StaticShopElement(new ItemBuilder(Material.POTION)
                     .setName("Speed II Potion (45 seconds)")
                     .setBasePotionEffect(new PotionData(PotionType.SPEED))
-                    .addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 45*20, 1))
+                    .addPotionEffect(new PotionEffect(PotionEffectType.SPEED, 45 * 20, 1))
                     .build(), "&9Speed II (0:45).", BedwarsResource.EMERALD, 1, 1));
 
     ShopElement JUMP_POT = REGISTRY.register("jump_v_potion(45_seconds)",
             new StaticShopElement(new ItemBuilder(Material.POTION)
                     .setName("Jump V Potion (45 seconds)")
                     .setBasePotionEffect(new PotionData(PotionType.JUMP))
-                    .addPotionEffect(new PotionEffect(PotionEffectType.JUMP, 45*20, 4))
+                    .addPotionEffect(new PotionEffect(PotionEffectType.JUMP, 45 * 20, 4))
                     .build(), "&9Jump Boost V (0:45).", BedwarsResource.EMERALD, 1, 1));
 
     ShopElement MAGIC_MILK = REGISTRY.register("magic_milk",

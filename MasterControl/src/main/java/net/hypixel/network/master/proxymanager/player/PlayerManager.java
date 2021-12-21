@@ -211,19 +211,22 @@ public class PlayerManager {
     private void playerJoin(Proxy proxy, RequestPlayerJoin request) {
         logger.debug("Received player join from proxy: " + proxy.getName() + ", {id=" + request.id + ", name=" + request.name + "}");
         playerJoin(proxy, request.id, request.name).thenAccept(pl -> {
+            try {
+                // Find a good server.
+                Server assignedServer = pl.getLastMiniAssigned();
 
-            // Find a good server.
-            Server assignedServer = pl.getLastMiniAssigned();
+                if (assignedServer == null) {
+                    assignedServer = MasterControl.getInstance().lobbyManager.getLobbyAssignment(pl.getLastLobby());
+                }
 
-            if (assignedServer == null) {
-                assignedServer = MasterControl.getInstance().lobbyManager.getLobbyAssignment(pl.getLastLobby());
+                // Return PlayerData
+                proxy.connection.respond(request.reqId, new ResponsePlayerJoin(pl.data, assignedServer == null ? null : assignedServer.getServerInfo()));
+
+                // Proxy tracks updates
+                pl.trackingUpdates.add(proxy);
+            } catch(Exception e) {
+                logger.error("Error while assigning server", e);
             }
-
-            // Return PlayerData
-            proxy.connection.respond(request.reqId, new ResponsePlayerJoin(pl.data, assignedServer.getServerInfo()));
-
-            // Proxy tracks updates
-            pl.trackingUpdates.add(proxy);
         });
     }
 
@@ -240,7 +243,7 @@ public class PlayerManager {
             assignedServer = MasterControl.getInstance().lobbyManager.getLobbyAssignment(player.getLastLobby());
         }
 
-        sender.respond(request.reqId, new ResponseAssignJoinServer(assignedServer.getServerInfo()));
+        sender.respond(request.reqId, new ResponseAssignJoinServer(assignedServer == null ? null : assignedServer.getServerInfo()));
     }
 
     @MasterRequestSubscription

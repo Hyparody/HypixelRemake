@@ -3,12 +3,3 @@ version: ${project.version}
 main: net.hypixel.bedwars.Bedwars
 depend: [GameManager]
 authors: [Grav, UltraDev]
-commands:
-  listteams:
-    description: Get all teams
-  forcestart:
-    description: Starts the game
-  edit:
-    description: Able to edit the maps
-  geteditnbt:
-    description: Gets the edit NBT of the item in hand

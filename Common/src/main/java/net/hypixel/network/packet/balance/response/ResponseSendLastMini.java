@@ -6,7 +6,6 @@ import net.ultragrav.serializer.JsonMeta;
 
 @PacketInfo(name = "send_last_mini_response")
 public class ResponseSendLastMini extends ConnResponse {
-
     private boolean result;
     private String msg;
 

@@ -13,7 +13,7 @@ import net.hypixel.gamemanager.scoreboard.HypixelBoardManager;
 import net.hypixel.network.base.game.GameState;
 import net.hypixel.network.base.server.ServerInfo;
 import net.hypixel.network.base.server.ServerState;
-import net.hypixel.network.packet.basic.request.RequestIdentifyInstance;
+import net.hypixel.network.packet.instance.request.RequestIdentifyInstance;
 import net.hypixel.network.packet.basic.request.RequestServerShutdown;
 import net.hypixel.network.packet.map.response.ResponseMap;
 import net.hypixel.network.subscriptions.RequestSubscription;
@@ -36,7 +36,6 @@ import java.io.File;
  */
 public abstract class Game<T extends GamePlayer, M extends MapData, MM extends MapManager<M>> extends Server<T, M, MM> {
     public InstanceConfig config;
-
     public InstanceConfig config() {
         return config;
     }
@@ -44,7 +43,6 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
     public static final int MAP_HEIGHT = 80;
 
     @Getter
-    @Setter
     private GameState gameState = GameState.QUEUE;
 
     private byte[] mapBytes = null;
@@ -295,5 +293,10 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
         } else {
             this.restarting = true;
         }
+    }
+
+    public void setGameState(GameState state) {
+        this.gameState = state;
+        connectionManager.controller.updateGameState(state).queue();
     }
 }

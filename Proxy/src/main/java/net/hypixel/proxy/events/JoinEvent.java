@@ -59,7 +59,10 @@ public class JoinEvent implements Listener {
             ProxyPlayer player = new ProxyPlayer(parent, ev.getPlayer(), data);
             parent.getPlayerManager().addPlayer(player);
 
+            System.out.println("Getting assigned server...");
             ServerInfo info = parent.connection.controller.assignJoinServer(player.getId()).queue().join().getServerInfo();
+
+            System.out.println("Got: " + info);
 
             if (info == null) {
                 ev.setCancelled(true);

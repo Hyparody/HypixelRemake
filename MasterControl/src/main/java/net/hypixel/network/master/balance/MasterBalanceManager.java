@@ -16,7 +16,8 @@ import net.hypixel.network.packet.balance.request.RequestListInstances;
 import net.hypixel.network.packet.balance.request.RequestSendLastMini;
 import net.hypixel.network.packet.balance.response.ResponseListInstances;
 import net.hypixel.network.packet.balance.response.ResponseSendLastMini;
-import net.hypixel.network.packet.basic.request.RequestIdentifyInstance;
+import net.hypixel.network.packet.instance.request.RequestIdentifyInstance;
+import net.hypixel.network.packet.instance.request.RequestUpdateGameState;
 import net.hypixel.network.packet.proxy.request.RequestGetPlayerServer;
 import net.hypixel.network.packet.proxy.response.ResponseGetPlayerServer;
 import org.slf4j.Logger;
@@ -84,6 +85,11 @@ public class MasterBalanceManager {
 
         ServerIdentifyEvent event = new ServerIdentifyEvent(ServerType.MINI, instance);
         MasterEvents.getInstance().publish(event);
+    }
+
+    @MasterRequestSubscription
+    private void onUpdateGameState(Instance instance, RequestUpdateGameState request) {
+        instance.setGameState(request.gameState);
     }
 
     @MasterEventHandler

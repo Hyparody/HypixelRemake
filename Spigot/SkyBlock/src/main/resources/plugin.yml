@@ -1,0 +1,5 @@
+name: SkyBlock
+version: ${project.version}
+main: net.hypixel.skyblock.SkyBlock
+depend: [GameManager]
+authors: [Grav, UltraDev]

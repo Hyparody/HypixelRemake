@@ -1,5 +1,6 @@
 package net.hypixel.network.master.proxymanager.player;
 
+import net.hypixel.network.base.game.GameState;
 import net.hypixel.network.base.game.GameType;
 import net.hypixel.network.base.game.GameTypes;
 import net.hypixel.network.master.MasterControl;
@@ -78,8 +79,11 @@ public class MasterPlayer implements MasterPlayerSender {
 
     public Instance getLastMiniAssigned() {
         String last = data.get("priv.last_mini");
-        int gameNumber = data.get("priv.last_mini_game_num");
+        if (last == null) return null; // Don't look up null server
+        Integer gameNumber = data.get("priv.last_mini_game_num");
         Instance instance = MasterControl.getInstance().balanceManager.getInstance(last);
+        if (instance == null) return null; // No last game
+        if (instance.getGameState() != GameState.GAME) return null; // Don't rejoin into queueing / ended games.
         return instance.getGameNum() != gameNumber ? null : instance;
     }
 

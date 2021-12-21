@@ -1,4 +1,4 @@
-package net.hypixel.network.packet.basic.request;
+package net.hypixel.network.packet.instance.request;
 
 import net.hypixel.network.base.server.ServerInfo;
 import net.hypixel.network.base.server.ServerState;
