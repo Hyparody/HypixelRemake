@@ -2,7 +2,7 @@ package net.hypixel.bedwars.message;
 
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import net.hypixel.util.registry.Registry;
+import net.hypixel.network.util.Registry;
 
 import java.util.Map;
 import java.util.HashMap;

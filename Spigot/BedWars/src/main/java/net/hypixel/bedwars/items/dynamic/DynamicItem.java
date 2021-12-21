@@ -1,7 +1,7 @@
 package net.hypixel.bedwars.items.dynamic;
 
 import net.hypixel.bedwars.Bedwars;
-import net.hypixel.util.registry.Registry;
+import net.hypixel.network.util.Registry;
 import org.bukkit.inventory.ItemStack;
 
 public interface DynamicItem<T extends DynamicItemHandler> {

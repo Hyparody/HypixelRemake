@@ -1,6 +1,6 @@
 package net.hypixel.gamemanager.packet;
 
-import net.hypixel.util.registry.Registry;
+import net.hypixel.network.util.Registry;
 import net.minecraft.server.v1_12_R1.PacketPlayInUseEntity;
 import net.minecraft.server.v1_12_R1.PacketPlayOutEntityEquipment;
 import org.bukkit.entity.Player;

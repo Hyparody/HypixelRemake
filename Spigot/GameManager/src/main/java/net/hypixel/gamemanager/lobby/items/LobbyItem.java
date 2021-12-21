@@ -2,13 +2,12 @@ package net.hypixel.gamemanager.lobby.items;
 
 import net.hypixel.gamemanager.GameManager;
 import net.hypixel.gamemanager.lobby.LobbyPlayer;
+import net.hypixel.network.util.Registry;
 import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
 import net.hypixel.util.items.ItemUtils;
 import net.hypixel.util.items.NBTUtils;
-import net.hypixel.util.registry.Registry;
 import org.bukkit.Material;
-import org.bukkit.entity.Player;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -40,6 +39,7 @@ public class LobbyItem {
         this.nbt = nbt;
         EventSubscriptions.instance.subscribe(this, LobbyItem.class);
     }
+
     public LobbyItem(String identifier, Function<LobbyPlayer<?>, ItemStack> itemGenerator, boolean nbt) {
         this.identifier = identifier;
         if (nbt) {
@@ -55,6 +55,7 @@ public class LobbyItem {
     public LobbyItem(String identifier, ItemStack itemStack) {
         this(identifier, itemStack, true);
     }
+
     public LobbyItem(String identifier, Function<LobbyPlayer<?>, ItemStack> itemGenerator) {
         this(identifier, itemGenerator, true);
     }
