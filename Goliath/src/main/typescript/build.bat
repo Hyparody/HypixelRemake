@@ -1,7 +1,7 @@
 cd goliath
-CALL ng build --aot=true
+CALL .\node_modules\.bin\ng build --aot=true
 cd ../goliath-login
-CALL ng build --aot=true
+CALL .\node_modules\.bin\ng build --aot=true
 cd ..
 
 xcopy .\goliath\dist\goliath ..\web\assets /s /y

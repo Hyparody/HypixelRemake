@@ -10,13 +10,15 @@ import {MatToolbarModule} from "@angular/material/toolbar";
 import {MatButtonModule} from "@angular/material/button";
 import { NgChartsModule } from 'ng2-charts';
 import { ChartComponent } from './chart/chart.component';
+import { UserLookupComponent } from './user-lookup/user-lookup.component';
 
 @NgModule({
   declarations: [
     AppComponent,
     HomeComponent,
     TopBarComponent,
-    ChartComponent
+    ChartComponent,
+    UserLookupComponent
   ],
   imports: [
     BrowserModule,

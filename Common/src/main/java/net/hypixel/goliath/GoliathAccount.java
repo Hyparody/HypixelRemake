@@ -15,6 +15,8 @@ public class GoliathAccount implements JsonMetaSerializable, Serializable {
     private UUID id = UUID.randomUUID();
     private JsonMeta data = new JsonMeta();
 
+    private String token = null; // Don't serialize the token
+
     public GoliathAccount(String username, String salt, String hashedPassword) {
         this.username = username;
         this.salt = salt;
@@ -29,6 +31,13 @@ public class GoliathAccount implements JsonMetaSerializable, Serializable {
 
         //Hash the password.
         this.hashedPassword = hashPassword(password);
+    }
+
+    public String getToken() {
+        if (this.token == null) {
+            this.token = generateSalt() + generateSalt();
+        }
+        return this.token;
     }
 
     /**
