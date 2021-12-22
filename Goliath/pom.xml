@@ -44,7 +44,7 @@
 
     <build>
         <plugins>
-            <plugin>
+            <!--<plugin>
                 <groupId>org.lesscss</groupId>
                 <artifactId>lesscss-maven-plugin</artifactId>
                 <version>1.7.0.1.1</version>
@@ -60,7 +60,7 @@
                         </goals>
                     </execution>
                 </executions>
-            </plugin>
+            </plugin>-->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-antrun-plugin</artifactId>
@@ -75,13 +75,7 @@
                                 <exec executable="cmd" dir="${project.basedir}/src/main/typescript" failonerror="true"
                                     os="Windows 10"
                                 >
-                                    <arg line="/C yarn"/>
-                                </exec>
-                                <exec executable="cmd" dir="${project.basedir}/src/main/typescript" failonerror="true"
-                                      os="Windows 10"
-                                >
-                                    <arg line="/C yarn"/>
-                                    <arg value="build"/>
+                                    <arg line="/C build.bat"/>
                                 </exec>
                             </target>
                         </configuration>

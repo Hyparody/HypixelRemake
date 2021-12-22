@@ -1,1 +1,0 @@
-"use strict";(self.webpackChunkgoliath=self.webpackChunkgoliath||[]).push([[177],{170:(e,s,o)=>{const t=o(46);console.log("Creating home socket");const a=(0,t.io)("/home");a.on("testMessage",(e=>{console.log(e),a.emit("testMessage2","Yay, I responded to the message")}))}},e=>{e(e.s=170)}]);
