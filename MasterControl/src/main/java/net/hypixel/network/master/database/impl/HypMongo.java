@@ -1,4 +1,4 @@
-package net.hypixel.network.master.database;
+package net.hypixel.network.master.database.impl;
 
 import com.mongodb.BasicDBObject;
 import com.mongodb.ConnectionString;
@@ -9,6 +9,7 @@ import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.UpdateOptions;
 import net.hypixel.goliath.GoliathAccount;
+import net.hypixel.network.master.database.HypixelDatabase;
 import net.ultragrav.serializer.JsonMeta;
 import org.bson.BsonBinarySubType;
 import org.bson.Document;
@@ -17,7 +18,6 @@ import org.bson.codecs.UuidCodecProvider;
 import org.bson.codecs.configuration.CodecRegistries;
 import org.bson.codecs.configuration.CodecRegistry;
 import org.bson.types.Binary;
-import org.bson.types.ObjectId;
 
 import java.util.ArrayList;
 import java.util.List;

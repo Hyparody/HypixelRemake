@@ -1,40 +1,66 @@
 package net.hypixel.network.master.database;
 
 import com.mongodb.MongoCredential;
+import net.hypixel.config.master.DBConfig;
+import net.hypixel.network.master.MasterControl;
+import net.hypixel.network.master.connection.MasterRequestSubscription;
+import net.hypixel.network.master.connection.MasterRequestSubscriptions;
+import net.hypixel.network.master.connection.Server;
+import net.hypixel.network.master.database.impl.FlatFileDatabase;
+import net.hypixel.network.master.database.impl.HypMongo;
+import net.hypixel.network.master.event.MasterEventHandler;
+import net.hypixel.network.master.event.ServerDisconnectEvent;
+import net.hypixel.network.master.proxymanager.player.MasterPlayer;
 import net.hypixel.network.packet.database.request.RequestPlayerData;
 import net.hypixel.network.packet.database.request.RequestTrackPlayerData;
 import net.hypixel.network.packet.database.request.RequestUntrackPlayerData;
 import net.hypixel.network.packet.database.request.RequestUpdatePlayerData;
 import net.hypixel.network.packet.database.response.ResponsePlayerData;
 import net.hypixel.network.packet.database.response.ResponseTrackPlayerData;
-import net.hypixel.network.master.MasterControl;
-import net.hypixel.network.master.connection.MasterRequestSubscription;
-import net.hypixel.network.master.connection.MasterRequestSubscriptions;
-import net.hypixel.network.master.connection.Server;
-import net.hypixel.network.master.event.MasterEventHandler;
-import net.hypixel.network.master.event.ServerDisconnectEvent;
-import net.hypixel.network.master.proxymanager.player.MasterPlayer;
+import net.hypixel.util.FileUtil;
 import net.ultragrav.serializer.JsonMeta;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.File;
+import java.io.IOException;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class MasterDatabase {
-    private Logger logger = LoggerFactory.getLogger("MasterDatabase");
-
     public HypixelDatabase database;
     public ExecutorService service = Executors.newCachedThreadPool();
+    private Logger logger = LoggerFactory.getLogger("MasterDatabase");
 
     public MasterDatabase() {
         MasterRequestSubscriptions.getInstance().subscribe(this);
-        logger.debug("Creating HypMongo");
-        database = new HypMongo(MongoCredential.createCredential("hyptest", "hyparody", "hyptestpass".toCharArray())); //TODO credentials/remote
-        logger.debug("Connecting to database...");
-        database.init("127.0.0.1", 27017);
+        logger.debug("Loading database config...");
+        File dbCfg = new File("db.json");
+        DBConfig config;
+        if (dbCfg.exists()) {
+            config = FileUtil.readObjectJson(dbCfg, DBConfig.class);
+        } else {
+            logger.debug("No config found, defaulting to flatfile.");
+            config = new DBConfig(DBConfig.DBType.FLATFILE);
+            try {
+                dbCfg.createNewFile();
+                FileUtil.saveObjectJson(dbCfg, config);
+            } catch (IOException e) {
+                logger.error("Error while saving db config!", e);
+            }
+        }
+        this.database = switch (config.databaseType) {
+            case FLATFILE -> new FlatFileDatabase(new File("database"));
+            case MONGO -> new HypMongo(MongoCredential.createCredential(
+                    config.auth.get("username"),
+                    config.auth.get("database"),
+                    config.auth.<String>get("password").toCharArray()
+            ));
+        };
+
+        this.database.init(config.ip, config.port);
         logger.info("Connected to database.");
     }
 
