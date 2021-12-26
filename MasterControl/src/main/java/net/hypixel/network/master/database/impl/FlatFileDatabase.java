@@ -2,6 +2,7 @@ package net.hypixel.network.master.database.impl;
 
 import net.hypixel.goliath.GoliathAccount;
 import net.hypixel.network.master.database.HypixelDatabase;
+import net.hypixel.util.Pair;
 import net.ultragrav.serializer.GravSerializer;
 import net.ultragrav.serializer.JsonMeta;
 
@@ -73,6 +74,11 @@ public class FlatFileDatabase extends HypixelDatabase {
         LoadedData dat = getLoadedPlayer(player);
         if (dat == null) loadedPlayerData.put(player, dat = new LoadedData(new JsonMeta(), getUserFile(player)));
         dat.data.putAll(meta);
+    }
+
+    @Override
+    public List<Pair<UUID, String>> searchPlayers(String name) {
+        throw new UnsupportedOperationException("searchPlayers is not yet implemented on FlatFileDatabase");
     }
 
     @Override
