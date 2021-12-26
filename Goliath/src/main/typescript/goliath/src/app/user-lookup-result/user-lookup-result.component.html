@@ -1,0 +1,8 @@
+<div class="user-lookup-result">
+  <div *ngIf="!data">
+    <mat-progress-spinner mode="indeterminate" color="accent"></mat-progress-spinner>
+  </div>
+  <div *ngIf="data">
+    <json-editor [data]="data" (jsonChange)="jsonChange($event)"></json-editor>
+  </div>
+</div>

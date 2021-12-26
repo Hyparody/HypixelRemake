@@ -1,6 +1,7 @@
 package net.hypixel.goliath.socket;
 
 import io.socket.engineio.server.EngineIoServer;
+import io.socket.socketio.server.SocketIoNamespace;
 import io.socket.socketio.server.SocketIoServer;
 import io.socket.socketio.server.SocketIoSocket;
 import jakarta.servlet.ServletConfig;
@@ -33,7 +34,9 @@ public class GoliathSocketServlet extends HttpServlet {
         this.eioServer = new EngineIoServer();
         this.sioServer = new SocketIoServer(eioServer);
 
-        this.sioServer.namespace("/").on("connect", (objs) -> {
+        SocketIoNamespace io = this.sioServer.namespace("/");
+
+        io.on("connect", (objs) -> {
             System.out.println("Received websocket connection, awaiting authentification...");
 
             SocketIoSocket sock = ((SocketIoSocket) objs[0]);
@@ -67,6 +70,13 @@ public class GoliathSocketServlet extends HttpServlet {
             }
 
             sock.send("authenticated", acc.getUsername(), acc.getProfileImage());
+
+            sock.on("trackPlayerData", objs2 -> {
+                String id = (String) objs[2];
+                UUID id = UUID.fromString(id);
+
+                PlayerDataTracking.instance.track()
+            });
         });
     }
 

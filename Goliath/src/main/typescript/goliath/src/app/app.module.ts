@@ -12,7 +12,9 @@ import { NgChartsModule } from 'ng2-charts';
 import { ChartComponent } from './chart/chart.component';
 import { UserLookupComponent } from './user-lookup/user-lookup.component';
 import {MatIconModule} from "@angular/material/icon";
-import {NgxJsonViewerModule} from "ngx-json-viewer";
+import {NgJsonEditorModule} from "ang-jsoneditor";
+import { UserLookupResultComponent } from './user-lookup-result/user-lookup-result.component';
+import {MatProgressSpinnerModule} from "@angular/material/progress-spinner";
 
 @NgModule({
   declarations: [
@@ -20,7 +22,8 @@ import {NgxJsonViewerModule} from "ngx-json-viewer";
     HomeComponent,
     TopBarComponent,
     ChartComponent,
-    UserLookupComponent
+    UserLookupComponent,
+    UserLookupResultComponent
   ],
   imports: [
     BrowserModule,
@@ -30,7 +33,8 @@ import {NgxJsonViewerModule} from "ngx-json-viewer";
     MatButtonModule,
     NgChartsModule,
     MatIconModule,
-    NgxJsonViewerModule
+    NgJsonEditorModule,
+    MatProgressSpinnerModule
   ],
   providers: [],
   bootstrap: [AppComponent]
