@@ -2,7 +2,6 @@
     <input type="text" matInput placeholder="Search" #searchInput>
     <button matSuffix mat-button (click)="search(searchInput.value)"><mat-icon >search</mat-icon></button>
 </mat-form-field>
-
-<app-user-lookup-result [uuid]="'a4f368c7-c83c-4f5d-b199-4f7385b066c1'"></app-user-lookup-result>
+<p *ngIf="error">{{ error }}</p>
 
 <app-user-lookup-result *ngIf="uuid" [uuid]="uuid"></app-user-lookup-result>

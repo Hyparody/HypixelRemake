@@ -43,6 +43,10 @@ export class SocketService {
     this.socket.off(name);
     return this;
   }
+  once(name: string, listener: (...args: any[]) => void): this {
+    this.socket.once(name, listener);
+    return this;
+  }
 
   emit(name: string, ...args: any[]): void {
     if (this.authenticated) {
