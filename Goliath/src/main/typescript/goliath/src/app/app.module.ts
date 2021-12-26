@@ -16,6 +16,9 @@ import {NgJsonEditorModule} from "ang-jsoneditor";
 import { UserLookupResultComponent } from './user-lookup-result/user-lookup-result.component';
 import {MatProgressSpinnerModule} from "@angular/material/progress-spinner";
 
+import { MatFormFieldModule } from "@angular/material/form-field";
+import { MatInputModule } from "@angular/material/input";
+
 @NgModule({
   declarations: [
     AppComponent,
@@ -34,7 +37,9 @@ import {MatProgressSpinnerModule} from "@angular/material/progress-spinner";
     NgChartsModule,
     MatIconModule,
     NgJsonEditorModule,
-    MatProgressSpinnerModule
+    MatProgressSpinnerModule,
+    MatFormFieldModule,
+    MatInputModule
   ],
   providers: [],
   bootstrap: [AppComponent]

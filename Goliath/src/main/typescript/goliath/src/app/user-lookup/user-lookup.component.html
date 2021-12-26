@@ -1,3 +1,8 @@
 <p>user-lookup works!</p>
 
-<app-user-lookup-result [uuid]="'test'"></app-user-lookup-result>
+<mat-form-field>
+    <input type="text" matInput placeholder="Search" #searchInput>
+    <button matSuffix mat-button (click)="search(searchInput.value)"><mat-icon >search</mat-icon></button>
+</mat-form-field>
+
+<app-user-lookup-result *ngIf="uuid" [uuid]="uuid"></app-user-lookup-result>

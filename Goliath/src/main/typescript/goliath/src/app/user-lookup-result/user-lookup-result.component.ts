@@ -21,8 +21,10 @@ export class UserLookupResultComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.socketService.socket.on("playerdata-" + this.uuid, data => {
-
+      this.data = data
     });
+
+    this.data = {uuid:"123", headUrl:"123.png"}
 
     this.socketService.socket.send("trackPlayerData", this.uuid);
   }

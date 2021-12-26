@@ -8,9 +8,15 @@ import {SocketService} from "../socket.service";
 })
 export class UserLookupComponent implements OnInit {
 
+  uuid:string|undefined;
+
   constructor(private socketService: SocketService) { }
 
   ngOnInit(): void {
   }
 
+  search(value:string) {
+    this.uuid="123";
+    console.log(value)
+  }
 }
