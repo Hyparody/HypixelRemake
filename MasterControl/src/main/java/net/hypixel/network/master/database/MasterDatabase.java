@@ -5,6 +5,7 @@ import net.hypixel.config.master.DBConfig;
 import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.connection.MasterRequestSubscription;
 import net.hypixel.network.master.connection.MasterRequestSubscriptions;
+import net.hypixel.network.master.connection.RequestMaker;
 import net.hypixel.network.master.connection.Server;
 import net.hypixel.network.master.database.impl.FlatFileDatabase;
 import net.hypixel.network.master.database.impl.HypMongo;
@@ -82,7 +83,7 @@ public class MasterDatabase {
     }
 
     @MasterRequestSubscription
-    private void onRequestPlayerData(Server server, RequestPlayerData request) {
+    private void onRequestPlayerData(RequestMaker server, RequestPlayerData request) {
         MasterPlayer player = MasterControl.getInstance().proxyManager.playerManager.getPlayer(request.player);
         if (player != null) {
             ResponsePlayerData response = new ResponsePlayerData(player.data);
@@ -127,7 +128,7 @@ public class MasterDatabase {
             player.data.putAll(request.reduced, false);
 
             player.trackingUpdates.forEach(server -> {
-                server.connection.request(request);
+                server.getConnection().request(request);
             });
         } else {
             CompletableFuture<MasterPlayer> future = MasterControl.getInstance().proxyManager.playerManager.getLoadedOrLoadingPlayer(request.player);

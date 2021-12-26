@@ -1,6 +1,6 @@
 import {Component, Input, OnDestroy, OnInit} from '@angular/core';
 import {SocketService} from "../socket.service";
-import {JsonEditorOptions} from "ang-jsoneditor";
+import {JsonEditorOptions, JsonEditorTreeNode} from "ang-jsoneditor";
 
 @Component({
   selector: 'app-user-lookup-result',
@@ -16,22 +16,25 @@ export class UserLookupResultComponent implements OnInit, OnDestroy {
 
   constructor(private socketService: SocketService) {
     this.editorOptions = new JsonEditorOptions();
-    this.editorOptions.name = this.uuid;
+    this.editorOptions.name = 'playerdata';
+    this.editorOptions.onEditable = (node: JsonEditorTreeNode | {}) => {
+      let node2 = node as JsonEditorTreeNode;
+      return !(node2.field === "_id" && node2.path.length == 1); // Disable editing _id
+    }
+    this.editorOptions.enableTransform = true;
+
+    (<any> window).testEditor = this;
   }
 
   ngOnInit(): void {
-    this.socketService.socket.on("playerdata-" + this.uuid, data => {
-      this.data = data
-    });
+    this.socketService.on("playerdata-" + this.uuid, data => this.data = data);
 
-    this.data = {uuid:"123", headUrl:"123.png"}
-
-    this.socketService.socket.send("trackPlayerData", this.uuid);
+    this.socketService.emit("trackPlayerData", this.uuid);
   }
 
   ngOnDestroy() {
-    this.socketService.socket.off("playerdata-" + this.uuid);
-    this.socketService.socket.send("untrackPlayerData", this.uuid);
+    this.socketService.off("playerdata-" + this.uuid);
+    this.socketService.emit("untrackPlayerData", this.uuid);
   }
 
   jsonChange(event: any) {
