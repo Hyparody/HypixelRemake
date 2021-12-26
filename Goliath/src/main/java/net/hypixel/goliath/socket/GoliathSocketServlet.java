@@ -9,10 +9,14 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletRequestWrapper;
 import jakarta.servlet.http.HttpServletResponse;
+import net.hypixel.goliath.GoliathAccount;
+import net.hypixel.goliath.session.AccountManager;
 
 import java.io.IOException;
-import java.util.Timer;
-import java.util.TimerTask;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 public class GoliathSocketServlet extends HttpServlet {
     public static GoliathSocketServlet instance;
@@ -30,15 +34,39 @@ public class GoliathSocketServlet extends HttpServlet {
         this.sioServer = new SocketIoServer(eioServer);
 
         this.sioServer.namespace("/").on("connect", (objs) -> {
-            System.out.println("def websocket");
-        });
-        this.sioServer.namespace("/home").on("connect", (objs) -> {
-            System.out.println("home websocket");
+            System.out.println("Received websocket connection, awaiting authentification...");
+
             SocketIoSocket sock = ((SocketIoSocket) objs[0]);
-            sock.on("testMessage2", (objs2) -> {
-                System.out.println("Yay: " + objs2[0]);
+            CompletableFuture<String> authFuture = new CompletableFuture<>();
+            sock.on("auth", objs2 -> {
+                // Ignore invalid auth requests
+                if (objs2.length != 1 || !(objs2[0] instanceof String)) return;
+
+                // Complete authentication
+                authFuture.complete((String) objs2[0]);
             });
-            System.out.println("Socket: " + sock);
+
+            String token;
+            try {
+                token = authFuture.get(5, TimeUnit.SECONDS);
+            } catch(TimeoutException e) {
+                sock.disconnect(true);
+                return;
+            } catch (InterruptedException | ExecutionException e) {
+                e.printStackTrace();
+                sock.disconnect(true);
+                return;
+            }
+            // Stop listening for authentication
+            sock.off("auth");
+
+            GoliathAccount acc = AccountManager.accounts.get(token);
+            if (acc == null) {
+                sock.disconnect(true);
+                return;
+            }
+
+            sock.send("authenticated", acc.getUsername(), acc.getProfileImage());
         });
     }
 

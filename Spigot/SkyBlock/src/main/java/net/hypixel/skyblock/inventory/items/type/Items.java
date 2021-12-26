@@ -10,6 +10,8 @@ public class Items {
         return item;
     }
 
+    Item CUSTOM = register(new Item("CUSTOM", null, null));
+
     Item STONE = register(new Item("STONE", Material.STONE, Tier.COMMON));
 
     public static Item lookup(String id) {

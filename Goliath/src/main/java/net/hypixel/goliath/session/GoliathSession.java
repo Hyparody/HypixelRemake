@@ -8,6 +8,7 @@ import java.io.Serializable;
 import java.util.concurrent.CompletableFuture;
 
 public class GoliathSession implements Serializable {
+    public String token;
     public GoliathAccount account = null;
 
     public static GoliathSession getSession(HttpServletRequest request) {
@@ -15,6 +16,7 @@ public class GoliathSession implements Serializable {
         if (session != null)
             return session;
         session = new GoliathSession();
+        session.token = request.getSession().getId();
         request.getSession().setAttribute("goliathSession", session);
         return session;
     }
@@ -25,6 +27,7 @@ public class GoliathSession implements Serializable {
                 .queue().thenAccept(res -> {
                     future.complete(res.isResult());
                     this.account = res.account;
+                    AccountManager.addAccount(this.token, this.account);
                 });
         return future;
     }

@@ -13,6 +13,7 @@ export class SocketService {
 
     this.socket.on("connect", () => {
       console.log("This is a test!");
+      console.log("We found a token: " + (<any> window).goliath_session);
     })
   }
 }

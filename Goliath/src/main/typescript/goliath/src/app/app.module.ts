@@ -10,13 +10,17 @@ import {MatToolbarModule} from "@angular/material/toolbar";
 import {MatButtonModule} from "@angular/material/button";
 import { NgChartsModule } from 'ng2-charts';
 import { ChartComponent } from './chart/chart.component';
+import { UserLookupComponent } from './user-lookup/user-lookup.component';
+import {MatIconModule} from "@angular/material/icon";
+import {NgxJsonViewerModule} from "ngx-json-viewer";
 
 @NgModule({
   declarations: [
     AppComponent,
     HomeComponent,
     TopBarComponent,
-    ChartComponent
+    ChartComponent,
+    UserLookupComponent
   ],
   imports: [
     BrowserModule,
@@ -24,7 +28,9 @@ import { ChartComponent } from './chart/chart.component';
     BrowserAnimationsModule,
     MatToolbarModule,
     MatButtonModule,
-    NgChartsModule
+    NgChartsModule,
+    MatIconModule,
+    NgxJsonViewerModule
   ],
   providers: [],
   bootstrap: [AppComponent]
