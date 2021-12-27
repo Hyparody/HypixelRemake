@@ -27,17 +27,12 @@ export class UserLookupComponent implements OnInit {
         );
     }
 
-    async searchPlayer(query: string) {
-        this.socketService.emit('searchPlayer', query, (response: any) => {
-            //this.options = response;
+    async searchPlayer(query: string): Promise<PlayerEntry[]> {
+        return new Promise(resolve => {
+            this.socketService.emit('searchPlayer', query, (response: any) => {
+                resolve(response);
+            });
         });
-        return [{
-            _id: "a4f368c7-c83c-4f5d-b199-4f7385b066c1",
-            playername: "UltraDev",
-        }, {
-            _id: "59206113-120e-41b6-8128-d724cbc9a898",
-            playername: "_covy"
-        }]
     }
 
     ngOnInit(): void {

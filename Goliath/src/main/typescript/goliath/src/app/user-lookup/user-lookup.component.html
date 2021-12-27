@@ -2,9 +2,10 @@
     <input type="text" matInput placeholder="Search" #searchInput [formControl]="myControl" [matAutocomplete]="auto">
     <button matSuffix mat-button (click)="search(searchInput.value)"><mat-icon >search</mat-icon></button>
 
-    <mat-autocomplete autoActiveFirstOption #auto>
+    <mat-autocomplete #auto>
         <mat-option *ngFor="let option of optionsObservable | async" [value]="option.playername">
-          {{option}}
+          <img src="https://crafatar.com/avatars/{{option._id}}?overlay&size=25" style="margin: 10px 10px 10px 0; float: left; display: block;" alt="">
+          {{option.playername}}
         </mat-option>
     </mat-autocomplete>
 </mat-form-field>
