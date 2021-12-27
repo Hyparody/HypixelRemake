@@ -28,6 +28,11 @@ public class ResponsePartyInvite extends ConnResponse {
     }
 
     public enum PartyInviteResult {
-        SUCCESS, ALREADY_IN_PARTY, ALREADY_INVITED, INVALID_PARTY, INVALID_PLAYER, FAILURE
+        SUCCESS,
+//        ALREADY_IN_PARTY, We don't have this error on hypixel as it is a massive privacy issue
+        ALREADY_INVITED,
+        INVALID_PARTY,
+        INVALID_PLAYER,
+        FAILURE
     }
 }
