@@ -1,5 +1,13 @@
 import {Component, OnInit} from '@angular/core';
 import {SocketService} from "../socket.service";
+import {FormControl} from '@angular/forms';
+import { defer, Observable, of } from 'rxjs';
+import {map, startWith} from 'rxjs/operators';
+
+interface PlayerEntry {
+  _id: string;
+  playername: string;
+}
 
 @Component({
   selector: 'app-user-lookup',
@@ -8,14 +16,29 @@ import {SocketService} from "../socket.service";
 })
 export class UserLookupComponent implements OnInit {
   uuid: string | undefined;
-
   error: string | undefined;
+  myControl = new FormControl();
+  optionsObservable: Observable<PlayerEntry[] | undefined>;
 
   constructor(private socketService: SocketService) {
+    this.myControl.valueChanges.pipe(
+      startWith(''),
+      map(value => this.searchPlayer(value)),
+    );
+    this.optionsObservable = defer(this.searchPlayer);
   }
 
-  ngOnInit(): void {
+  async searchPlayer(query: string) {
+    this.socketService.emit('searchPlayer', query, (response: any) => {
+      //this.options = response;
+    });
+    return [{
+      _id:"a4f368c7-c83c-4f5d-b199-4f7385b066c1",
+      playername:"UltraDev",
+    }]
   }
+
+  ngOnInit(): void {}
 
   search(value: string) {
     this.socketService.once("lookup_" + value, (res) => {
@@ -29,6 +52,5 @@ export class UserLookupComponent implements OnInit {
     // TODO: Should we use the Mojang API to have real autocompletions and UUID instead of converting through the server?
 
     this.uuid = "a4f368c7-c83c-4f5d-b199-4f7385b066c1";
-    console.log(value)
   }
 }

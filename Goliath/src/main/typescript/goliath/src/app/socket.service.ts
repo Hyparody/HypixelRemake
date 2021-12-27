@@ -48,7 +48,7 @@ export class SocketService {
     return this;
   }
 
-  emit(name: string, ...args: any[]): void {
+  emit(name: string, ...args: (any | ((...params: any[]) => void))[]): void {
     if (this.authenticated) {
       this.socket.emit(name, ...args);
     } else {
