@@ -82,7 +82,7 @@
                                 <exec executable="cmd" dir="${project.basedir}/src/main/typescript" failonerror="true"
                                     os="Windows 10"
                                 >
-                                    <arg line="/C build.bat"/>
+                                    <!--<arg line="/C build.bat"/> -->
                                 </exec>
                             </target>
                         </configuration>

@@ -4,10 +4,7 @@ import com.mongodb.BasicDBObject;
 import com.mongodb.ConnectionString;
 import com.mongodb.MongoClientSettings;
 import com.mongodb.MongoCredential;
-import com.mongodb.client.FindIterable;
-import com.mongodb.client.MongoClient;
-import com.mongodb.client.MongoClients;
-import com.mongodb.client.MongoCollection;
+import com.mongodb.client.*;
 import com.mongodb.client.model.UpdateOptions;
 import net.hypixel.goliath.GoliathAccount;
 import net.hypixel.network.master.database.HypixelDatabase;
@@ -69,14 +66,16 @@ public class HypMongo extends HypixelDatabase {
 
     @Override
     public List<Pair<UUID, String>> searchPlayers(String name) {
-        FindIterable<Document> it = playerData.find(
+        MongoCursor<Document> it = playerData.find(
                 new Document()
-                        .append("playername", new Document("$regex", "").append("$options", "i"))
-        ).limit(100).projection(new Document("playername", 1));
+                        .append("playername", new Document("$regex", name).append("$options", "i"))
+        ).limit(100).projection(new Document("playername", 1)).iterator();
 
         List<Pair<UUID, String>> ret = new ArrayList<>(100);
-        for (Document doc : it) {
-            ret.add(new Pair<>(doc.get("_id", UUID.class), doc.getString("name")));
+        while (it.hasNext()) {
+            Document doc = it.next();
+            JsonMeta meta = docToJsonMeta(doc);
+            ret.add(new Pair<>(meta.get("_id"), meta.get("playername")));
         }
         return ret;
     }

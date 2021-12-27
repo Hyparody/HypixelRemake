@@ -5,50 +5,44 @@ import {from, Observable, switchMap} from 'rxjs';
 import {startWith} from 'rxjs/operators';
 
 interface PlayerEntry {
-    _id: string;
-    playername: string;
+  _id: string;
+  playername: string;
 }
 
 @Component({
-    selector: 'app-user-lookup',
-    templateUrl: './user-lookup.component.html',
-    styleUrls: ['./user-lookup.component.css']
+  selector: 'app-user-lookup',
+  templateUrl: './user-lookup.component.html',
+  styleUrls: ['./user-lookup.component.css']
 })
 export class UserLookupComponent implements OnInit {
-    uuid: string | undefined;
-    error: string | undefined;
-    myControl = new FormControl();
-    optionsObservable: Observable<PlayerEntry[] | undefined>;
+  uuid: string | undefined;
+  error: string | undefined;
+  myControl = new FormControl();
+  optionsObservable: Observable<PlayerEntry[] | undefined>;
 
-    constructor(private socketService: SocketService) {
-        this.optionsObservable = this.myControl.valueChanges.pipe(
-            startWith(''),
-            switchMap(value => from(this.searchPlayer(value)))
-        );
-    }
+  options: PlayerEntry[] | undefined;
 
-    async searchPlayer(query: string): Promise<PlayerEntry[]> {
-        return new Promise(resolve => {
-            this.socketService.emit('searchPlayer', query, (response: any) => {
-                resolve(response);
-            });
-        });
-    }
+  constructor(private socketService: SocketService) {
+    this.optionsObservable = this.myControl.valueChanges.pipe(
+      startWith(''),
+      switchMap(value => from(this.searchPlayer(value)))
+    );
+  }
 
-    ngOnInit(): void {
-    }
+  async searchPlayer(query: string): Promise<PlayerEntry[]> {
+    return new Promise(resolve => {
+      this.socketService.emit('searchPlayer', query, (response: any) => {
+        this.options = response;
+        resolve(response);
+      });
+    });
+  }
 
-    search(value: string) {
-        this.socketService.once("lookup_" + value, (res) => {
-            if (res.uuid) {
-                this.uuid = res.uuid;
-            } else {
-                this.error = "Could not find that user!";
-            }
-        });
-        this.socketService.emit("playerLookup", value);
-        // TODO: Should we use the Mojang API to have real autocompletions and UUID instead of converting through the server?
+  ngOnInit(): void {
+  }
 
-        this.uuid = "a4f368c7-c83c-4f5d-b199-4f7385b066c1";
-    }
+  search(value: string) {
+    if (!this.options) return;
+    this.uuid = this.options!.filter(opt => opt.playername.toLowerCase() === value.toLowerCase())[0]._id;
+  }
 }

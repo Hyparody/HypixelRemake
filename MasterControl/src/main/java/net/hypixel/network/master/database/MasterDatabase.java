@@ -147,10 +147,15 @@ public class MasterDatabase {
 
     @MasterRequestSubscription
     public void onSearchPlayer(RequestMaker requestMaker, RequestSearchPlayer req) {
+        logger.debug("Received searchPlayer request: " + req.getSearch());
         service.submit(() -> {
-            List<Pair<UUID, String>> results = database.searchPlayers(req.getSearch());
+            try {
+                List<Pair<UUID, String>> results = database.searchPlayers(req.getSearch());
 
-            requestMaker.respond(req.reqId, new ResponseSearchPlayer(results));
+                requestMaker.respond(req.reqId, new ResponseSearchPlayer(results));
+            } catch(Exception e) {
+                e.printStackTrace();
+            }
         });
     }
 

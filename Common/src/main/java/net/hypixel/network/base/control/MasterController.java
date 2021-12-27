@@ -25,7 +25,9 @@ import net.hypixel.network.packet.database.request.RequestUntrackPlayerData;
 import net.hypixel.network.packet.database.response.ResponsePlayerData;
 import net.hypixel.network.packet.database.response.ResponseTrackPlayerData;
 import net.hypixel.network.packet.goliath.request.RequestGoliathLogin;
+import net.hypixel.network.packet.goliath.request.RequestSearchPlayer;
 import net.hypixel.network.packet.goliath.response.ResponseGoliathLogin;
+import net.hypixel.network.packet.goliath.response.ResponseSearchPlayer;
 import net.hypixel.network.packet.instance.request.RequestUpdateGameState;
 import net.hypixel.network.packet.map.request.RequestMap;
 import net.hypixel.network.packet.map.request.RequestMapEdit;
@@ -207,6 +209,9 @@ public class MasterController {
     // Goliath
     public ControlAction<ResponseGoliathLogin> goliathLogin(String username, String password) {
         return action(new RequestGoliathLogin(username, password));
+    }
+    public ControlAction<ResponseSearchPlayer> searchPlayer(String query) {
+        return action(new RequestSearchPlayer(query));
     }
 
     // Mater
