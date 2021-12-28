@@ -65,8 +65,22 @@ public class FlatFileDatabase extends HypixelDatabase {
 
     @Override
     public JsonMeta getPlayerData(UUID player) {
-        LoadedData dat = getLoadedPlayer(player);
-        return dat == null ? null : dat.getData();
+        return getPlayerData(player, true);
+    }
+    private JsonMeta getPlayerData(UUID player, boolean cache) {
+        if (cache) {
+            LoadedData dat = getLoadedPlayer(player);
+            return dat == null ? null : dat.getData();
+        } else {
+            File file = getUserFile(player);
+            if (!file.exists()) return null;
+            try {
+                return JsonMeta.deserialize(new GravSerializer(new FileInputStream(file)));
+            } catch(IOException e) {
+                e.printStackTrace();
+                return null;
+            }
+        }
     }
 
     @Override
@@ -78,7 +92,20 @@ public class FlatFileDatabase extends HypixelDatabase {
 
     @Override
     public List<Pair<UUID, String>> searchPlayers(String name) {
-        throw new UnsupportedOperationException("searchPlayers is not yet implemented on FlatFileDatabase");
+        File[] list = this.usersDir.listFiles();
+        assert list != null;
+
+        List<Pair<UUID, String>> ret = new ArrayList<>();
+
+        for (File f : list) {
+            UUID id = UUID.fromString(f.getName().replace(".ff", ""));
+            JsonMeta data = getPlayerData(id, false);
+            if (data == null) continue;
+            String playerName = data.get("playername");
+
+            ret.add(new Pair<>(id, playerName));
+        }
+        return ret;
     }
 
     @Override
