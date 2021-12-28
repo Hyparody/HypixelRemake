@@ -102,6 +102,7 @@ public class FlatFileDatabase extends HypixelDatabase {
             JsonMeta data = getPlayerData(id, false);
             if (data == null) continue;
             String playerName = data.get("playername");
+            if (!playerName.toLowerCase().contains(name.toLowerCase())) continue;
 
             ret.add(new Pair<>(id, playerName));
         }
