@@ -12,6 +12,10 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 
 public class DevMapCreator {
+    public static void main(String[] args) {
+        openWindow();
+    }
+
     public static void openWindow() {
         JFrame window = new JFrame("HyParody Map Creator");
         window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -26,8 +30,10 @@ public class DevMapCreator {
         JLabel mapNameLabel = new JLabel("Map Name:");
         mapNameLabel.setForeground(Color.WHITE);
         namePanel.add(mapNameLabel);
-
         JTextField nameField = new JTextField(15);
+        nameField.setBackground(Color.DARK_GRAY);
+        nameField.setForeground(Color.WHITE);
+        nameField.setBorder(null);
         namePanel.add(nameField);
 
         JPanel modePanel = new JPanel();

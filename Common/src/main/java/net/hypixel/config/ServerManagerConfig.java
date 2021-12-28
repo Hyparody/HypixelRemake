@@ -6,6 +6,9 @@ import net.ultragrav.serializer.JsonMeta;
 
 import java.io.File;
 
+/**
+ * Config for a ServerManager
+ */
 public class ServerManagerConfig extends BaseConfig {
     /**
      * ServerManager IP to be used for subservers, if null it will be obtained from MasterControl

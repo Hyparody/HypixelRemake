@@ -7,6 +7,9 @@ import net.ultragrav.serializer.JsonMeta;
 
 import java.io.File;
 
+/**
+ * Config for a Lobby
+ */
 public class LobbyConfig extends ServerConfig {
     public GameType gameType;
     public String map;

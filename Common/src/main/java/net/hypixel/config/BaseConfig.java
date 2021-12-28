@@ -4,6 +4,10 @@ import lombok.AllArgsConstructor;
 import net.ultragrav.serializer.JsonMeta;
 import net.ultragrav.serializer.JsonMetaSerializable;
 
+/**
+ * Basic config for anything that requires a
+ * MasterControl connection.
+ */
 @AllArgsConstructor
 public abstract class BaseConfig implements JsonMetaSerializable {
     public final String masterControlIp;

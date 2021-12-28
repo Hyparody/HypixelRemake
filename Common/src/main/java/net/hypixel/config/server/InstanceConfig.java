@@ -8,6 +8,9 @@ import net.ultragrav.serializer.JsonMeta;
 
 import java.io.File;
 
+/**
+ * Config for an Instance, a.k.a. a "mini" server.
+ */
 public class InstanceConfig extends ServerConfig {
     public final GameType gameType;
     public final GameMode gameMode;

@@ -5,6 +5,9 @@ import net.ultragrav.serializer.JsonMeta;
 
 import java.io.File;
 
+/**
+ * Config for a MapEdit instance
+ */
 public class MapeditConfig extends ServerConfig {
     public final String map;
 

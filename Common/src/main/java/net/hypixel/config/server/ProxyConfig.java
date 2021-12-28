@@ -5,6 +5,9 @@ import net.ultragrav.serializer.JsonMeta;
 
 import java.io.File;
 
+/**
+ * Config for a proxy
+ */
 public class ProxyConfig extends ServerConfig {
     public ProxyConfig(String masterControlIp, int masterControlPort, String masterControlKey, String name, String ip, int port) {
         super(masterControlIp, masterControlPort, masterControlKey, name, ip, port);

@@ -5,6 +5,9 @@ import net.ultragrav.serializer.JsonMeta;
 
 import java.io.File;
 
+/**
+ * Config for a Goliath (Web Control Panel) server
+ */
 public class GoliathConfig extends BaseConfig {
     public GoliathConfig(String masterControlIp, int masterControlPort, String masterControlKey) {
         super(masterControlIp, masterControlPort, masterControlKey);

@@ -1,13 +1,14 @@
 package net.hypixel.dev.runner;
 
 import javax.swing.*;
+import java.io.File;
 
 public class RunnerPanel {
     private JFrame window;
 
     private JTabbedPane tabbedPane;
 
-    public RunnerPanel() {
+    public RunnerPanel(File dir) {
         this.window = new JFrame("HyParody Runner");
         window.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
 

@@ -3,6 +3,10 @@ package net.hypixel.config.server;
 import net.hypixel.config.BaseConfig;
 import net.ultragrav.serializer.JsonMeta;
 
+/**
+ * Config for any type of server.
+ * Contains server name, ip, and port, and details for MasterControl.
+ */
 public abstract class ServerConfig extends BaseConfig {
     public final String name;
     public final String ip;
