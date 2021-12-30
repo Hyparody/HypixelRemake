@@ -1,40 +1,70 @@
 package net.hypixel.network.master.database;
 
 import com.mongodb.MongoCredential;
+import net.hypixel.config.master.DBConfig;
+import net.hypixel.network.master.MasterControl;
+import net.hypixel.network.master.connection.MasterRequestSubscription;
+import net.hypixel.network.master.connection.MasterRequestSubscriptions;
+import net.hypixel.network.master.connection.RequestMaker;
+import net.hypixel.network.master.database.impl.FlatFileDatabase;
+import net.hypixel.network.master.database.impl.HypMongo;
+import net.hypixel.network.master.event.MasterEventHandler;
+import net.hypixel.network.master.event.ServerDisconnectEvent;
+import net.hypixel.network.master.proxymanager.player.MasterPlayer;
 import net.hypixel.network.packet.database.request.RequestPlayerData;
 import net.hypixel.network.packet.database.request.RequestTrackPlayerData;
 import net.hypixel.network.packet.database.request.RequestUntrackPlayerData;
 import net.hypixel.network.packet.database.request.RequestUpdatePlayerData;
 import net.hypixel.network.packet.database.response.ResponsePlayerData;
 import net.hypixel.network.packet.database.response.ResponseTrackPlayerData;
-import net.hypixel.network.master.MasterControl;
-import net.hypixel.network.master.connection.MasterRequestSubscription;
-import net.hypixel.network.master.connection.MasterRequestSubscriptions;
-import net.hypixel.network.master.connection.Server;
-import net.hypixel.network.master.event.MasterEventHandler;
-import net.hypixel.network.master.event.ServerDisconnectEvent;
-import net.hypixel.network.master.proxymanager.player.MasterPlayer;
+import net.hypixel.network.packet.goliath.request.RequestSearchPlayer;
+import net.hypixel.network.packet.goliath.response.ResponseSearchPlayer;
+import net.hypixel.util.FileUtil;
+import net.hypixel.util.Pair;
 import net.ultragrav.serializer.JsonMeta;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.io.File;
+import java.io.IOException;
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class MasterDatabase {
-    private Logger logger = LoggerFactory.getLogger("MasterDatabase");
-
     public HypixelDatabase database;
     public ExecutorService service = Executors.newCachedThreadPool();
+    private Logger logger = LoggerFactory.getLogger("MasterDatabase");
 
     public MasterDatabase() {
         MasterRequestSubscriptions.getInstance().subscribe(this);
-        logger.debug("Creating HypMongo");
-        database = new HypMongo(MongoCredential.createCredential("hyptest", "hyparody", "hyptestpass".toCharArray())); //TODO credentials/remote
-        logger.debug("Connecting to database...");
-        database.init("127.0.0.1", 27017);
+        logger.debug("Loading database config...");
+        File dbCfg = new File("db.json");
+        DBConfig config;
+        if (dbCfg.exists()) {
+            config = FileUtil.readObjectJson(dbCfg, DBConfig.class);
+        } else {
+            logger.debug("No config found, defaulting to flatfile.");
+            config = new DBConfig(DBConfig.DBType.FLATFILE);
+            try {
+                dbCfg.createNewFile();
+                FileUtil.saveObjectJson(dbCfg, config);
+            } catch (IOException e) {
+                logger.error("Error while saving db config!", e);
+            }
+        }
+        this.database = switch (config.databaseType) {
+            case FLATFILE -> new FlatFileDatabase(new File("database"));
+            case MONGO -> new HypMongo(MongoCredential.createCredential(
+                    config.auth.get("username"),
+                    config.auth.get("database"),
+                    config.auth.<String>get("password").toCharArray()
+            ));
+        };
+
+        this.database.init(config.ip, config.port);
         logger.info("Connected to database.");
     }
 
@@ -56,7 +86,7 @@ public class MasterDatabase {
     }
 
     @MasterRequestSubscription
-    private void onRequestPlayerData(Server server, RequestPlayerData request) {
+    private void onRequestPlayerData(RequestMaker server, RequestPlayerData request) {
         MasterPlayer player = MasterControl.getInstance().proxyManager.playerManager.getPlayer(request.player);
         if (player != null) {
             ResponsePlayerData response = new ResponsePlayerData(player.data);
@@ -74,34 +104,34 @@ public class MasterDatabase {
     }
 
     @MasterRequestSubscription
-    private void onTrackPlayerData(Server server, RequestTrackPlayerData request) {
+    private void onTrackPlayerData(RequestMaker server, RequestTrackPlayerData request) {
         MasterPlayer player = MasterControl.getInstance().proxyManager.playerManager.getPlayer(request.player);
         if (player != null) {
             player.trackingUpdates.add(server);
         }
         // If the player was null, we cannot track their data, so return false
-        server.connection.respond(request.reqId, new ResponseTrackPlayerData(request.player, player != null));
+        server.getConnection().respond(request.reqId, new ResponseTrackPlayerData(request.player, player != null));
     }
 
     @MasterRequestSubscription
-    private void onUntrackPlayerData(Server server, RequestUntrackPlayerData request) {
+    private void onUntrackPlayerData(RequestMaker server, RequestUntrackPlayerData request) {
         MasterPlayer player = MasterControl.getInstance().proxyManager.playerManager.getPlayer(request.player);
         if (player != null) {
             player.trackingUpdates.remove(server);
         }
         // If the player was null, we cannot track their data, so return false
-        server.connection.respond(request.reqId, new ResponseTrackPlayerData(request.player, false));
+        server.getConnection().respond(request.reqId, new ResponseTrackPlayerData(request.player, false));
     }
 
     @MasterRequestSubscription
-    private void onRequestUpdatePlayerData(Server sender, RequestUpdatePlayerData request) {
+    private void onRequestUpdatePlayerData(RequestMaker sender, RequestUpdatePlayerData request) {
         logger.debug("Received PlayerData update request for " + request.player + ", changes: " + request.reduced.toString());
         MasterPlayer player = MasterControl.getInstance().proxyManager.playerManager.getPlayer(request.player);
         if (player != null) {
             player.data.putAll(request.reduced, false);
 
             player.trackingUpdates.forEach(server -> {
-                server.connection.request(request);
+                server.getConnection().request(request);
             });
         } else {
             CompletableFuture<MasterPlayer> future = MasterControl.getInstance().proxyManager.playerManager.getLoadedOrLoadingPlayer(request.player);
@@ -113,6 +143,20 @@ public class MasterDatabase {
             }
         }
         service.submit(() -> database.upsertPlayerData(request.player, request.reduced)); //Possibly change to setting data when player logs off (if they're online)
+    }
+
+    @MasterRequestSubscription
+    public void onSearchPlayer(RequestMaker requestMaker, RequestSearchPlayer req) {
+        logger.debug("Received searchPlayer request: " + req.getSearch());
+        service.submit(() -> {
+            try {
+                List<Pair<UUID, String>> results = database.searchPlayers(req.getSearch());
+
+                requestMaker.respond(req.reqId, new ResponseSearchPlayer(results));
+            } catch(Exception e) {
+                e.printStackTrace();
+            }
+        });
     }
 
     @MasterEventHandler

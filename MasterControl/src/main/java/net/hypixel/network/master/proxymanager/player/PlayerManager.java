@@ -136,6 +136,13 @@ public class PlayerManager {
             JsonMeta meta = MasterControl.getInstance().database.loadPlayerDataSync(id);
             logger.debug("PlayerData obtained: " + meta.toString());
 
+            if (!meta.has("playername") || !name.equals(meta.get("playername"))) {
+                // Add playername to data
+                meta.set("playername", name);
+                MasterControl.getInstance().database.database.upsertPlayerData(id, new JsonMeta()
+                        .set("playername", name));
+            }
+
             //Create player.
             MasterPlayer player = new MasterPlayer(id, name, proxy, meta);
 

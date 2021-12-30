@@ -1,7 +1,6 @@
 package net.hypixel.goliath.session;
 
 import jakarta.servlet.http.HttpServletRequest;
-import net.hypixel.goliath.AccountManager;
 import net.hypixel.goliath.GoliathAccount;
 import net.hypixel.goliath.GoliathMain;
 
@@ -9,7 +8,7 @@ import java.io.Serializable;
 import java.util.concurrent.CompletableFuture;
 
 public class GoliathSession implements Serializable {
-    private String sessionId;
+    public String token;
     public GoliathAccount account = null;
 
     public static GoliathSession getSession(HttpServletRequest request) {
@@ -17,7 +16,7 @@ public class GoliathSession implements Serializable {
         if (session != null)
             return session;
         session = new GoliathSession();
-        session.sessionId = request.getSession().getId();
+        session.token = request.getSession().getId();
         request.getSession().setAttribute("goliathSession", session);
         return session;
     }
@@ -28,8 +27,7 @@ public class GoliathSession implements Serializable {
                 .queue().thenAccept(res -> {
                     future.complete(res.isResult());
                     this.account = res.account;
-
-                    AccountManager.byToken.put(sessionId, this.account);
+                    AccountManager.addAccount(this.token, this.account);
                 });
         return future;
     }

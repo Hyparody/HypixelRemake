@@ -1,14 +1,14 @@
-package net.hypixel.network.master.database;
+package net.hypixel.network.master.database.impl;
 
 import com.mongodb.BasicDBObject;
 import com.mongodb.ConnectionString;
 import com.mongodb.MongoClientSettings;
 import com.mongodb.MongoCredential;
-import com.mongodb.client.MongoClient;
-import com.mongodb.client.MongoClients;
-import com.mongodb.client.MongoCollection;
+import com.mongodb.client.*;
 import com.mongodb.client.model.UpdateOptions;
 import net.hypixel.goliath.GoliathAccount;
+import net.hypixel.network.master.database.HypixelDatabase;
+import net.hypixel.util.Pair;
 import net.ultragrav.serializer.JsonMeta;
 import org.bson.BsonBinarySubType;
 import org.bson.Document;
@@ -17,7 +17,6 @@ import org.bson.codecs.UuidCodecProvider;
 import org.bson.codecs.configuration.CodecRegistries;
 import org.bson.codecs.configuration.CodecRegistry;
 import org.bson.types.Binary;
-import org.bson.types.ObjectId;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -63,6 +62,22 @@ public class HypMongo extends HypixelDatabase {
                 ),
                 UPSERT
         );
+    }
+
+    @Override
+    public List<Pair<UUID, String>> searchPlayers(String name) {
+        MongoCursor<Document> it = playerData.find(
+                new Document()
+                        .append("playername", new Document("$regex", name).append("$options", "i"))
+        ).limit(100).projection(new Document("playername", 1)).iterator();
+
+        List<Pair<UUID, String>> ret = new ArrayList<>(100);
+        while (it.hasNext()) {
+            Document doc = it.next();
+            JsonMeta meta = docToJsonMeta(doc);
+            ret.add(new Pair<>(meta.get("_id"), meta.get("playername")));
+        }
+        return ret;
     }
 
     private Document jsonMetaToDocument(JsonMeta meta) {

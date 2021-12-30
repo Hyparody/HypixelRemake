@@ -40,6 +40,13 @@
             <artifactId>socket.io-server</artifactId>
             <version>3.0.2-JAKARTA</version>
         </dependency>
+
+        <dependency>
+            <groupId>org.apache.tomcat</groupId>
+            <artifactId>tomcat-catalina</artifactId>
+            <version>10.1.0-M8</version>
+            <scope>provided</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -75,7 +82,7 @@
                                 <exec executable="cmd" dir="${project.basedir}/src/main/typescript" failonerror="true"
                                     os="Windows 10"
                                 >
-                                    <arg line="/C build.bat"/>
+                                    <!--<arg line="/C build.bat"/> -->
                                 </exec>
                             </target>
                         </configuration>

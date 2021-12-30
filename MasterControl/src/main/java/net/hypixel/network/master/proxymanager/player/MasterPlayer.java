@@ -7,6 +7,7 @@ import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.balance.group.IdentifiedQueuedGroup;
 import net.hypixel.network.master.balance.group.QueuedGroup;
 import net.hypixel.network.master.balance.instance.Instance;
+import net.hypixel.network.master.connection.RequestMaker;
 import net.hypixel.network.master.connection.Server;
 import net.hypixel.network.master.proxymanager.Proxy;
 import net.hypixel.network.master.proxymanager.command.MasterPlayerSender;
@@ -27,7 +28,7 @@ public class MasterPlayer implements MasterPlayerSender {
     public final Proxy proxy;
     public final JsonMeta data;
 
-    public final Set<Server> trackingUpdates = new HashSet<>();
+    public final Set<RequestMaker> trackingUpdates = new HashSet<>();
 
     public MasterPlayer(UUID id, String name, Proxy proxy, JsonMeta data) {
         this.id = id;

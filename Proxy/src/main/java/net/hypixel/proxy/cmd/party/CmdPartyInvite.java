@@ -17,9 +17,13 @@ public class CmdPartyInvite extends BungeeCommand {
     @Override
     protected void perform() {
         String playerName = getArgument(0);
+        // TODO: Differentiate between non-existant players and offline players
         HyProxy.getInstance().connection.controller.playerLookup(playerName, Collections.singletonList("rank")).queue((r) -> {
             if (r.playerInfo == null) {
-                tell(String.format("No player is online by the name %s.", playerName));
+                tell("&9&m-----------------------------");
+//                tell("&cCouldn't find a player with that name!"); Doesn't exist
+                tell("&cYou cannot invite that player since they're not online.");
+                tell("&9&m-----------------------------");
                 return;
             }
 
@@ -27,7 +31,7 @@ public class CmdPartyInvite extends BungeeCommand {
                     .queue((r1) -> {
                         if (r1.result == ResponsePartyInvite.PartyInviteResult.SUCCESS) {
                             //Success
-                            if(r1.created) {
+                            if (r1.created) {
                                 //TODO
                             } else {
                                 //TODO

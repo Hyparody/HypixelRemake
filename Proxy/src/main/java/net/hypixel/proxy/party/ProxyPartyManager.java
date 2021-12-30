@@ -8,7 +8,6 @@ import net.hypixel.network.subscriptions.RequestSubscription;
 import java.util.UUID;
 
 public class ProxyPartyManager extends PartyManager {
-
     public ProxyPartyManager() {
 
     }
