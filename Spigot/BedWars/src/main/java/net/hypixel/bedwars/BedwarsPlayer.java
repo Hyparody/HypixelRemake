@@ -47,6 +47,7 @@ public class BedwarsPlayer extends TeamPlayer<Bedwars> {
     private int respawnTimer = -1;
     private int respawnTask = -1;
     public long lastTrapped = -1;
+    public long lastShout = -1;
 
     public BedwarsStats stats = new BedwarsStats();
 

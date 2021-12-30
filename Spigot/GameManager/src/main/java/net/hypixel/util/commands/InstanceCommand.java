@@ -13,4 +13,8 @@ public abstract class InstanceCommand<T extends GamePlayer, G extends Game<T, ?,
 
         this.game = game;
     }
+
+    public T getGamePlayer() {
+        return game.getPlayerManager().getPlayer(getSender().getUniqueId());
+    }
 }
