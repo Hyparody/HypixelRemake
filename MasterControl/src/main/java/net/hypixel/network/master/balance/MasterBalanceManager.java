@@ -2,6 +2,7 @@ package net.hypixel.network.master.balance;
 
 import net.hypixel.network.base.map.HypixelMap;
 import net.hypixel.network.base.server.BasicServerReport;
+import net.hypixel.network.base.server.ServerInfo;
 import net.hypixel.network.base.server.ServerType;
 import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.balance.instance.Instance;
@@ -103,10 +104,10 @@ public class MasterBalanceManager {
     private void onGetServer(RequestMaker maker, RequestGetPlayerServer request) {
         MasterPlayer player = MasterControl.getInstance().proxyManager.playerManager.getPlayer(request.player);
         if (player == null || player.getServer() == null) {
-            maker.respond(request.reqId, new ResponseGetPlayerServer((String) null));
+            maker.respond(request.reqId, new ResponseGetPlayerServer((ServerInfo) null));
             return;
         }
-        maker.respond(request.reqId, new ResponseGetPlayerServer(player.getServer().getServerInfo().name));
+        maker.respond(request.reqId, new ResponseGetPlayerServer(player.getServer().getServerInfo()));
     }
 
     @MasterRequestSubscription

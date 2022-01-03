@@ -288,6 +288,7 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
 
     @RequestSubscription
     public void onShutdownRequest(RequestServerShutdown req) {
+        System.out.println("Received shutdown request: " + req.reason);
         if (req.force) {
             Bukkit.shutdown();
         } else {

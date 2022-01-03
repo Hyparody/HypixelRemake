@@ -16,6 +16,7 @@
     <modules>
         <module>GameManager</module>
         <module>BedWars</module>
+        <module>Duels</module>
         <module>SkyBlock</module>
 
         <module>MapEdit</module>

@@ -25,6 +25,10 @@ public abstract class Packet implements JsonMetaSerializable {
 
     public static int registerPacket(Class<? extends Packet> c) {
         PacketInfo info = c.getAnnotation(PacketInfo.class);
+        Class<?> prev = REGISTRY.get(info.name());
+        if (prev != null) {
+            System.out.println("Attempted to register packet twice (prev: " + prev.getName() + ", new: " + c.getName() + ")");
+        }
         REGISTRY.register(info.name(), c);
         return REGISTRY.getId(c);
     }

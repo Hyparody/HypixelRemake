@@ -1,0 +1,5 @@
+name: Duels
+version: ${project.version}
+main: net.hypixel.duels.Duels
+depend: [GameManager]
+authors: [Grav, UltraDev]
