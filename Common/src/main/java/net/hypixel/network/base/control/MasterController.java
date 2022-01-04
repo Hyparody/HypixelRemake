@@ -46,6 +46,7 @@ import net.hypixel.network.packet.player.response.ResponsePlayerBulk;
 import net.hypixel.network.packet.playercount.request.RequestNetworkCount;
 import net.hypixel.network.packet.playercount.response.ResponseNetworkCount;
 import net.hypixel.network.packet.proxy.request.*;
+import net.hypixel.network.packet.proxy.response.ResponseGetPlayerServer;
 import net.hypixel.network.packet.proxy.response.ResponseMovePlayer;
 import net.hypixel.network.packet.proxy.response.ResponsePlayerJoin;
 import net.hypixel.network.packet.proxy.response.ResponsePlayerLogin;
@@ -127,6 +128,9 @@ public class MasterController {
 
     public ControlAction<ResponseMovePlayer> movePlayerServer(UUID player, ServerInfo server) {
         return action(new RequestMovePlayerServer(player, server));
+    }
+    public ControlAction<ResponseGetPlayerServer> getPlayerServer(UUID player) {
+        return action(new RequestGetPlayerServer(player));
     }
 
     public ControlAction<ResponsePlayer> playerLookup(UUID player, List<String> requestedValues) {

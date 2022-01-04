@@ -231,7 +231,7 @@ public class PlayerManager {
 
                 // Proxy tracks updates
                 pl.trackingUpdates.add(proxy);
-            } catch(Exception e) {
+            } catch (Exception e) {
                 logger.error("Error while assigning server", e);
             }
         });
@@ -306,7 +306,8 @@ public class PlayerManager {
         }
 
         JsonMeta responseData = new JsonMeta();
-        request.requestedData.forEach(r -> responseData.set(r, player.data.get(r), false));
+        if (request.requestedData != null)
+            request.requestedData.forEach(r -> responseData.set(r, player.data.get(r), false));
 
         server.getConnection().respond(request.reqId, new ResponsePlayer(new BasePlayerInfo(player.id, player.name, responseData)));
     }

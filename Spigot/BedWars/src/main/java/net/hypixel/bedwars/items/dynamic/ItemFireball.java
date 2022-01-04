@@ -22,6 +22,12 @@ import java.util.Set;
 import java.util.UUID;
 
 public class ItemFireball extends DynamicItemHandler {
+    private static final Set<Material> unbreakable = new HashSet<>();
+    static {
+        unbreakable.add(Material.BED_BLOCK);
+        unbreakable.add(Material.ENDER_STONE);
+        unbreakable.add(Material.STAINED_GLASS);
+    }
 
     Set<UUID> fired = new HashSet<>();
 
@@ -68,10 +74,6 @@ public class ItemFireball extends DynamicItemHandler {
     private void onImpact(ExplosionPrimeEvent event) {
         if (fired.remove(event.getEntity().getUniqueId())) {
             event.setCancelled(true);
-            Set<Material> unbreakable = new HashSet<>();
-            unbreakable.add(Material.BED_BLOCK);
-            unbreakable.add(Material.ENDER_STONE);
-            unbreakable.add(Material.STAINED_GLASS);
 
             System.out.println("Running explosion with radius: " + event.getRadius());
             Explosion explosion = Explosion.builder()

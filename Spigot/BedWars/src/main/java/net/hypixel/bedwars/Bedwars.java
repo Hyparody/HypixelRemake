@@ -186,14 +186,17 @@ public final class Bedwars extends TeamGame<BedwarsPlayer, BedwarsTeam, BedwarsM
      * Register the commands.
      */ //TODO move to game manager?
     private void registerCommands() {
-        new ListTeamsCommand(this).register();
-        new ListPlayersCommand(this).register();
-        new ForceStartCommand(this).register();
-        new ForceEndCommand(this).register();
         new SendNBTCommand(this).register();
         new DebugCommand(this).register();
         new Debug2Command(this).register();
         new TpWorldCommand(this).register();
+
+        new ListTeamsCommand(this).register();
+        new ListPlayersCommand(this).register();
+        new ForceStartCommand(this).register();
+        new ForceEndCommand(this).register();
+
+        new ShoutCommand(this).register();
     }
 
     /**
