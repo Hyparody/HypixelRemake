@@ -2,9 +2,8 @@ package net.hypixel.proxy.cmd;
 
 import net.hypixel.player.PermissionLevel;
 import net.hypixel.proxy.HyProxy;
+import net.hypixel.util.FutureUtil;
 import net.ultragrav.command.provider.impl.StringProvider;
-
-import java.util.UUID;
 
 public class CmdFind extends HypixelCommand {
     public CmdFind(HyProxy proxy) {
@@ -21,14 +20,11 @@ public class CmdFind extends HypixelCommand {
     protected void perform() {
         String player = getArgument(0);
 
-        getProxy().connection.controller.playerLookup(player, null).thenAccept(res -> {
-            if (res.playerInfo == null) {
-                tell("&cThat player is not online.");
-                return;
-            }
-            UUID id = res.playerInfo.id;
-            getProxy().connection.controller.getPlayerServer(id)
-                    .thenAccept(res2 -> tell("&a" + res.playerInfo.name + " is on " + res2.server.name));
-        });
+        getProxy().connection.controller.playerLookup(player, null)
+                .thenApply(res -> res.playerInfo)
+                .thenApply(FutureUtil.nonNull("&cThat player is not online."))
+                .thenCompose(FutureUtil.composeKeep(info -> getProxy().connection.controller.getPlayerServer(info.id)))
+                .thenAccept(pair -> tell("&a" + pair.getLeft().name + " is on " + pair.getRight().server.name))
+                .exceptionally(FutureUtil.acceptError(this::tell));
     }
 }
