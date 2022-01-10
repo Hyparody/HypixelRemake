@@ -23,11 +23,12 @@ public class CmdMaster extends HypixelCommand {
     protected void perform() {
         List<String> cmd = getArgument(0);
 
-        getProxy().connection.controller.masterCommand(getSender().getUniqueId(), String.join(" ", cmd)).queue();
+        getProxy().connection.controller.masterCommand(getSender().getUniqueId(), String.join(" ", cmd));
     }
 
     @Override
     public List<String> getTabCompletions(UltraSender sender, List<String> args) {
-        return getProxy().connection.controller.masterCommandTabComplete(sender.getUniqueId(), String.join(" ", args)).queue().join().completions;
+        return getProxy().connection.controller.masterCommandTabComplete(sender.getUniqueId(), String.join(" ", args))
+                .join().completions;
     }
 }

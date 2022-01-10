@@ -1,10 +1,14 @@
 import {Injectable} from '@angular/core';
 import {io, Socket} from 'socket.io-client'
-import {ReservedOrUserEventNames, ReservedOrUserListener} from "@socket.io/component-emitter";
 
 interface WaitingEmit {
   name: string;
   args: any[]
+}
+
+interface UserData {
+  username: string;
+  profileImage: string;
 }
 
 @Injectable({
@@ -14,7 +18,7 @@ export class SocketService {
   private socket: Socket;
   private waiting: WaitingEmit[] = [];
 
-  private authenticated: boolean = false;
+  private account: UserData | undefined;
 
   constructor() {
     console.log("Creating websocket!");
@@ -28,9 +32,12 @@ export class SocketService {
       console.log("Authenticating as " + token);
       this.socket.emit("goliathAuth", token);
     });
-    this.socket.on("authenticated", () => { // TODO: Handle incoming data
+    this.socket.on("authenticated", (name, profileImage) => {
       console.log("Authenticated!");
-      this.authenticated = true;
+      this.account = {
+        username: name,
+        profileImage: profileImage
+      };
       this.waiting.forEach(w => this.emit(w.name, ...w.args));
     })
   }
@@ -49,7 +56,7 @@ export class SocketService {
   }
 
   emit(name: string, ...args: (any | ((...params: any[]) => void))[]): void {
-    if (this.authenticated) {
+    if (this.account) {
       this.socket.emit(name, ...args);
     } else {
       this.waiting.push({name: name, args: args});

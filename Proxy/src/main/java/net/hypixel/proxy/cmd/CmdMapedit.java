@@ -22,6 +22,6 @@ public class CmdMapedit extends HypixelCommand {
         ProxyPlayer pl = getProxyPlayer();
         String map = getArgument(0);
 
-        getProxy().connection.controller.mapEdit(map, pl.getId()).queue();
+        getProxy().connection.controller.mapEdit(map, pl.getId());
     }
 }

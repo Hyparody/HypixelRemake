@@ -2,9 +2,8 @@ package net.hypixel.gamemanager.lobby.lobbies.main;
 
 import net.hypixel.gamemanager.cmd.map.CmdMapdata;
 import net.hypixel.gamemanager.lobby.Lobby;
-import net.hypixel.gamemanager.lobby.map.LobbyMap;
 import net.hypixel.gamemanager.lobby.LobbyPlayer;
-import net.hypixel.gamemanager.lobby.map.LobbyMapData;
+import net.hypixel.gamemanager.lobby.map.LobbyMap;
 import net.hypixel.gamemanager.lobby.map.LobbyMapParser;
 import net.hypixel.gamemanager.lobby.map.MainLobbyMapParser;
 import net.hypixel.gamemanager.scoreboard.SBElement;
@@ -31,7 +30,7 @@ public class MainLobby extends Lobby<LobbyPlayer<MainLobby>, MainLobbyMapData> {
     public void masterUpdate() {
         super.masterUpdate();
 
-        connectionManager.controller.networkCount().queue().thenAccept(res ->
+        connectionManager.controller.networkCount().thenAccept(res ->
                 this.networkCount = res.players);
     }
 

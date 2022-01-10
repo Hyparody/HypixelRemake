@@ -5,7 +5,6 @@ import net.hypixel.network.base.game.GameModes;
 import net.hypixel.player.PermissionLevel;
 import net.hypixel.proxy.HyProxy;
 import net.ultragrav.command.provider.EZProvider;
-import net.ultragrav.command.wrapper.chat.TextUtil;
 
 public class CmdPlay extends HypixelCommand {
     public CmdPlay(HyProxy proxy) {
@@ -22,7 +21,8 @@ public class CmdPlay extends HypixelCommand {
     protected void perform() {
         GameMode mode = getArgument(0);
 
-        getProxy().connection.controller.queuePlayer(getSender().getUniqueId(), mode).queue().thenAccept(res -> {
+        getProxy().connection.controller.queuePlayer(getSender().getUniqueId(), mode)
+                .thenAccept(res -> {
             String message = switch (res.result) {
                 case SUCCESS -> null;
                 case NOT_PARTY_LEADER -> "&cOnly the party leader can warp you into a game! Have them click an NPC or &b/party leave";
@@ -34,7 +34,7 @@ public class CmdPlay extends HypixelCommand {
 
             if (message == null) return;
 
-            getSender().sendMessage(TextUtil.comp(message));
+            tell(message);
         });
     }
 }

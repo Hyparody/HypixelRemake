@@ -1,6 +1,5 @@
 package net.hypixel.proxy.cmd.party;
 
-import net.hypixel.network.packet.party.response.ResponsePartyInvite;
 import net.hypixel.proxy.HyProxy;
 import net.ultragrav.command.Parameter;
 import net.ultragrav.command.platform.BungeeCommand;
@@ -18,7 +17,7 @@ public class CmdPartyInvite extends BungeeCommand {
     protected void perform() {
         String playerName = getArgument(0);
         // TODO: Differentiate between non-existant players and offline players
-        HyProxy.getInstance().connection.controller.playerLookup(playerName, Collections.singletonList("rank")).queue((r) -> {
+        HyProxy.getInstance().connection.controller.playerLookup(playerName, Collections.singletonList("rank")).thenAccept((r) -> {
             if (r.playerInfo == null) {
                 tell("&9&m-----------------------------");
 //                tell("&cCouldn't find a player with that name!"); Doesn't exist
@@ -28,18 +27,16 @@ public class CmdPartyInvite extends BungeeCommand {
             }
 
             HyProxy.getInstance().connection.controller.partyInviteOrCreate(getSender().getUniqueId(), r.playerInfo.id)
-                    .queue((r1) -> {
-                        if (r1.result == ResponsePartyInvite.PartyInviteResult.SUCCESS) {
+                    .thenAccept((r1) -> {
+//                        if (r1.result == ResponsePartyInvite.PartyInviteResult.SUCCESS) {
                             //Success
-                            if (r1.created) {
-                                //TODO
-                            } else {
-                                //TODO
-                            }
-                        } else {
+//                            if (r1.created) {
+//                            } else {
+//                            } TODO
+//                        } else {
                             //Failure
-                            tell("Failed. " + r1.result.toString());
-                        }
+//                            tell("Failed. " + r1.result.toString());
+//                        }
                     });
         });
     }

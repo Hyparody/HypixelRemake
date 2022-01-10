@@ -1,7 +1,5 @@
 package net.hypixel.network.base.control.action;
 
-import net.hypixel.network.base.connection.ConnResponse;
-
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
 

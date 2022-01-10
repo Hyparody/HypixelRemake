@@ -56,7 +56,7 @@ public class HypixelPlayerManager<T extends HypixelPlayer> {
     public void removePlayer(T player) {
         if (player == null) return;
         players.remove(player.getId());
-        client.controller.untrackPlayerData(player.getId()).queue();
+        client.controller.untrackPlayerData(player.getId());
     }
 
     public void queueSave(HypixelPlayer player) {
@@ -82,7 +82,7 @@ public class HypixelPlayerManager<T extends HypixelPlayer> {
 
     public void handleLogin(UUID id) {
         CompletableFuture<ResponsePlayerData> playerDataFuture = client.controller.
-                playerData(id, true).queue();
+                playerData(id, true);
 
         JsonMeta data = playerDataFuture.join().data;
 

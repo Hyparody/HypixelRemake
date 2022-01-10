@@ -1,16 +1,14 @@
 package net.hypixel.proxy.player;
 
 import net.hypixel.network.base.game.GameType;
-import net.hypixel.network.base.game.GameTypes;
-import net.hypixel.player.HypixelPlayer;
 import net.hypixel.network.base.server.ServerInfo;
+import net.hypixel.player.HypixelPlayer;
 import net.hypixel.proxy.HyProxy;
 import net.md_5.bungee.api.connection.ProxiedPlayer;
 import net.ultragrav.chat.components.Component;
 import net.ultragrav.chat.converters.BungeeConverter;
 import net.ultragrav.command.wrapper.chat.TextUtil;
 import net.ultragrav.serializer.JsonMeta;
-import org.w3c.dom.Text;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -35,11 +33,8 @@ public class ProxyPlayer extends HypixelPlayer {
     }
 
     public CompletableFuture<ServerInfo> assignLobby(GameType type) {
-        CompletableFuture<ServerInfo> future = new CompletableFuture<>();
-        parent.connection.controller.assignLobby(type).queue().thenAccept(srv -> {
-            future.complete(srv.serverInfo);
-        });
-        return future;
+        return parent.connection.controller.assignLobby(type)
+                .thenApply(srv -> srv.serverInfo);
     }
 
     public CompletableFuture<Boolean> sendToLobby(GameType type) {

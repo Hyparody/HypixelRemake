@@ -19,20 +19,19 @@ public class ServerManager {
     }
 
     public CompletableFuture<ServerInfo> getServer(String name) {
-        CompletableFuture<ServerInfo> future = new CompletableFuture<>();
         if (loadedServers.containsKey(name)) {
-            future.complete(loadedServers.get(name));
-            return future;
+            return CompletableFuture.completedFuture(loadedServers.get(name));
         }
 
-        parent.connection.controller.getServer(name).queue(res -> future.complete(getServer(res.info)));
-        return future;
+        return parent.connection.controller.getServer(name)
+                .thenApply(res -> getServer(res.info));
     }
 
     public ServerInfo getServer(net.hypixel.network.base.server.ServerInfo info) {
         if (loadedServers.containsKey(info.name)) {
             ServerInfo srv = loadedServers.get(info.name);
-            if (srv.getAddress().getHostString().equals(info.ip) && srv.getAddress().getPort() == info.port) {
+            InetSocketAddress addr = (InetSocketAddress) srv.getSocketAddress();
+            if (addr.getHostString().equals(info.ip) && addr.getPort() == info.port) {
                 return loadedServers.get(info.name);
             }
         }

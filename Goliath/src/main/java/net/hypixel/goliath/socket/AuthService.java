@@ -55,9 +55,9 @@ public class AuthService {
                 SocketListeners.attach(socket);
 
                 System.out.println("Sending authentication success...");
-//            socket.send("authenticated", acc.getUsername(), acc.getProfileImage());
-                socket.send("authenticated");
-            } catch(Exception e) {
+                socket.send("authenticated", acc.getUsername(), acc.getProfileImage());
+//                socket.send("authenticated");
+            } catch (Exception e) {
                 e.printStackTrace();
             }
         });

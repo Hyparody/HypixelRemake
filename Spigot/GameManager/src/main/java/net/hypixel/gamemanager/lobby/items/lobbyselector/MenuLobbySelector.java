@@ -93,7 +93,7 @@ public class MenuLobbySelector extends Menu {
         MenuElement ret = new MenuElement(item.build());
         if (canJoin) {
             ret.setClickHandler(ev -> {
-                player.parent.connectionManager.controller.movePlayerServer(ev.getWhoClicked().getUniqueId(), report.getServerInfo()).queue();
+                player.parent.connectionManager.controller.movePlayerServer(ev.getWhoClicked().getUniqueId(), report.getServerInfo());
                 ev.getWhoClicked().closeInventory();
             });
         }

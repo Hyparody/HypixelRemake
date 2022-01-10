@@ -39,9 +39,7 @@ public class SocketListeners {
                     (SocketIoSocket.ReceivedByLocalAcknowledgementCallback) objs2[1];
 
             GoliathMain.instance.connection.controller.playerData(uuid, false)
-                    .queue().thenAccept(res -> {
-                        callback.sendAcknowledgement(new JSONObject(res.data.asMap()));
-                    });
+                    .thenAccept(res -> callback.sendAcknowledgement(new JSONObject(res.data.asMap())));
         });
 
         socket.on("searchPlayer", objs2 -> {
@@ -53,7 +51,7 @@ public class SocketListeners {
                     (SocketIoSocket.ReceivedByLocalAcknowledgementCallback) objs2[1];
 
             GoliathMain.instance.connection.controller.searchPlayer(name)
-                    .queue().thenAccept(res -> {
+                    .thenAccept(res -> {
                         JSONArray ret = new JSONArray();
                         for (Pair<UUID, String> ent : res.getResult()) {
                             ret.put(new JSONObject()

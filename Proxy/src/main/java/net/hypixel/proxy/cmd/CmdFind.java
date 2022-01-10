@@ -21,17 +21,14 @@ public class CmdFind extends HypixelCommand {
     protected void perform() {
         String player = getArgument(0);
 
-        getProxy().connection.controller.playerLookup(player, null)
-                .queue().thenAccept(res -> {
+        getProxy().connection.controller.playerLookup(player, null).thenAccept(res -> {
             if (res.playerInfo == null) {
                 tell("&cThat player is not online.");
                 return;
             }
             UUID id = res.playerInfo.id;
             getProxy().connection.controller.getPlayerServer(id)
-                    .queue().thenAccept(res2 -> {
-               tell("&a" + res.playerInfo.name + " is on " + res2.server.name);
-            });
+                    .thenAccept(res2 -> tell("&a" + res.playerInfo.name + " is on " + res2.server.name));
         });
     }
 }

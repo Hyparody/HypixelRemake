@@ -30,7 +30,7 @@ public class JoinEvent implements Listener {
         String name = ev.getConnection().getName();
 
         CompletableFuture<ResponsePlayerJoin> playerDataFuture = parent.connection.controller.
-                playerJoin(id, name).queue();
+                playerJoin(id, name);
 
         JsonMeta data = playerDataFuture.join().getData();
         parent.getPlayerManager().getLoadedData().put(id, data);
@@ -41,7 +41,7 @@ public class JoinEvent implements Listener {
         parent.getPlayerManager().getLoadedData().remove(ev.getPlayer().getUniqueId());
         parent.getPlayerManager().removePlayer(parent.getPlayerManager().getPlayer(ev.getPlayer()));
 
-        parent.connection.controller.playerQuit(ev.getPlayer().getUniqueId()).queue();
+        parent.connection.controller.playerQuit(ev.getPlayer().getUniqueId());
     }
 
     @EventHandler
@@ -54,13 +54,15 @@ public class JoinEvent implements Listener {
 
             JsonMeta data = parent.getPlayerManager().getLoadedData().get(ev.getPlayer().getUniqueId());
             if (data == null) {
-                data = parent.connection.controller.playerData(ev.getPlayer().getUniqueId(), true).queue().join().data;
+                data = parent.connection.controller.playerData(ev.getPlayer().getUniqueId(), true)
+                        .join().data;
             }
             ProxyPlayer player = new ProxyPlayer(parent, ev.getPlayer(), data);
             parent.getPlayerManager().addPlayer(player);
 
             System.out.println("Getting assigned server...");
-            ServerInfo info = parent.connection.controller.assignJoinServer(player.getId()).queue().join().getServerInfo();
+            ServerInfo info = parent.connection.controller.assignJoinServer(player.getId())
+                    .join().getServerInfo();
 
             System.out.println("Got: " + info);
 

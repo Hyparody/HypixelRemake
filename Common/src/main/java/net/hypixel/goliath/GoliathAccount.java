@@ -73,7 +73,7 @@ public class GoliathAccount implements JsonMetaSerializable, Serializable {
                 meta.get("hashedPassword")
         );
         account.id = UUID.fromString(meta.get("id"));
-        account.data = meta.get("data");
+        account.data = meta.getOrSet("data", new JsonMeta()); // Create blank JsonMeta
         return account;
     }
 
@@ -188,13 +188,12 @@ public class GoliathAccount implements JsonMetaSerializable, Serializable {
 
     @Override
     public JsonMeta serialize() {
-        JsonMeta meta = new JsonMeta();
-        meta.set("username", username);
-        meta.set("salt", salt);
-        meta.set("hashedPassword", hashedPassword);
-        meta.set("id", id.toString());
-        meta.set("data", data);
-        return meta;
+        return new JsonMeta()
+                .set("username", username)
+                .set("salt", salt)
+                .set("hashedPassword", hashedPassword)
+                .set("id", id.toString())
+                .set("data", data);
     }
 
     public JsonMeta getData() {

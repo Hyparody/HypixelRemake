@@ -1,7 +1,6 @@
 package net.hypixel.gamemanager.game;
 
 import lombok.Getter;
-import lombok.Setter;
 import net.hypixel.config.server.InstanceConfig;
 import net.hypixel.gamemanager.GamePlayer;
 import net.hypixel.gamemanager.Server;
@@ -13,8 +12,8 @@ import net.hypixel.gamemanager.scoreboard.HypixelBoardManager;
 import net.hypixel.network.base.game.GameState;
 import net.hypixel.network.base.server.ServerInfo;
 import net.hypixel.network.base.server.ServerState;
-import net.hypixel.network.packet.instance.request.RequestIdentifyInstance;
 import net.hypixel.network.packet.basic.request.RequestServerShutdown;
+import net.hypixel.network.packet.instance.request.RequestIdentifyInstance;
 import net.hypixel.network.packet.map.response.ResponseMap;
 import net.hypixel.network.subscriptions.RequestSubscription;
 import net.hypixel.network.subscriptions.RequestSubscriptions;
@@ -139,7 +138,7 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
 
         //Check if map bytes have already been received.
         if (this.mapBytes == null) { //Request map bytes from master control.
-            ResponseMap map = connectionManager.controller.getMap(config.map).complete();
+            ResponseMap map = connectionManager.controller.getMap(config.map).join();
             this.mapBytes = StandardCompressor.instance.decompress(map.map.map); //lol
         }
 
@@ -168,7 +167,7 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
     public void joinServer(T player) {
 
         //Notify master control of the join
-        connectionManager.controller.updatePlayerServer(player.getId()).queue();
+        connectionManager.controller.updatePlayerServer(player.getId());
 
         if (getGameState() == GameState.QUEUE) {
 
@@ -183,14 +182,14 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
      * Add this instance to the match maker
      */
     private void matchMakerEnter() {
-        connectionManager.controller.enterMatchMaker(getMaxPlayers(), getPlayerManager().getPlayers().size()).queue();
+        connectionManager.controller.enterMatchMaker(getMaxPlayers(), getPlayerManager().getPlayers().size());
     }
 
     /**
      * Remove this instance from the match maker
      */
     private void matchMakerExit() {
-        connectionManager.controller.exitMatchMaker().queue();
+        connectionManager.controller.exitMatchMaker();
     }
 
     public void update() {
@@ -298,6 +297,6 @@ public abstract class Game<T extends GamePlayer, M extends MapData, MM extends M
 
     public void setGameState(GameState state) {
         this.gameState = state;
-        connectionManager.controller.updateGameState(state).queue();
+        connectionManager.controller.updateGameState(state);
     }
 }

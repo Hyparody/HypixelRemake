@@ -86,7 +86,7 @@ public abstract class Server<P extends GamePlayer, M extends MapData, MM extends
 
         //Load party and player data
         CompletableFuture<ResponsePartyByPlayer> partyFuture = connectionManager.controller.
-                partyByPlayer(e.getUniqueId()).queue();
+                partyByPlayer(e.getUniqueId());
 
         Party party = partyFuture.join().party;
         partyManager.updatePlayerParty(e.getUniqueId(), party == null ? null : party.getId());

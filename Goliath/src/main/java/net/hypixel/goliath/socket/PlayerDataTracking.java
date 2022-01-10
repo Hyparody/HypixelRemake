@@ -67,10 +67,10 @@ public class PlayerDataTracking {
 
         public void track() {
             GoliathMain.instance.connection.controller.playerData(id, true)
-                    .queue().thenAccept(res -> update(res.data));
+                    .thenAccept(res -> update(res.data));
         }
         public void untrack() {
-            GoliathMain.instance.connection.controller.untrackPlayerData(id).queue();
+            GoliathMain.instance.connection.controller.untrackPlayerData(id);
         }
 
         public void update(JsonMeta dat) {

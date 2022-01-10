@@ -24,7 +24,7 @@ public class GoliathSession implements Serializable {
     public CompletableFuture<Boolean> login(String username, String password) {
         CompletableFuture<Boolean> future = new CompletableFuture<>();
         GoliathMain.instance.connection.controller.goliathLogin(username, password)
-                .queue().thenAccept(res -> {
+                .thenAccept(res -> {
                     future.complete(res.isResult());
                     this.account = res.account;
                     AccountManager.addAccount(this.token, this.account);

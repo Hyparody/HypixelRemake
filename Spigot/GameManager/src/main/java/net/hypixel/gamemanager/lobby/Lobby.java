@@ -12,7 +12,6 @@ import net.hypixel.gamemanager.game.Result;
 import net.hypixel.gamemanager.lobby.cmd.*;
 import net.hypixel.gamemanager.lobby.items.LobbyItems;
 import net.hypixel.gamemanager.lobby.listeners.BlockEvents;
-import net.hypixel.gamemanager.listeners.ChatEvent;
 import net.hypixel.gamemanager.lobby.listeners.DamageEvents;
 import net.hypixel.gamemanager.lobby.listeners.NoHungerEvent;
 import net.hypixel.gamemanager.lobby.map.LobbyMap;
@@ -25,12 +24,12 @@ import net.hypixel.gamemanager.scoreboard.CustomTeamManager;
 import net.hypixel.gamemanager.scoreboard.HypixelBoardManager;
 import net.hypixel.gamemanager.scoreboard.SBElement;
 import net.hypixel.network.api.priv.party.Party;
-import net.hypixel.network.packet.basic.request.RequestServerShutdown;
-import net.hypixel.network.packet.party.response.ResponsePartyByPlayer;
 import net.hypixel.network.base.map.HypixelMap;
 import net.hypixel.network.base.server.BasicServerReport;
 import net.hypixel.network.base.server.ServerInfo;
 import net.hypixel.network.base.server.ServerState;
+import net.hypixel.network.packet.basic.request.RequestServerShutdown;
+import net.hypixel.network.packet.party.response.ResponsePartyByPlayer;
 import net.hypixel.network.subscriptions.RequestSubscription;
 import net.hypixel.network.subscriptions.RequestSubscriptions;
 import net.hypixel.player.PermissionLevel;
@@ -123,7 +122,7 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
         connectionManager.controller.identifyLobby(
                 new ServerInfo(config.name, config.ip, config.port),
                 config.gameType, ServerState.ONLINE, config.map
-        ).queue().thenAccept(res -> lobbyId = res.id);
+        ).thenAccept(res -> lobbyId = res.id);
 
         logger.debug("Starting connection polling loop");
         connectionManager.autoPoll();
@@ -132,7 +131,7 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
 
         this.boardManager = new HypixelBoardManager<>(this, config.gameType == null ? StaticConfig.serverName.toUpperCase() : config.gameType.cleanName.toUpperCase());
 
-        HypixelMap map = connectionManager.controller.getMap(config.map).complete().map;
+        HypixelMap map = connectionManager.controller.getMap(config.map).join().map;
         byte[] mapBytes = StandardCompressor.instance.decompress(map.map);
         MapFile mapFile = new MapFile(new GravSerializer(mapBytes));
 
@@ -192,7 +191,7 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
 
     public void masterUpdate() {
         connectionManager.controller.listLobbiesByType(this.config.gameType)
-                .queue().thenAccept(res -> this.currentLobbiesOfType = res.getReportList());
+                .thenAccept(res -> this.currentLobbiesOfType = res.getReportList());
     }
 
     protected Result canLogin(UUID id) {
@@ -216,7 +215,7 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
 
         //Load party and player data
         CompletableFuture<ResponsePartyByPlayer> partyFuture = connectionManager.controller.
-                partyByPlayer(e.getUniqueId()).queue();
+                partyByPlayer(e.getUniqueId());
 
         Party party = partyFuture.join().party;
         if (party != null)
@@ -293,7 +292,7 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
     public void joinServer(T player) {
 
         //Notify master control of the join
-        connectionManager.controller.updatePlayerServer(player.getId()).queue();
+        connectionManager.controller.updatePlayerServer(player.getId());
 
         player.getPlayer().setGameMode(GameMode.ADVENTURE);
         player.getPlayer().teleport(mapManager.getData().getSpawn());
