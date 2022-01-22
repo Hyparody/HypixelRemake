@@ -41,6 +41,8 @@ public class BlockEvents {
                     KillMessages.MessageSet messages = bedwarsPlayer.getMessages();
                     String message = messages.getMessage(KillMessages.KillMessageType.BED_DESTROY, "&" + team.getTeamColor().getColorChar() + team.getTeamColor().getName() + " Bed", e.getPlayer().getName(), false);
 
+                    bedwarsPlayer.stats.bedsBroken.set(bedwarsPlayer.stats.bedsBroken.get() + 1);
+
                     parent.broadcast("&f&lBED DESTRUCTION > " + message);
                     for (BedwarsPlayer bpl : parent.getPlayerManager().getPlayers()) {
                         if (team.getPlayers().contains(bpl)) {

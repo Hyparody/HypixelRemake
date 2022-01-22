@@ -12,7 +12,6 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.IronGolem;
 import org.bukkit.entity.Player;
-import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 
@@ -54,7 +53,7 @@ public class DeathEvents {
         if (player.getHealth() - event.getFinalDamage() < 1) {
             event.setCancelled(true);
             BedwarsPlayer bpl = parent.getPlayerManager().getPlayer(player);
-            BedwarsPlayer bplk;
+            BedwarsPlayer bplk = null;
             if (bpl != null) {
                 boolean finalKill = bpl.getTeam().getBed().isBroken();
 
@@ -104,7 +103,12 @@ public class DeathEvents {
                 bpl.die();
                 parent.broadcast(message);
 
-                // TODO: Increment final or kill count of bplk
+                if (bplk != null)
+                    if (finalKill) {
+                        bplk.stats.finalKills.set(bplk.stats.finalKills.get() + 1);
+                    } else {
+                        bplk.stats.kills.set(bplk.stats.kills.get() + 1);
+                    }
             }
         }
     }

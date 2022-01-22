@@ -32,12 +32,12 @@ public class BedwarsLobby extends Lobby<BedwarsLobbyPlayer, BedwarsLobbyMapData>
                         pl.getBedwarsExp() - BedwarsLevel.getTotalExpForLevel(pl.getBedwarsLevel()),
                         BedwarsLevel.getExpForLevel(pl.getBedwarsLevel()), 'b', '7', '■') + "&8]"),
                 new SBElement<>(""),
-                new SBElement<BedwarsLobbyPlayer>("").setTextProvider(pl -> "Loot Chests: &e0"), // TODO
+                new SBElement<BedwarsLobbyPlayer>("").setTextProvider(pl -> "Loot Chests: &e" + NumberUtils.formatFull(pl.getTotalBoxes())),
                 new SBElement<>(""),
-                new SBElement<BedwarsLobbyPlayer>("").setTextProvider(pl -> "Coins: &6" + NumberUtils.formatFull(pl.getCoins())), // TODO
+                new SBElement<BedwarsLobbyPlayer>("").setTextProvider(pl -> "Coins: &6" + NumberUtils.formatFull(pl.getCoins())),
                 new SBElement<>(""),
-                new SBElement<BedwarsLobbyPlayer>("").setTextProvider(pl -> "Total Kills: &a" + NumberUtils.formatFull(0)), // TODO
-                new SBElement<BedwarsLobbyPlayer>("").setTextProvider(pl -> "Total Wins: &a" + NumberUtils.formatFull(0)) // TODO
+                new SBElement<BedwarsLobbyPlayer>("").setTextProvider(pl -> "Total Kills: &a" + NumberUtils.formatFull(pl.getTotalKills())),
+                new SBElement<BedwarsLobbyPlayer>("").setTextProvider(pl -> "Total Wins: &a" + NumberUtils.formatFull(pl.getWins()))
         );
     }
 
