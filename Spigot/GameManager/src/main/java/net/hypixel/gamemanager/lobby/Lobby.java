@@ -158,7 +158,7 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
         }
 
         EventSubscriptions.instance.subscribe(this);
-        RequestSubscriptions.getInstance().subscribe(this);
+        RequestSubscriptions.getInstance().subscribe(this, Lobby.class);
 
         Scheduler.scheduleSyncRepeatingTaskT(this::update, 0, 1);
 
@@ -342,6 +342,7 @@ public abstract class Lobby<T extends LobbyPlayer<? extends Lobby<T, M>>, M exte
 
     @RequestSubscription
     public void onShutdown(RequestServerShutdown req) {
+        System.out.println("Received shutdown request");
         if (req.force) {
             Bukkit.shutdown();
         } else {

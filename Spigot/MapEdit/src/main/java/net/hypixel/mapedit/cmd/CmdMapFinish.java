@@ -53,7 +53,7 @@ public class CmdMapFinish extends SpigotCommand {
             //Tell the user it's done parsing.
             tell("&aParsed map! Pushing to MasterControl ...");
             parent.connectionManager.controller.saveMap(parent.mapName, StandardCompressor.instance.compress(serializer.toByteArray()))
-                    .queue().thenAccept(res -> tell("&aSaved map! Done!"));
+                    .thenAccept(res -> tell("&aSaved map! Done!"));
         }).start();
 
     }

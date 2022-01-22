@@ -25,7 +25,7 @@ public class FutureUtil {
         return t -> func.apply(t).thenApply(u -> new Pair<>(t, u));
     }
 
-    public static Function<Throwable, Void> acceptError(Consumer<String> consumer) {
+    public static <T> Function<Throwable, T> acceptError(Consumer<String> consumer) {
         return ex -> {
             consumer.accept(ex.getCause().getMessage());
             return null;

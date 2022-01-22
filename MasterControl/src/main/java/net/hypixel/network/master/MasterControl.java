@@ -1,12 +1,8 @@
 package net.hypixel.network.master;
 
-import net.hypixel.network.master.map.MapEditServer;
-import net.hypixel.network.packet.basic.request.RequestFullShutdown;
-import net.hypixel.network.packet.basic.request.RequestGetServer;
-import net.hypixel.network.packet.basic.request.RequestUpdateServerState;
-import net.hypixel.network.packet.basic.response.ResponseGetServer;
 import net.hypixel.network.base.game.GameTypes;
 import net.hypixel.network.base.server.ServerCreationSettings;
+import net.hypixel.network.base.server.ServerType;
 import net.hypixel.network.master.balance.MasterBalanceManager;
 import net.hypixel.network.master.balance.instance.Instance;
 import net.hypixel.network.master.command.MasterCommandManager;
@@ -20,6 +16,7 @@ import net.hypixel.network.master.goliath.MasterGoliathManager;
 import net.hypixel.network.master.key.KeyManager;
 import net.hypixel.network.master.lobby.Lobby;
 import net.hypixel.network.master.lobby.MasterLobbyManager;
+import net.hypixel.network.master.map.MapEditServer;
 import net.hypixel.network.master.map.MasterMapManager;
 import net.hypixel.network.master.party.MasterPartyManager;
 import net.hypixel.network.master.proxymanager.MasterProxyManager;
@@ -27,8 +24,11 @@ import net.hypixel.network.master.proxymanager.Proxy;
 import net.hypixel.network.master.proxymanager.player.MasterPlayer;
 import net.hypixel.network.master.scheduler.MasterScheduler;
 import net.hypixel.network.master.servermanager.MasterServerManager;
+import net.hypixel.network.packet.basic.request.RequestFullShutdown;
+import net.hypixel.network.packet.basic.request.RequestGetServer;
+import net.hypixel.network.packet.basic.request.RequestUpdateServerState;
+import net.hypixel.network.packet.basic.response.ResponseGetServer;
 import net.hypixel.util.FileUtil;
-import net.ultragrav.chat.serialization.ComponentSerialization;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -118,6 +118,11 @@ public class MasterControl {
                 .gameType(null)
                 .map("mainlobby")
                 .build()); // Main lobby
+        serverManager.createServer(ServerCreationSettings.builder(keyManager.generate("bwlobbytest1", 1).key)
+                .gameType(GameTypes.BEDWARS)
+                .serverType(ServerType.LOBBY)
+                .map("bedwarslobby")
+                .build()); // Bedwars lobby
         serverManager.createServer(ServerCreationSettings.builder(keyManager.generate("minitest", 1).key)
                 .gameType(GameTypes.BEDWARS)
                 .gameMode(GameTypes.BEDWARS.modeRegistry.get("bedwars_four_four"))
@@ -272,7 +277,7 @@ public class MasterControl {
 
         try {
             FileUtil.copyAndOverwrite(masterControlSource, jar);
-        } catch(IOException e) {
+        } catch (IOException e) {
             logger.error("Could not update MasterControl jar", e);
             return false;
         }

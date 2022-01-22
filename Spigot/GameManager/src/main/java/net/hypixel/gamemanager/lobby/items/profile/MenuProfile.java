@@ -46,7 +46,7 @@ public class MenuProfile extends Menu {
                         "&7Experience until next Level: &6TODO",
                         "&7Mystery Dust: &b" + NumberUtils.formatFull(player.getMysteryDust()),
                         "&7Quests Completed: &6TODO",
-                        "&7Karma: &dTODO",
+                        "&7Karma: &dTODO", // TODO: Starts at 1000
                         "&7Hypixel Gold: &6TODO",
                         "",
                         "&eClick to see the Hypixel Store link."

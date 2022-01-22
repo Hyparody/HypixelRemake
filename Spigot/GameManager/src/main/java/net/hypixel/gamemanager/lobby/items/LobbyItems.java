@@ -1,6 +1,7 @@
 package net.hypixel.gamemanager.lobby.items;
 
 import net.hypixel.StaticConfig;
+import net.hypixel.gamemanager.lobby.items.gamemenu.MenuGames;
 import net.hypixel.gamemanager.lobby.items.lobbyselector.MenuLobbySelector;
 import net.hypixel.gamemanager.lobby.items.profile.MenuProfile;
 import net.hypixel.util.items.ItemBuilder;
@@ -14,9 +15,7 @@ public class LobbyItems {
                     .setName("&aGame Menu &7(Right Click)")
                     .addLore("&7Right Click to open the Game Menu!")
                     .build()
-    ).setAction((player) -> {
-        //TODO menu
-    });
+    ).setAction(pl -> new MenuGames(pl).open(pl.getPlayer()));
 
     public static final LobbyItem PROFILE = new LobbyItem(
             "profile",

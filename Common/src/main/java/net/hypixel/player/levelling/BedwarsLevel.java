@@ -52,6 +52,20 @@ public class BedwarsLevel {
         return level;
     }
 
+    public static long getTotalExpForLevel(int level) {
+        long exp = XP_PER_PRESTIGE * (level / LEVELS_PER_PRESTIGE);
+
+        int rem = level % LEVELS_PER_PRESTIGE;
+
+        for (int i = 1; i <= Math.min(EASY_LEVELS, rem); i++)
+            exp += getExpForLevel(i);
+
+        if (rem > EASY_LEVELS)
+            exp += (rem - EASY_LEVELS) * 5000;
+
+        return exp;
+    }
+
     public static long getExpForLevel(int level) {
         int respectedLevel = getLevelRespectingPrestige(level);
         if (respectedLevel > EASY_LEVELS) return 5000;

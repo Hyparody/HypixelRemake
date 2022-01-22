@@ -164,7 +164,7 @@ public class ServerManager {
 
     private boolean update() {
         File jar = new File(getClass().getProtectionDomain().getCodeSource().getLocation().getPath());
-        ResponseUpdateServerManager response = this.connection.controller.updateServerManager(FileUtil.simpleHash(jar)).complete();
+        ResponseUpdateServerManager response = this.connection.controller.updateServerManager(FileUtil.simpleHash(jar)).join();
         if (!response.update) return false;
         FileUtil.write(jar, response.data);
         return true;

@@ -4,6 +4,7 @@ import lombok.Setter;
 import net.hypixel.util.TextUtils;
 import net.hypixel.util.tasks.Scheduler;
 import net.hypixel.util.tasks.Synchronizer;
+import net.hypixel.util.ugmenus.shapes.MenuRect;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.HumanEntity;
 import org.bukkit.event.inventory.InventoryClickEvent;
@@ -122,9 +123,13 @@ public abstract class Menu {
      * @param element The element.
      * @return The element.
      */
-    protected MenuElement setElement(int slot, MenuElement element) {
+    public MenuElement setElement(int slot, MenuElement element) {
         elements.put(slot, element);
         return element;
+    }
+
+    public MenuElement getElement(int slot) {
+        return elements.get(slot);
     }
 
     /**
@@ -133,19 +138,27 @@ public abstract class Menu {
      * @param row     The row.
      * @param element The element.
      */
-    protected void setRow(int row, MenuElement element) {
+    public void setRow(int row, MenuElement element) {
         for (int i = row * 9; i < (row + 1) * 9; i++) {
             setElement(i, element);
         }
     }
 
-    protected void clear() {
+    public void clear() {
         this.elements.clear();
     }
 
-    protected void setAll(MenuElement element) {
+    public void setAll(MenuElement element) {
         for (int i = 0; i < rows * 9; i++)
             setElement(i, element);
+    }
+
+    public void setEmpty(MenuElement element) {
+
+    }
+
+    public MenuRect rect(int minRow, int minColumn, int maxRow, int maxColumn) {
+        return new MenuRect(this, minRow, minColumn, maxRow, maxColumn);
     }
 
     /**
@@ -212,6 +225,9 @@ public abstract class Menu {
 
     protected void setTitle(String title) {
         this.title = title;
+    }
+    protected void setRows(int rows) {
+        this.rows = rows;
     }
 
     protected void reopen() {

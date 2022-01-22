@@ -1,6 +1,7 @@
-package net.hypixel.gamemanager.lobby.map;
+package net.hypixel.gamemanager.lobby.lobbies.main;
 
 import net.hypixel.gamemanager.lobby.lobbies.main.MainLobbyMapData;
+import net.hypixel.gamemanager.lobby.map.LobbyMapParser;
 import net.hypixel.gamemanager.map.creator.MapDataPoint;
 
 public class MainLobbyMapParser extends LobbyMapParser<MainLobbyMapData> {

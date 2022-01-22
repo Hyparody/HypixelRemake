@@ -49,7 +49,7 @@ public class MapEdit extends Server<GamePlayer, MapEditMapData, MapEditMapManage
         super.onEnable();
 
         getLogger().info("Downloading map...");
-        ResponseMap map = connectionManager.controller.getMap(config.map).complete();
+        ResponseMap map = connectionManager.controller.getMap(config.map).join();
         this.mapBytes = StandardCompressor.instance.decompress(map.map.map);
         getLogger().info("Map downloaded.");
 

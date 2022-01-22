@@ -39,7 +39,6 @@ public class ObjectSubscriptions<A extends Annotation> {
      * @param event The event to publish.
      */
     public void publish(Object event) {
-
         for (Map.Entry<Object, List<MethodWrapper>> entry : getCalls(event).entrySet()) {
             for (MethodWrapper methodWrapper : entry.getValue()) {
                 try {

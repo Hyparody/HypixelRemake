@@ -23,8 +23,7 @@ public class ManagedLobby extends ManagedSpigot {
 
     @Override
     public String getName() {
-        return (settings.getGameType() == null ? "" : settings.getGameType().dbName.toLowerCase())
-                + "L" + parent.getNiceName(this);
+        return "L" + parent.getNiceName(this);
     }
 
     @Override

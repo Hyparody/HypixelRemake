@@ -11,6 +11,7 @@ import net.hypixel.network.master.event.ServerManagerDisconnectEvent;
 import net.hypixel.network.master.servermanager.ServerManager;
 import net.hypixel.network.util.SecuredTCPConnection;
 
+import java.io.IOException;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -44,8 +45,15 @@ public class ServerConnection extends HyConnection {
     }
 
     public synchronized void disconnect(String reason) {
-        if (!connection.isClosed())
+        if (!connection.isClosed()) {
             request(new RequestDisconnect(reason));
+            // Ensure the last packet is sent
+            try {
+                getConnection().getSocket().getOutputStream().flush();
+            } catch(IOException e) {
+                e.printStackTrace();
+            }
+        }
         disconnect0();
     }
 

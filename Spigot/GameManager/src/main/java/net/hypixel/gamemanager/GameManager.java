@@ -3,6 +3,7 @@ package net.hypixel.gamemanager;
 import net.hypixel.config.server.LobbyConfig;
 import net.hypixel.gamemanager.cmd.CmdSetrank;
 import net.hypixel.gamemanager.listeners.ChatEvent;
+import net.hypixel.gamemanager.lobby.Lobbies;
 import net.hypixel.gamemanager.lobby.Lobby;
 import net.hypixel.gamemanager.lobby.lobbies.main.MainLobby;
 import net.hypixel.gamemanager.packet.PacketListener;
@@ -41,11 +42,13 @@ public class GameManager extends JavaPlugin {
         File file = new File("lobby.json");
         if (file.exists()) {
             LobbyConfig config = LobbyConfig.fromFile(file);
-            if (config.gameType == null) {
-                System.out.println("Starting main lobby...");
-                loadedLobby = new MainLobby();
-                loadedLobby.onEnable();
+
+            loadedLobby = Lobbies.createLobby(config.gameType);
+            if (loadedLobby == null) {
+                System.out.println("ERROR: No lobby class found for type: " + config.gameType);
+                return;
             }
+            loadedLobby.onEnable();
         }
     }
 

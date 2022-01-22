@@ -88,7 +88,7 @@ public class JarManager {
         if (jars.containsKey(path)) {
             int hashCode = Arrays.hashCode(jars.get(path));
             logger.debug("Found cached version, verifying hashcode " + hashCode);
-            boolean valid = parent.connection.controller.verifyExecutable(path, hashCode).queue().join().valid;
+            boolean valid = parent.connection.controller.verifyExecutable(path, hashCode).join().valid;
             if (valid) {
                 logger.debug("Valid.");
                 future.complete(jars.get(path));
@@ -97,7 +97,7 @@ public class JarManager {
             }
         }
         logger.debug("Downloading jar...");
-        byte[] newData = parent.connection.controller.getExecutable(path).queue().join().data;
+        byte[] newData = parent.connection.controller.getExecutable(path).join().data;
         logger.debug("Download complete");
         jars.put(path, newData);
         future.complete(newData);

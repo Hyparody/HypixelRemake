@@ -13,7 +13,7 @@ import java.util.TreeMap;
 
 public class NumberUtils {
     private final static TreeMap<Integer, String> numeralMap = new TreeMap<>();
-    private static String[] multipliers = {"K", "M", "B", "T", "q", "Q", "s", "S", "O", "N", "D", "Ud", "Dd", "Td",
+    private static String[] multipliers = {"k", "M", "B", "T", "q", "Q", "s", "S", "O", "N", "D", "Ud", "Dd", "Td",
             "qd", "Qd", "sd", "Sd", "Od", "Nd"};
 
     static {
@@ -40,9 +40,9 @@ public class NumberUtils {
         return numeralMap.get(l) + toRoman(number - l);
     }
 
-    public static String toReadableNumber(long l) {
+    public static String toReadableNumber(long l, int decs) {
         if (l < 0) {
-            return toReadableNumber(-l);
+            return "-" + toReadableNumber(-l, decs);
         }
         if (l < 1000) {
             return l + "";
@@ -54,7 +54,8 @@ public class NumberUtils {
 
         double decimal = l / magn;
 
-        return MathUtils.round(decimal, 2) + multipliers[log - 1];
+        if (decimal == (int) decimal) return ((int) decimal) + multipliers[log - 1];
+        return MathUtils.round(decimal, decs) + multipliers[log - 1];
     }
 
     public static String toReadableNumber(@NotNull BigInteger number) {

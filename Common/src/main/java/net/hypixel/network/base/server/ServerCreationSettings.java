@@ -49,7 +49,6 @@ public class ServerCreationSettings implements JsonMetaSerializable {
     }
 
     public static class Builder {
-
         ServerCreationSettings settings;
 
         public Builder(String apiKey) {

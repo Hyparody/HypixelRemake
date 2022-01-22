@@ -5,7 +5,6 @@ import net.hypixel.gamemanager.lobby.Lobby;
 import net.hypixel.gamemanager.lobby.LobbyPlayer;
 import net.hypixel.gamemanager.lobby.map.LobbyMap;
 import net.hypixel.gamemanager.lobby.map.LobbyMapParser;
-import net.hypixel.gamemanager.lobby.map.MainLobbyMapParser;
 import net.hypixel.gamemanager.scoreboard.SBElement;
 import net.hypixel.util.math.NumberUtils;
 import org.bukkit.entity.Player;

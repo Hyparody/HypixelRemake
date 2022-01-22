@@ -17,11 +17,14 @@ export class UserLookupResultComponent implements OnInit, OnDestroy {
   constructor(private socketService: SocketService) {
     this.editorOptions = new JsonEditorOptions();
     this.editorOptions.name = 'playerdata';
+
+    // Disable editting _id and playername
     this.editorOptions.onEditable = (node: JsonEditorTreeNode | {}) => {
       let node2 = node as JsonEditorTreeNode;
-      return !(node2.field === "_id" && node2.path.length == 1); // Disable editing _id
+      return !((node2.field === "_id" || node2.field === "playername") && node2.path.length == 1);
     }
     this.editorOptions.enableTransform = true;
+
 
     (<any> window).testEditor = this;
   }

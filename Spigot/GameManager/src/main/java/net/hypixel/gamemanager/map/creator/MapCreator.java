@@ -55,10 +55,10 @@ public class MapCreator {
                 }
             }
         }
+        if (origin == null) throw new IllegalArgumentException("Schematic did not contain origin");
         dataPoints.forEach(point -> {
             point.pos = point.pos.subtract(origin);
         });
-        if (origin == null) throw new IllegalArgumentException("Schematic did not contain origin");
     }
 
     public MapFile toMapFile(String name) {
