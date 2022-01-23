@@ -18,6 +18,7 @@ import java.util.concurrent.CompletableFuture;
 public class ServerManager implements RequestMaker {
     public final ServerConnection connection;
 
+    public int id;
     public ServerType type;
     public int capacity;
     public ServerState serverState;
@@ -74,5 +75,10 @@ public class ServerManager implements RequestMaker {
     @Override
     public ServerConnection getConnection() {
         return connection;
+    }
+
+    @Override
+    public String getName() {
+        return "servermanager-" + id;
     }
 }

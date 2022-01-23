@@ -5,4 +5,6 @@ import net.hypixel.network.base.connection.ConnResponse;
 public interface RequestMaker {
     ServerConnection getConnection();
     void respond(long requestId, ConnResponse response);
+
+    String getName();
 }

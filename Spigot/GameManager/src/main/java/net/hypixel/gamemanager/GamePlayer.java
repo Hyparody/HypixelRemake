@@ -42,7 +42,7 @@ public class GamePlayer extends HypixelPlayer {
     }
 
     public JsonMeta getStats(String game) {
-        return getData().getOrSet("stats." + game, new JsonMeta());
+        return getData().getOrCompute("stats." + game, JsonMeta::new);
     }
 
     public String getName() {

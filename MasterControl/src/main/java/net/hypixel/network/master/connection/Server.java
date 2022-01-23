@@ -49,4 +49,9 @@ public abstract class Server implements RequestMaker {
     public Set<MasterPlayer> getPlayers() {
         return MasterControl.getInstance().proxyManager.playerManager.getServerPlayers(this);
     }
+
+    @Override
+    public String getName() {
+        return serverInfo.name;
+    }
 }

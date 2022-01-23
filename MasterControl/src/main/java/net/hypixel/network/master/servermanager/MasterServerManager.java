@@ -88,7 +88,9 @@ public class MasterServerManager {
     }
 
     private int addServerManager(ServerManager serverManager) {
-        return serverManagers.addElement(serverManager);
+        int i = serverManagers.addElement(serverManager);
+        serverManager.id = i;
+        return i;
     }
 
     private void removeServerManager(ServerManager serverManager) {
@@ -122,7 +124,7 @@ public class MasterServerManager {
                 request.ip;
 
         logger.debug("Received ServerManager identification {type: " + request.type.name() + ", ip: " + ip + ", capacity: " + request.capacity + "}");
-        ServerManager serverManager = new ServerManager(connection, request.type, request.capacity, request.serverState, ip, 0);
+        ServerManager serverManager = new ServerManager(connection, -1, request.type, request.capacity, request.serverState, ip, 0);
         int id = addServerManager(serverManager);
         connection.parent = serverManager;
         connection.respond(request.reqId, new ResponseIdentifyServerManager(id, ip));

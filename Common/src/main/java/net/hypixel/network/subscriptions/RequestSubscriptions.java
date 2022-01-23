@@ -22,13 +22,4 @@ public class RequestSubscriptions extends ObjectSubscriptions<RequestSubscriptio
         super(RequestSubscription.class);
         instance = this;
     }
-
-    /**
-     * Unsubscribes the given object from all requests.
-     *
-     * @param o The object to unsubscribe.
-     */
-    public void unSubscribe(Object o) {
-        unSubscribeAll(o);
-    }
 }

@@ -17,4 +17,9 @@ public class Goliath implements RequestMaker {
     public void respond(long requestId, ConnResponse response) {
         getConnection().respond(requestId, response);
     }
+
+    @Override
+    public String getName() {
+        return "goliath";
+    }
 }

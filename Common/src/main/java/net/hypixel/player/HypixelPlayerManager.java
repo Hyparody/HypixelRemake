@@ -25,12 +25,14 @@ public class HypixelPlayerManager<T extends HypixelPlayer> {
 
     public HypixelPlayerManager(ServerMasterConnectionManager<?> client) {
         this.client = client;
-        RequestSubscriptions.getInstance().subscribe(this);
+        RequestSubscriptions.getInstance().subscribe(this, HypixelPlayerManager.class);
     }
 
     @RequestSubscription
     public void onUpdatePlayerData(RequestUpdatePlayerData playerData) {
-        getPlayer(playerData.player).applyUpdatesToData(playerData.reduced);
+        T player = getPlayer(playerData.player);
+        if (player == null) return; // Ignore updates after player leaves
+        player.applyUpdatesToData(playerData.reduced);
     }
 
     public Collection<T> getPlayers() {
