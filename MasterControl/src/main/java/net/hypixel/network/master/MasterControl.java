@@ -1,5 +1,6 @@
 package net.hypixel.network.master;
 
+import net.hypixel.constants.ExitCodes;
 import net.hypixel.network.base.connection.ConnRequest;
 import net.hypixel.network.base.game.GameTypes;
 import net.hypixel.network.base.server.ServerCreationSettings;
@@ -25,8 +26,10 @@ import net.hypixel.network.master.proxymanager.Proxy;
 import net.hypixel.network.master.proxymanager.player.MasterPlayer;
 import net.hypixel.network.master.scheduler.MasterScheduler;
 import net.hypixel.network.master.servermanager.MasterServerManager;
+import net.hypixel.network.master.servermanager.ServerManager;
 import net.hypixel.network.packet.basic.request.RequestFullShutdown;
 import net.hypixel.network.packet.basic.request.RequestGetServer;
+import net.hypixel.network.packet.basic.request.RequestServerShutdown;
 import net.hypixel.network.packet.basic.request.RequestUpdateServerState;
 import net.hypixel.network.packet.basic.response.ResponseGetServer;
 import net.hypixel.network.packet.master.request.RequestRedirect;
@@ -76,7 +79,7 @@ public class MasterControl {
 
     public MasterControl() throws Exception {
         if (checkUpdates()) {
-            System.exit(0);
+            System.exit(ExitCodes.UPDATED);
             return;
         }
         logger.info("Starting MasterControl...");
@@ -144,12 +147,34 @@ public class MasterControl {
         loop();
     }
 
+    private boolean scheduledShutdown = false;
+    public void shutdown() {
+        logger.info("Shutting down...");
+
+        scheduledShutdown = true;
+
+        RequestServerShutdown req = new RequestServerShutdown("Full shutdown");
+        for (ServerManager serverManager : this.serverManager.getServerManagers()) {
+            serverManager.connection.request(req);
+        }
+    }
+
+    /**
+     * Called from MasterServerManager when no more server managers are running
+     */
+    public void noMangers() {
+        if (scheduledShutdown)
+            disable();
+    }
+
     private void disable() {
+        logger.info("Disabling MasterControl...");
+
         loop.cancel();
         keyManager.saveKeys();
 
         // Disconnect all connections.
-        for (ServerConnection connection : connections) {
+        for (ServerConnection connection : new ArrayList<>(connections)) {
             connection.disconnect("Master Shutdown");
         }
 
@@ -288,6 +313,8 @@ public class MasterControl {
 
     @MasterRequestSubscription
     public void onRedirect(RequestMaker server, RequestRedirect req) {
+        logger.info("Received redirect request from " + server.getName() + " to " + req.target);
+
         RequestMaker target = getRequestMaker(req.target);
         if (target == null) return; // No such server
 
@@ -301,6 +328,7 @@ public class MasterControl {
     private boolean checkUpdates() {
         logger.info("Checking for updates...");
         this.sourceFile = new File(System.getenv("HYPARODY_SOURCE"));
+
         File masterControlSource = new File(this.sourceFile, "MasterControl-1.0-SNAPSHOT.jar");
         File jar = new File(getClass().getProtectionDomain().getCodeSource().getLocation().getPath());
 

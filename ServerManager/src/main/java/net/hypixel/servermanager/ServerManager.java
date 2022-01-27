@@ -2,6 +2,7 @@ package net.hypixel.servermanager;
 
 import lombok.RequiredArgsConstructor;
 import net.hypixel.config.ServerManagerConfig;
+import net.hypixel.constants.ExitCodes;
 import net.hypixel.network.packet.basic.request.RequestIdentifyServerManager;
 import net.hypixel.network.packet.basic.response.ResponseIdentifyServerManager;
 import net.hypixel.network.packet.servermanager.response.ResponseUpdateServerManager;
@@ -65,6 +66,7 @@ public class ServerManager {
 
         if (this.update()) {
             this.connection.end();
+            System.exit(ExitCodes.UPDATED);
             return;
         }
 

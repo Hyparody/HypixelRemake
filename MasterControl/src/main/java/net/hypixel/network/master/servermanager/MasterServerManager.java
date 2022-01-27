@@ -1,5 +1,6 @@
 package net.hypixel.network.master.servermanager;
 
+import net.hypixel.network.master.MasterControl;
 import net.hypixel.network.master.servermanager.cmd.CmdShutdown;
 import net.hypixel.network.packet.basic.request.RequestIdentifyServerManager;
 import net.hypixel.network.packet.basic.response.ResponseIdentifyServerManager;
@@ -12,7 +13,6 @@ import net.hypixel.network.packet.servermanager.response.ResponseVerifyJar;
 import net.hypixel.network.base.server.ServerCreationSettings;
 import net.hypixel.network.base.server.ServerInfo;
 import net.hypixel.network.base.server.ServerType;
-import net.hypixel.network.master.command.MasterCommandManager;
 import net.hypixel.network.master.connection.MasterRequestSubscription;
 import net.hypixel.network.master.connection.MasterRequestSubscriptions;
 import net.hypixel.network.master.connection.ServerConnection;
@@ -50,7 +50,7 @@ public class MasterServerManager {
         this.jarManager = new MasterJarManager();
 
         new CmdServer().register();
-        new CmdShutdown(this).register();
+        new CmdShutdown().register();
         new CmdReloadjars(this).register();
     }
 
@@ -179,5 +179,9 @@ public class MasterServerManager {
     @MasterEventHandler
     public void onServerManagerDisconnect(ServerManagerDisconnectEvent event) {
         removeServerManager(event.server);
+
+        if (serverManagers.isEmpty()) {
+            MasterControl.getInstance().noMangers();
+        }
     }
 }
