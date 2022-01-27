@@ -3,6 +3,7 @@ package net.hypixel.servermanager.servers;
 import net.hypixel.config.server.ProxyConfig;
 import net.hypixel.network.base.server.ServerCreationSettings;
 import net.hypixel.network.base.server.ServerType;
+import net.hypixel.network.packet.basic.request.RequestServerShutdown;
 import net.hypixel.servermanager.ManagedServer;
 import net.hypixel.servermanager.ServerManager;
 import net.hypixel.servermanager.SetupException;
@@ -96,5 +97,12 @@ public class ManagedProxy extends ManagedServer {
         if (line.contains("Listening on /") && line.endsWith("" + port)) {
             logger.info("Server startup complete!");
         }
+    }
+
+    @Override
+    public void stop() {
+        // TODO: Figure out why sending commands to proxy isn't working, this is a temporary solution
+        parent.connection.controller
+                .redirect(getName(), new RequestServerShutdown("ServerManager requested shutdown"));
     }
 }
