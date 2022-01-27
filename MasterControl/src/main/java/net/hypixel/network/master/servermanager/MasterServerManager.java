@@ -1,5 +1,6 @@
 package net.hypixel.network.master.servermanager;
 
+import net.hypixel.network.master.servermanager.cmd.CmdShutdown;
 import net.hypixel.network.packet.basic.request.RequestIdentifyServerManager;
 import net.hypixel.network.packet.basic.response.ResponseIdentifyServerManager;
 import net.hypixel.network.packet.servermanager.request.RequestGetJar;
@@ -49,6 +50,7 @@ public class MasterServerManager {
         this.jarManager = new MasterJarManager();
 
         new CmdServer().register();
+        new CmdShutdown(this).register();
         new CmdReloadjars(this).register();
     }
 

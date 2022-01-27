@@ -37,6 +37,8 @@ public class ServerManager {
 
     private final LockingList<Integer> availablePorts = new LockingList<>();
 
+    private boolean markedForShutdown = false;
+
     public void init() {
         logger.info("Starting up...");
         logger.debug("Cleaning up...");
@@ -139,7 +141,9 @@ public class ServerManager {
     public boolean deleteServer(ManagedServer server) {
         if (!availablePorts.contains(server.port))
             availablePorts.add(server.port);
-        return managedServers.remove(server);
+        boolean removed = managedServers.remove(server);
+        if (markedForShutdown && managedServers.isEmpty()) shutdown0();
+        return removed;
     }
 
     public int getServerCount() {
@@ -157,9 +161,16 @@ public class ServerManager {
     }
 
     public void shutdown() {
+        this.markedForShutdown = true;
+
         for (ManagedServer server : managedServers) {
+            if (server == null) continue;
             server.stop();
         }
+    }
+
+    private void shutdown0() {
+        this.connection.end();
     }
 
     private boolean update() {

@@ -2,7 +2,6 @@ package net.hypixel.util.lists;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.List;
 
 /**
  * Similar to ArrayList, but does not shift elements back, should be used if the index
@@ -49,5 +48,15 @@ public class NonCollapsingList<T> extends ArrayList<T> {
         T el = get(index);
         set(index, null);
         return el;
+    }
+
+    @Override
+    public boolean isEmpty() {
+        if (super.isEmpty()) return true;
+
+        for (T t : this)
+            if (t != null)
+                return false;
+        return true;
     }
 }

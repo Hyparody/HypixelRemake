@@ -2,6 +2,8 @@ package net.hypixel.servermanager;
 
 import net.hypixel.network.base.connection.ConnRequest;
 import net.hypixel.network.base.connection.HyConnClient;
+import net.hypixel.network.packet.basic.request.RequestFullShutdown;
+import net.hypixel.network.packet.basic.request.RequestServerShutdown;
 import net.hypixel.network.packet.servermanager.request.RequestCreateServer;
 import net.hypixel.network.packet.servermanager.request.RequestGetCapacity;
 import net.hypixel.network.packet.servermanager.request.RequestServerManagerListServers;
@@ -56,6 +58,9 @@ public class ServerManagerConnClient extends HyConnClient {
                         managedServer.settings.getMap()));
             }
             respond(request.reqId, new ResponseServerManagerListServers(reportList));
+        }
+        if (request instanceof RequestServerShutdown) {
+            parent.shutdown();
         }
     }
 }
