@@ -1,5 +1,6 @@
 package net.hypixel.network.master;
 
+import net.hypixel.network.base.connection.ConnRequest;
 import net.hypixel.network.base.game.GameTypes;
 import net.hypixel.network.base.server.ServerCreationSettings;
 import net.hypixel.network.base.server.ServerType;
@@ -28,6 +29,7 @@ import net.hypixel.network.packet.basic.request.RequestFullShutdown;
 import net.hypixel.network.packet.basic.request.RequestGetServer;
 import net.hypixel.network.packet.basic.request.RequestUpdateServerState;
 import net.hypixel.network.packet.basic.response.ResponseGetServer;
+import net.hypixel.network.packet.master.request.RequestRedirect;
 import net.hypixel.util.FileUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -225,6 +227,26 @@ public class MasterControl {
         return proxyManager.playerManager.getPlayer(id);
     }
 
+    private RequestMaker getRequestMaker(String name) {
+        Lobby lobby = lobbyManager.getLobby(name);
+        if (lobby != null)
+            return lobby;
+
+        Instance instance = balanceManager.getInstance(name);
+        if (instance != null)
+            return instance;
+
+        Proxy proxy = proxyManager.getProxy(name);
+        if (proxy != null)
+            return proxy;
+
+        MapEditServer mapEditServer = mapManager.getMapEdit(name);
+        if (mapEditServer != null)
+            return mapEditServer;
+
+        return null;
+    }
+
     //
     // Events
     //
@@ -262,6 +284,18 @@ public class MasterControl {
     public void onFullShutdown(Server server, RequestFullShutdown request) {
         // TODO: Shut down everything
         disable();
+    }
+
+    @MasterRequestSubscription
+    public void onRedirect(RequestMaker server, RequestRedirect req) {
+        RequestMaker target = getRequestMaker(req.target);
+        if (target == null) return; // No such server
+
+        ConnRequest request = req.request;
+        if (req.response) {
+            request.callback = res -> server.respond(req.reqId, res);
+        }
+        target.getConnection().request(request);
     }
 
     private boolean checkUpdates() {

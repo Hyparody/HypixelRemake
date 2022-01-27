@@ -34,6 +34,7 @@ import net.hypixel.network.packet.map.request.RequestSaveMap;
 import net.hypixel.network.packet.map.response.ResponseMap;
 import net.hypixel.network.packet.master.request.RequestMasterCommand;
 import net.hypixel.network.packet.master.request.RequestMasterCommandTabComplete;
+import net.hypixel.network.packet.master.request.RequestRedirect;
 import net.hypixel.network.packet.master.response.ResponseMasterCommandTabComplete;
 import net.hypixel.network.packet.party.request.*;
 import net.hypixel.network.packet.party.response.*;
@@ -218,12 +219,19 @@ public class MasterController {
         return action(new RequestSearchPlayer(query));
     }
 
-    // Mater
+    // Master
     public CompletableFuture<Void> masterCommand(UUID player, String cmd) {
         return actionNoResponse(new RequestMasterCommand(player, cmd));
     }
     public CompletableFuture<ResponseMasterCommandTabComplete> masterCommandTabComplete(UUID player, String cmd) {
         return action(new RequestMasterCommandTabComplete(player, cmd));
+    }
+
+    public <T extends ConnResponse> CompletableFuture<T> redirect(String target, ConnRequest req) {
+        return action(new RequestRedirect(target, req, true));
+    }
+    public CompletableFuture<Void> redirectNoResponse(String target, ConnRequest req) {
+        return actionNoResponse(new RequestRedirect(target, req, false));
     }
 
     // Map
