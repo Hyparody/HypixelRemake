@@ -39,7 +39,7 @@ public class MasterJarManager {
                     WatchKey key;
                     try {
                         key = watcher.take();
-                    } catch (InterruptedException ex) {
+                    } catch (InterruptedException | ClosedWatchServiceException ex) {
                         return;
                     }
 
