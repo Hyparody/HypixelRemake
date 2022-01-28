@@ -68,6 +68,11 @@ public class MasterDatabase {
         logger.info("Connected to database.");
     }
 
+    public void end() {
+        this.service.shutdown();
+        this.database.close();
+    }
+
     public CompletableFuture<JsonMeta> loadPlayerData(UUID player) {
         CompletableFuture<JsonMeta> future = new CompletableFuture<>();
         service.submit(() -> {

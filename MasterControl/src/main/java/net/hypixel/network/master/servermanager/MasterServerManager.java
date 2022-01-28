@@ -180,6 +180,10 @@ public class MasterServerManager {
     public void onServerManagerDisconnect(ServerManagerDisconnectEvent event) {
         removeServerManager(event.server);
 
+        checkEmpty();
+    }
+
+    public void checkEmpty() {
         if (serverManagers.isEmpty()) {
             MasterControl.getInstance().noMangers();
         }

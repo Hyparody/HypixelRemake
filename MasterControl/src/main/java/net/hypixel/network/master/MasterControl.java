@@ -151,12 +151,16 @@ public class MasterControl {
     public void shutdown() {
         logger.info("Shutting down...");
 
+        connectionListener.acceptingConnections = false;
+
         scheduledShutdown = true;
 
         RequestServerShutdown req = new RequestServerShutdown("Full shutdown");
         for (ServerManager serverManager : this.serverManager.getServerManagers()) {
             serverManager.connection.request(req);
         }
+
+        serverManager.checkEmpty();
     }
 
     /**
@@ -177,6 +181,17 @@ public class MasterControl {
         for (ServerConnection connection : new ArrayList<>(connections)) {
             connection.disconnect("Master Shutdown");
         }
+
+        // Close the connection listener
+        try {
+            connectionListener.close();
+        } catch(Exception e) {
+            logger.error("Exception while closing the connection listener", e);
+        }
+
+        serverManager.jarManager.end();
+
+        database.end();
 
         console.end();
     }

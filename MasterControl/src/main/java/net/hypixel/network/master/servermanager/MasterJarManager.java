@@ -17,6 +17,8 @@ public class MasterJarManager {
 
     private WatchService watcher;
 
+    private Thread watcherThread;
+
     public MasterJarManager() {
         pullUpdates();
 
@@ -34,7 +36,7 @@ public class MasterJarManager {
                     StandardWatchEventKinds.ENTRY_DELETE
             );
 
-            new Thread(() -> {
+            this.watcherThread = new Thread(() -> {
                 while (true) {
                     WatchKey key;
                     try {
@@ -63,7 +65,8 @@ public class MasterJarManager {
                         reloadJar(fileName.toString(), file);
                     }
                 }
-            }).start();
+            });
+            this.watcherThread.start();
         } catch (IOException e) {
             e.printStackTrace();
             System.out.println("Could not create WatchService, file changes will not be pushed out.");
@@ -133,6 +136,15 @@ public class MasterJarManager {
                 loadedJars.entrySet().removeIf(ent -> ent.getKey().startsWith(path));
             }
             System.out.println(path.substring(0, path.length() - 4));
+        }
+    }
+
+    public void end() {
+        try {
+            this.watcherThread.stop();
+            this.watcher.close();
+        } catch(IOException e) {
+            e.printStackTrace();
         }
     }
 }

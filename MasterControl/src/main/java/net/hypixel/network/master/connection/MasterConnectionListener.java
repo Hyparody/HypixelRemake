@@ -28,12 +28,16 @@ public class MasterConnectionListener extends SecuredTCPServer {
 
     private final Map<PendingConnection, ConnectionState> pending_connections = new ConcurrentHashMap<>();
 
+    public boolean acceptingConnections = true;
+
     public MasterConnectionListener(int port) {
         super(port);
     }
 
     @Override
     public void handleConnection(SecuredTCPConnection connection) {
+        if (!acceptingConnections) return;
+
         logger.debug("New pending connection from " + connection.getSocket().getRemoteSocketAddress().toString());
 
         PendingConnection pending = new PendingConnection();
