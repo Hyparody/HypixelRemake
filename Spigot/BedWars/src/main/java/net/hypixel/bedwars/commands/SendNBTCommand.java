@@ -2,8 +2,8 @@ package net.hypixel.bedwars.commands;
 
 import net.hypixel.bedwars.Bedwars;
 import net.hypixel.bedwars.BedwarsPlayer;
-import net.hypixel.util.commands.InstanceCommand;
 import net.hypixel.player.PermissionLevel;
+import net.hypixel.util.commands.InstanceCommand;
 import net.hypixel.util.items.NBTUtils;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;

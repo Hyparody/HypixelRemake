@@ -49,6 +49,7 @@ public class SecuredTCPServer implements AutoCloseable {
                     socket = serverSocket.accept();
                 } catch(SocketException e) {
                     //Socket closed
+                    return;
                 } catch (IOException e) {
                     e.printStackTrace();
                 }

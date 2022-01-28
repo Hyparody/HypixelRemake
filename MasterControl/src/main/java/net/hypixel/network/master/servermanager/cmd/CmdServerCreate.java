@@ -13,6 +13,7 @@ import net.hypixel.network.master.event.MasterEvents;
 import net.hypixel.network.master.key.KeyManager;
 import net.hypixel.network.master.key.MasterKey;
 import net.hypixel.network.master.map.MasterMapManager;
+import net.hypixel.util.commands.NullEZProvider;
 import net.ultragrav.command.Parameter;
 import net.ultragrav.command.UltraCommand;
 import net.ultragrav.command.provider.EZProvider;
@@ -28,8 +29,8 @@ public class CmdServerCreate extends UltraCommand {
     public CmdServerCreate() {
         addAlias("create");
         addParameter(Parameter.builder(new SimpleEnumProvider<>("server type", ServerType.class)).build());
-        parameterBuilder(new EZProvider<>("game type", GameTypes.REGISTRY.asMap())).defaultValue(null).build();
-        parameterBuilder(new EZProvider<>("game mode", GameModes.REGISTRY.asMap())).defaultValue(null).build();
+        parameterBuilder(new NullEZProvider<>("game type", GameTypes.REGISTRY.asMap())).defaultValue(null).build();
+        parameterBuilder(new NullEZProvider<>("game mode", GameModes.REGISTRY.asMap())).defaultValue(null).build();
         parameterBuilder(new EZProvider<>("map", pl -> MasterControl.getInstance().mapManager.byName)).defaultValue(null).build();
         MasterEvents.getInstance().subscribe(this);
     }
