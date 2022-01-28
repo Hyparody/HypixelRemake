@@ -103,6 +103,6 @@ public class ManagedProxy extends ManagedServer {
     public void stop() {
         // TODO: Figure out why sending commands to proxy isn't working, this is a temporary solution
         parent.connection.controller
-                .redirect(getName(), new RequestServerShutdown("ServerManager requested shutdown"));
+                .redirect(getName(), new RequestServerShutdown(true, "ServerManager requested shutdown"));
     }
 }
