@@ -25,18 +25,21 @@ public class ServerManager implements RequestMaker {
 
     private String ip;
 
-    public int servers = 0;
+    public int servers;
+    private int awaitingResponse;
 
     public CompletableFuture<ServerInfo> createServer(ServerCreationSettings settings) {
-        if (settings.getServerType() != type) throw new IllegalArgumentException("Illegal ServerType");
+        if (!canCreate(settings.getServerType())) throw new IllegalArgumentException("Illegal ServerType");
 
         CompletableFuture<ServerInfo> future = new CompletableFuture<>();
 
         servers++; // Increment servers to avoid overfilling a ServerManager when many requests happen before responses
+        awaitingResponse++;
         // This doesn't need to be accurate since the actual count is updated when responses are received
         connection.request(new RequestCreateServer(settings), res -> {
             ResponseCreateServer responseCreateServer = (ResponseCreateServer) res;
-            this.servers = responseCreateServer.serverCount;
+            awaitingResponse--;
+            this.servers = responseCreateServer.serverCount + awaitingResponse;
             if (responseCreateServer.success)
                 future.complete(responseCreateServer.info);
             else
@@ -61,6 +64,10 @@ public class ServerManager implements RequestMaker {
         return future;
     }
 
+    public boolean canCreate(ServerType type) {
+        return this.type == null || this.type == type;
+    }
+
     @Override
     public String toString() {
         return "ServerManager{" +
@@ -69,6 +76,7 @@ public class ServerManager implements RequestMaker {
                 ", serverState=" + serverState +
                 ", ip='" + ip + '\'' +
                 ", servers=" + servers +
+                ", awaitingResponse=" + awaitingResponse +
                 '}';
     }
 

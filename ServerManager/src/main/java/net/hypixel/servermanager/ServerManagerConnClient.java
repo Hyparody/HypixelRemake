@@ -35,7 +35,7 @@ public class ServerManagerConnClient extends HyConnClient {
         }
         if (request instanceof RequestCreateServer) {
             RequestCreateServer requestCreateServer = (RequestCreateServer) request;
-            if (requestCreateServer.settings.getServerType() != parent.config.serverType) {
+            if (parent.config.serverType != null && requestCreateServer.settings.getServerType() != parent.config.serverType) {
                 respond(request.reqId, new ResponseCreateServer(false, parent.getServerCount(), null)); // TODO: Error handling in response
                 return;
             }

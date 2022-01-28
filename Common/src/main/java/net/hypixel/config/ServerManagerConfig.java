@@ -15,7 +15,7 @@ public class ServerManagerConfig extends BaseConfig {
      */
     public String ip;
 
-    public ServerType serverType;
+    public ServerType serverType = null;
     public int serverCount;
 
     public String serverMemory;
@@ -36,7 +36,7 @@ public class ServerManagerConfig extends BaseConfig {
         super(meta);
 
         this.ip = meta.get("ip");
-        this.serverType = ServerType.valueOf(meta.get("serverType"));
+        if (meta.has("serverType")) this.serverType = ServerType.valueOf(meta.get("serverType"));
         this.serverCount = meta.get("serverCount");
         this.serverMemory = meta.get("serverMemory");
     }
@@ -46,7 +46,7 @@ public class ServerManagerConfig extends BaseConfig {
         JsonMeta meta = super.serialize();
 
         if (ip != null) meta.set("ip", ip);
-        meta.set("serverType", this.serverType.name());
+        if (this.serverType != null) meta.set("serverType", this.serverType.name());
         meta.set("serverCount", this.serverCount);
         meta.set("serverMemory", this.serverMemory);
 

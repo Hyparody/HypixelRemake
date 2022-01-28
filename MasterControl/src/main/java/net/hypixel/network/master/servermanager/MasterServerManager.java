@@ -58,7 +58,7 @@ public class MasterServerManager {
         logger.debug("Looking for server of type: " + type);
         for (ServerManager serverManager : serverManagers) {
             logger.debug("Checking serverManager: " + serverManager);
-            if (serverManager.type != type) continue;
+            if (!serverManager.canCreate(type)) continue;
             logger.debug("Same type");
             if (serverManager.capacity > serverManager.servers) {
                 return serverManager;
@@ -125,8 +125,8 @@ public class MasterServerManager {
                 ((InetSocketAddress) connection.connection.getSocket().getRemoteSocketAddress()).getAddress().getHostAddress() :
                 request.ip;
 
-        logger.debug("Received ServerManager identification {type: " + request.type.name() + ", ip: " + ip + ", capacity: " + request.capacity + "}");
-        ServerManager serverManager = new ServerManager(connection, -1, request.type, request.capacity, request.serverState, ip, 0);
+        logger.debug("Received ServerManager identification {type: " + request.type + ", ip: " + ip + ", capacity: " + request.capacity + "}");
+        ServerManager serverManager = new ServerManager(connection, -1, request.type, request.capacity, request.serverState, ip, 0, 0);
         int id = addServerManager(serverManager);
         connection.parent = serverManager;
         connection.respond(request.reqId, new ResponseIdentifyServerManager(id, ip));
@@ -138,7 +138,7 @@ public class MasterServerManager {
             Iterator<AwaitingServer> iterator = queuedServers.iterator();
             while (iterator.hasNext()) {
                 AwaitingServer server = iterator.next();
-                if (server.settings.getServerType() == request.type) {
+                if (serverManager.canCreate(server.settings.getServerType())) {
                     if (serverManager.servers >= serverManager.capacity) break;
 
                     logger.debug("Posting queued server: " + server.settings);

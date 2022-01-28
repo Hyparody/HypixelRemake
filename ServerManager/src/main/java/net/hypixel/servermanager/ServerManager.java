@@ -117,7 +117,7 @@ public class ServerManager {
      */
     public ManagedServer createServer(ServerCreationSettings settings) {
         if (getServerCount() >= config.serverCount) return null; // Don't go above capacity
-        ManagedServer server = switch (config.serverType) {
+        ManagedServer server = switch (settings.getServerType()) {
             case PROXY -> new ManagedProxy(this, settings);
             case LOBBY -> new ManagedLobby(this, settings);
             case MINI -> new ManagedMini(this, settings);

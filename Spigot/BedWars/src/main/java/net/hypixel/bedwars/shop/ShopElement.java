@@ -99,9 +99,9 @@ public interface ShopElement {
             new StaticShopElement(new ItemBuilder(Material.MILK_BUCKET).build(), "Avoids trigger traps for 30\nseconds after consuming.", BedwarsResource.GOLD, 4, 4));
 
     ShopElement SHEARS = REGISTRY.register("shears",
-            new PermanentItemElement(new ItemBuilder(Material.SHEARS).build(), "Great to get rid of wool. You\nwill always respawn with these\nshears.",
+            new PermanentItemElement(new ItemBuilder(Material.SHEARS).setUnbreakable(true).build(), "Great to get rid of wool. You\nwill always respawn with these\nshears.",
                     BedwarsResource.IRON, 20, 20, (p) -> {
-                new HotbarSettings(p).addItem(p.getPlayer(), new ItemStack(Material.SHEARS));
+                new HotbarSettings(p).addItem(p.getPlayer(), new ItemBuilder(Material.SHEARS).setUnbreakable(true).build());
                 p.boughtShears = true;
             }, (p) -> new ShopResult(!p.getPlayer().getInventory().contains(Material.SHEARS), "&aUNLOCKED", "&cYou've already purchased this item!")));
 

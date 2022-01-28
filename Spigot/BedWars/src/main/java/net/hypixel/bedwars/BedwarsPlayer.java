@@ -198,7 +198,6 @@ public class BedwarsPlayer extends TeamPlayer<Bedwars> {
         BedwarsPlayerDeathEvent event = new BedwarsPlayerDeathEvent(this);
         EventSubscriptions.instance.publish(event);
 
-
         if (pickaxe != null) {
             this.pickaxeSlot = getPlayer().getInventory().first(pickaxe.getItem().getType());
             pickaxe = BedwarsPickaxe.values()[Math.max(0, pickaxe.ordinal() - 1)];
@@ -217,7 +216,7 @@ public class BedwarsPlayer extends TeamPlayer<Bedwars> {
             setState(PlayerState.DEAD);
             setLastDamager(null);
             getPlayer().setGameMode(GameMode.SPECTATOR);
-            getPlayer().teleport(new Location(getPlayer().getWorld(), 0, 100, 0));
+            getPlayer().teleport(game.getMapManager().getLobbySpawnLocation());
             if (getTeam().getPlayers().stream().allMatch(bpl -> bpl.getState() == PlayerState.DEAD)) {
                 getTeam().eliminate();
             }
@@ -228,7 +227,7 @@ public class BedwarsPlayer extends TeamPlayer<Bedwars> {
             setRespawnTimer(5);
             setLastDamager(null);
             getPlayer().setGameMode(GameMode.SPECTATOR);
-            getPlayer().teleport(new Location(getPlayer().getWorld(), 0, 100, 0));
+            getPlayer().teleport(game.getMapManager().getLobbySpawnLocation());
         } else {
             setState(PlayerState.DISCONNECTED);
         }
