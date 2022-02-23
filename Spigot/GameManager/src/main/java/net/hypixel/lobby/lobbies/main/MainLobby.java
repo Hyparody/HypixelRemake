@@ -1,0 +1,59 @@
+package net.hypixel.lobby.lobbies.main;
+
+import net.hypixel.gamemanager.cmd.map.CmdMapdata;
+import net.hypixel.lobby.Lobby;
+import net.hypixel.lobby.LobbyPlayer;
+import net.hypixel.lobby.map.LobbyMap;
+import net.hypixel.lobby.map.LobbyMapParser;
+import net.hypixel.gamemanager.scoreboard.SBElement;
+import net.hypixel.util.math.NumberUtils;
+import org.bukkit.entity.Player;
+
+public class MainLobby extends Lobby<LobbyPlayer<MainLobby>, MainLobbyMapData> {
+    int networkCount = 0;
+
+    @Override
+    public void enable() {
+        setScoreboardText(
+                new SBElement<LobbyPlayer<MainLobby>>("").setTextProvider(pl -> "Rank: " + pl.getRankName()),
+                new SBElement<LobbyPlayer<MainLobby>>("").setTextProvider(pl -> "Mystery Dust: &a" + NumberUtils.formatFull(pl.getMysteryDust())),
+                new SBElement<>("Achievements: &a4,480"),
+                new SBElement<LobbyPlayer<MainLobby>>("").setTextProvider(pl -> "Level: &a" + NumberUtils.formatFull(pl.getNetworkLevel())),
+                new SBElement<>(""),
+                new SBElement<LobbyPlayer<MainLobby>>("").setTextGetter(() -> "Lobby: &a" + (lobbyId + 1)),
+                new SBElement<LobbyPlayer<MainLobby>>("Players: &aLoading...").setTextGetter(() -> "Players: &a" + NumberUtils.formatFull(networkCount))
+        );
+    }
+
+    @Override
+    public void masterUpdate() {
+        super.masterUpdate();
+
+        connectionManager.controller.networkCount().thenAccept(res ->
+                this.networkCount = res.players);
+    }
+
+    @Override
+    public void disable() {
+    }
+
+    @Override
+    public void mapSetup() {
+        new CmdMapdata().register();
+    }
+
+    @Override
+    protected LobbyMapParser<MainLobbyMapData> getParser() {
+        return new MainLobbyMapParser();
+    }
+
+    @Override
+    public LobbyPlayer<MainLobby> createPlayer(Player player) {
+        return new LobbyPlayer<>(player, this);
+    }
+
+    @Override
+    public LobbyMap<?, MainLobbyMapData> createMap(MainLobbyMapData mapData) {
+        return new MainLobbyMap(this, mapData);
+    }
+}

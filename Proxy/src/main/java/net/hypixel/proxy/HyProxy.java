@@ -79,6 +79,8 @@ public class HyProxy extends Plugin {
         new CmdServer(this).register();
         new CmdMaster(this).register();
         new CmdMapedit(this).register();
+
+        new CmdFind(this).register();
     }
 
     @RequestSubscription

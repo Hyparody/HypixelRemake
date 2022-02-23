@@ -21,6 +21,6 @@ public class PermissionEvents implements Listener {
         ProxyPlayer pl = parent.getPlayerManager().getPlayer((ProxiedPlayer) event.getSender());
         if (pl == null) return;
         if (event.hasPermission()) return;
-        event.setHasPermission(pl.getPermissionLevel().inherits(PermissionLevel.ADMIN));
+        event.setHasPermission(pl.getPermissionLevel().isOp());
     }
 }

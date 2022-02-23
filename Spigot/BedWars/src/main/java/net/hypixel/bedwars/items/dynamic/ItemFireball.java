@@ -75,6 +75,7 @@ public class ItemFireball extends DynamicItemHandler {
         if (fired.remove(event.getEntity().getUniqueId())) {
             event.setCancelled(true);
 
+            // TODO: Fireballs does way too much damage
             System.out.println("Running explosion with radius: " + event.getRadius());
             Explosion explosion = Explosion.builder()
                     .source(event.getEntity())

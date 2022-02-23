@@ -20,7 +20,7 @@ public class HyPermissible extends PermissibleBase {
     @Override
     public boolean isPermissionSet(String name) {
         HypixelPlayer player = server.getPlayerManager().getPlayer(this.player);
-        if (player.getPermissionLevel() == PermissionLevel.ADMIN) {
+        if (player.getPermissionLevel().isOp()) {
             return true;
         }
         return super.isPermissionSet(name);
@@ -34,7 +34,7 @@ public class HyPermissible extends PermissibleBase {
     @Override
     public boolean hasPermission(String inName) {
         HypixelPlayer player = server.getPlayerManager().getPlayer(this.player);
-        if (player.getPermissionLevel() == PermissionLevel.ADMIN) {
+        if (player.getPermissionLevel().isOp()) {
             return true;
         }
         return super.hasPermission(inName);

@@ -12,6 +12,7 @@ import org.bukkit.event.entity.ExplosionPrimeEvent;
 import java.util.*;
 
 public class ItemTnt extends DynamicItemHandler {
+    private static final Set<Material> unbreakable = Set.of(Material.BED_BLOCK, Material.STAINED_GLASS);
 
     private Set<UUID> primed = new HashSet<>();
 
@@ -33,16 +34,24 @@ public class ItemTnt extends DynamicItemHandler {
     private void onExplode(ExplosionPrimeEvent e) {
         if (primed.remove(e.getEntity().getUniqueId())) {
             e.setCancelled(true);
-            Set<Material> unbreakable = new HashSet<>();
-            unbreakable.add(Material.BED_BLOCK);
-            unbreakable.add(Material.STAINED_GLASS);
-            Explosion.create(e.getEntity().getLocation(), e.getRadius() * 3.4,
-                    (b) -> b.hasMetadata("breakable") && !unbreakable.contains(b.getType()) || b.getType() == Material.AIR);
-            e.getEntity().getWorld().createExplosion(
-                    e.getEntity().getLocation().getX(),
-                    e.getEntity().getLocation().getY(),
-                    e.getEntity().getLocation().getZ(),
-                    5f, false, false);
+
+            System.out.println("Running TnT explosion with radius: " + e.getRadius());
+            Explosion explosion = Explosion.builder()
+                    .source(e.getEntity())
+                    .location(e.getEntity().getLocation())
+                    .size(e.getRadius() * 3.4f)
+                    .allowBreak((b) -> b.hasMetadata("breakable") && !unbreakable.contains(b.getType()) || b.getType() == Material.AIR)
+                    .doKb(true)
+                    .build();
+
+            explosion.run();
+//            Explosion.create(e.getEntity().getLocation(), e.getRadius() * 3.4,
+//                    (b) -> b.hasMetadata("breakable") && !unbreakable.contains(b.getType()) || b.getType() == Material.AIR);
+//            e.getEntity().getWorld().createExplosion(
+//                    e.getEntity().getLocation().getX(),
+//                    e.getEntity().getLocation().getY(),
+//                    e.getEntity().getLocation().getZ(),
+//                    5f, false, false);
             //TODO knockback
         }
     }

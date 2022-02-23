@@ -12,6 +12,7 @@ import net.hypixel.network.master.connection.Server;
 import net.hypixel.network.master.proxymanager.Proxy;
 import net.hypixel.network.master.proxymanager.command.MasterPlayerSender;
 import net.hypixel.network.packet.proxy.request.RequestSendPlayerMessage;
+import net.hypixel.player.PermissionLevel;
 import net.ultragrav.chat.components.Component;
 import net.ultragrav.chat.components.TextComponent;
 import net.ultragrav.serializer.JsonMeta;
@@ -70,7 +71,7 @@ public class MasterPlayer implements MasterPlayerSender {
 
     @Override
     public boolean hasPermission(String s) {
-        return false;
+        return PermissionLevel.of(data.get("rank")).isOp();
     }
 
     @Override

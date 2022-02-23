@@ -2,8 +2,6 @@ package net.hypixel.gamemanager.listeners;
 
 import net.hypixel.gamemanager.BaseServer;
 import net.hypixel.gamemanager.GamePlayer;
-import net.hypixel.gamemanager.lobby.Lobby;
-import net.hypixel.gamemanager.lobby.LobbyPlayer;
 import net.hypixel.util.events.EventSubscription;
 import net.hypixel.util.events.EventSubscriptions;
 import org.bukkit.event.player.AsyncPlayerChatEvent;

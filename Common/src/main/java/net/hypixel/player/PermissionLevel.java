@@ -25,4 +25,13 @@ public enum PermissionLevel {
     public boolean inherits(PermissionLevel other) {
         return other.ordinal() >= this.ordinal();
     }
+    public boolean isOp() {
+        return inherits(ADMIN);
+    }
+
+    public static PermissionLevel of(String str) {
+        if (str == null) return DEFAULT;
+
+        return valueOf(str);
+    }
 }

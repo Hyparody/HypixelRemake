@@ -1,5 +1,6 @@
 package net.hypixel.util.ugmenus;
 
+import lombok.Getter;
 import lombok.Setter;
 import net.hypixel.util.TextUtils;
 import net.hypixel.util.tasks.Scheduler;
@@ -17,8 +18,11 @@ import java.util.*;
 public abstract class Menu {
     private MenuHandlerHolder handler = new MenuHandlerHolder();
 
+    @Getter
     private String title;
+    @Getter
     private int rows;
+    @Getter
     private Map<Integer, MenuElement> elements = new HashMap<>();
 
     private int taskId = -1;
