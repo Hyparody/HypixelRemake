@@ -80,7 +80,7 @@ public abstract class Menu {
         viewers.add(player.getUniqueId());
         if (taskId == -1) {
             // We only do updates 10 times per second since more is unnecessary
-            taskId = Scheduler.scheduleSyncRepeatingTask(this::update, 2, 2);
+            taskId = Scheduler.scheduleSyncRepeatingTaskT(this::update, 2, 2);
         }
         Synchronizer.synchronize(() -> player.openInventory(inv));
     }

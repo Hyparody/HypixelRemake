@@ -1,11 +1,13 @@
 package net.hypixel.network.packet.player.request;
 
 import net.hypixel.network.base.connection.ConnRequest;
+import net.hypixel.network.packet.PacketInfo;
 import net.ultragrav.serializer.JsonMeta;
 
 import java.util.List;
 import java.util.UUID;
 
+@PacketInfo(name = "player_by_id_bulk")
 public class RequestPlayerByIdBulk extends ConnRequest {
         public List<UUID> ids;
         public List<String> requestedData;

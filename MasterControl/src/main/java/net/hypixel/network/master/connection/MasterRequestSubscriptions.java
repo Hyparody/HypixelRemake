@@ -8,7 +8,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.locks.ReentrantLock;
 
 public class MasterRequestSubscriptions {
-
     private class MethodHandleWrapper {
         public MethodHandle methodHandle;
         public Class<?> leftClass;

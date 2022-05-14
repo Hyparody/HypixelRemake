@@ -32,14 +32,14 @@ export class SocketService {
       console.log("Authenticating as " + token);
       this.socket.emit("goliathAuth", token);
     });
-    this.socket.on("authenticated", (name, profileImage) => {
+    this.socket.once("authenticated", (name, profileImage) => {
       console.log("Authenticated!");
       this.account = {
         username: name,
         profileImage: profileImage
       };
       this.waiting.forEach(w => this.emit(w.name, ...w.args));
-    })
+    });
   }
 
   on(name: string, listener: (...args: any[]) => void): this {

@@ -1,10 +1,12 @@
 package net.hypixel.network.packet.player.request;
 
 import net.hypixel.network.base.connection.ConnRequest;
+import net.hypixel.network.packet.PacketInfo;
 import net.ultragrav.serializer.JsonMeta;
 
 import java.util.List;
 
+@PacketInfo(name = "player_by_name")
 public class RequestPlayerByName extends ConnRequest {
     public String name;
     public List<String> requestedData;

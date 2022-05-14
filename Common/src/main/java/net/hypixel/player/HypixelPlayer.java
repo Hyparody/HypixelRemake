@@ -113,7 +113,10 @@ public abstract class HypixelPlayer {
         return this.data.getOrSet("networkExp", 0L);
     }
     public int getNetworkLevel() {
-        return HypixelLevel.levelFromExp(getNetworkExp());
+        return HypixelLevel.getLevel(getNetworkExp());
+    }
+    public float getNetworkLevelExact() {
+        return HypixelLevel.getExactLevel(getNetworkExp());
     }
 
 
