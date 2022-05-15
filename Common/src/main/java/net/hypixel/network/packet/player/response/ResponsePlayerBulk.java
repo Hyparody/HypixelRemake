@@ -21,8 +21,7 @@ public class ResponsePlayerBulk extends ConnResponse {
 
     @Override
     public JsonMeta serialize() {
-        JsonMeta meta = new JsonMeta();
-        meta.set("list", playerInfoList);
-        return meta;
+        return new JsonMeta()
+                .set("list", playerInfoList);
     }
 }

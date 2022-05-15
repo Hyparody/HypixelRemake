@@ -14,11 +14,11 @@ public class ResponsePlayer extends ConnResponse {
     }
 
     public ResponsePlayer(JsonMeta meta) {
-        this.playerInfo = BasePlayerInfo.deserialize(meta);
+        this.playerInfo = meta.get("playerInfo");
     }
 
     @Override
     public JsonMeta serialize() {
-        return playerInfo.serialize();
+        return new JsonMeta().set("playerInfo", playerInfo.serialize()); // Wrap in JsonMeta since it can be null
     }
 }
