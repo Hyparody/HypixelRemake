@@ -91,20 +91,25 @@ public class MasterControl {
         new MasterRequestSubscriptions();
         new MasterEvents();
 
-        // Instantiate modules
-        logger.debug("Initializing modules...");
-        scheduler = new MasterScheduler();
-        commandManager = new MasterCommandManager();
-        balanceManager = new MasterBalanceManager();
-        proxyManager = new MasterProxyManager();
-        database = new MasterDatabase();
-        partyManager = new MasterPartyManager();
-        lobbyManager = new MasterLobbyManager();
-        serverManager = new MasterServerManager();
-        keyManager = new KeyManager();
-        mapManager = new MasterMapManager(new File("maps"));
-        console = new MasterConsole();
-        goliathManager = new MasterGoliathManager();
+        try {
+            // Instantiate modules
+            logger.debug("Initializing modules...");
+            scheduler = new MasterScheduler();
+            commandManager = new MasterCommandManager();
+            balanceManager = new MasterBalanceManager();
+            proxyManager = new MasterProxyManager();
+            database = new MasterDatabase();
+            partyManager = new MasterPartyManager();
+            lobbyManager = new MasterLobbyManager();
+            serverManager = new MasterServerManager();
+            keyManager = new KeyManager();
+            mapManager = new MasterMapManager(new File("maps"));
+            console = new MasterConsole();
+            goliathManager = new MasterGoliathManager();
+        } catch(Exception e) {
+            e.printStackTrace();
+            return;
+        }
 
         logger.debug("Modules initialized");
 
@@ -197,7 +202,6 @@ public class MasterControl {
     }
 
     private void loop() {
-
         int delay = 1000 / 40;
 
         TimerTask task = new TimerTask() {
