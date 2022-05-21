@@ -28,6 +28,6 @@ public class ShoutCommand extends InstanceCommand<BedwarsPlayer, Bedwars> {
         }
 
         TeamColor tc = pl.getTeam().getTeamColor();
-        getGame().broadcast("&6[SHOUT] " + tc.getChatColor() + "[" + tc.name() + "] " + pl.getPrefix() + pl.getName());
+        getGame().broadcast("&6[SHOUT] " + tc.getChatColor() + "[" + tc.name() + "] " + pl.getPrefix() + pl.getName() + "&f: " + msg);
     }
 }
