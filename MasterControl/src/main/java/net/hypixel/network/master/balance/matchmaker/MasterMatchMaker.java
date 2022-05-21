@@ -162,7 +162,7 @@ public class MasterMatchMaker {
             queue(player.getSoloQueuedGroup(), request.mode);
         } else {
             logger.debug("Queueing with party");
-            if (party.getAsMember(player.id).title != Party.Title.LEADER) {
+            if (party.asMember(player.id).title != Party.Title.LEADER) {
                 server.getConnection().respond(request.reqId, new ResponseQueuePlayer(ResponseQueuePlayer.Result.NOT_PARTY_LEADER));
                 return;
             }
@@ -198,7 +198,7 @@ public class MasterMatchMaker {
         dequeue(player.getSoloQueuedGroup());
 
         if (party != null) {
-            if (party.getAsMember(player.id).title != Party.Title.LEADER) {
+            if (party.asMember(player.id).title != Party.Title.LEADER) {
                 return;
             }
             dequeue(new IdentifiedQueuedGroup(party::getPlayers, party.getId()));

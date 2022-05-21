@@ -88,12 +88,15 @@ public abstract class HypixelPlayer {
     public String getPlusColor() {
         return this.data.getOrSet("rankPlusColor", "RED");
     }
+
     public String getMColor() {
         return this.data.getOrSet("monthlyRankColor", "GOLD");
     }
+
     public void setPlusColor(String str) {
         this.data.set("rankPlusColor", str);
     }
+
     public void setMColor(String str) {
         this.data.set("monthlyRankColor", str);
     }
@@ -103,6 +106,7 @@ public abstract class HypixelPlayer {
                 .replaceAll("#m#", "&" + TextColor.valueOf(getMColor()).getCode())
                 .replaceAll("#p#", "&" + TextColor.valueOf(getPlusColor()).getCode());
     }
+
     public String getPrefix() {
         return permissionLevel.getPrefix()
                 .replaceAll("#m#", "&" + TextColor.valueOf(getMColor()).getCode())
@@ -112,13 +116,14 @@ public abstract class HypixelPlayer {
     public long getNetworkExp() {
         return this.data.getOrSet("networkExp", 0L);
     }
+
     public int getNetworkLevel() {
         return HypixelLevel.getLevel(getNetworkExp());
     }
+
     public float getNetworkLevelExact() {
         return HypixelLevel.getExactLevel(getNetworkExp());
     }
-
 
     public GameType getLastLobby() {
         String lastGame = getData().get("mostRecentGameType");
