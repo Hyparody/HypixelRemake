@@ -2,6 +2,7 @@ package net.hypixel.proxy.cmd;
 
 import lombok.Getter;
 import lombok.Setter;
+import net.hypixel.constants.CommandConstants;
 import net.hypixel.player.HypixelPlayer;
 import net.hypixel.player.PermissionLevel;
 import net.hypixel.proxy.HyProxy;
@@ -18,6 +19,10 @@ public abstract class HypixelCommand extends BungeeCommand {
     public HypixelCommand(HyProxy parent) {
         this.proxy = parent;
         setRequirePermission(false);
+
+        setHelpHeader(CommandConstants.helpHeader);
+        setHelpFormat(CommandConstants.helpFormat);
+        setHelpFooter(CommandConstants.helpFooter);
     }
 
     public ProxyPlayer getProxyPlayer() {

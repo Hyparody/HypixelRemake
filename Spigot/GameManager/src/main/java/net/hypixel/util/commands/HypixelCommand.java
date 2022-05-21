@@ -2,6 +2,7 @@ package net.hypixel.util.commands;
 
 import lombok.Getter;
 import lombok.Setter;
+import net.hypixel.constants.CommandConstants;
 import net.hypixel.gamemanager.BaseServer;
 import net.hypixel.gamemanager.GamePlayer;
 import net.hypixel.player.PermissionLevel;
@@ -17,6 +18,10 @@ public abstract class HypixelCommand<T extends GamePlayer> extends SpigotCommand
     public HypixelCommand(BaseServer<? extends T> server) {
         this.server = server;
         setRequirePermission(false);
+
+        setHelpHeader(CommandConstants.helpHeader);
+        setHelpFormat(CommandConstants.helpFormat);
+        setHelpFooter(CommandConstants.helpFooter);
     }
 
     @Override
