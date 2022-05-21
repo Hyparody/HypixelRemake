@@ -10,6 +10,7 @@ import net.hypixel.network.packet.proxy.response.ResponseMovePlayer;
 import net.hypixel.network.subscriptions.RequestSubscription;
 import net.hypixel.network.subscriptions.RequestSubscriptions;
 import net.hypixel.proxy.cmd.*;
+import net.hypixel.proxy.cmd.party.CmdParty;
 import net.hypixel.proxy.events.DisconnectEvent;
 import net.hypixel.proxy.events.JoinEvent;
 import net.hypixel.proxy.events.PermissionEvents;
@@ -81,6 +82,7 @@ public class HyProxy extends Plugin {
         new CmdMapedit(this).register();
 
         new CmdFind(this).register();
+        new CmdParty(this).register();
     }
 
     @RequestSubscription

@@ -1,16 +1,22 @@
 package net.hypixel.proxy.cmd.party;
 
 import net.hypixel.proxy.HyProxy;
+import net.hypixel.proxy.cmd.HypixelCommand;
 import net.ultragrav.command.Parameter;
 import net.ultragrav.command.platform.BungeeCommand;
 import net.ultragrav.command.provider.impl.StringProvider;
 
 import java.util.Collections;
 
-public class CmdPartyInvite extends BungeeCommand {
-    public CmdPartyInvite() {
+public class CmdPartyInvite extends HypixelCommand {
+    public CmdPartyInvite(HyProxy parent) {
+        super(parent);
+
         addAlias("invite");
-        addParameter(Parameter.builder(StringProvider.getInstance()).name("player").desc("The player to invite.").build());
+
+        setDescription("Invite another player to your party");
+
+        addParameter(Parameter.builder(StringProvider.getInstance()).name("player").build());
     }
 
     @Override
@@ -28,15 +34,23 @@ public class CmdPartyInvite extends BungeeCommand {
 
             HyProxy.getInstance().connection.controller.partyInviteOrCreate(getSender().getUniqueId(), r.playerInfo.id)
                     .thenAccept((r1) -> {
-//                        if (r1.result == ResponsePartyInvite.PartyInviteResult.SUCCESS) {
-                            //Success
-//                            if (r1.created) {
-//                            } else {
-//                            } TODO
-//                        } else {
-                            //Failure
-//                            tell("Failed. " + r1.result.toString());
-//                        }
+                        switch (r1.result) {
+                            case SUCCESS -> {
+                                tell("Success!");
+                            }
+                            case ALREADY_INVITED -> {
+                                tell("Player was already invited");
+                            }
+                            case INVALID_PARTY -> {
+                                tell("Help, something borked");
+                            }
+                            case INVALID_PLAYER -> {
+                                tell("This shouldn't happen");
+                            }
+                            case FAILURE -> {
+                                tell("An unknown error occurred!");
+                            }
+                        }
                     });
         });
     }

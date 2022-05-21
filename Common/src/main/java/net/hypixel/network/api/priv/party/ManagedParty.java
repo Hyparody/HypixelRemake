@@ -1,5 +1,6 @@
 package net.hypixel.network.api.priv.party;
 
+import net.hypixel.player.HypixelPlayerManager;
 import net.ultragrav.serializer.JsonMeta;
 
 import java.util.Map;
@@ -44,9 +45,8 @@ public class ManagedParty extends Party {
 
     @Override
     public JsonMeta toJsonMeta() {
-        JsonMeta meta = new JsonMeta();
-        meta.set("players", this.players);
-        meta.set("id", id);
-        return meta;
+        return new JsonMeta()
+                .set("players", this.players)
+                .set("id", id);
     }
 }

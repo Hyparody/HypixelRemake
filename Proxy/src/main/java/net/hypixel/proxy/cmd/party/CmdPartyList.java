@@ -2,12 +2,15 @@ package net.hypixel.proxy.cmd.party;
 
 import net.hypixel.player.BasePlayerInfo;
 import net.hypixel.proxy.HyProxy;
+import net.hypixel.proxy.cmd.HypixelCommand;
 import net.ultragrav.command.platform.BungeeCommand;
 
 import java.util.Collections;
 
-public class CmdPartyList extends BungeeCommand {
-    public CmdPartyList() {
+public class CmdPartyList extends HypixelCommand {
+    public CmdPartyList(HyProxy parent) {
+        super(parent);
+
         addAlias("list");
     }
 

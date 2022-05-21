@@ -1,11 +1,24 @@
 package net.hypixel.proxy.cmd.party;
 
-import net.ultragrav.command.platform.BungeeCommand;
+import net.hypixel.player.PermissionLevel;
+import net.hypixel.proxy.HyProxy;
+import net.hypixel.proxy.cmd.HypixelCommand;
 
-public class CmdParty extends BungeeCommand {
-    public CmdParty() {
+public class CmdParty extends HypixelCommand {
+    public CmdParty(HyProxy parent) {
+        super(parent);
+
         this.addAliases("party", "p");
 
-        addChildren();
+        setPermissionLevel(PermissionLevel.DEFAULT);
+
+        addChildren(
+                new CmdPartyInvite(parent)
+        );
+    }
+
+    @Override
+    protected void perform() {
+        // TODO:
     }
 }

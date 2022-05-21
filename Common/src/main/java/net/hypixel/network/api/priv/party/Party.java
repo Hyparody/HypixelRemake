@@ -2,8 +2,6 @@ package net.hypixel.network.api.priv.party;
 
 import net.ultragrav.serializer.JsonMeta;
 import net.ultragrav.serializer.JsonMetaSerializable;
-import net.ultragrav.serializer.Meta;
-import net.ultragrav.serializer.MetaSerializable;
 
 import java.util.*;
 import java.util.concurrent.locks.ReentrantLock;
@@ -28,7 +26,7 @@ public abstract class Party {
         }
     }
 
-    public Member getAsMember(UUID player) {
+    public Member asMember(UUID player) {
         lock.lock();
         Member member = players.get(player);
         lock.unlock();

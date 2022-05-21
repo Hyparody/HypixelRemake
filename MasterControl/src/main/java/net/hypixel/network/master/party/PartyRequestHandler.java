@@ -53,7 +53,7 @@ public class PartyRequestHandler {
 
                 //TODO create function to get display name of a player (with rank n shit)
 
-                ConnRequest notice = new RequestPartyInviteNotice(owner.name, invite.id, invite.name, invite.name);
+                ConnRequest notice = new RequestPartyInviteNotice(party.getId(), owner.name, owner.name, invite.id, invite.name, invite.name);
 
                 //Send notices
                 //To invitee's proxy (Invite notice)
@@ -127,7 +127,7 @@ public class PartyRequestHandler {
         }
 
         //Send notifications.
-        ConnRequest notice = new RequestPartyInviteNotice(inviter != null ? inviter.name : "God", invitee.id, invitee.name, invitee.name);
+        ConnRequest notice = new RequestPartyInviteNotice(party.getId(), inviter != null ? inviter.name : "God", inviter != null ? inviter.name : "God", invitee.id, invitee.name, invitee.name);
         invitee.proxy.getConnection().request(notice);
         sendToUniqueProxiesInParty(party, notice);
 
@@ -279,7 +279,8 @@ public class PartyRequestHandler {
         Set<Proxy> set = new HashSet<>();
         for (UUID player : party.getPlayers()) {
             MasterPlayer mPlayer = MasterControl.getInstance().proxyManager.playerManager.getPlayer(player);
-            if (mPlayer != null && set.add(mPlayer.proxy)) mPlayer.proxy.getConnection().request(request);
+            if (mPlayer != null && set.add(mPlayer.proxy))
+                mPlayer.proxy.getConnection().request(request);
         }
     }
 }

@@ -1,27 +1,25 @@
 package net.hypixel.network.packet.party.request;
 
+import lombok.AllArgsConstructor;
 import net.hypixel.network.base.connection.ConnRequest;
 import net.hypixel.network.packet.PacketInfo;
 import net.ultragrav.serializer.JsonMeta;
 
 import java.util.UUID;
 
+@AllArgsConstructor
 @PacketInfo(name = "party_invite_notice")
 public class RequestPartyInviteNotice extends ConnRequest {
-
+    public UUID partyId;
+    public String inviterName;
     public String inviterDisplayName;
     public UUID player;
     public String playerName;
     public String playerDisplayName;
 
-    public RequestPartyInviteNotice(String inviterDisplayName, UUID player, String playerName, String playerDisplayName) {
-        this.inviterDisplayName = inviterDisplayName;
-        this.player = player;
-        this.playerName = playerName;
-        this.playerDisplayName = playerDisplayName;
-    }
-
     public RequestPartyInviteNotice(JsonMeta meta) {
+        this.partyId = meta.get("party_id");
+        this.inviterName = meta.get("inviter_name");
         this.inviterDisplayName = meta.get("inviter_display_name");
         this.player = meta.get("player_id");
         this.playerName = meta.get("player_name");
@@ -30,11 +28,12 @@ public class RequestPartyInviteNotice extends ConnRequest {
 
     @Override
     public JsonMeta serialize() {
-        JsonMeta meta = new JsonMeta();
-        meta.set("inviter_display_name", inviterDisplayName);
-        meta.set("player_id", player);
-        meta.set("player_name", playerName);
-        meta.set("player_display_name", playerDisplayName);
-        return meta;
+        return new JsonMeta()
+                .set("party_id", partyId)
+                .set("inviter_name", inviterName)
+                .set("inviter_display_name", inviterDisplayName)
+                .set("player_id", player)
+                .set("player_name", playerName)
+                .set("player_display_name", playerDisplayName);
     }
 }
