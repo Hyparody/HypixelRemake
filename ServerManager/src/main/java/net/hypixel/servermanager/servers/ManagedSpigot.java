@@ -19,6 +19,14 @@ public abstract class ManagedSpigot extends ManagedServer {
                     "advancements:\n" +
                     "  disabled:\n" +
                     "  - '*'\n";
+    private static final String DEBUG_SPIGOT_CONFIG =
+            "config-version: 11\n" +
+                    "settings:\n" +
+                    "  bungeecord: true\n" +
+                    "  timeout-time: 100000000\n" +
+                    "advancements:\n" +
+                    "  disabled:\n" +
+                    "  - '*'\n";
 
     public ManagedSpigot(ServerManager parent, ServerCreationSettings settings) {
         super(parent, settings);
@@ -65,7 +73,7 @@ public abstract class ManagedSpigot extends ManagedServer {
 
         // Create spigot config (to correct BungeeCord UUIDs)
         try {
-            FileUtil.writeString(new File(serverDirectory, "spigot.yml"), SPIGOT_CONFIG);
+            FileUtil.writeString(new File(serverDirectory, "spigot.yml"), parent.development ? DEBUG_SPIGOT_CONFIG : SPIGOT_CONFIG);
         } catch (Exception e) {
             throw new SetupException(e);
         }

@@ -171,7 +171,7 @@ public class MasterControl {
     /**
      * Called from MasterServerManager when no more server managers are running
      */
-    public void noMangers() {
+    public void noManagers() {
         if (scheduledShutdown)
             disable();
     }

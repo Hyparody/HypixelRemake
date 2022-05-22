@@ -3,11 +3,11 @@ package net.hypixel.servermanager;
 import lombok.RequiredArgsConstructor;
 import net.hypixel.config.ServerManagerConfig;
 import net.hypixel.constants.ExitCodes;
+import net.hypixel.network.base.server.ServerCreationSettings;
+import net.hypixel.network.base.server.ServerState;
 import net.hypixel.network.packet.basic.request.RequestIdentifyServerManager;
 import net.hypixel.network.packet.basic.response.ResponseIdentifyServerManager;
 import net.hypixel.network.packet.servermanager.response.ResponseUpdateServerManager;
-import net.hypixel.network.base.server.ServerCreationSettings;
-import net.hypixel.network.base.server.ServerState;
 import net.hypixel.servermanager.servers.ManagedLobby;
 import net.hypixel.servermanager.servers.ManagedMapedit;
 import net.hypixel.servermanager.servers.ManagedMini;
@@ -28,6 +28,7 @@ public class ServerManager {
     public Logger logger = LoggerFactory.getLogger("ServerManager");
 
     public int identifier = -1;
+    public boolean development = false;
     public final ServerManagerConfig config;
 
     public JarManager jarManager;
@@ -37,6 +38,7 @@ public class ServerManager {
     private final NonCollapsingList<ManagedServer> managedServers = new NonCollapsingList<>();
 
     private final LockingList<Integer> availablePorts = new LockingList<>();
+    private final LockingList<Integer> debugPorts = new LockingList<>();
 
     private boolean markedForShutdown = false;
 
@@ -74,7 +76,19 @@ public class ServerManager {
         this.connection.request(new RequestIdentifyServerManager(config.serverType, config.serverCount, ServerState.ONLINE, config.ip).<ResponseIdentifyServerManager>setCallback(res -> {
             this.identifier = res.identifier;
             config.ip = res.ip;
+            this.development = res.development;
             logger.info("Identified as " + this.identifier + " (" + config.ip + ")");
+
+            if (development) {
+                new Thread(() -> {
+                    for (int i = 2000; i < 10000; i++) {
+                        if (debugPorts.contains(i)) continue;
+                        if (AvailablePortFinder.available(i)) {
+                            debugPorts.add(i);
+                        }
+                    }
+                }).start();
+            }
         }));
 
         this.jarManager = new JarManager(this);
@@ -84,6 +98,14 @@ public class ServerManager {
                 if (availablePorts.contains(i)) continue;
                 if (AvailablePortFinder.available(i)) {
                     availablePorts.add(i);
+                }
+            }
+
+            // Find debug ports. TODO: Possibly do this after identification so we only do it if development is true
+            for (int i = 2000; i < 7000; i++) {
+                if (debugPorts.contains(i)) continue;
+                if (AvailablePortFinder.available(i)) {
+                    debugPorts.add(i);
                 }
             }
         }, "Port Scanner").start();
@@ -102,6 +124,22 @@ public class ServerManager {
         } else {
             while (!availablePorts.isEmpty()) {
                 int port = availablePorts.remove(0);
+                if (AvailablePortFinder.available(port))
+                    return port;
+            }
+        }
+        return -1;
+    }
+
+    public int getAvailableDebugPort() {
+        if (debugPorts.isEmpty()) {
+            for (int i = 2000; i < 7000; i++) {
+                if (AvailablePortFinder.available(i))
+                    return i;
+            }
+        } else {
+            while (!debugPorts.isEmpty()) {
+                int port = debugPorts.remove(0);
                 if (AvailablePortFinder.available(port))
                     return port;
             }
@@ -129,7 +167,7 @@ public class ServerManager {
         new Thread(() -> {
             try {
                 server.setup();
-            } catch(SetupException ex) {
+            } catch (SetupException ex) {
                 logger.error("Fatal error while creating server!", ex.getCause());
                 return;
             }

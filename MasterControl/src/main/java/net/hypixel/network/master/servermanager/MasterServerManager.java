@@ -129,7 +129,7 @@ public class MasterServerManager {
         ServerManager serverManager = new ServerManager(connection, -1, request.type, request.capacity, request.serverState, ip, 0, 0);
         int id = addServerManager(serverManager);
         connection.parent = serverManager;
-        connection.respond(request.reqId, new ResponseIdentifyServerManager(id, ip));
+        connection.respond(request.reqId, new ResponseIdentifyServerManager(id, ip, true));
         logger.debug("Responded with server id: " + id);
 
         logger.debug("Checking for queued servers...");
@@ -185,7 +185,7 @@ public class MasterServerManager {
 
     public void checkEmpty() {
         if (serverManagers.isEmpty()) {
-            MasterControl.getInstance().noMangers();
+            MasterControl.getInstance().noManagers();
         }
     }
 }

@@ -23,6 +23,7 @@ public abstract class ManagedServer {
 
     protected ServerCreationSettings settings;
     protected int port;
+    protected int debugPort;
 
     private Process runningProcess;
 
@@ -34,6 +35,10 @@ public abstract class ManagedServer {
         this.serverDirectory.mkdirs();
 
         this.port = parent.getAvailablePort();
+
+        if (parent.development) {
+            this.debugPort = parent.getAvailableDebugPort();
+        }
     }
 
     public abstract ServerType getType();
@@ -53,6 +58,9 @@ public abstract class ManagedServer {
         logger = LoggerFactory.getLogger(getName());
 
         logger.info("Setting up server of type: " + getType());
+        if (parent.development) {
+            logger.info("Development port: " + debugPort);
+        }
 
         File exec = new File(serverDirectory, "Server.jar");
 
@@ -74,7 +82,16 @@ public abstract class ManagedServer {
 
     public void start() {
         logger.info("Starting up server...");
-        ProcessBuilder builder = new ProcessBuilder("java", "-jar", "-Xmx" + parent.config.serverMemory, "Server.jar")
+
+        String[] command;
+        if (parent.development) {
+            command = new String[]{"java", "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:" + debugPort,
+                    "-jar", "-Xmx" + parent.config.serverMemory, "Server.jar"};
+        } else {
+            command = new String[]{"java", "-jar", "-Xmx" + parent.config.serverMemory, "Server.jar"};
+        }
+
+        ProcessBuilder builder = new ProcessBuilder(command)
                 .redirectErrorStream(true)
                 .directory(serverDirectory);
 

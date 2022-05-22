@@ -33,7 +33,7 @@ public class MasterConsole extends Thread {
     }
 
     public void end() {
-        scanner.close();
         interrupt();
+        scanner.close();
     }
 }
