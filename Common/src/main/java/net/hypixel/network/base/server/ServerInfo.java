@@ -18,11 +18,10 @@ public class ServerInfo implements JsonMetaSerializable {
 
     @Override
     public JsonMeta serialize() {
-        JsonMeta meta = new JsonMeta();
-        meta.set("name", name);
-        meta.set("ip", ip);
-        meta.set("port", port);
-        return meta;
+        return new JsonMeta()
+                .set("name", name)
+                .set("ip", ip)
+                .set("port", port);
     }
 
     public static ServerInfo deserialize(JsonMeta meta) {

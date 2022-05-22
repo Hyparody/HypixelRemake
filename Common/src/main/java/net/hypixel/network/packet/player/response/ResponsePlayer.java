@@ -19,6 +19,6 @@ public class ResponsePlayer extends ConnResponse {
 
     @Override
     public JsonMeta serialize() {
-        return new JsonMeta().set("playerInfo", playerInfo.serialize()); // Wrap in JsonMeta since it can be null
+        return new JsonMeta().set("playerInfo", playerInfo); // Wrap in JsonMeta since it can be null
     }
 }

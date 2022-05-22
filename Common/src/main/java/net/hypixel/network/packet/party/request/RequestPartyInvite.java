@@ -36,11 +36,10 @@ public class RequestPartyInvite extends ConnRequest {
 
     @Override
     public JsonMeta serialize() {
-        JsonMeta meta = new JsonMeta();
-        meta.set("party_id", partyId);
-        meta.set("player_id", player);
-        meta.set("inviter_id", inviter);
-        meta.set("create_party", createParty);
-        return meta;
+        return new JsonMeta()
+                .set("party_id", partyId)
+                .set("player_id", player)
+                .set("inviter_id", inviter)
+                .set("create_party", createParty);
     }
 }
