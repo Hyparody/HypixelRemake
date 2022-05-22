@@ -5,6 +5,8 @@ import net.hypixel.network.api.priv.party.PartyManager;
 import net.hypixel.network.packet.party.request.RequestPartyInviteNotice;
 import net.hypixel.network.packet.party.request.RequestPartyJoinNotice;
 import net.hypixel.network.subscriptions.RequestSubscription;
+import net.hypixel.network.subscriptions.RequestSubscriptions;
+import net.hypixel.player.HypixelPlayerManager;
 import net.hypixel.proxy.HyProxy;
 import net.hypixel.proxy.player.ProxyPlayer;
 import net.ultragrav.chat.builder.ChatBuilder;
@@ -15,7 +17,7 @@ import java.util.UUID;
 
 public class ProxyPartyManager extends PartyManager {
     public ProxyPartyManager() {
-
+        RequestSubscriptions.getInstance().subscribe(this, ProxyPartyManager.class);
     }
 
     @Override

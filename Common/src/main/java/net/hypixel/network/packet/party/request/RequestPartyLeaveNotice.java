@@ -1,25 +1,19 @@
 package net.hypixel.network.packet.party.request;
 
+import lombok.AllArgsConstructor;
 import net.hypixel.network.base.connection.ConnRequest;
 import net.hypixel.network.packet.PacketInfo;
+import net.hypixel.network.packet.party.PartyPlayerInfo;
 import net.hypixel.player.BasePlayerInfo;
 import net.ultragrav.serializer.JsonMeta;
 
-//Proxy -> master
+//Master -> proxy
+@AllArgsConstructor
 @PacketInfo(name = "party_leave_notice")
 public class RequestPartyLeaveNotice extends ConnRequest {
-    public BasePlayerInfo player;
-    public BasePlayerInfo initiator;
+    public PartyPlayerInfo player;
+    public PartyPlayerInfo initiator;
     public boolean kick;
-
-    public String playerDisplayName;
-    public String initiatorDisplayName;
-
-    public RequestPartyLeaveNotice(BasePlayerInfo player, BasePlayerInfo initiator, boolean kick) {
-        this.player = player;
-        this.initiator = initiator;
-        this.kick = kick;
-    }
 
     public RequestPartyLeaveNotice(JsonMeta meta) {
         this.player = meta.get("player");
@@ -29,10 +23,9 @@ public class RequestPartyLeaveNotice extends ConnRequest {
 
     @Override
     public JsonMeta serialize() {
-        JsonMeta meta = new JsonMeta();
-        meta.set("player", player);
-        meta.set("initiator", initiator);
-        meta.set("kick", kick);
-        return meta;
+        return new JsonMeta()
+                .set("player", player)
+                .set("initiator", initiator)
+                .set("kick", kick);
     }
 }

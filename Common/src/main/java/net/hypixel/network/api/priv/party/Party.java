@@ -74,10 +74,9 @@ public abstract class Party {
 
         @Override
         public JsonMeta serialize() {
-            JsonMeta meta = new JsonMeta();
-            meta.set("id", id);
-            meta.set("title", title);
-            return meta;
+            return new JsonMeta()
+                    .set("id", id)
+                    .set("title", title);
         }
     }
 

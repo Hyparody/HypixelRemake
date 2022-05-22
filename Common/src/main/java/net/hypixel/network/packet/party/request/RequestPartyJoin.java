@@ -9,7 +9,6 @@ import java.util.UUID;
 //Proxy -> master
 @PacketInfo(name = "party_join")
 public class RequestPartyJoin extends ConnRequest {
-
     public UUID partyIdentifier;
     public UUID player;
     public boolean force;
@@ -31,10 +30,9 @@ public class RequestPartyJoin extends ConnRequest {
 
     @Override
     public JsonMeta serialize() {
-        JsonMeta meta = new JsonMeta();
-        meta.set("party_id", partyIdentifier);
-        meta.set("player_id", player);
-        meta.set("force", force);
-        return meta;
+        return new JsonMeta()
+                .set("party_id", partyIdentifier)
+                .set("player_id", player)
+                .set("force", force);
     }
 }

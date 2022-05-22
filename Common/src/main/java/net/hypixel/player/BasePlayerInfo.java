@@ -24,10 +24,9 @@ public class BasePlayerInfo implements JsonMetaSerializable {
 
     @Override
     public JsonMeta serialize() {
-        JsonMeta meta = new JsonMeta();
-        meta.set("id", id);
-        meta.set("name", name);
-        meta.set("data", data);
-        return meta;
+        return new JsonMeta()
+                .set("id", id)
+                .set("name", name)
+                .set("data", data);
     }
 }

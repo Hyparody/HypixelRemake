@@ -11,10 +11,13 @@ import net.hypixel.network.master.connection.RequestMaker;
 import net.hypixel.network.master.connection.Server;
 import net.hypixel.network.master.proxymanager.Proxy;
 import net.hypixel.network.master.proxymanager.command.MasterPlayerSender;
+import net.hypixel.network.packet.party.PartyPlayerInfo;
 import net.hypixel.network.packet.proxy.request.RequestSendPlayerMessage;
+import net.hypixel.player.BasePlayerInfo;
 import net.hypixel.player.PermissionLevel;
 import net.ultragrav.chat.components.Component;
 import net.ultragrav.chat.components.TextComponent;
+import net.ultragrav.chat.formatting.TextColor;
 import net.ultragrav.serializer.JsonMeta;
 
 import java.util.Collections;
@@ -99,4 +102,18 @@ public class MasterPlayer implements MasterPlayerSender {
         return lastGame == null ? null : GameTypes.REGISTRY.get(lastGame);
     }
 
+    public String getDisplayName() {
+        PermissionLevel permissionLevel = PermissionLevel.of(data.get("rank"));
+        String prefix = permissionLevel.getPrefix()
+                .replaceAll("#m#", "&" + TextColor.valueOf(this.data.getOrDefault("monthlyRankColor", "GOLD")).getCode())
+                .replaceAll("#p#", "&" + TextColor.valueOf(this.data.getOrDefault("rankPlusColor", "RED")).getCode());
+        return prefix + name;
+    }
+
+    public BasePlayerInfo createInfo() {
+        return new BasePlayerInfo(id, name, data);
+    }
+    public PartyPlayerInfo createPartyInfo() {
+        return new PartyPlayerInfo(id, name, getDisplayName());
+    }
 }

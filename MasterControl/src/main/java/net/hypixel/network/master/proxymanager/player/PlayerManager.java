@@ -17,6 +17,7 @@ import net.hypixel.network.packet.master.response.ResponseMasterCommandTabComple
 import net.hypixel.network.packet.player.request.RequestPlayerById;
 import net.hypixel.network.packet.player.request.RequestPlayerByIdBulk;
 import net.hypixel.network.packet.player.request.RequestPlayerByName;
+import net.hypixel.network.packet.player.request.RequestPlayerByNameBulk;
 import net.hypixel.network.packet.player.response.ResponsePlayer;
 import net.hypixel.network.packet.player.response.ResponsePlayerBulk;
 import net.hypixel.network.packet.playercount.request.RequestNetworkCount;
@@ -317,6 +318,20 @@ public class PlayerManager {
         List<BasePlayerInfo> infoList = new ArrayList<>();
         for (UUID id : request.ids) {
             MasterPlayer player = getPlayer(id);
+            if (player == null)
+                continue;
+            JsonMeta responseData = new JsonMeta();
+            request.requestedData.forEach(r -> responseData.set(r, player.data.get(r), false));
+            infoList.add(new BasePlayerInfo(player.id, player.name, responseData));
+        }
+        server.getConnection().respond(request.reqId, new ResponsePlayerBulk(infoList));
+    }
+
+    @MasterRequestSubscription
+    private void byNameBulk(Server server, RequestPlayerByNameBulk request) {
+        List<BasePlayerInfo> infoList = new ArrayList<>();
+        for (String name : request.names) {
+            MasterPlayer player = getPlayer(name);
             if (player == null)
                 continue;
             JsonMeta responseData = new JsonMeta();

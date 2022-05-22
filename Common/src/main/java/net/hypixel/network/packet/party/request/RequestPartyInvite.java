@@ -8,7 +8,6 @@ import java.util.UUID;
 
 @PacketInfo(name = "party_invite")
 public class RequestPartyInvite extends ConnRequest {
-
     public UUID partyId; //May be null (inviter party will be used)
     public UUID inviter;
     public UUID player;

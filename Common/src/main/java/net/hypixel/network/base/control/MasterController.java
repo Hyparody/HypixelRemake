@@ -41,6 +41,7 @@ import net.hypixel.network.packet.party.response.*;
 import net.hypixel.network.packet.player.request.RequestPlayerById;
 import net.hypixel.network.packet.player.request.RequestPlayerByIdBulk;
 import net.hypixel.network.packet.player.request.RequestPlayerByName;
+import net.hypixel.network.packet.player.request.RequestPlayerByNameBulk;
 import net.hypixel.network.packet.player.response.ResponsePlayer;
 import net.hypixel.network.packet.player.response.ResponsePlayerBulk;
 import net.hypixel.network.packet.playercount.request.RequestNetworkCount;
@@ -143,6 +144,9 @@ public class MasterController {
     public CompletableFuture<ResponsePlayerBulk> playerLookupBulk(List<UUID> players, List<String> requestedValues) {
         return action(new RequestPlayerByIdBulk(players, requestedValues));
     }
+    public CompletableFuture<ResponsePlayerBulk> playerLookupByNameBulk(List<String> players, List<String> requestedValues) {
+        return action(new RequestPlayerByNameBulk(players, requestedValues));
+    }
 
     // Server Listing
     public CompletableFuture<ResponseListLobbies> listLobbiesByType(GameType gameType) {
@@ -175,9 +179,6 @@ public class MasterController {
     }
     public CompletableFuture<ResponsePartyInvite> partyInviteOrCreate(UUID inviter, UUID player) {
         return action(new RequestPartyInvite(null, inviter, player, true));
-    }
-    public CompletableFuture<ResponseCreateParty> partyCreate(UUID owner, UUID initialInvite) {
-        return action(new RequestCreateParty(owner, initialInvite));
     }
     public CompletableFuture<ResponsePartyJoin> partyJoin(UUID player, UUID partyIdOrPlayerId, boolean force) {
         return action(new RequestPartyJoin(partyIdOrPlayerId, player, force));

@@ -19,9 +19,9 @@ public abstract class HypixelCommand<T extends GamePlayer> extends SpigotCommand
         this.server = server;
         setRequirePermission(false);
 
-        setHelpHeader(CommandConstants.helpHeader);
-        setHelpFormat(CommandConstants.helpFormat);
-        setHelpFooter(CommandConstants.helpFooter);
+        setHelpHeader(CommandConstants.HELP_HEADER);
+        setHelpFormat(CommandConstants.HELP_FORMAT);
+        setHelpFooter(CommandConstants.HELP_FOOTER);
     }
 
     @Override

@@ -20,9 +20,9 @@ public abstract class HypixelCommand extends BungeeCommand {
         this.proxy = parent;
         setRequirePermission(false);
 
-        setHelpHeader(CommandConstants.helpHeader);
-        setHelpFormat(CommandConstants.helpFormat);
-        setHelpFooter(CommandConstants.helpFooter);
+        setHelpHeader(CommandConstants.HELP_HEADER);
+        setHelpFormat(CommandConstants.HELP_FORMAT);
+        setHelpFooter(CommandConstants.HELP_FOOTER);
     }
 
     public ProxyPlayer getProxyPlayer() {

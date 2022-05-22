@@ -15,6 +15,7 @@ import net.hypixel.proxy.events.DisconnectEvent;
 import net.hypixel.proxy.events.JoinEvent;
 import net.hypixel.proxy.events.PermissionEvents;
 import net.hypixel.proxy.events.PingEvent;
+import net.hypixel.proxy.party.ProxyPartyManager;
 import net.hypixel.proxy.player.ProxyPlayer;
 import net.hypixel.proxy.player.ProxyPlayerManager;
 import net.hypixel.proxy.server.ServerManager;
@@ -32,6 +33,7 @@ public class HyProxy extends Plugin {
     private ProxyConfig config;
 
     private ProxyPlayerManager playerManager;
+    private ProxyPartyManager partyManager;
     private ServerManager serverManager;
 
     public MasterConnectionManager connection;
@@ -62,6 +64,7 @@ public class HyProxy extends Plugin {
         }
 
         this.playerManager = new ProxyPlayerManager(this.connection);
+        this.partyManager = new ProxyPartyManager();
         this.serverManager = new ServerManager(this);
 
         getProxy().getPluginManager().registerListener(this, new JoinEvent(this));

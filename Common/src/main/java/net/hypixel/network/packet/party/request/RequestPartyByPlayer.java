@@ -8,7 +8,6 @@ import java.util.UUID;
 
 @PacketInfo(name = "party_by_player")
 public class RequestPartyByPlayer extends ConnRequest {
-
     public UUID player;
 
     public RequestPartyByPlayer(UUID player) {

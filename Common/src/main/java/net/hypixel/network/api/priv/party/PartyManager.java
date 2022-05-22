@@ -49,13 +49,13 @@ public abstract class PartyManager {
      *
      * @param player The player to set the party of.
      * @param party  The party to set the player to.
-     * @return True if the player was in a party, false otherwise.
+     * @return True if the player was added to party, false otherwise.
      */
     public boolean setPlayerPartyWeak(UUID player, ManagedParty party) {
         lock.lock();
         try {
             ManagedParty current = byPlayer(player);
-            if (current == null)
+            if (current != null)
                 return false;
             setPlayerParty(player, party);
         } finally {
