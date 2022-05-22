@@ -1,12 +1,12 @@
 package net.hypixel.proxy.party;
 
+import net.hypixel.constants.CommandConstants;
 import net.hypixel.network.api.priv.party.ManagedParty;
 import net.hypixel.network.api.priv.party.PartyManager;
 import net.hypixel.network.packet.party.request.RequestPartyInviteNotice;
 import net.hypixel.network.packet.party.request.RequestPartyJoinNotice;
 import net.hypixel.network.subscriptions.RequestSubscription;
 import net.hypixel.network.subscriptions.RequestSubscriptions;
-import net.hypixel.player.HypixelPlayerManager;
 import net.hypixel.proxy.HyProxy;
 import net.hypixel.proxy.player.ProxyPlayer;
 import net.ultragrav.chat.builder.ChatBuilder;
@@ -58,22 +58,22 @@ public class ProxyPartyManager extends PartyManager {
             if (pl == null) continue; //Ignore players that are not on this proxy
 
             pl.sendMessage(new ChatBuilder()
-                    .addText("&9&m------------------------------------------------\n")
-                    .addText(notice.inviterDisplayName + "&e invited " + notice.playerDisplayName + "&e to the party! They have &c60&e seconds to accept.\n")
-                    .addText("&9&m------------------------------------------------\n")
+                    .addText(CommandConstants.SEPARATOR + "\n")
+                    .addText(notice.inviter.displayName + "&e invited " + notice.player.displayName + "&e to the party! They have &c60&e seconds to accept.\n")
+                    .addText(CommandConstants.SEPARATOR + "\n")
                     .build());
         }
 
-        ProxyPlayer invited = HyProxy.getInstance().getPlayerManager().getPlayer(notice.player);
+        ProxyPlayer invited = HyProxy.getInstance().getPlayerManager().getPlayer(notice.player.id);
         if (invited == null) return;
 
         invited.sendMessage(new ChatBuilder()
-                .addText("&9&m------------------------------------------------\n")
-                .addText(notice.inviterDisplayName + "&e has invited you to join their party!\n" +
-                        "&eYou have &c60&e seconds to accept. &6Click here to join!",
-                        HoverUtil.text("&fClick to run\n&f/party accept " + notice.inviterName),
-                        ClickUtil.command("/party accept " + notice.inviterName))
-                .addText("&9&m------------------------------------------------\n")
+                .addText(CommandConstants.SEPARATOR + "\n")
+                .addText(notice.inviter.displayName + "&e has invited you to join their party!\n" +
+                                "&eYou have &c60&e seconds to accept. &6Click here to join!",
+                        HoverUtil.text("&fClick to run\n&f/party accept " + notice.inviter.name),
+                        ClickUtil.command("/party accept " + notice.inviter.name))
+                .addText(CommandConstants.SEPARATOR + "\n")
                 .build());
     }
 
