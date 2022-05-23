@@ -1,10 +1,10 @@
 package net.hypixel.proxy.cmd.party;
 
+import net.hypixel.constants.CommandConstants;
 import net.hypixel.player.BasePlayerInfo;
 import net.hypixel.proxy.HyProxy;
 import net.hypixel.proxy.cmd.HypixelCommand;
 import net.ultragrav.command.Parameter;
-import net.ultragrav.command.platform.BungeeCommand;
 import net.ultragrav.command.provider.impl.StringProvider;
 
 import java.util.Collections;
@@ -40,19 +40,22 @@ public class CmdPartyInvite extends HypixelCommand {
                         .thenAccept((r1) -> {
                             switch (r1.result) {
                                 case SUCCESS -> {
-                                    tell("Success!");
+                                    // Do nothing. This is handled by the invite notice
                                 }
                                 case ALREADY_INVITED -> {
-                                    tell("Player was already invited");
+                                    tell(CommandConstants.SEPARATOR + "\n" +
+                                            r1.player.displayName + "&c has already been invited to the party.\n" +
+                                            CommandConstants.SEPARATOR
+                                    );
                                 }
                                 case INVALID_PARTY -> {
-                                    tell("Help, something borked");
+                                    tell("&cA party could not be created.");
                                 }
                                 case INVALID_PLAYER -> {
-                                    tell("This shouldn't happen");
+                                    tell("&cThat player could not be invited.");
                                 }
                                 case FAILURE -> {
-                                    tell("An unknown error occurred!");
+                                    tell(CommandConstants.UNKNOWN_ERROR);
                                 }
                             }
                         });

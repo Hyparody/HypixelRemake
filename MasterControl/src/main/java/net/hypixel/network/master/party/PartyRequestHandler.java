@@ -74,7 +74,6 @@ public class PartyRequestHandler {
 
         //Send notifications.
         ConnRequest notice = new RequestPartyInviteNotice(party.getId(), inviter.createPartyInfo(), invitee.createPartyInfo());
-        invitee.proxy.getConnection().request(notice);
         sendToUniqueProxiesInParty(party, notice);
 
         //Success.

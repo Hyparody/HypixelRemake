@@ -1,30 +1,30 @@
 package net.hypixel.network.packet.party.response;
 
+import lombok.AllArgsConstructor;
 import net.hypixel.network.base.connection.ConnResponse;
 import net.hypixel.network.packet.PacketInfo;
+import net.hypixel.network.packet.party.PartyPlayerInfo;
 import net.ultragrav.serializer.JsonMeta;
 
+@AllArgsConstructor
 @PacketInfo(name = "party_invite_response")
 public class ResponsePartyInvite extends ConnResponse {
     public PartyInviteResult result;
+    public PartyPlayerInfo player;
     public boolean created = false;
-
-    public ResponsePartyInvite(PartyInviteResult result, boolean created) {
-        this.result = result;
-        this.created = created;
-    }
 
     public ResponsePartyInvite(JsonMeta meta) {
         this.result = meta.get("result");
+        this.player = meta.get("player");
         this.created = meta.get("created");
     }
 
     @Override
     public JsonMeta serialize() {
-        JsonMeta meta = new JsonMeta();
-        meta.set("result", result);
-        meta.set("created", created);
-        return meta;
+        return new JsonMeta()
+                .set("result", result)
+                .set("player", player)
+                .set("created", created);
     }
 
     public enum PartyInviteResult {

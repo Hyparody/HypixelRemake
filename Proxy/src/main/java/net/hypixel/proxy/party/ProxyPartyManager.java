@@ -44,7 +44,7 @@ public class ProxyPartyManager extends PartyManager {
     }
 
     @RequestSubscription
-    private void onJoin(RequestPartyInviteNotice notice) {
+    private void onInvite(RequestPartyInviteNotice notice) {
         ManagedParty party = byId(notice.partyId);
         //Check if we have this party
         if (party == null) {
@@ -60,7 +60,7 @@ public class ProxyPartyManager extends PartyManager {
             pl.sendMessage(new ChatBuilder()
                     .addText(CommandConstants.SEPARATOR + "\n")
                     .addText(notice.inviter.displayName + "&e invited " + notice.player.displayName + "&e to the party! They have &c60&e seconds to accept.\n")
-                    .addText(CommandConstants.SEPARATOR + "\n")
+                    .addText(CommandConstants.SEPARATOR)
                     .build());
         }
 
@@ -73,7 +73,7 @@ public class ProxyPartyManager extends PartyManager {
                                 "&eYou have &c60&e seconds to accept. &6Click here to join!",
                         HoverUtil.text("&fClick to run\n&f/party accept " + notice.inviter.name),
                         ClickUtil.command("/party accept " + notice.inviter.name))
-                .addText(CommandConstants.SEPARATOR + "\n")
+                .addText(CommandConstants.SEPARATOR)
                 .build());
     }
 
